@@ -210,8 +210,8 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.1.0-Instalador.exe` | ⏳ **Análisis pendiente** (se completa al publicar) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b) |
-| `LiveTok-1.1.0-Portable.exe` | ⏳ **Análisis pendiente** (se completa al publicar) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/b12dcf30f704004c0f837873cd369a63eb9b6c8f67d06491b7b4a724be75adad) |
+| `LiveTok-1.1.0-Instalador.exe` | ✅ **0 / 69** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b) |
+| `LiveTok-1.1.0-Portable.exe` | ✅ **0 detecciones** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/b12dcf30f704004c0f837873cd369a63eb9b6c8f67d06491b7b4a724be75adad) |
 
 <sub>Analizado el 17/12/2026 con los archivos publicados en esta página (mismo SHA-256).</sub>
 
