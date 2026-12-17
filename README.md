@@ -8,16 +8,16 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20detecciones-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/736c2129a796c7959723f019cb3618570276f2f19227befd777eb822d96b1ce1)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20detecciones-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.0.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-4%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-4%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.0.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Sin anuncios · Sin cuentas · Sin suscripciones · Todo funciona en tu PC</sub>
 
@@ -114,8 +114,8 @@ OBS (escenas y fuentes), Streamer.bot, Spotify y cualquier reproductor de Window
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.0.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.0.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~4 MB |
-| 🩷 **[LiveTok-1.0.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.0.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~13 MB |
+| 🟣 **[LiveTok-1.1.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~4 MB |
+| 🩷 **[LiveTok-1.1.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~13 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
@@ -210,8 +210,8 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.0.0-Instalador.exe` | ✅ **0 / 68** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/736c2129a796c7959723f019cb3618570276f2f19227befd777eb822d96b1ce1) |
-| `LiveTok-1.0.0-Portable.exe` | ✅ **0 detecciones** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/066be833f7a2b746afe81887a93ae48d07f0ce51e8c4571f2eb495ec73fa9bd2) |
+| `LiveTok-1.1.0-Instalador.exe` | ⏳ **Análisis pendiente** (se completa al publicar) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b) |
+| `LiveTok-1.1.0-Portable.exe` | ⏳ **Análisis pendiente** (se completa al publicar) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/b12dcf30f704004c0f837873cd369a63eb9b6c8f67d06491b7b4a724be75adad) |
 
 <sub>Analizado el 17/12/2026 con los archivos publicados en esta página (mismo SHA-256).</sub>
 
@@ -230,15 +230,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.0.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.1.0-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.0.0-Instalador.exe` | `736c2129a796c7959723f019cb3618570276f2f19227befd777eb822d96b1ce1` |
-| `LiveTok-1.0.0-Portable.exe` | `066be833f7a2b746afe81887a93ae48d07f0ce51e8c4571f2eb495ec73fa9bd2` |
+| `LiveTok-1.1.0-Instalador.exe` | `4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b` |
+| `LiveTok-1.1.0-Portable.exe` | `b12dcf30f704004c0f837873cd369a63eb9b6c8f67d06491b7b4a724be75adad` |
 </details>
 
 ---

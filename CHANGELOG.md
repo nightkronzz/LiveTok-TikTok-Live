@@ -1,5 +1,22 @@
 # Historial de versiones
 
+## 1.1.0 — Nuevo menú de regalos y presets mucho más completos
+
+**Presets**
+- Todos los presets traen **muchos más canjes**: de 3–24 reglas a **21–45 por preset** (más de 350 en total), con regalos baratos y caros, likes, follow, share, suscripción y comandos del chat.
+- **Cada regla viene con su alerta y su sonido** ya puestos. Los sonidos se descargan solos la primera vez que aplicas el preset, y todo se puede cambiar desde el editor de reglas.
+- Mejores sonidos por defecto (trueno, sirena, explosión, jumpscare…).
+
+**Reglas**
+- Nueva opción **«Comodín (solo si no hay otra regla)»**: la alerta genérica de «cualquier regalo» ya no se repite cuando ese regalo tiene su propia regla. Si coinciden varias reglas comodín, gana la más concreta (la de más monedas mínimas).
+
+**Overlays**
+- **Menú de regalos rediseñado**: ahora se ve como una cuadrícula de iconos «regalo = acción», con el nombre grande y con contorno debajo, la cantidad encima del regalo (`10x`) y los likes o el comando del chat en su icono. Cada acción tiene su propio icono (TNT, meteorito, tornado, ovnis, volcán, Júpiter…).
+- El icono salta y brilla cuando alguien activa esa regla en el directo.
+- Nuevas opciones: `?from=1&to=8` para repartir el menú en dos franjas (arriba y abajo de la pantalla), `?tile=200` para iconos más grandes, `?coins=1` para mostrar el precio y `?panel=1` para el fondo de cristal.
+- El estilo anterior en filas sigue disponible con `?style=lista`.
+- Tamaño recomendado de la fuente en OBS: 1080 × 620.
+
 ## 1.0.0 — Primera versión pública
 
 **Rendimiento**
