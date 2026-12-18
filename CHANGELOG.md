@@ -1,5 +1,22 @@
 # Historial de versiones
 
+## 1.2.0 — Actualizaciones automáticas, cuenta con Google y comentarios
+
+**Actualizaciones**
+- LiveTok avisa cuando hay una versión nueva y se actualiza con **un clic** (se cierra, instala y vuelve a abrir solo).
+- **Cada actualización va firmada digitalmente.** LiveTok comprueba la firma antes de instalar y rechaza cualquier archivo modificado, aunque viniera de la página oficial.
+- La versión portable avisa y abre la página de descarga.
+- Esta es la última versión que hay que instalar a mano: desde aquí, las siguientes llegan solas.
+
+**Cuenta y ajustes en la nube** (opcional)
+- Nueva sección **«Cuenta y ayuda»**: inicia sesión con Google para guardar tus perfiles, reglas, metas, ruletas y ajustes en tu cuenta y recuperarlos en otro PC.
+- El inicio de sesión se hace en tu navegador: LiveTok nunca ve tu contraseña. La sesión se guarda cifrada con Windows.
+- **Nunca se suben contraseñas ni claves** (sesión del bot de TikTok, Euler Stream, OBS, RCON, Streamer.bot, Spotify, red local) ni los puntos de tus espectadores.
+- Si tu cuenta tiene ajustes de otro PC, LiveTok te pregunta cuáles usar. Puedes borrar tus datos de la nube cuando quieras.
+
+**Comentarios**
+- Envía sugerencias, errores o preguntas directamente desde la app.
+
 ## 1.1.0 — Nuevo menú de regalos y presets mucho más completos
 
 **Presets**

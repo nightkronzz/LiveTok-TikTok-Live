@@ -8,18 +8,18 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20detecciones-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-4%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.2.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-4%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.2.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
-<sub>Gratis · Sin anuncios · Sin cuentas · Sin suscripciones · Todo funciona en tu PC</sub>
+<sub>Gratis · Sin anuncios · Sin suscripciones · Cuenta opcional · Se actualiza solo · Todo funciona en tu PC</sub>
 
 </div>
 
@@ -35,6 +35,9 @@ alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquie
 - [⛏️ Minecraft](#️-minecraft)
 - [📺 Overlays para OBS](#-overlays-para-obs)
 - [🖥️ Usar LiveTok desde otro PC](#️-usar-livetok-desde-otro-pc)
+- [🔄 Actualizaciones automáticas](#-actualizaciones-automáticas)
+- [☁️ Cuenta y ajustes en la nube (opcional)](#️-cuenta-y-ajustes-en-la-nube-opcional)
+- [💬 Comentarios y sugerencias](#-comentarios-y-sugerencias)
 - [🛡️ Seguridad y VirusTotal](#️-seguridad-y-virustotal)
 - [💻 Requisitos](#-requisitos)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -114,12 +117,13 @@ OBS (escenas y fuentes), Streamer.bot, Spotify y cualquier reproductor de Window
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.1.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~4 MB |
-| 🩷 **[LiveTok-1.1.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.1.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~13 MB |
+| 🟣 **[LiveTok-1.2.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.2.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~4 MB |
+| 🩷 **[LiveTok-1.2.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.2.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~14 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
 3. Sigue el asistente (no pide permisos de administrador) y abre **LiveTok**.
+4. ¡Listo! A partir de aquí **LiveTok se actualiza solo**: cuando salga una versión nueva te avisará y se instala con un clic.
 
 > [!NOTE]
 > LiveTok usa **WebView2**, que ya viene con Windows 10 y 11. Si a tu PC le faltara, el instalador lo descarga de Microsoft automáticamente.
@@ -204,22 +208,60 @@ En OBS: **Fuente → Navegador → URL** (la que copias en la pestaña *Overlays
 
 ---
 
+## 🔄 Actualizaciones automáticas
+
+Desde la **1.2.0**, LiveTok comprueba si hay una versión nueva al abrirse (y cada pocas horas). Si la hay, te avisa y en **Cuenta y ayuda** pulsas **Actualizar ahora**: se cierra, instala la nueva versión y se vuelve a abrir solo. Tus ajustes, reglas y puntos se conservan.
+
+- 🔏 **Cada actualización va firmada digitalmente** por Nightkronz. LiveTok lleva dentro la clave pública y **comprueba la firma antes de instalar**: si el archivo se hubiera modificado (aunque viniera de esta misma página), lo rechaza y no instala nada.
+- Solo se descarga por HTTPS desde las releases de este repositorio, y nunca instala una versión más antigua que la tuya.
+- La **versión portable** no se instala sola: te avisa y abre la página de descarga.
+
+> [!NOTE]
+> Si tienes la **1.0.0 o la 1.1.0**, instala la 1.2.0 a mano una vez. Desde ahí, las siguientes llegan solas.
+
+---
+
+## ☁️ Cuenta y ajustes en la nube (opcional)
+
+**No necesitas cuenta para usar LiveTok.** Si quieres, en **Cuenta y ayuda** puedes **iniciar sesión con Google** para guardar tus ajustes en tu cuenta y recuperarlos si cambias de PC o reinstalas Windows.
+
+| ✅ Se guarda en tu cuenta | ❌ Nunca sale de tu PC |
+|---|---|
+| Perfiles y reglas, metas, ruletas, overlays, textos del bot y el resto de ajustes | Contraseñas y claves: sesión del bot de TikTok, Euler Stream, OBS, RCON, Streamer.bot, Spotify y la clave de red local |
+| Tu nombre, correo y foto de Google (para mostrar con qué cuenta entraste) | Los puntos de tus espectadores y tus archivos de medios |
+
+- 🔑 Inicias sesión **en tu navegador**, en la página de Google: **LiveTok nunca ve tu contraseña**.
+- 🔒 La sesión se guarda en tu PC **cifrada con Windows** (solo tu usuario de Windows puede leerla).
+- 🛡️ En la nube, **cada usuario solo puede leer y cambiar sus propios ajustes** (Row Level Security en Supabase).
+- Si tu cuenta ya tiene ajustes de otro PC, LiveTok **te pregunta** cuáles quieres usar.
+- Puedes **cerrar sesión** o **borrar tus datos de la nube** cuando quieras, desde la misma pantalla.
+
+---
+
+## 💬 Comentarios y sugerencias
+
+En **Cuenta y ayuda → Comentarios y sugerencias** puedes mandar ideas, errores o preguntas directamente al creador. Solo se envía lo que escribas, la versión de LiveTok y, si quieres respuesta, el correo que pongas tú. También puedes abrir un [issue](https://github.com/nightkronzz/LiveTok-TikTok-Live/issues).
+
+---
+
 ## 🛡️ Seguridad y VirusTotal
 
 Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publicarse:
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.1.0-Instalador.exe` | ✅ **0 / 69** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b) |
-| `LiveTok-1.1.0-Portable.exe` | ✅ **0 detecciones** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/b12dcf30f704004c0f837873cd369a63eb9b6c8f67d06491b7b4a724be75adad) |
+| `LiveTok-1.2.0-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f) |
+| `LiveTok-1.2.0-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/a70d267cebd0dcbb880b1862fe764f0501d1341c913b38c09c7c6f5dad922fde) |
 
-<sub>Analizado el 17/12/2026 con los archivos publicados en esta página (mismo SHA-256).</sub>
+<sub>El análisis de la 1.2.0 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
-- **No recoge datos**: sin telemetría, sin anuncios, sin cuentas. Tus ajustes, reglas y puntos se guardan en `%APPDATA%\LiveTok\data`.
-- Solo se conecta a internet para lo que tú usas: TikTok LIVE (a través del servicio de firmas Euler Stream), el catálogo de regalos de TikTok, MyInstants (si buscas sonidos), PaperMC / Adoptium / Modrinth (si creas un servidor de Minecraft), Spotify (si lo conectas) y tus webhooks.
-- **Nunca te pide la contraseña de TikTok.**
+- **Sin telemetría ni anuncios.** La cuenta es **opcional**: sin ella, tus ajustes, reglas y puntos solo se guardan en `%APPDATA%\LiveTok\data`. Con ella, además se guarda una copia de tus ajustes (sin contraseñas ni claves) en tu cuenta. [Más detalles](#️-cuenta-y-ajustes-en-la-nube-opcional).
+- **Actualizaciones firmadas**: LiveTok solo instala actualizaciones con la firma digital de Nightkronz. [Más detalles](#-actualizaciones-automáticas).
+- La cuenta, la sincronización y las actualizaciones **solo se pueden usar desde el propio PC**: ni siquiera con el modo red local activado se puede acceder a ellas desde otro equipo.
+- Solo se conecta a internet para lo que tú usas: TikTok LIVE (a través del servicio de firmas Euler Stream), el catálogo de regalos de TikTok, GitHub (para buscar actualizaciones), Google y Supabase (solo si inicias sesión), Web3Forms (solo si envías un comentario), MyInstants (si buscas sonidos), PaperMC / Adoptium / Modrinth (si creas un servidor de Minecraft), Spotify (si lo conectas) y tus webhooks.
+- **Nunca te pide la contraseña de TikTok ni la de Google.**
 
 > [!IMPORTANT]
 > Descarga LiveTok **solo** desde este repositorio. Cualquier copia en otra web no es oficial y puede estar modificada.
@@ -230,15 +272,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.1.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.2.0-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.1.0-Instalador.exe` | `4a6aeeff4f84ca2c7b90eb662108de787832ed58fc86eba8b5eebf42832da66b` |
-| `LiveTok-1.1.0-Portable.exe` | `b12dcf30f704004c0f837873cd369a63eb9b6c8f67d06491b7b4a724be75adad` |
+| `LiveTok-1.2.0-Instalador.exe` | `edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f` |
+| `LiveTok-1.2.0-Portable.exe` | `a70d267cebd0dcbb880b1862fe764f0501d1341c913b38c09c7c6f5dad922fde` |
 </details>
 
 ---
@@ -249,6 +291,7 @@ El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com
 - Una cuenta de TikTok que pueda hacer directos.
 - Para Minecraft Java: el servidor integrado se encarga de todo (Java incluido). Para Bedrock: el juego con trucos activados.
 - Para los overlays: OBS Studio, TikTok LIVE Studio o cualquier programa que admita fuentes de navegador.
+- Opcional: una cuenta de Google, si quieres guardar tus ajustes en la nube.
 
 ---
 
@@ -276,7 +319,17 @@ Sí: los overlays son fuentes de navegador. Las teclas, la voz y Minecraft funci
 
 <details><summary><b>¿Dónde están mis datos? ¿Cómo hago copia de seguridad?</b></summary>
 
-En `%APPDATA%\LiveTok\data`. En *Ajustes* puedes **exportar** e **importar** tus perfiles, reglas y ruletas.
+En `%APPDATA%\LiveTok\data`. En *Ajustes* puedes **exportar** e **importar** tus perfiles, reglas y ruletas. Y si inicias sesión con Google en **Cuenta y ayuda**, tus ajustes se guardan también en tu cuenta para recuperarlos en otro PC.
+</details>
+
+<details><summary><b>¿Necesito crear una cuenta?</b></summary>
+
+No. Todo funciona sin cuenta. Iniciar sesión con Google es opcional y solo sirve para guardar tus ajustes en la nube.
+</details>
+
+<details><summary><b>¿Cómo actualizo LiveTok?</b></summary>
+
+Desde la 1.2.0 no tienes que hacer nada: LiveTok te avisa cuando hay una versión nueva y se instala con un clic en **Cuenta y ayuda → Actualizar ahora**. También puedes pulsar **Buscar actualizaciones** cuando quieras. Si usas la versión portable, descarga la nueva desde [Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest).
 </details>
 
 <details><summary><b>Las teclas no funcionan en mi juego</b></summary>
@@ -317,7 +370,7 @@ LiveTok no está afiliado, patrocinado ni respaldado por TikTok, ByteDance, Moja
 <details>
 <summary><b>🇬🇧 English summary</b></summary>
 
-**LiveTok** turns your TikTok LIVE into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, OBS overlays, Minecraft mini-games and epic events (Java 1.8.8 → 26.x and Bedrock), key presses in any game, text-to-speech, wheels, community points and more. Built in Rust: ~4 MB installer, ~30 MB RAM.
+**LiveTok** turns your TikTok LIVE into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, OBS overlays, Minecraft mini-games and epic events (Java 1.8.8 → 26.x and Bedrock), key presses in any game, text-to-speech, wheels, community points and more. Built in Rust: ~4 MB installer, ~30 MB RAM. Digitally signed automatic updates (one click, signature verified before installing), optional Google sign-in to keep your settings in the cloud (passwords and keys never leave your PC), and in-app feedback.
 
 **Free to download and use** (including monetized streams). Proprietary software © 2026 Nightkronz — all rights reserved: copying, modifying, redistributing, reverse engineering, or using it to train/replicate with AI is not allowed. Download only from this repository's [Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest).
 </details>
