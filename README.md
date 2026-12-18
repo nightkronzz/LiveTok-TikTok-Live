@@ -8,7 +8,7 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20detecciones-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
@@ -250,10 +250,10 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.2.0-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f) |
-| `LiveTok-1.2.0-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/a70d267cebd0dcbb880b1862fe764f0501d1341c913b38c09c7c6f5dad922fde) |
+| `LiveTok-1.2.0-Instalador.exe` | ✅ **0 / 68** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/edcd859c29ca328c71ffb7766ce740665f15f648984cdedaa5a72734da92b03f) |
+| `LiveTok-1.2.0-Portable.exe` | ✅ **0 detecciones** — ningún antivirus lo detecta | [Ver en VirusTotal](https://www.virustotal.com/gui/file/a70d267cebd0dcbb880b1862fe764f0501d1341c913b38c09c7c6f5dad922fde) |
 
-<sub>El análisis de la 1.2.0 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
+<sub>Analizado el 18/12/2026 con los archivos publicados en esta página (mismo SHA-256).</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
