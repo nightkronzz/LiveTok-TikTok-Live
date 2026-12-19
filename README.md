@@ -8,7 +8,7 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-revisado-a855f7?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/98066650c1593a3e2bc385c92dd4ffe9ca97197b45afc6ddd2e73756d031a817)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok, Kick y Twitch (a la vez) se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
@@ -288,10 +288,10 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.7.0-Instalador.exe` | ⚠️ 1 / 69 (Microsoft, aviso automático «!ml») | [Ver en VirusTotal](https://www.virustotal.com/gui/file/09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0) |
-| `LiveTok-1.7.0-Portable.exe` | ⚠️ 2 / 69 (heurísticas genéricas) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/aecfd59ce8b218a2b5ffc7d338d877699755d04231d37a959b5ce56a2f5b8fdf) |
+| `LiveTok-1.7.0-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/98066650c1593a3e2bc385c92dd4ffe9ca97197b45afc6ddd2e73756d031a817) |
+| `LiveTok-1.7.0-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/b7c2210bb6ce1f4af1fe7f37eb5e7ce1e579f94c71378ed9c6982a6b39bda536) |
 
-<sub>Analizado el 19/12/2026. Ningún antivirus encuentra un virus concreto: son avisos automáticos por comportamiento, habituales en programas nuevos sin firma de pago. En el instalador, Microsoft marca «Trojan:Win32/Wacatac.B!ml» (la terminación «!ml» indica que es una estimación de su modelo automático); es una detección conocida en programas nuevos y suele desaparecer cuando Microsoft revisa el archivo. Si Windows Defender bloquea el instalador, usa el portable, que Microsoft no marca. En el portable, Skyhigh («BehavesLike.Win64.Backdoor») y Trapmine («Suspicious.low.ml.score») dan los mismos avisos genéricos de siempre.</sub>
+<sub>El análisis de la 1.7.0 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
@@ -317,8 +317,8 @@ El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.7.0-Instalador.exe` | `09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0` |
-| `LiveTok-1.7.0-Portable.exe` | `aecfd59ce8b218a2b5ffc7d338d877699755d04231d37a959b5ce56a2f5b8fdf` |
+| `LiveTok-1.7.0-Instalador.exe` | `98066650c1593a3e2bc385c92dd4ffe9ca97197b45afc6ddd2e73756d031a817` |
+| `LiveTok-1.7.0-Portable.exe` | `b7c2210bb6ce1f4af1fe7f37eb5e7ce1e579f94c71378ed9c6982a6b39bda536` |
 </details>
 
 ---
