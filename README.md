@@ -8,16 +8,16 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-instalador%200%2F69-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/c39d12cdc6af78a52fa9a03428d8ee40d9b2d6071972300eeecbb0070216ba8b)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/929d4ea36018af88fe319632171014b5a37a36b8f1bb24cb4c355b9ce75708d0)
 
-**Los regalos, likes, follows y comandos del chat de tu directo de TikTok se convierten en acciones:**
+**Los regalos, likes, follows y comandos del chat de tu directo de TikTok, Kick y Twitch (a la vez) se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.3.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-4%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.3.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Sin anuncios · Sin suscripciones · Cuenta opcional · Se actualiza solo · Todo funciona en tu PC</sub>
 
@@ -28,6 +28,7 @@ alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquie
 ## 📑 Índice
 
 - [✨ Qué puede hacer](#-qué-puede-hacer)
+- [🌐 TikTok, Kick y Twitch a la vez](#-tiktok-kick-y-twitch-a-la-vez)
 - [🖼️ Capturas](#️-capturas)
 - [⬇️ Instalación](#️-instalación)
 - [🚀 Primeros pasos](#-primeros-pasos)
@@ -87,6 +88,25 @@ OBS (escenas y fuentes), Streamer.bot, Spotify y cualquier reproductor de Window
 
 ---
 
+## 🌐 TikTok, Kick y Twitch a la vez
+
+Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. Todo usa las mismas reglas, puntos, overlays y Minecraft.
+
+| | Sin iniciar sesión | Con tu cuenta vinculada |
+|---|---|---|
+| ♪ **TikTok** | Regalos, likes, follows, shares, subs, chat, PK | Bot en el chat (opcional) |
+| **K** **Kick** | Chat, **Kicks**, subs, subs regaladas, host/raid y **recompensas del canal** | — |
+| ◆ **Twitch** | Chat, **bits**, subs, subs regaladas y raids | **Puntos del canal** (nombre y coste), follows y bot en el chat |
+
+- En **Inicio → Multiplataforma** escribe tus canales y pulsa **⚡ Conectar todo**.
+- En cada regla eliges **Plataforma**: todas, solo TikTok, solo Kick o solo Twitch. Hay dos disparadores nuevos: **🎟 Puntos del canal** y **🚀 Raid**.
+- **Bits y Kicks cuentan como monedas**, así que una regla de «regalo de 100+ monedas» salta igual con 100 bits o 100 Kicks.
+- En los overlays, los mensajes de Kick y Twitch llevan su insignia. Añade `?only=kick` (o `twitch` / `tiktok`) a la dirección de un overlay para que muestre solo esa plataforma.
+- **Kick:** si Kick no deja que la app busque tu canal, LiveTok te da un enlace. Lo abres en tu navegador, copias la página y la pegas en LiveTok **una sola vez**; después lo recuerda.
+- **Twitch:** la cuenta se vincula con un código en twitch.tv/activate, sin escribir tu contraseña en LiveTok. El permiso se guarda solo en tu PC y nunca va a la nube.
+
+---
+
 ## 🖼️ Capturas
 
 <div align="center">
@@ -117,8 +137,8 @@ OBS (escenas y fuentes), Streamer.bot, Spotify y cualquier reproductor de Window
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.3.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.3.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~4 MB |
-| 🩷 **[LiveTok-1.3.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.3.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
+| 🟣 **[LiveTok-1.4.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
+| 🩷 **[LiveTok-1.4.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
@@ -259,10 +279,10 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.3.0-Instalador.exe` | ✅ 0 / 69 detecciones | [Ver en VirusTotal](https://www.virustotal.com/gui/file/c39d12cdc6af78a52fa9a03428d8ee40d9b2d6071972300eeecbb0070216ba8b) |
-| `LiveTok-1.3.0-Portable.exe` | ⚠️ 2 / 69 (heurísticas genéricas) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/0bb094a803e7daaa5d5caa52e127286e034440ae7ae77228ecdb81c62efbf8b5) |
+| `LiveTok-1.4.0-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/929d4ea36018af88fe319632171014b5a37a36b8f1bb24cb4c355b9ce75708d0) |
+| `LiveTok-1.4.0-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/169e57156f4c77e01245010638319b6967367f982b3ae90aa24386fab793710f) |
 
-<sub>Analizado el 19/12/2026. En el portable, 2 motores marcan avisos genéricos de comportamiento, no un virus concreto (Skyhigh «BehavesLike.Win64.Backdoor», Trapmine «Suspicious.low.ml.score»). Es común en programas nuevos sin firma de pago que abren un servidor local; el instalador, con el mismo programa dentro, sale limpio.</sub>
+<sub>El análisis de la 1.4.0 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
@@ -281,15 +301,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.3.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.4.0-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.3.0-Instalador.exe` | `c39d12cdc6af78a52fa9a03428d8ee40d9b2d6071972300eeecbb0070216ba8b` |
-| `LiveTok-1.3.0-Portable.exe` | `0bb094a803e7daaa5d5caa52e127286e034440ae7ae77228ecdb81c62efbf8b5` |
+| `LiveTok-1.4.0-Instalador.exe` | `929d4ea36018af88fe319632171014b5a37a36b8f1bb24cb4c355b9ce75708d0` |
+| `LiveTok-1.4.0-Portable.exe` | `169e57156f4c77e01245010638319b6967367f982b3ae90aa24386fab793710f` |
 </details>
 
 ---

@@ -1,5 +1,22 @@
 # Historial de versiones
 
+## 1.4.0 — Multiplataforma: TikTok, Kick y Twitch a la vez
+
+**Plataformas**
+- **Kick** sin iniciar sesión: chat, **Kicks**, subs, subs regaladas, host/raid y **recompensas del canal**.
+- **Twitch** sin cuenta: chat, **bits**, subs, subs regaladas y raids. Con tu cuenta vinculada (con un código, sin contraseña): **puntos del canal** con nombre y coste, follows y el bot responde en el chat de Twitch.
+- Botón **«Conectar todo»** en Inicio: TikTok, Kick y Twitch a la vez. Cada conexión se recupera sola si se corta.
+
+**Reglas**
+- Disparadores nuevos: **Puntos del canal** (por nombre de recompensa) y **Raid** (con mínimo de espectadores).
+- Filtro **Plataforma** en cada regla: todas, solo TikTok, solo Kick o solo Twitch.
+- Bits y Kicks cuentan como monedas: las reglas de «regalo de X monedas» sirven en las tres plataformas.
+- Variables nuevas: `{platform}`, `{reward}`, `{viewers}`, `{months}`.
+
+**Overlays y panel**
+- Insignia de plataforma en el chat y en el registro de eventos; `?only=kick|twitch|tiktok` para que un overlay muestre solo una plataforma.
+- Simulador con selector de plataforma y botones de puntos del canal, raid y bits/Kicks.
+- Los puntos de cada persona se guardan por plataforma.
 ## 1.3.0 — 19 overlays nuevos, victorias, encuestas, captcha y ruletas de rareza
 
 **Overlays nuevos**
