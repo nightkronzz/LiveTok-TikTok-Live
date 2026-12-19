@@ -1,5 +1,20 @@
 # Historial de versiones
 
+## 1.5.0 — Overlays a tu gusto y animaciones que no se repiten
+
+**Diseño (en Overlays → Personalizar, para todos los overlays)**
+- **Sin marco** y **sin fondo**: queda solo el contenido del overlay. También fondo de un color con su opacidad.
+- **Esquinas**, **borde fijo** (grosor y color), **10 tipos de letra**, **tamaño de letra** del 50 % al 250 %, **color del texto** y **sombra** (normal, sin sombra o fuerte para leerse sobre cualquier juego).
+- Botón **«Usar este diseño en todos»** para aplicar tu estilo a todos los overlays a la vez.
+
+**Animaciones**
+- **Aparición** a elegir: rebote, fundido, desde un lado, desde abajo, desde arriba, zoom, caída con rebote, giro, desenfoque o ninguna.
+- **En espera**: flotar, latido suave, brillo, respirar, balanceo o péndulo. **Velocidad** ajustable y opción de parar las animaciones continuas.
+- **Las animaciones ya no se repiten con cada dato nuevo**: lo que no cambia se queda quieto y solo hace un destello lo que cambia (por ejemplo, quien sube en el top cuando llegan monedas).
+
+**Rankings**
+- **De Top 1 a Top 20** en todas las vistas, con opciones para ocultar el título y los puestos vacíos.
+- Vistas nuevas: **barras** proporcionales al #1, **solo el #1 en grande** y **texto compacto**.
 ## 1.4.0 — Multiplataforma: TikTok, Kick y Twitch a la vez
 
 **Plataformas**

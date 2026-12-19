@@ -8,16 +8,16 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-instalador%200%2F68-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/929d4ea36018af88fe319632171014b5a37a36b8f1bb24cb4c355b9ce75708d0)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/a3df0eebd2c36cc6af34149209ebbc6a4a263c6ce0b2643eb75012e4252e17cf)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok, Kick y Twitch (a la vez) se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.5.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.5.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Sin anuncios · Sin suscripciones · Cuenta opcional · Se actualiza solo · Todo funciona en tu PC</sub>
 
@@ -137,8 +137,8 @@ Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. T
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.4.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
-| 🩷 **[LiveTok-1.4.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.4.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
+| 🟣 **[LiveTok-1.5.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.5.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
+| 🩷 **[LiveTok-1.5.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.5.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
@@ -220,12 +220,14 @@ El **chat de TikTok** aparece dentro del juego con el nombre de cada usuario (y,
 
 - **Alertas y acciones:** alertas y jumpscares · regalo grande a pantalla completa · avisos de follow/share/sub · subida de rango · menú y tablero de regalos · ruleta de rareza · captcha de castigo · interacciones · información de comandos.
 - **Chat y eventos:** chat (burbujas o panel, con insignias) · feed · encuesta por chat · emojis, likes, fuegos y cañón de regalos · nieve · compañeros (fotos, animales, criaturas o héroes) · tarro de regalos (clásico, 2048 o por precio) · dashboard.
-- **Rankings:** podio, Top 10, Top 12, fila de 8 y Top 5 decorado · donante destacado · top regalo y top combo · últimos seguidores · último follow/regalo/sub/share/like/mensaje · espectadores · seguidores.
+- **Rankings:** de **Top 1 a Top 20** en podio, lista, barras, rejilla, fila, solo el #1 o texto compacto · donante destacado · top regalo y top combo · últimos seguidores · último follow/regalo/sub/share/like/mensaje · espectadores · seguidores.
 - **Metas y barras:** metas apiladas · barras de meta · barra inteligente · victorias/derrotas · sprint de likes · racha de regalos · bonificación ×2 · temporizador · lluvia de puntos · subasta · canciones · redes sociales.
 - **Juegos:** marcador PK automático · batalla de regalos · HUD de supervivencia para Minecraft.
 - **Marcos de cámara** (6 estilos) y **dock de eventos** para OBS.
 
-Cada overlay se personaliza desde el panel: estilo (Cristal, Oscuro, Neón, Minimalista, Aurora, Pegatina, Retransmisión…), color de acento, tamaño S/M/L/XL, tema de invierno, fondo, formato 16:9 o 9:16 y opciones propias. El botón **«Probar»** manda un evento de prueba sin estar en directo.
+Cada overlay se personaliza desde el panel: estilo (Cristal, Oscuro, Neón, Minimalista, Aurora, Pegatina, Retransmisión…), color de acento, tamaño S/M/L/XL, tema de invierno, fondo, formato 16:9 o 9:16 y opciones propias.
+
+**Diseño a tu gusto (1.5):** quita el **marco** o el **fondo** para dejar solo el overlay, elige el color y la opacidad de la tarjeta, las esquinas, un borde, el **tipo, tamaño y color de la letra** y la sombra. Elige la **animación de aparición** (rebote, fundido, zoom, caída…) y la **animación en espera** (flotar, latido, brillo…). Los overlays ya **no repiten su animación con cada dato nuevo**: solo destella lo que cambia. Con **«Usar este diseño en todos»** aplicas tu estilo a todos de una vez. El botón **«Probar»** manda un evento de prueba sin estar en directo.
 
 En OBS o TikTok LIVE Studio: **Fuente → Navegador → URL** (la que copias en la pestaña *Overlays*). Cada overlay admite hasta **8 pantallas** distintas para separar alertas, sonidos y efectos.
 
@@ -279,10 +281,10 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.4.0-Instalador.exe` | ✅ 0 / 68 detecciones | [Ver en VirusTotal](https://www.virustotal.com/gui/file/929d4ea36018af88fe319632171014b5a37a36b8f1bb24cb4c355b9ce75708d0) |
-| `LiveTok-1.4.0-Portable.exe` | ⚠️ 2 / 69 (heurísticas genéricas) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/169e57156f4c77e01245010638319b6967367f982b3ae90aa24386fab793710f) |
+| `LiveTok-1.5.0-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/a3df0eebd2c36cc6af34149209ebbc6a4a263c6ce0b2643eb75012e4252e17cf) |
+| `LiveTok-1.5.0-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/7cadffbd1084064444e1eedf286bc18ac9fc1641d51aab21d19c3ebebec857ba) |
 
-<sub>Analizado el 19/12/2026. En el portable, 2 motores marcan avisos genéricos de comportamiento, no un virus concreto (Skyhigh «BehavesLike.Win64.Backdoor», Trapmine «Suspicious.low.ml.score»). Es común en programas nuevos sin firma de pago que abren un servidor local; el instalador, con el mismo programa dentro, sale limpio.</sub>
+<sub>El análisis de la 1.5.0 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
@@ -301,15 +303,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.4.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.5.0-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.4.0-Instalador.exe` | `929d4ea36018af88fe319632171014b5a37a36b8f1bb24cb4c355b9ce75708d0` |
-| `LiveTok-1.4.0-Portable.exe` | `169e57156f4c77e01245010638319b6967367f982b3ae90aa24386fab793710f` |
+| `LiveTok-1.5.0-Instalador.exe` | `a3df0eebd2c36cc6af34149209ebbc6a4a263c6ce0b2643eb75012e4252e17cf` |
+| `LiveTok-1.5.0-Portable.exe` | `7cadffbd1084064444e1eedf286bc18ac9fc1641d51aab21d19c3ebebec857ba` |
 </details>
 
 ---
