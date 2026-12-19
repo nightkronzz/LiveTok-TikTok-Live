@@ -1,5 +1,30 @@
 # Historial de versiones
 
+## 1.3.0 — 19 overlays nuevos, victorias, encuestas, captcha y ruletas de rareza
+
+**Overlays nuevos**
+- **Subida de rango** (Bronce, Plata, Oro… según las monedas de cada espectador en el directo; rangos editables).
+- **Encuesta por chat**: se vota escribiendo 1, 2, 3… con barras, cuenta atrás y regla para la opción ganadora.
+- **Regalo grande a pantalla completa**, **Donante destacado** (#1 con #2 y #3 y cuánto les falta), **Top regalo** y **Top combo**.
+- **Sprint de likes** (likes por segundo, top tapper y regla si se consigue) y **Racha de regalos** por niveles.
+- **Marcador PK**: se llena solo con las batallas PK de TikTok (puntos, tiempo y mejores donantes de cada lado).
+- **Barra inteligente** (horizontal o vertical), **Victorias / derrotas** (barra o fracción), **Últimos seguidores**, **HUD de supervivencia** para Minecraft y **Bonificación ×2**.
+- **Captcha de castigo**: un regalo te pone un captcha (8 tipos) en una ventana encima del juego; hay que resolverlo para seguir.
+- **Ruleta de rareza**: como un cofre de botín (común 60 %, rara 25 %, épica 10 %, legendaria 5 %).
+- **Tablero de regalos**, **Avisos de follow/share/sub**, **Metas apiladas** y **Dashboard** con todo el directo en una pantalla.
+
+**Overlays mejorados**
+- Rankings: Top 10, Top 12, fila de 8 y Top 5 decorado, además del podio.
+- Tarro de regalos: modo 2048, modo por precio, 3 recipientes y opción de rebosar.
+- Compañeros: animales, criaturas o héroes además de fotos.
+- Chat: diseño burbuja o panel e insignias TOP, MOD y SUB.
+- Todos: 4 estilos nuevos (Minimalista, Aurora, Pegatina, Retransmisión), color de acento, tamaño S/M/L/XL y tema de invierno.
+
+**Panel**
+- Pantalla de Overlays por categorías, con opciones propias de cada overlay y botón **«Probar»**.
+- En Inicio: contador de victorias (también con **Alt + =** y **Alt + −**) y botones rápidos para encuestas, sprint, bonificación, captcha y ruleta.
+- 7 pestañas nuevas en Herramientas y 6 acciones nuevas para las reglas.
+
 ## 1.2.0 — Actualizaciones automáticas, cuenta con Google y comentarios
 
 **Actualizaciones**
