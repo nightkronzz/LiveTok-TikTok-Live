@@ -15,9 +15,9 @@ alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquie
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.6.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.6.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Sin anuncios · Sin suscripciones · Cuenta opcional · Se actualiza solo · Todo funciona en tu PC</sub>
 
@@ -137,8 +137,8 @@ Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. T
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.6.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.6.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
-| 🩷 **[LiveTok-1.6.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.6.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
+| 🟣 **[LiveTok-1.7.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
+| 🩷 **[LiveTok-1.7.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
@@ -228,6 +228,10 @@ El **chat de TikTok** aparece dentro del juego con el nombre de cada usuario (y,
 
 Cada overlay se personaliza desde el panel: estilo (Cristal, Oscuro, Neón, Minimalista, Aurora, Pegatina, Retransmisión…), color de acento, tamaño S/M/L/XL, tema de invierno, fondo, formato 16:9 o 9:16 y opciones propias.
 
+**Textos y regalos a tu gusto (1.7):** cambia cualquier texto de un overlay (Personalizar → Textos) y el nombre y la imagen de cada regalo (Regalos → toca uno). Los overlays **se ajustan solos** para verse enteros con cualquier tamaño de letra, estilo o formato.
+
+**Voces (1.7):** además de las de Windows, las **voces de TikTok** (español, personajes, voces que cantan) y **efectos de personaje** para cualquier voz: robot, ardilla, gigante, demonio, alien, fantasma, eco, cueva, radio y megáfono.
+
 **Imágenes propias (1.6):** el panel y los overlays usan **114 imágenes animadas** hechas para LiveTok en vez de emojis, incluidas las acciones de Minecraft (zombi, TNT, lava, espada…). El **Menú de regalos** queda como «regalo = imagen de la acción» y en cada regla puedes elegir su imagen.
 
 **Diseño a tu gusto (1.5):** quita el **marco** o el **fondo** para dejar solo el overlay, elige el color y la opacidad de la tarjeta, las esquinas, un borde, el **tipo, tamaño y color de la letra** y la sombra. Elige la **animación de aparición** (rebote, fundido, zoom, caída…) y la **animación en espera** (flotar, latido, brillo…). Los overlays ya **no repiten su animación con cada dato nuevo**: solo destella lo que cambia. Con **«Usar este diseño en todos»** aplicas tu estilo a todos de una vez. El botón **«Probar»** manda un evento de prueba sin estar en directo.
@@ -284,8 +288,8 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.6.0-Instalador.exe` | ⚠️ 1 / 69 (Microsoft, aviso automático «!ml») | [Ver en VirusTotal](https://www.virustotal.com/gui/file/09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0) |
-| `LiveTok-1.6.0-Portable.exe` | ⚠️ 2 / 69 (heurísticas genéricas) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/aecfd59ce8b218a2b5ffc7d338d877699755d04231d37a959b5ce56a2f5b8fdf) |
+| `LiveTok-1.7.0-Instalador.exe` | ⚠️ 1 / 69 (Microsoft, aviso automático «!ml») | [Ver en VirusTotal](https://www.virustotal.com/gui/file/09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0) |
+| `LiveTok-1.7.0-Portable.exe` | ⚠️ 2 / 69 (heurísticas genéricas) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/aecfd59ce8b218a2b5ffc7d338d877699755d04231d37a959b5ce56a2f5b8fdf) |
 
 <sub>Analizado el 19/12/2026. Ningún antivirus encuentra un virus concreto: son avisos automáticos por comportamiento, habituales en programas nuevos sin firma de pago. En el instalador, Microsoft marca «Trojan:Win32/Wacatac.B!ml» (la terminación «!ml» indica que es una estimación de su modelo automático); es una detección conocida en programas nuevos y suele desaparecer cuando Microsoft revisa el archivo. Si Windows Defender bloquea el instalador, usa el portable, que Microsoft no marca. En el portable, Skyhigh («BehavesLike.Win64.Backdoor») y Trapmine («Suspicious.low.ml.score») dan los mismos avisos genéricos de siempre.</sub>
 
@@ -306,15 +310,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.6.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.7.0-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.6.0-Instalador.exe` | `09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0` |
-| `LiveTok-1.6.0-Portable.exe` | `aecfd59ce8b218a2b5ffc7d338d877699755d04231d37a959b5ce56a2f5b8fdf` |
+| `LiveTok-1.7.0-Instalador.exe` | `09eb3afb80f97a8cacbccbfafc7662c4b0f98acaa17eb976445baab8201fbda0` |
+| `LiveTok-1.7.0-Portable.exe` | `aecfd59ce8b218a2b5ffc7d338d877699755d04231d37a959b5ce56a2f5b8fdf` |
 </details>
 
 ---

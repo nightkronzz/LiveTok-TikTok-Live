@@ -8,6 +8,12 @@ Outfit © The Outfit Project Authors. SIL Open Font License 1.1 (https://openfon
 ## Microsoft Edge WebView2
 LiveTok usa el componente WebView2 que ya trae Windows (o que el instalador descarga de Microsoft); no se redistribuye.
 
+## Symphonia (desde la 1.7.0)
+Symphonia 0.5 (symphonia, symphonia-core, symphonia-bundle-mp3, symphonia-metadata y symphonia-utils-xiph) © Philip Deljanov y colaboradores, bajo la Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). Se usa sin modificar para leer el audio MP3 de las voces. Su código fuente está en https://github.com/pdeljanov/Symphonia.
+
+## Voces de TikTok (opcional, desde la 1.7.0)
+Si activas «Usar voces de TikTok» en Sonidos y voz, LiveTok envía el texto que se va a leer a un servicio público gratuito de terceros (tiktok-tts.weilnet.workers.dev), que devuelve el audio. Ese servicio no pertenece a LiveTok ni a TikTok, y puede dejar de funcionar o cambiar en cualquier momento. Las voces son de TikTok.
+
 ## Componentes de Rust (366 paquetes)
 
 ### async-compression 0.4.54 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), base64 0.22.1 (MIT OR Apache-2.0), base64 0.23.1 (MIT OR Apache-2.0), bitflags 2.13.2 (MIT OR Apache-2.0), bumpalo 3.20.4 (MIT OR Apache-2.0) y 67 más

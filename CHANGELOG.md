@@ -1,5 +1,22 @@
 # Historial de versiones
 
+## 1.7.0 — Regalos y textos a tu gusto, más voces y overlays que nunca se cortan
+
+**Regalos personalizados**
+- En **Regalos**, toca uno → **Personalizar nombre e imagen**: cambia cómo se llama y qué imagen sale (sube la tuya, elige una de la biblioteca de LiveTok o pega un enlace). Se ve en alertas, overlays, menús y en los textos con `{gift}`, y **tus reglas siguen funcionando igual**.
+
+**Textos de los overlays**
+- En **Overlays → Personalizar → Textos**, pulsa **Detectar textos** y cambia cualquier título, etiqueta o palabra («Top donadores», «envió», «Subathon»…) o déjalo vacío para ocultarlo. También dentro de frases.
+
+**Voces**
+- **Voces de TikTok** (las de TikTok LIVE Studio): español, personajes (terror, pirata, robot…), inglés, voces que **cantan** el texto y otros idiomas. Se activan en Sonidos y voz.
+- **Efectos de personaje** para cualquier voz: robot, ardilla, gigante, demonio, alien, fantasma, eco, cueva, radio y megáfono.
+- Se pueden usar en la voz del chat, en cada usuario especial y en la acción **Texto a voz** de cada regla.
+
+**Overlays que se ven bien en cualquier configuración**
+- **Ajuste automático**: si con letra grande, tamaño XL, textos largos o muchas filas el overlay no cabe en la fuente de OBS, se reduce lo justo para verse entero (`?autofit=0` lo desactiva).
+- Arreglados el título de **Valores del subathon** que se recortaba, los avisos «+5 s» del **Temporizador** y la corona del podio que salía enorme.
+
 ## 1.6.0 — Subathon / extensible, imágenes propias y overlays revisados
 
 **Imágenes animadas en vez de emojis**
