@@ -1,5 +1,19 @@
 # Historial de versiones
 
+## 1.7.1 — Spotify arreglado y reglas a tu gusto en los overlays
+
+**Spotify**
+- Arreglado el «null» que salía en «Conectar Spotify».
+- «Conectar» abre Spotify en tu navegador desde la propia app y, si no se abre, muestra el enlace para abrirlo o copiarlo.
+- La tarjeta cambia sola a **«Conectado»** en cuanto aceptas en Spotify (antes parecía que no pasaba nada).
+- Si pulsas «Conectar» varias veces ya no se rompe el inicio de sesión, el Client ID se limpia de espacios y se avisa si no es válido, y los errores (permiso cancelado, enlace caducado) se explican con claridad.
+
+**Reglas en los overlays**
+- Al editar una regla, la sección **«En los overlays»** te deja poner el **texto** que se verá (por ejemplo «Cualquier regalo» → lo que quieras), un **texto pequeño** debajo y una **imagen propia**: súbela, elígela de la biblioteca de LiveTok o pega un enlace. Se usa en **Valores del subathon**, **Menú de regalos** e **Interacciones**.
+
+**Títulos de los overlays**
+- En **Overlays → Personalizar**, cambia el **título de arriba** («SUBATHON», «Top donadores», «NUEVOS SEGUIDORES», «Top Regalo», «RACHA DE REGALOS»…) o **quítalo**. El resto de textos se cambian en **Personalizar → Textos**.
+
 ## 1.7.0 — Regalos y textos a tu gusto, más voces y overlays que nunca se cortan
 
 **Regalos personalizados**
