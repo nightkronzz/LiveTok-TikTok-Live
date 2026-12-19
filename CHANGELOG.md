@@ -1,5 +1,24 @@
 # Historial de versiones
 
+## 1.6.0 — Subathon / extensible, imágenes propias y overlays revisados
+
+**Imágenes animadas en vez de emojis**
+- **114 imágenes propias** con estilo pegatina (contorno, brillo, destellos y una animación suave): regalos, corazones, monedas, trofeos, rayos, relojes… y **acciones de Minecraft** con dibujos de bloques: zombi, esqueleto, TNT, araña, lava, agua, obsidiana, espada, pico, arco, armadura, manzana dorada, tótem, perla, lobo, gallina, vaca, slime, cofre y más.
+- Se usan **en todo LiveTok**: el panel y los overlays cambian los emojis por estas imágenes (en un overlay, `?icons=0` vuelve a los emojis).
+- **Menú de regalos**: ahora es «regalo = imagen de la acción» (Rosa = zombi, Dedo corazón = TNT…), elegida sola por el nombre de la regla.
+- **Imagen de cada regla**: en el editor de reglas puedes elegir qué imagen enseña cada acción.
+
+**Subathon (extensible)**
+- **Preset «Subathon / extensible»**: follow +10 s, share +5 s, sub +2 min, 100 likes +10 s, rosa +5 s, dedo corazón +20 s, dónut +2 min, corazón con manos +8 min, el resto de regalos +3 s por moneda, raid +1 s por espectador y puntos del canal +30 s. **Todo se cambia**.
+- **Herramientas → Subathon → Valores del subathon**: lista de lo que suma tiempo, con «Editar» y «Quitar», y un formulario para añadir «1 Galaxia = +10 min», «Follow solo en Kick = +15 s», etc. Cada valor es una regla normal (plataforma, quién, esperas…).
+- La acción **Temporizador** puede multiplicar los segundos **por moneda** del regalo, **por espectador** de la raid o **por sub regalada**. Bits y Kicks cuentan como monedas.
+- **Tope del subathon**: tiempo máximo que puede acumular el temporizador.
+- Los comodines del subathon ya no se pierden cuando otra regla (por ejemplo, una alerta) coincide con el regalo.
+
+**Overlays**
+- **Nuevo: Valores del subathon**: un recuadro que enseña «Follow = +10 s», luego «1 Rosa = +5 s»… con transición a elegir (difuminado, fundido, deslizar, subir, giro, zoom, desenfoque o barrido). También en **lista**, **rejilla** o **cinta en movimiento**, y con el temporizador arriba si quieres.
+- **Temporizador renovado**: avisos «+5 s · Ana · 3× Rosa» (se juntan si llegan seguidos), 6 estilos (tarjeta, píldora, grande, anillo de progreso, digital y mínimo), estado «En pausa» y «¡Tiempo!», y ya no empieza en 0:00 al abrirlo.
+- **Revisión de todos los overlays** a su tamaño real de OBS: arreglados los que se cortaban por el borde (Top donadores, Top likes, Ranking de puntos, Subasta, Canciones, Subida de rango, Avisos, Sprint de likes y Últimos seguidores), los nombres largos que se pisaban en el Menú de regalos y el texto con degradado que se veía oscuro en las tarjetas de «Último…» y en Seguidores.
 ## 1.5.0 — Overlays a tu gusto y animaciones que no se repiten
 
 **Diseño (en Overlays → Personalizar, para todos los overlays)**
