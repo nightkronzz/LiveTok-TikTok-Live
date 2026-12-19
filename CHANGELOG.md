@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.7.2 — Apoya LiveTok 💜
+
+- Nuevo botón **«💜 Apoyar LiveTok»** en la barra lateral y en **Cuenta y ayuda**, con los enlaces de **Ko-fi** y **GitHub Sponsors**.
+- Es totalmente voluntario: LiveTok sigue siendo gratis y todas las funciones siguen igual. El pago se hace en la página de cada servicio; LiveTok no ve tus datos.
+
 ## 1.7.1 — Spotify arreglado y reglas a tu gusto en los overlays
 
 **Spotify**

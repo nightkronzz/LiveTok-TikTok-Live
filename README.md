@@ -8,16 +8,16 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-instalador%200%2F69-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/c68b57259855f985e28a3e746a295045e0e3680b3071a77ad0c7a1f30436d50a)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/c7f9d1591e366c2eb619025a21efdfc70f90053db0f7ac4f7d8e0f8cd84067a9)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok, Kick y Twitch (a la vez) se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.1-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.2-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-5%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.1-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.2-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Sin anuncios · Sin suscripciones · Cuenta opcional · Se actualiza solo · Todo funciona en tu PC</sub>
 
@@ -137,8 +137,8 @@ Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. T
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.7.1-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.1-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
-| 🩷 **[LiveTok-1.7.1-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.1-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
+| 🟣 **[LiveTok-1.7.2-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.2-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~5 MB |
+| 🩷 **[LiveTok-1.7.2-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.7.2-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~15 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
@@ -288,10 +288,10 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.7.1-Instalador.exe` | ✅ 0 / 69 detecciones | [Ver en VirusTotal](https://www.virustotal.com/gui/file/c68b57259855f985e28a3e746a295045e0e3680b3071a77ad0c7a1f30436d50a) |
-| `LiveTok-1.7.1-Portable.exe` | ⚠️ 1 / 69 (heurística genérica) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/bf19ad1596d240b880007ca4727c2f227f5f53c73d733d77624b63a3f75df12b) |
+| `LiveTok-1.7.2-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/c7f9d1591e366c2eb619025a21efdfc70f90053db0f7ac4f7d8e0f8cd84067a9) |
+| `LiveTok-1.7.2-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/6c06f0358090e03784e51baaf9502db3a1d732167a9829b6b78c5e6ae81c751e) |
 
-<sub>Analizado el 19/12/2026. El instalador sale limpio. En el portable solo Skyhigh da un aviso genérico de comportamiento («BehavesLike.Win64.Backdoor»), no un virus concreto: es habitual en programas nuevos sin firma de pago que abren un servidor local; el instalador, con el mismo programa dentro, sale limpio.</sub>
+<sub>El análisis de la 1.7.2 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
@@ -310,15 +310,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.7.1-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.7.2-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.7.1-Instalador.exe` | `c68b57259855f985e28a3e746a295045e0e3680b3071a77ad0c7a1f30436d50a` |
-| `LiveTok-1.7.1-Portable.exe` | `bf19ad1596d240b880007ca4727c2f227f5f53c73d733d77624b63a3f75df12b` |
+| `LiveTok-1.7.2-Instalador.exe` | `c7f9d1591e366c2eb619025a21efdfc70f90053db0f7ac4f7d8e0f8cd84067a9` |
+| `LiveTok-1.7.2-Portable.exe` | `6c06f0358090e03784e51baaf9502db3a1d732167a9829b6b78c5e6ae81c751e` |
 </details>
 
 ---
@@ -381,6 +381,13 @@ No. LiveTok es software propietario: es gratis de usar, pero no se permite copia
 </details>
 
 ---
+
+## 💜 Apoya LiveTok
+
+LiveTok es gratis y lo seguirá siendo. Si te ayuda en tus directos, puedes apoyar su desarrollo:
+
+- ☕ **Ko-fi:** https://ko-fi.com/nightkronz
+- 💜 **GitHub Sponsors:** https://github.com/sponsors/nightkronzz
 
 ## 📜 Licencia y derechos de autor
 
