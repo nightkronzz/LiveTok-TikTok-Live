@@ -8,7 +8,7 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/83c7f4a788ba3d64ce3ff8a5f5127958976c6112c1382afc17bdebebe2c00fd1)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-instalador%200%2F69-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/83c7f4a788ba3d64ce3ff8a5f5127958976c6112c1382afc17bdebebe2c00fd1)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok, Kick y Twitch (a la vez) se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
@@ -288,10 +288,10 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.7.3-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/83c7f4a788ba3d64ce3ff8a5f5127958976c6112c1382afc17bdebebe2c00fd1) |
-| `LiveTok-1.7.3-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/cc0e3d82dde535055b9df0f8a89fb1714a89c3962b2956723fb0937a76057d41) |
+| `LiveTok-1.7.3-Instalador.exe` | ✅ 0 / 69 detecciones | [Ver en VirusTotal](https://www.virustotal.com/gui/file/83c7f4a788ba3d64ce3ff8a5f5127958976c6112c1382afc17bdebebe2c00fd1) |
+| `LiveTok-1.7.3-Portable.exe` | ⚠️ 1 / 69 (heurística genérica) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/cc0e3d82dde535055b9df0f8a89fb1714a89c3962b2956723fb0937a76057d41) |
 
-<sub>El análisis de la 1.7.3 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
+<sub>Analizado el 19/12/2026. El instalador sale limpio. En el portable solo Skyhigh da un aviso genérico de comportamiento («BehavesLike.Win64.Backdoor»), no un virus concreto: es habitual en programas nuevos sin firma de pago que abren un servidor local; el instalador, con el mismo programa dentro, sale limpio.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
