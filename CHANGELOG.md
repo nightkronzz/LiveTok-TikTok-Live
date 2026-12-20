@@ -1,5 +1,9 @@
 # Historial de versiones
 
+## 1.7.3 — Enlaces que se abren en tu navegador
+
+- Arreglado: los botones de **«💜 Apoyar LiveTok»** (Ko-fi y GitHub Sponsors) y el resto de enlaces externos del panel no hacían nada al pulsarlos. Ahora se abren en tu navegador.
+
 ## 1.7.2 — Apoya LiveTok 💜
 
 - Nuevo botón **«💜 Apoyar LiveTok»** en la barra lateral y en **Cuenta y ayuda**, con los enlaces de **Ko-fi** y **GitHub Sponsors**.
