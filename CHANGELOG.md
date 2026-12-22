@@ -1,5 +1,34 @@
 # Historial de versiones
 
+## 1.9.0 — Más juegos, tu directo en tiempo real y una app más sencilla
+
+**9 juegos en LiveTok Mundo (Roblox)**
+- A Torre, Rey de la Montaña e Isla de Desastres se suman **Autopista**, **Rieles**, **Carrera al Cielo**, **Parkour**, **Bola Loca** y **Dominó**, cada uno con su portal, su código y su preset.
+
+**En directo**
+- Una pantalla con todo lo que pasa en tu live: chat, donaciones, likes, seguidores, quién va entrando, monedas, espectadores y tiempo en vivo.
+
+**LIVES**
+- Personas que transmiten con LiveTok ahora mismo, cuánta gente las ve y enlaces a su directo en TikTok, Kick y Twitch.
+- Solo apareces si tú lo eliges, y puedes quitarte cuando quieras.
+
+**Más fácil de entender**
+- Menú más corto, **tutorial** guiado (se puede saltar y repetir), **8 videos** con voz y subtítulos, guías y **356 preguntas** con buscador.
+- Editor de reglas más claro y variantes de overlays reunidas en una sola tarjeta.
+
+**Diseño**
+- **12 temas** para la app: oscuros, espaciales, claros y pasteles.
+- Editor de overlays a pantalla completa, con el menú a la izquierda y la vista a la derecha. Estilos simples: solo texto, sin marco, sin fondo o texto con borde.
+- **207 imágenes propias** con volumen en overlays, docks y panel.
+
+**Privacidad**
+- Condiciones de uso y política de privacidad dentro de la app.
+- Compartir cómo usas LiveTok es opcional y se pregunta al empezar. Al retirar el permiso se borran tus datos.
+
+**Arreglos**
+- Los errores de conexión se explican en español.
+- La hora del dock de eventos se ve bien.
+
 ## 1.8.0 — Juegos de Roblox controlados por tu LIVE 🧱
 
 **LiveTok Mundo, el mapa de LiveTok en Roblox**
