@@ -8,16 +8,16 @@
 [![Descargas](https://img.shields.io/github/downloads/nightkronzz/LiveTok-TikTok-Live/total?label=descargas&color=ec4899&style=for-the-badge)](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22d3ee?style=for-the-badge&logo=windows11&logoColor=white)](#-requisitos)
 [![Gratis](https://img.shields.io/badge/precio-GRATIS-10b981?style=for-the-badge)](#-licencia-y-derechos-de-autor)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-instalador%200%2F69-10b981?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/2aed468efe1c090b3fa637453f2daf57659fa0b15bc2535821911a7b465bdd65)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-analizando-f59e0b?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/80c198d536efcbba23219971daa6e6d1c0b60770e7bc07154f96054b88af4857)
 
 **Los regalos, likes, follows y comandos del chat de tu directo de TikTok, Kick y Twitch (a la vez) se convierten en acciones:**
 alertas animadas, overlays para OBS, minijuegos de Minecraft y Roblox, teclas en cualquier juego, voz, ruletas, puntos para tu comunidad y mucho más.
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.0-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-12%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.1-Instalador.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20instalador-15%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.0-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.1-Portable.exe"><img src="https://img.shields.io/badge/⬇%20Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Sin anuncios · Sin suscripciones · Cuenta opcional · Se actualiza solo · Todo funciona en tu PC</sub>
 
@@ -63,13 +63,13 @@ Catálogo completo (más de 850 regalos, con imagen y precio) que se actualiza s
 Alertas con partículas, ranking con podio, menú de regalos, metas, subasta, batalla de regalos, ruleta, temporizador de subathon, chat, feed, espectadores, redes sociales, canciones y más. Se adaptan a **16:9, 9:16, cuadrado** o cualquier tamaño, con 9 estilos y fondos a elegir.
 
 ### 🗣️ Voz y chat
-Lectura del chat en voz alta (con filtros anti-spam, voces y tono), bot de respuestas, comandos `!puntos`, `!dar`, `!girar`, `!coger`, `!comandos`.
+Lectura del chat en voz alta: elige **a quién se lee en cada plataforma** (seguidores, amigos, club de fans por nivel, suscriptores, VIP, moderadores…), la voz y los filtros. Además, bot de respuestas, comandos `!puntos`, `!dar`, `!girar`, `!coger`, `!comandos`.
 
 </td>
 <td width="50%" valign="top">
 
 ### ⛏️ Minecraft a lo grande
-Plugin propio para **todas las versiones de Java (1.8.8 → 26.x)**, add-on para **Bedrock** y **servidor integrado** que se crea con un clic. Minijuegos (caja TNT, sandbox, supervivencia, caos) y **17 eventos épicos**: meteoritos, tornados, agujeros negros, ovnis, titanes, bomba atómica… y el **Láser de Júpiter**.
+Plugin propio para **todas las versiones de Java (1.8.8 → 26.x)**, add-on para **Bedrock** y **servidor integrado** que se crea con un clic. **33 modos de juego** con su arena, sus textos en pantalla y **más de 400 efectos** con modelos 3D animados, sin mods. Y **17 eventos épicos**: meteoritos, tornados, agujeros negros, ovnis, titanes, bomba atómica… y el **Láser de Júpiter**.
 
 ### 🧱 Juegos de Roblox
 **LiveTok Mundo**: **nueve juegos propios** en Roblox y **38 eventos** que lanza tu LIVE, desde desastres naturales hasta poderes de estilo anime. Se conecta con un código, sin instalar nada en Roblox.
@@ -91,7 +91,7 @@ OBS (escenas y fuentes), Streamer.bot, Spotify y cualquier reproductor de Window
 </table>
 
 > [!TIP]
-> **Ligero de verdad:** LiveTok está hecho en **Rust**. El instalador pesa unos **12 MB** y el programa usa unos **30 MB de RAM** (sin contar la ventana), para que tu PC dedique la potencia al directo y al juego.
+> **Ligero de verdad:** LiveTok está hecho en **Rust**. El instalador pesa unos **15 MB** y el programa usa unos **30 MB de RAM** (sin contar la ventana), para que tu PC dedique la potencia al directo y al juego.
 
 ---
 
@@ -130,7 +130,9 @@ Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. T
 
 <br><br>
 
-<img src="assets/panel-presets.png" alt="Juegos y presets" width="45%">&nbsp;&nbsp;<img src="assets/panel-minecraft.png" alt="Minecraft" width="45%">
+<img src="assets/panel-presets.png" alt="Juegos y presets" width="45%">&nbsp;&nbsp;<img src="assets/panel-minecraft.png" alt="Modos de juego de Minecraft" width="45%">
+
+<img src="assets/panel-modo-textos.png" alt="Textos y estilo de un modo de Minecraft" width="45%">&nbsp;&nbsp;<img src="assets/panel-voz.png" alt="Voz del chat por plataforma" width="45%">
 
 <img src="assets/panel-reglas.png" alt="Reglas" width="45%">&nbsp;&nbsp;<img src="assets/panel-overlays.png" alt="Overlays" width="45%">
 
@@ -150,8 +152,8 @@ Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. T
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| 🟣 **[LiveTok-1.9.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.0-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~12 MB |
-| 🩷 **[LiveTok-1.9.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.0-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~24 MB |
+| 🟣 **[LiveTok-1.9.1-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.1-Instalador.exe)** | La mayoría. Crea accesos directos en el escritorio y el menú Inicio. | ~15 MB |
+| 🩷 **[LiveTok-1.9.1-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-1.9.1-Portable.exe)** | Si no quieres instalar nada: un único archivo que se abre con doble clic. | ~27 MB |
 
 1. Descarga el **instalador** (o el portable) desde **[Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest)**.
 2. Ábrelo. Como LiveTok es nuevo y no tiene firma digital de pago, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**. Es normal en programas independientes; puedes comprobar el archivo en [VirusTotal](#️-seguridad-y-virustotal).
@@ -170,7 +172,7 @@ Desde la 1.4.0, LiveTok se conecta a **las tres plataformas al mismo tiempo**. T
 3. **Añade los overlays a OBS** — En *Overlays* copia la dirección del que quieras y en OBS añade una **Fuente → Navegador** con esa dirección. Ajusta el formato (16:9, 9:16…), el fondo y el estilo antes de copiarla.
 4. **Pruébalo sin estar en vivo** — Con el **Simulador** de *Inicio* puedes enviarte regalos, follows, likes y mensajes falsos para ver cómo queda todo.
 5. **Crea tus reglas** — En *Acciones → Reglas*: **Cuándo** (qué pasa en el live) → **Hacer** (qué hace LiveTok).
-6. **¿Dudas?** — En *Ayuda* tienes el tutorial, videos cortos con subtítulos y 356 preguntas con buscador.
+6. **¿Dudas?** — En *Ayuda* tienes el tutorial, videos cortos con subtítulos y 397 preguntas con buscador.
 
 Variables para tus textos y comandos: `{nick}` `{user}` `{gift}` `{count}` `{coins}` `{comment}` `{args}` `{likes}` `{player}`.
 
@@ -189,6 +191,7 @@ Variables para tus textos y comandos: `{nick}` `{user}` `{gift}` `{count}` `{coi
 | ⏳ Subathon / extensible | Cualquiera (TikTok, Kick y Twitch) | Cada follow, share, sub, like, regalo, raid y canje alarga el directo; todos los tiempos se cambian |
 | ⌨️ Teclado para cualquier juego | Cualquier juego de PC | Cada regalo pulsa una tecla |
 | 🚗 GTA V con trainer / Chaos Mod | GTA V | Policía, explosiones, coches, ragdoll… |
+| 🎮 33 modos de juego | Minecraft Java 1.20.4 o más nuevo | Cada modo trae sus regalos ya preparados. [Ver la lista](#️-minecraft) |
 | 📦 Caja TNT | Minecraft Java | Sube hasta la línea dorada mientras el chat te lanza TNT y desastres |
 | 🌀 Caos | Minecraft Java | Mobs con el nombre del usuario, TNT, rayos, Wither y eventos épicos |
 | 🏖️ Sandbox | Minecraft Java | No dejes que la arena se llene |
@@ -211,6 +214,20 @@ Variables para tus textos y comandos: `{nick}` `{user}` `{gift}` `{count}` `{coi
 ## ⛏️ Minecraft
 
 **Java (1.8.8 → 26.x)** — En *Juegos → Minecraft* pulsa **Crear servidor**: LiveTok descarga Paper y Java (con verificación de integridad), configura RCON e instala el plugin **LiveTok Bridge**. Acepta el EULA de Minecraft, pulsa **Iniciar** y entra con `localhost`. ¿Tienes tu propio servidor? Descarga el plugin desde la misma pestaña y pon la contraseña RCON en *Ajustes*.
+
+### 33 modos de juego (Java)
+
+<div align="center"><img src="assets/minecraft-modos.jpg" alt="Arenas de los modos de juego de Minecraft" width="92%"></div>
+
+En *Juegos → Minecraft → Modos de juego* pulsa **Jugar** en el que quieras. LiveTok levanta la arena, te equipa, cuenta victorias y derrotas y, al salir, te devuelve tus cosas y tu sitio. **Sin mods**: solo el servidor que crea LiveTok (Paper 1.20.4 o más nuevo).
+
+- **Construir:** Caja de Bedrock, Un Bloque, Granja, Construye la Casa y Arena de Vasijas.
+- **Romper:** Arenero, Bloque Infinito, Muro de Arena, Rompe Cuadros, Buscador de Diamantes, Excava la Estatua y Arena Helada.
+- **Saltar y correr:** Carrera del Escudo, Camino del Cielo, Torre de Parkour, Rey de la Colina, Carrera Acuática, Caída Libre, Plataformas al Cielo, Parkour Extremo, Escalera Infinita y Carrera del Diamante.
+- **Sobrevivir y luchar:** Supervivencia, Defensa de la Torre, Carrera en Rieles, Borde Misterioso, Campo de Batalla y Arena de Combate.
+- **Puntería y reflejos:** Barbería, Ovejas Fuera, Guerra de Pintura, Suelo de Colores y Galería de Tiro.
+
+Con **Personalizar** cambias los textos en pantalla, la letra (12 estilos), los colores y el paisaje, y pruebas cada efecto con un clic antes de ponerlo en un regalo. Tus victorias y derrotas se suman solas al overlay **Victorias**.
 
 **Bedrock (PC, consola o móvil)** — Activa el add-on `LiveTok.mcpack` en tu mundo (con trucos activados) y escribe en el chat del juego `/connect localhost:19131`.
 
@@ -259,11 +276,13 @@ El código solo sirve para **recibir** eventos: si alguien lo ve en tu directo, 
 - **Alertas y acciones:** alertas y jumpscares · regalo grande a pantalla completa · avisos de follow/share/sub · subida de rango · menú y tablero de regalos · ruleta de rareza · captcha de castigo · interacciones · información de comandos.
 - **Chat y eventos:** chat (burbujas o panel, con insignias) · feed · encuesta por chat · emojis, likes, fuegos y cañón de regalos · nieve · compañeros (fotos, animales, criaturas o héroes) · tarro de regalos (clásico, 2048 o por precio) · dashboard.
 - **Rankings:** de **Top 1 a Top 20** en podio, lista, barras, rejilla, fila, solo el #1 o texto compacto · donante destacado · top regalo y top combo · últimos seguidores · último follow/regalo/sub/share/like/mensaje · espectadores · seguidores.
-- **Metas y barras:** metas apiladas · barras de meta · barra inteligente · victorias/derrotas · sprint de likes · racha de regalos · bonificación ×2 · temporizador de subathon (6 estilos) · **valores del subathon** («Follow = +10 s», «1 Rosa = +5 s»… con transiciones) · lluvia de puntos · subasta · canciones · redes sociales.
+- **Metas y barras:** **días del extensible** («DÍA 3 de 30», con el texto que quieras) · metas apiladas · barras de meta · barra inteligente · victorias/derrotas · sprint de likes · racha de regalos · bonificación ×2 · temporizador de subathon (6 estilos) · **valores del subathon** («Follow = +10 s», «1 Rosa = +5 s»… con transiciones) · lluvia de puntos · subasta · canciones · redes sociales.
 - **Juegos:** marcador PK automático · batalla de regalos · HUD de supervivencia para Minecraft.
 - **Marcos de cámara** (6 estilos) y **dock de eventos** para OBS.
 
 Cada overlay se personaliza desde el panel: estilo (Cristal, Oscuro, Neón, Minimalista, Aurora, Pegatina, Retransmisión…), color de acento, tamaño S/M/L/XL, tema de invierno, fondo, formato 16:9 o 9:16 y opciones propias.
+
+**Dos imágenes por regalo (1.9.1):** en el **Menú de regalos** y en cada regla eliges la imagen de los dos lados: la del regalo y la de lo que pasa.
 
 **Editor nuevo (1.9):** entra en un overlay con **Editar** y tendrás el menú a la izquierda y la vista a la derecha. Con un clic lo dejas **simple**: solo texto, sin marco, sin fondo o texto con borde. Toca cualquier parte para cambiarla.
 
@@ -323,14 +342,14 @@ En **Ajustes → Mi cuenta → Comentarios y sugerencias** puedes mandar ideas, 
 
 ## 🛡️ Seguridad y VirusTotal
 
-Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publicarse:
+Cada versión se analiza en **VirusTotal** (más de 70 antivirus):
 
 | Archivo | Resultado | Informe completo |
 |---|---|---|
-| `LiveTok-1.9.0-Instalador.exe` | ✅ 0 / 69 detecciones | [Ver en VirusTotal](https://www.virustotal.com/gui/file/2aed468efe1c090b3fa637453f2daf57659fa0b15bc2535821911a7b465bdd65) |
-| `LiveTok-1.9.0-Portable.exe` | ⚠️ 1 / 70 (aviso genérico) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/069673c5a5a21455f80f54540bfff5a1b79c3a391f9aab6bc6463f0cdf97c2ea) |
+| `LiveTok-1.9.1-Instalador.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/80c198d536efcbba23219971daa6e6d1c0b60770e7bc07154f96054b88af4857) |
+| `LiveTok-1.9.1-Portable.exe` | ⏳ Analizando… | [Ver en VirusTotal](https://www.virustotal.com/gui/file/db3067d74b84e87ef9d0773dc0feb0f25c81698917e6d2139235c1275770bf8c) |
 
-<sub>Analizado el 22/12/2026. El instalador sale limpio. En el portable solo Trapmine da un aviso genérico de puntuación baja («Suspicious.low.ml.score»), que no nombra ningún virus concreto; los otros 69 no detectan nada.</sub>
+<sub>El análisis de la 1.9.1 está en curso; el resultado aparecerá aquí en unos minutos.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
@@ -350,15 +369,15 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 En PowerShell:
 
 ```powershell
-Get-FileHash .\LiveTok-1.9.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-1.9.1-Instalador.exe -Algorithm SHA256
 ```
 
 El resultado tiene que coincidir con el de [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt):
 
 | Archivo | SHA-256 |
 |---|---|
-| `LiveTok-1.9.0-Instalador.exe` | `2aed468efe1c090b3fa637453f2daf57659fa0b15bc2535821911a7b465bdd65` |
-| `LiveTok-1.9.0-Portable.exe` | `069673c5a5a21455f80f54540bfff5a1b79c3a391f9aab6bc6463f0cdf97c2ea` |
+| `LiveTok-1.9.1-Instalador.exe` | `80c198d536efcbba23219971daa6e6d1c0b60770e7bc07154f96054b88af4857` |
+| `LiveTok-1.9.1-Portable.exe` | `db3067d74b84e87ef9d0773dc0feb0f25c81698917e6d2139235c1275770bf8c` |
 </details>
 
 ---
@@ -455,7 +474,7 @@ LiveTok no está afiliado, patrocinado ni respaldado por TikTok, ByteDance, Moja
 <details>
 <summary><b>🇬🇧 English summary</b></summary>
 
-**LiveTok** turns your TikTok LIVE into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, OBS overlays, Minecraft mini-games and epic events (Java 1.8.8 → 26.x and Bedrock), nine Roblox games with 38 live events, key presses in any game, text-to-speech, wheels, community points and more. Built in Rust: ~12 MB installer, ~30 MB RAM. Digitally signed automatic updates (one click, signature verified before installing), optional Google sign-in to keep your settings in the cloud (passwords and keys never leave your PC), and in-app feedback.
+**LiveTok** turns your TikTok LIVE into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, OBS overlays, 33 Minecraft game modes plus epic events (Java and Bedrock, no mods), nine Roblox games with 38 live events, key presses in any game, text-to-speech, wheels, community points and more. Built in Rust: ~15 MB installer, ~30 MB RAM. Digitally signed automatic updates (one click, signature verified before installing), optional Google sign-in to keep your settings in the cloud (passwords and keys never leave your PC), and in-app feedback.
 
 **Free to download and use** (including monetized streams). Proprietary software © 2026 Nightkronz — all rights reserved: copying, modifying, redistributing, reverse engineering, or using it to train/replicate with AI is not allowed. Download only from this repository's [Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest).
 </details>

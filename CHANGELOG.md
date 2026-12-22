@@ -1,5 +1,35 @@
 # Historial de versiones
 
+## 1.9.1 — 33 modos de juego de Minecraft, imágenes nuevas y voz por plataforma
+
+**33 modos de juego dentro de Minecraft Java**
+- Se eligen con un botón y LiveTok levanta la arena, te equipa, cuenta victorias y derrotas y, al salir, te devuelve tus cosas y tu sitio.
+- Para construir, romper, correr, luchar o poner a prueba los reflejos: caja de bedrock, arenero, un solo bloque, granja, barbería, parkour, rieles, colores, plataformas, batalla, carrera y muchos más.
+- **408 efectos propios** de los modos y **67 comunes** para asignar a los regalos, con modelos 3D animados. Se prueban con un clic desde el panel.
+- **Textos en pantalla** con el nombre de quien envía el regalo, barra, contador y marcador ambientados en cada modo. Puedes cambiar los textos, los colores, el tipo de letra y el ambiente.
+- Sin mods: solo el servidor que crea LiveTok (Paper 1.20.4 o más nuevo). En Bedrock y en versiones anteriores siguen los minijuegos clásicos.
+- Las victorias y derrotas de tu servidor se suman al overlay «Victorias» (se puede desactivar).
+
+**Imágenes nuevas**
+- **192 imágenes** rediseñadas en los overlays, el menú de regalos, los docks y el panel.
+- En cada regla puedes elegir la imagen de los **dos lados**: la del regalo y la de lo que pasa.
+
+**Días del extensible**
+- Overlay nuevo que dice en qué día vas («DÍA 3», «Día 3 de 30»…). El texto lo escribes tú, el día cambia solo a la hora que elijas y tiene las mismas opciones de diseño que los demás.
+
+**Voz del chat**
+- Elige **a quién se lee en cada plataforma**: seguidores, amigos, club de fans (Quiéreme) desde el nivel que quieras, suscriptores, VIP, moderadores…
+
+**Más sencillo**
+- «Sonido y chat» ahora tiene cuatro pestañas: Voz del chat, Sonidos, Comandos y Canciones. Se ve lo importante, lo demás está plegado y todo se guarda solo.
+- Roblox tiene su propio botón en el menú.
+
+**Arreglos**
+- El plugin no cargaba en algunos servidores, como los de Minecraft 1.21.11. Comprobado ahora en nueve versiones, de la 1.8.8 a la 26.3.
+- La consola del servidor dejaba de leerse cuando aparecía una tilde.
+- Kick vuelve a encontrar tu canal sin tener que pegar sus datos a mano.
+- En algunas pantallas, lo que cambiabas después de pulsar «Guardar» una vez no se volvía a guardar.
+
 ## 1.9.0 — Más juegos, tu directo en tiempo real y una app más sencilla
 
 **9 juegos en LiveTok Mundo (Roblox)**
