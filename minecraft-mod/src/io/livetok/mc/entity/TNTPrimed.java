@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class TNTPrimed extends Entity { TNTPrimed(net.minecraft.world.entity.Entity h) { super(h); } private net.minecraft.world.entity.item.PrimedTnt t() { return (net.minecraft.world.entity.item.PrimedTnt) h; } public void setFuseTicks(int n) { t().setFuse(n); } public int getFuseTicks() { return t().getFuse(); } public void setYield(float f) { t().explosionPower = Math.max(.01f, f); } public void setBlock(io.livetok.mc.block.data.BlockData b) { t().setBlockState(b.s); } }

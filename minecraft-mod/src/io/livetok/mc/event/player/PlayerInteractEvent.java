@@ -1,0 +1,3 @@
+package io.livetok.mc.event.player;
+import io.livetok.mc.event.block.Action; import io.livetok.mc.inventory.*;
+public final class PlayerInteractEvent extends PlayerEvent { private final Action a; private final io.livetok.mc.block.Block b; private final EquipmentSlot h; public PlayerInteractEvent(io.livetok.mc.entity.Player p, Action a, io.livetok.mc.block.Block b, EquipmentSlot h) { super(p); this.a = a; this.b = b; this.h = h; } public Action getAction() { return a; } public io.livetok.mc.block.Block getClickedBlock() { return b; } public EquipmentSlot getHand() { return h; } public ItemStack getItem() { ItemStack i = h == EquipmentSlot.OFF_HAND ? p.getInventory().getItemInOffHand() : p.getInventory().getItemInMainHand(); return i.h.isEmpty() ? null : i; } }

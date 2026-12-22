@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Compañeros</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  .b { position: absolute; bottom: 6px; display: flex; flex-direction: column; align-items: center; transition: left linear; }
+  .face { border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.5); background: linear-gradient(135deg, #7c3aed, #ec4899); display: grid; place-items: center; font-weight: 900; animation: hop .45s ease-in-out infinite alternate; }
+  .face img { width: 100%; height: 100%; object-fit: cover; }
+  @keyframes hop { to { transform: translateY(-8px); } }
+  .b.stop .face { animation: none; }
+  .b.left .face { transform: scaleX(-1); }
+  .tag { margin-top: 4px; font-size: 13px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); white-space: nowrap; }
+  .crown { position: absolute; top: -22px; font-size: 22px; }
+  .say { position: absolute; bottom: calc(100% + 8px); padding: 8px 12px; border-radius: 14px; background: #fff; color: #1e1036; font-weight: 700; font-size: 15px; max-width: 240px; width: max-content; box-shadow: 0 6px 16px rgba(0,0,0,.4); animation: say .3s cubic-bezier(.2,1.6,.4,1); }
+  .say::after { content: ''; position: absolute; left: 50%; bottom: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%); }
+  @keyframes say { from { transform: scale(.4); opacity: 0; } }
+  /* Personajes (?type=animals|minecraft|heroes): el emoji camina y la foto va en una burbuja pequeña */
+  .face.char { position: relative; background: none; border: 0; box-shadow: none; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+  .face.char .emo { line-height: 1; }
+  .face.char .mini { position: absolute; top: -14px; right: -10px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+  .b.left .face.char .mini { transform: scaleX(-1); }
+</style>
+</head>
+<body data-mode="screen" data-w="1920" data-h="1080">
+<script src="common.js"></script>
+<script>
+// Los mejores donadores de la sesión pasean por la pantalla; el que más da es el más grande. ?max=8
+// ?type=avatars (fotos) | animals (animales) | minecraft (criaturas) | heroes (personajes) — el puesto decide el personaje
+const MAX = Number(LT.param('max', 8));
+const TYPE = LT.param('type', 'avatars');
+const CHARS = { animals: ['🦁', '🐻', '🐶', '🐱', '🐭', '🐯', '🐼', '🦖', '🐐', '🐑'], minecraft: ['🐉', '🧟', '💀', '🕷️', '🐺', '🐷', '🐮', '🐔', '🐝', '🐑'], heroes: ['🦸', '🧙', '🥷', '🧛', '🧜', '🧝', '🤖', '👽', '🤠', '🧑‍🚀'] };
+const buds = new Map();
+function size(rank) { return Math.max(46, 110 - rank * 9); }
+function ensure(u, rank) {
+  let b = buds.get(u.id);
+  if (!b) {
+    const node = LT.el('div', 'b'), face = LT.el('div', 'face');
+    node.append(face, LT.el('div', 'tag', u.nick)); document.body.append(node);
+    b = { node, face, x: Math.random() * (innerWidth - 120) }; node.style.left = b.x + 'px'; buds.set(u.id, b); walk(b);
+  }
+  // Foto o personaje según el puesto (el personaje cambia si sube o baja en el ranking).
+  if (b.rank !== rank) {
+    b.rank = rank;
+    if (CHARS[TYPE]) { b.face.className = 'face char'; b.face.replaceChildren(LT.el('span', 'emo', CHARS[TYPE][rank % CHARS[TYPE].length])); if (u.avatar) { const m = LT.img(u.avatar, 'mini'); m.referrerPolicy = 'no-referrer'; b.face.append(m); } }
+    else { b.face.className = 'face'; b.face.replaceChildren(); if (u.avatar) b.face.append(LT.img(u.avatar)); else b.face.textContent = (u.nick || '?').slice(0, 1).toUpperCase(); }
+  }
+  const s = size(rank); b.face.style.width = b.face.style.height = s + 'px'; b.face.style.fontSize = s * .4 + 'px';
+  if (CHARS[TYPE]) b.face.style.fontSize = s * .8 + 'px';
+  b.node.querySelector('.crown')?.remove(); if (rank === 0) b.node.prepend(LT.el('div', 'crown', '👑'));
+  return b;
+}
+function walk(b) {
+  const to = Math.random() * (innerWidth - 120), d = Math.abs(to - b.x), t = d / 60;
+  b.node.classList.toggle('left', to < b.x); b.node.classList.remove('stop');
+  b.node.style.transitionDuration = t + 's'; b.node.style.left = to + 'px'; b.x = to;
+  setTimeout(() => { b.node.classList.add('stop'); setTimeout(() => walk(b), 1000 + Math.random() * 3000); }, t * 1000);
+}
+function sync(top) {
+  const keep = new Set();
+  top.slice(0, MAX).forEach((u, i) => { ensure(u, i); keep.add(u.id); });
+  for (const [id, b] of buds) if (!keep.has(id)) { b.node.remove(); buds.delete(id); }
+}
+function say(id, text) {
+  const b = buds.get(id); if (!b) return;
+  b.node.querySelector('.say')?.remove();
+  const s = LT.el('div', 'say', text.slice(0, 80)); b.node.append(s); setTimeout(() => s.remove(), 5000);
+}
+if (LT.preview) { sync(LT.demoUsers.map((u, i) => ({ id: 'd' + i, nick: u.nick }))); setInterval(() => say('d' + Math.floor(Math.random() * 5), '¡Hola! 💜'), 2500); }
+else LT.on(m => {
+  if (m.kind === 'stats') sync(m.top || []);
+  if (m.kind === 'event' && m.event.type === 'chat') say(m.event.user.id, m.event.comment);
+});
+</script>
+</body>
+</html>

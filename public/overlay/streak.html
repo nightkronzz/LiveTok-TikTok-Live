@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Racha de regalos</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 560px; margin: 10px; padding: 12px 16px; border-radius: 22px; transition: opacity .4s; }
+  .box.idle { opacity: .55; }
+  .lv { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; text-align: center; line-height: 1;
+    background: linear-gradient(160deg, #22c55e, #15803d); box-shadow: 0 0 24px rgba(34,197,94,.6), inset 0 2px 0 rgba(255,255,255,.4); }
+  .lv small { font-size: 10px; font-weight: 800; letter-spacing: 1px; } .lv b { font-size: 30px; font-weight: 900; }
+  .lv.up { animation: up .8s cubic-bezier(.2,1.6,.4,1); } @keyframes up { 40% { transform: scale(1.35) rotate(-8deg); } }
+  .mid { flex: 1; min-width: 0; }
+  .top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .top b { font-size: 17px; letter-spacing: 1px; }
+  .last { color: #86efac; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cnt { margin-left: auto; font-variant-numeric: tabular-nums; opacity: .85; }
+  .segs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 8px; }
+  .seg { height: 12px; border-radius: 4px; background: rgba(255,255,255,.12); }
+  .seg.on { background: linear-gradient(180deg, #86efac, #22c55e); box-shadow: 0 0 10px rgba(34,197,94,.7); }
+  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .faces { display: flex; } .faces img, .faces i { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; margin-left: -8px; box-shadow: 0 0 0 2px #111; font-size: 11px; }
+  .tm { font-size: 11px; opacity: .8; } .tm b { font-size: 15px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-mode="fit" data-w="580" data-h="110">
+<div class="box lt-glass lt-ring lt-scale idle" id="box">
+  <div class="lv" id="lv"><small>NIVEL</small><b id="lvn">1</b></div>
+  <div class="mid"><div class="top"><b class="lt-grad" id="ttl"></b><span class="last" id="last"></span><span class="cnt" id="cnt"></span></div><div class="segs" id="segs"></div></div>
+  <div class="side"><div class="faces" id="faces"></div><div class="tm">termina en <b id="tm">–</b></div></div>
+</div>
+<script src="common.js"></script>
+<script>
+// Cada regalo suma sus monedas a la racha; al llenar la barra se sube de nivel (y la meta crece).
+// Si pasa el tiempo sin regalos, la racha se corta y vuelve al nivel 1.
+const TITLE = LT.param('title', 'RACHA DE REGALOS');
+const WINDOW = Number(LT.param('window', 60)) * 1000;
+const BASE = Number(LT.param('base', 500));
+let lv = 1, have = 0, until = 0, people = [];
+const need = () => Math.round(BASE * Math.pow(1.6, lv - 1));
+document.getElementById('ttl').textContent = TITLE;
+document.getElementById('segs').replaceChildren(...Array.from({ length: 10 }, () => LT.el('i', 'seg')));
+function draw() {
+  const n = need(), on = Math.floor(Math.min(1, have / n) * 10);
+  [...document.getElementById('segs').children].forEach((s, i) => s.classList.toggle('on', i < on));
+  document.getElementById('lvn').textContent = lv;
+  document.getElementById('cnt').textContent = LT.fmt(have) + ' / ' + LT.fmt(n);
+  document.getElementById('faces').replaceChildren(...people.slice(0, 4).map(u => LT.face(u)), ...(people.length > 4 ? [LT.el('i', 'lt-initial', '+' + (people.length - 4))] : []));
+  document.getElementById('box').classList.toggle('idle', !until);
+}
+function add(e) {
+  const c = (e.gift.coins || 0) * (e.gift.count || 1);
+  have += c; until = Date.now() + WINDOW;
+  document.getElementById('last').textContent = '+' + LT.fmt(c) + ' ' + (e.user.nick || '');
+  people = [e.user, ...people.filter(u => u.id !== e.user.id)];
+  while (have >= need()) { have -= need(); lv++; const l = document.getElementById('lv'); l.classList.remove('up'); void l.offsetWidth; l.classList.add('up'); }
+  draw();
+}
+setInterval(() => {
+  const left = until ? Math.max(0, (until - Date.now()) / 1000) : 0;
+  document.getElementById('tm').textContent = until ? LT.clock(left) : '–';
+  if (until && left <= 0) { until = 0; lv = 1; have = 0; people = []; document.getElementById('last').textContent = ''; draw(); }
+}, 250);
+draw();
+if (LT.preview) { const names = ['Sahavovo', 'Omodox', 'Gonta', 'Wolfich']; setInterval(() => add({ user: { id: Math.random(), nick: names[Math.random() * 4 | 0] }, gift: { coins: 20 + Math.random() * 80 | 0, count: 1 } }), 900); }
+else LT.on(m => { if (m.kind === 'event' && m.event.type === 'gift') add(m.event); });
+</script>
+</body>
+</html>

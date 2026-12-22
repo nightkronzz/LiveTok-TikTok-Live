@@ -1,35 +1,40 @@
 # Avisos de terceros · Third-party notices
 
-LiveTok es software propietario © 2026 Nightkronz (ver LICENSE). Incluye los siguientes componentes de código abierto, que se distribuyen bajo sus propias licencias. Esas licencias se aplican solo a esos componentes.
+LiveTok © 2026 Nightkronz se publica con la licencia GNU AGPL 3.0 (ver LICENSE). Incluye estos componentes de otras personas, cada uno con su licencia.
+
+## TikTok-Live-Connector
+© zerodytrash y colaboradores · https://github.com/zerodytrash/TikTok-Live-Connector · AGPL-3.0 con permisos adicionales.
+
+La conexión con TikTok LIVE (`rust/src/tiktok.rs`) está adaptada de la versión 2.6: se pasó de TypeScript a Rust en 2026 y se cambió para LiveTok. Los números de campo de `rust/proto/webcast.proto` salen de tiktok-live-proto, del mismo proyecto y con la misma licencia. El texto de la AGPL está en LICENSE.
+
+## Fabric API
+© FabricMC · https://github.com/FabricMC/fabric · Apache License 2.0. Va sin cambios dentro del mod de Minecraft, con su licencia.
 
 ## Fuente Outfit
-Outfit © The Outfit Project Authors. SIL Open Font License 1.1 (https://openfontlicense.org).
+Outfit © The Outfit Project Authors. SIL Open Font License 1.1: el texto está en public/fonts/OFL-Outfit.txt.
 
 ## Microsoft Edge WebView2
 LiveTok usa el componente WebView2 que ya trae Windows (o que el instalador descarga de Microsoft); no se redistribuye.
 
-## Symphonia (desde la 1.7.0)
-Symphonia 0.5 (symphonia, symphonia-core, symphonia-bundle-mp3, symphonia-metadata y symphonia-utils-xiph) © Philip Deljanov y colaboradores, bajo la Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). Se usa sin modificar para leer el audio MP3 de las voces. Su código fuente está en https://github.com/pdeljanov/Symphonia.
+## Componentes de Rust (377 paquetes)
 
-## Voces de TikTok (opcional, desde la 1.7.0)
-Si activas «Usar voces de TikTok» en Sonidos y voz, LiveTok envía el texto que se va a leer a un servicio público gratuito de terceros (tiktok-tts.weilnet.workers.dev), que devuelve el audio. Ese servicio no pertenece a LiveTok ni a TikTok, y puede dejar de funcionar o cambiar en cualquier momento. Las voces son de TikTok.
+### arrayvec 0.7.9 (MIT OR Apache-2.0), async-compression 0.4.54 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), base64 0.22.1 (MIT OR Apache-2.0), base64 0.23.1 (MIT OR Apache-2.0), bitflags 1.3.2 (MIT/Apache-2.0) y 71 más
 
-## Componentes de Rust (366 paquetes)
+<details><summary>Paquetes (77) y texto de la licencia</summary>
 
-### async-compression 0.4.54 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), base64 0.22.1 (MIT OR Apache-2.0), base64 0.23.1 (MIT OR Apache-2.0), bitflags 2.13.2 (MIT OR Apache-2.0), bumpalo 3.20.4 (MIT OR Apache-2.0) y 67 más
-
-<details><summary>Paquetes (73) y texto de la licencia</summary>
-
+- arrayvec 0.7.9 (MIT OR Apache-2.0)
 - async-compression 0.4.54 (MIT OR Apache-2.0)
 - atomic-waker 1.1.2 (Apache-2.0 OR MIT)
 - base64 0.22.1 (MIT OR Apache-2.0)
 - base64 0.23.1 (MIT OR Apache-2.0)
+- bitflags 1.3.2 (MIT/Apache-2.0)
 - bitflags 2.13.2 (MIT OR Apache-2.0)
 - bumpalo 3.20.4 (MIT OR Apache-2.0)
 - camino 1.2.6 (MIT OR Apache-2.0)
 - cfg-if 1.0.5 (MIT OR Apache-2.0)
 - compression-codecs 0.4.49 (MIT OR Apache-2.0)
 - compression-core 0.4.34 (MIT OR Apache-2.0)
+- core_detect 1.0.0 (MIT/Apache-2.0)
 - crossbeam-channel 0.5.17 (MIT OR Apache-2.0)
 - crossbeam-utils 0.8.23 (MIT OR Apache-2.0)
 - displaydoc 0.2.7 (MIT OR Apache-2.0)
@@ -54,6 +59,7 @@ Si activas «Usar voces de TikTok» en Sonidos y voz, LiveTok envía el texto qu
 - itertools 0.14.0 (MIT OR Apache-2.0)
 - keyboard-types 0.7.0 (MIT OR Apache-2.0)
 - keyboard-types 0.8.3 (MIT OR Apache-2.0)
+- lazy_static 1.5.1 (MIT OR Apache-2.0)
 - lock_api 0.4.14 (MIT OR Apache-2.0)
 - log 0.4.35 (MIT OR Apache-2.0)
 - markup5ever 0.40.0 (MIT OR Apache-2.0)
@@ -299,6 +305,75 @@ limitations under the License.
 ```
 </details>
 
+### adler2 2.0.1 (0BSD OR MIT OR Apache-2.0), anyhow 1.0.105 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), camino 1.2.6 (MIT OR Apache-2.0), cargo-platform 0.3.3 (MIT OR Apache-2.0), cargo_metadata 0.23.1 (MIT) y 31 más
+
+<details><summary>Paquetes (37) y texto de la licencia</summary>
+
+- adler2 2.0.1 (0BSD OR MIT OR Apache-2.0)
+- anyhow 1.0.105 (MIT OR Apache-2.0)
+- atomic-waker 1.1.2 (Apache-2.0 OR MIT)
+- camino 1.2.6 (MIT OR Apache-2.0)
+- cargo-platform 0.3.3 (MIT OR Apache-2.0)
+- cargo_metadata 0.23.1 (MIT)
+- displaydoc 0.2.7 (MIT OR Apache-2.0)
+- dtoa 1.0.11 (MIT OR Apache-2.0)
+- dyn-clone 1.0.20 (MIT OR Apache-2.0)
+- erased-serde 0.4.12 (MIT OR Apache-2.0)
+- fastrand 2.5.0 (Apache-2.0 OR MIT)
+- itoa 1.0.19 (MIT OR Apache-2.0)
+- lazy_static 1.5.1 (MIT OR Apache-2.0)
+- once_cell 1.21.4 (MIT OR Apache-2.0)
+- pin-project-lite 0.2.19 (Apache-2.0 OR MIT)
+- proc-macro2 1.0.107 (MIT OR Apache-2.0)
+- quote 1.0.47 (MIT OR Apache-2.0)
+- rustc-hash 2.1.5 (Apache-2.0 OR MIT)
+- semver 1.0.28 (MIT OR Apache-2.0)
+- serde-untagged 0.1.9 (MIT OR Apache-2.0)
+- serde 1.0.230 (MIT OR Apache-2.0)
+- serde_core 1.0.230 (MIT OR Apache-2.0)
+- serde_derive 1.0.230 (MIT OR Apache-2.0)
+- serde_derive_internals 0.29.1 (MIT OR Apache-2.0)
+- serde_json 1.0.157 (MIT OR Apache-2.0)
+- serde_path_to_error 0.1.20 (MIT OR Apache-2.0)
+- serde_repr 0.1.21 (MIT OR Apache-2.0)
+- servo_arc 0.5.0 (MIT OR Apache-2.0)
+- syn 2.0.119 (MIT OR Apache-2.0)
+- syn 3.0.10 (MIT OR Apache-2.0)
+- thiserror-impl 2.0.21 (MIT OR Apache-2.0)
+- thiserror 2.0.21 (MIT OR Apache-2.0)
+- typed-path 0.13.0 (MIT OR Apache-2.0)
+- typeid 1.0.3 (MIT OR Apache-2.0)
+- unicode-ident 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0)
+- utf-8 0.7.6 (MIT OR Apache-2.0)
+- zmij 1.0.23 (MIT)
+
+```
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+</details>
+
 ### icu_collator 1.5.0 (Unicode-3.0), icu_collator_data 1.5.1 (Unicode-3.0), icu_collections 1.5.0 (Unicode-3.0), icu_collections 2.4.0 (Unicode-3.0), icu_locale_core 2.4.0 (Unicode-3.0), icu_locid 1.5.0 (Unicode-3.0) y 31 más
 
 <details><summary>Paquetes (37) y texto de la licencia</summary>
@@ -388,74 +463,6 @@ SPDX-License-Identifier: Unicode-3.0
 
 Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
-```
-</details>
-
-### adler2 2.0.1 (0BSD OR MIT OR Apache-2.0), anyhow 1.0.105 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), camino 1.2.6 (MIT OR Apache-2.0), cargo-platform 0.3.3 (MIT OR Apache-2.0), cargo_metadata 0.23.1 (MIT) y 30 más
-
-<details><summary>Paquetes (36) y texto de la licencia</summary>
-
-- adler2 2.0.1 (0BSD OR MIT OR Apache-2.0)
-- anyhow 1.0.105 (MIT OR Apache-2.0)
-- atomic-waker 1.1.2 (Apache-2.0 OR MIT)
-- camino 1.2.6 (MIT OR Apache-2.0)
-- cargo-platform 0.3.3 (MIT OR Apache-2.0)
-- cargo_metadata 0.23.1 (MIT)
-- displaydoc 0.2.7 (MIT OR Apache-2.0)
-- dtoa 1.0.11 (MIT OR Apache-2.0)
-- dyn-clone 1.0.20 (MIT OR Apache-2.0)
-- erased-serde 0.4.12 (MIT OR Apache-2.0)
-- fastrand 2.5.0 (Apache-2.0 OR MIT)
-- itoa 1.0.19 (MIT OR Apache-2.0)
-- once_cell 1.21.4 (MIT OR Apache-2.0)
-- pin-project-lite 0.2.19 (Apache-2.0 OR MIT)
-- proc-macro2 1.0.107 (MIT OR Apache-2.0)
-- quote 1.0.47 (MIT OR Apache-2.0)
-- rustc-hash 2.1.5 (Apache-2.0 OR MIT)
-- semver 1.0.28 (MIT OR Apache-2.0)
-- serde-untagged 0.1.9 (MIT OR Apache-2.0)
-- serde 1.0.230 (MIT OR Apache-2.0)
-- serde_core 1.0.230 (MIT OR Apache-2.0)
-- serde_derive 1.0.230 (MIT OR Apache-2.0)
-- serde_derive_internals 0.29.1 (MIT OR Apache-2.0)
-- serde_json 1.0.157 (MIT OR Apache-2.0)
-- serde_path_to_error 0.1.20 (MIT OR Apache-2.0)
-- serde_repr 0.1.21 (MIT OR Apache-2.0)
-- servo_arc 0.5.0 (MIT OR Apache-2.0)
-- syn 2.0.119 (MIT OR Apache-2.0)
-- syn 3.0.10 (MIT OR Apache-2.0)
-- thiserror-impl 2.0.21 (MIT OR Apache-2.0)
-- thiserror 2.0.21 (MIT OR Apache-2.0)
-- typed-path 0.13.0 (MIT OR Apache-2.0)
-- typeid 1.0.3 (MIT OR Apache-2.0)
-- unicode-ident 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0)
-- utf-8 0.7.6 (MIT OR Apache-2.0)
-- zmij 1.0.23 (MIT)
-
-```
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
 ```
 </details>
 
@@ -674,9 +681,9 @@ END OF TERMS AND CONDITIONS
 ```
 </details>
 
-### fdeflate 0.3.7 (MIT OR Apache-2.0), image 0.25.10 (MIT OR Apache-2.0), miniz_oxide 0.8.9 (MIT OR Zlib OR Apache-2.0), miniz_oxide 0.9.1 (MIT OR Zlib OR Apache-2.0), num-conv 0.2.2 (MIT OR Apache-2.0), pin-project-lite 0.2.19 (Apache-2.0 OR MIT) y 19 más
+### fdeflate 0.3.7 (MIT OR Apache-2.0), image 0.25.10 (MIT OR Apache-2.0), miniz_oxide 0.8.9 (MIT OR Zlib OR Apache-2.0), miniz_oxide 0.9.1 (MIT OR Zlib OR Apache-2.0), num-conv 0.2.2 (MIT OR Apache-2.0), pin-project-lite 0.2.19 (Apache-2.0 OR MIT) y 20 más
 
-<details><summary>Paquetes (25) y texto de la licencia</summary>
+<details><summary>Paquetes (26) y texto de la licencia</summary>
 
 - fdeflate 0.3.7 (MIT OR Apache-2.0)
 - image 0.25.10 (MIT OR Apache-2.0)
@@ -685,6 +692,7 @@ END OF TERMS AND CONDITIONS
 - num-conv 0.2.2 (MIT OR Apache-2.0)
 - pin-project-lite 0.2.19 (Apache-2.0 OR MIT)
 - raw-window-handle 0.6.2 (MIT OR Apache-2.0 OR Zlib)
+- simdutf8 0.1.5 (MIT OR Apache-2.0)
 - sync_wrapper 1.0.3 (Apache-2.0)
 - tauri-codegen 2.8.1 (Apache-2.0 OR MIT)
 - tauri-macros 2.8.1 (Apache-2.0 OR MIT)
@@ -1166,11 +1174,13 @@ MIT License
 ```
 </details>
 
-### lru-slab 0.1.3 (MIT OR Apache-2.0 OR Zlib), quinn-proto 0.11.19 (MIT OR Apache-2.0), quinn-udp 0.5.16 (MIT OR Apache-2.0), quinn 0.11.12 (MIT OR Apache-2.0), rustls-platform-verifier 0.7.1 (MIT OR Apache-2.0), serialize-to-javascript-impl 0.1.2 (MIT OR Apache-2.0) y 9 más
+### encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause), lru-slab 0.1.3 (MIT OR Apache-2.0 OR Zlib), multiversion_no_op 1.0.0 (Apache-2.0 OR MIT), quinn-proto 0.11.19 (MIT OR Apache-2.0), quinn-udp 0.5.16 (MIT OR Apache-2.0), quinn 0.11.12 (MIT OR Apache-2.0) y 11 más
 
-<details><summary>Paquetes (15) y texto de la licencia</summary>
+<details><summary>Paquetes (17) y texto de la licencia</summary>
 
+- encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
 - lru-slab 0.1.3 (MIT OR Apache-2.0 OR Zlib)
+- multiversion_no_op 1.0.0 (Apache-2.0 OR MIT)
 - quinn-proto 0.11.19 (MIT OR Apache-2.0)
 - quinn-udp 0.5.16 (MIT OR Apache-2.0)
 - quinn 0.11.12 (MIT OR Apache-2.0)
@@ -1658,10 +1668,11 @@ SOFTWARE.
 ```
 </details>
 
-### bitflags 2.13.2 (MIT OR Apache-2.0), glob 0.3.4 (MIT OR Apache-2.0), log 0.4.35 (MIT OR Apache-2.0), num-traits 0.2.19 (MIT OR Apache-2.0), regex-automata 0.4.19 (MIT OR Apache-2.0), regex-syntax 0.8.12 (MIT OR Apache-2.0) y 1 más
+### bitflags 1.3.2 (MIT/Apache-2.0), bitflags 2.13.2 (MIT OR Apache-2.0), glob 0.3.4 (MIT OR Apache-2.0), log 0.4.35 (MIT OR Apache-2.0), num-traits 0.2.19 (MIT OR Apache-2.0), regex-automata 0.4.19 (MIT OR Apache-2.0) y 2 más
 
-<details><summary>Paquetes (7) y texto de la licencia</summary>
+<details><summary>Paquetes (8) y texto de la licencia</summary>
 
+- bitflags 1.3.2 (MIT/Apache-2.0)
 - bitflags 2.13.2 (MIT OR Apache-2.0)
 - glob 0.3.4 (MIT OR Apache-2.0)
 - log 0.4.35 (MIT OR Apache-2.0)
@@ -2269,6 +2280,46 @@ Creator: Person: Daniel Thompson-Yvetot
 This project is dual-licensed under the Unlicense and MIT licenses.
 
 You may use this code under the terms of either license.
+```
+</details>
+
+### encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause), multiversion_no_op 1.0.0 (Apache-2.0 OR MIT), utf16_iter 1.1.0 (Apache-2.0 OR MIT), utf8_iter 1.1.0 (Apache-2.0 OR MIT), utf_types 1.0.0 (Apache-2.0 OR MIT), write16 1.0.0 (Apache-2.0 OR MIT)
+
+<details><summary>Paquetes (6) y texto de la licencia</summary>
+
+- encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
+- multiversion_no_op 1.0.0 (Apache-2.0 OR MIT)
+- utf16_iter 1.1.0 (Apache-2.0 OR MIT)
+- utf8_iter 1.1.0 (Apache-2.0 OR MIT)
+- utf_types 1.0.0 (Apache-2.0 OR MIT)
+- write16 1.0.0 (Apache-2.0 OR MIT)
+
+```
+Copyright Mozilla Foundation
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ```
 </details>
 
@@ -3226,44 +3277,6 @@ APPENDIX: How to apply the Apache License to your work.
    file or class name and description of purpose be included on the
    same "printed page" as the copyright notice for easier
    identification within third-party archives.
-```
-</details>
-
-### utf16_iter 1.1.0 (Apache-2.0 OR MIT), utf8_iter 1.1.0 (Apache-2.0 OR MIT), utf_types 1.0.0 (Apache-2.0 OR MIT), write16 1.0.0 (Apache-2.0 OR MIT)
-
-<details><summary>Paquetes (4) y texto de la licencia</summary>
-
-- utf16_iter 1.1.0 (Apache-2.0 OR MIT)
-- utf8_iter 1.1.0 (Apache-2.0 OR MIT)
-- utf_types 1.0.0 (Apache-2.0 OR MIT)
-- write16 1.0.0 (Apache-2.0 OR MIT)
-
-```
-Copyright Mozilla Foundation
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
 ```
 </details>
 
@@ -5301,6 +5314,36 @@ THE SOFTWARE.
 ```
 </details>
 
+### ident_case 1.0.1 (MIT/Apache-2.0), simdutf8 0.1.5 (MIT OR Apache-2.0)
+
+<details><summary>Paquetes (2) y texto de la licencia</summary>
+
+- ident_case 1.0.1 (MIT/Apache-2.0)
+- simdutf8 0.1.5 (MIT OR Apache-2.0)
+
+```
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+</details>
+
 ### indexmap 1.9.3 (Apache-2.0 OR MIT), indexmap 2.15.0 (Apache-2.0 OR MIT)
 
 <details><summary>Paquetes (2) y texto de la licencia</summary>
@@ -6264,6 +6307,41 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 </details>
 
+### arrayvec 0.7.9 (MIT OR Apache-2.0)
+
+<details><summary>Paquetes (1) y texto de la licencia</summary>
+
+- arrayvec 0.7.9 (MIT OR Apache-2.0)
+
+```
+Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+</details>
+
 ### atomic-waker 1.1.2 (Apache-2.0 OR MIT)
 
 <details><summary>Paquetes (1) y texto de la licencia</summary>
@@ -7043,6 +7121,41 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+</details>
+
+### core_detect 1.0.0 (MIT/Apache-2.0)
+
+<details><summary>Paquetes (1) y texto de la licencia</summary>
+
+- core_detect 1.0.0 (MIT/Apache-2.0)
+
+```
+Copyright (c) 2017-2020 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ```
 </details>
 
@@ -8721,6 +8834,42 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 ```
 </details>
 
+### encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
+
+<details><summary>Paquetes (1) y texto de la licencia</summary>
+
+- encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
+
+```
+Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+</details>
+
 ### equivalent 1.0.3 (Apache-2.0 OR MIT)
 
 <details><summary>Paquetes (1) y texto de la licencia</summary>
@@ -9678,35 +9827,6 @@ THE SOFTWARE.
 MIT License
 
 Copyright (c) 2018 Matthew D. Steele
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-</details>
-
-### ident_case 1.0.1 (MIT/Apache-2.0)
-
-<details><summary>Paquetes (1) y texto de la licencia</summary>
-
-- ident_case 1.0.1 (MIT/Apache-2.0)
-
-```
-MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -15166,6 +15286,10 @@ Apache License
 
 - alloc-stdlib 0.3.0 (BSD-3-Clause)
 - selectors 0.41.0 (MPL-2.0)
+- symphonia-bundle-mp3 0.5.5 (MPL-2.0)
+- symphonia-core 0.5.5 (MPL-2.0)
+- symphonia-metadata 0.5.5 (MPL-2.0)
+- symphonia 0.5.5 (MPL-2.0)
 - webview2-com-macros 0.8.1 (MIT)
 - webview2-com-sys 0.39.1 (MIT)
 - webview2-com 0.39.1 (MIT)

@@ -1,0 +1,22 @@
+{
+  "name": "Subathon / extensible",
+  "game": "General",
+  "icon": "⏳",
+  "description": "Cada interacción alarga el directo: follow +10 s, share +5 s, sub +2 min, 100 likes +10 s, rosa +5 s, dedo corazón +20 s, dónut +2 min, corazón con manos +8 min, el resto de regalos +3 s por moneda, raid +1 s por espectador y puntos del canal +30 s. Todo se cambia en Comunidad → Dinámicas → Subathon. Usa los overlays «Temporizador» y «Valores del subathon».",
+  "requirements": "Pon el tiempo inicial en Comunidad → Dinámicas → Subathon y pulsa Iniciar cuando empiece el directo.",
+  "tags": ["subathon", "extensible", "temporizador", "kick", "twitch"],
+  "timer": { "start": 3600, "perCoin": 0, "perSub": 0, "perFollow": 0, "perShare": 0, "perLike": 0, "perChat": 0 },
+  "rules": [
+    { "name": "⏳ Follow = +10 s", "enabled": true, "cooldown": 0, "oncePerUser": true, "trigger": { "type": "follow" }, "actions": [{ "type": "timer", "op": "add", "seconds": 10 }] },
+    { "name": "⏳ Share = +5 s", "enabled": true, "cooldown": 0, "userCooldown": 30, "trigger": { "type": "share" }, "actions": [{ "type": "timer", "op": "add", "seconds": 5 }] },
+    { "name": "⏳ Suscripción = +2 min", "enabled": true, "cooldown": 0, "trigger": { "type": "subscribe" }, "actions": [{ "type": "timer", "op": "add", "seconds": 120, "per": "count" }] },
+    { "name": "⏳ 100 likes = +10 s", "enabled": true, "cooldown": 0, "trigger": { "type": "like", "likes": 100 }, "actions": [{ "type": "timer", "op": "add", "seconds": 10 }] },
+    { "name": "⏳ 1 Rosa = +5 s", "enabled": true, "cooldown": 0, "perUnit": true, "trigger": { "type": "gift", "gift": "Rose", "giftCoins": 1 }, "actions": [{ "type": "timer", "op": "add", "seconds": 5 }] },
+    { "name": "⏳ 1 Dedo corazón = +20 s", "enabled": true, "cooldown": 0, "perUnit": true, "trigger": { "type": "gift", "gift": "Finger Heart", "giftCoins": 5 }, "actions": [{ "type": "timer", "op": "add", "seconds": 20 }] },
+    { "name": "⏳ 1 Dónut = +2 min", "enabled": true, "cooldown": 0, "perUnit": true, "trigger": { "type": "gift", "gift": "Doughnut", "giftCoins": 30 }, "actions": [{ "type": "timer", "op": "add", "seconds": 120 }] },
+    { "name": "⏳ 1 Corazón con manos = +8 min", "enabled": true, "cooldown": 0, "perUnit": true, "trigger": { "type": "gift", "gift": "Hand Heart", "giftCoins": 100 }, "actions": [{ "type": "timer", "op": "add", "seconds": 480 }] },
+    { "name": "⏳ Otros regalos = +3 s por moneda", "enabled": true, "cooldown": 0, "fallback": true, "trigger": { "type": "gift", "gift": "" }, "actions": [{ "type": "timer", "op": "add", "seconds": 3, "per": "coin" }] },
+    { "name": "⏳ Raid = +1 s por espectador", "enabled": true, "cooldown": 0, "trigger": { "type": "raid" }, "actions": [{ "type": "timer", "op": "add", "seconds": 1, "per": "viewer" }] },
+    { "name": "⏳ Puntos del canal = +30 s", "enabled": true, "cooldown": 0, "trigger": { "type": "redeem" }, "actions": [{ "type": "timer", "op": "add", "seconds": 30 }] }
+  ]
+}

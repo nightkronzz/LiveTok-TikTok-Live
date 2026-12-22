@@ -1,0 +1,573 @@
+{
+ "name": "BedrockBox",
+ "game": "Minecraft · Modos",
+ "icon": "⛏",
+ "description": "Una caja de bedrock y tú en creativo: pon el bloque que quieras y cada fila se convierte en su mineral (hierro, oro, diamante y más arriba esmeralda y netherite). Llénala entera mientras el chat la revienta.",
+ "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
+ "tags": [
+  "minijuego",
+  "modo"
+ ],
+ "modo": "caja",
+ "setup": [
+  "lt modo caja iniciar p={player}"
+ ],
+ "sounds": {
+  "lt-regalo.mp3": "cash register",
+  "lt-magia.mp3": "magic",
+  "lt-sirena.mp3": "air raid siren",
+  "lt-epico.mp3": "epic",
+  "lt-likes.mp3": "applause",
+  "lt-follow.mp3": "notification"
+ },
+ "rules": [
+  {
+   "name": "Rose → TNT",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Rose"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "GG → Bloques de regalo ×20",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "GG"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bloques de regalo ×20",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bloques 20 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "TikTok → TNT ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "TikTok"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Heart → TNT falsa ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT falsa ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tntfalsa 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Finger Heart → TNT que te sigue ×6",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Finger Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT que te sigue ×6",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tntpasos 6 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Perfume → Llenar filas",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Perfume"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Llenar filas",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e llenar 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Doughnut → TNT ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Doughnut"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Paper Crane → Vaciar filas",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Paper Crane"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Vaciar filas",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e vaciar 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cap → TNT gigante",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Cap"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT gigante",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e megatnt 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Confetti → Bola de demolición ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Confetti"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bola de demolición ×4",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bola 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Sunglasses → Garra ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Sunglasses"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Garra ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e garra 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Corgi → Rayos de Zeus",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Corgi"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Rayos de Zeus",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e zeus 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Money Gun → Agujero negro (6 s)",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Money Gun"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Agujero negro (6 s)",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e agujero 6 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Swan → Creeper gigante",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Swan"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Creeper gigante",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e megacreeper 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Galaxy → Llenar filas ×5",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Galaxy"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-epico.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Llenar filas ×5",
+     "image": "gift",
+     "duration": 6,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e llenar 5 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Fireworks → Bomba nuclear",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Fireworks"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bomba nuclear",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e nuke 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Lion → Vaciar la caja entera",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Lion"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Vaciar la caja entera",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e reventar 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cada 100 likes → TNT",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "like",
+    "likes": 100
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-likes.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡100 likes! → TNT",
+     "image": "",
+     "duration": 3,
+     "style": "info"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Follow → Bloques de regalo ×20",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "follow"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-follow.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡te sigue! → Bloques de regalo ×20",
+     "image": "",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bloques 20 by={user} p={player}"
+    }
+   ]
+  }
+ ]
+}

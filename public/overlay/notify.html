@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Avisos de follow, share y sub</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  #stage { width: 460px; height: 120px; display: grid; place-items: center; }
+  .card { display: flex; align-items: center; gap: 14px; width: 420px; box-sizing: border-box; padding: 14px 16px; border-radius: 22px; --c: #a855f7; animation: in .6s cubic-bezier(.2,1.5,.4,1) both; }
+  .card.out { animation: out .45s ease forwards; }
+  @keyframes in { from { opacity: 0; transform: translateX(-60px) scale(.9); } }
+  @keyframes out { to { opacity: 0; transform: translateX(60px); } }
+  .card img, .card .lt-initial { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; font-size: 22px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--c); }
+  .tx { flex: 1; min-width: 0; }
+  .ev { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: var(--c); filter: brightness(1.4); }
+  .nm { font-size: 24px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg { font-size: 13px; opacity: .85; }
+  .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: var(--c); box-shadow: 0 0 18px var(--c); animation: lt-float 2s ease-in-out infinite; }
+</style>
+</head>
+<body data-mode="fit" data-w="460" data-h="120">
+<div id="stage" class="lt-scale"></div>
+<script src="common.js"></script>
+<script>
+// ?types=follow,share,subscribe · ?stay=4 · ?color=1 (un color por evento)
+const TYPES = LT.param('types', 'follow,share,subscribe').split(',');
+const STAY = Number(LT.param('stay', 4)) * 1000;
+const BYCOLOR = LT.param('color', '1') !== '0';
+const CFG = { follow: ['NUEVO SEGUIDOR', '¡Gracias por seguirme! Bienvenido 💜', '💜', '#a855f7'], share: ['COMPARTIÓ EL DIRECTO', '¡Gracias por compartir! 🙌', '🔁', '#22d3ee'], subscribe: ['NUEVO SUSCRIPTOR', '¡Gracias por suscribirte! ⭐', '⭐', '#f59e0b'] };
+const queue = []; let busy = false;
+function show(e) {
+  busy = true;
+  const [ev, msg, ic, color] = CFG[e.type];
+  const card = LT.el('div', 'card lt-glass lt-ring'); if (BYCOLOR) card.style.setProperty('--c', color);
+  const tx = LT.el('div', 'tx'); tx.append(LT.el('div', 'ev', ev), LT.el('div', 'nm', e.user.nick), LT.el('div', 'msg', msg));
+  card.append(LT.face(e.user), tx, LT.el('div', 'ic', ic));
+  document.getElementById('stage').replaceChildren(card);
+  setTimeout(() => { card.classList.add('out'); setTimeout(() => { busy = false; if (queue.length) show(queue.shift()); }, 450); }, STAY);
+}
+function add(e) { if (!CFG[e.type] || !TYPES.includes(e.type)) return; if (busy) { if (queue.length < 20) queue.push(e); } else show(e); }
+if (LT.preview) { let i = 0; const d = () => add({ type: ['follow', 'share', 'subscribe'][i++ % 3], user: { nick: 'Wolfich' } }); d(); setInterval(d, STAY + 700); }
+else LT.on(m => { if (m.kind === 'event') add(m.event); });
+</script>
+</body>
+</html>

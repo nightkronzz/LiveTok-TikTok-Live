@@ -1,0 +1,573 @@
+{
+ "name": "Guerra de Pintura",
+ "game": "Minecraft · Modos",
+ "icon": "⛏",
+ "description": "La arena es roja y tú pintas de azul a bolazos de nieve. Cúbrela entera mientras el chat la repinta.",
+ "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
+ "tags": [
+  "minijuego",
+  "modo"
+ ],
+ "modo": "pintura",
+ "setup": [
+  "lt modo pintura iniciar p={player}"
+ ],
+ "sounds": {
+  "lt-regalo.mp3": "cash register",
+  "lt-magia.mp3": "magic",
+  "lt-sirena.mp3": "air raid siren",
+  "lt-epico.mp3": "epic",
+  "lt-likes.mp3": "applause",
+  "lt-follow.mp3": "notification"
+ },
+ "rules": [
+  {
+   "name": "Rose → TNT",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Rose"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "GG → Flechas aliadas ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "GG"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Flechas aliadas ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e flechasazules 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "TikTok → Flechas enemigas ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "TikTok"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Flechas enemigas ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e flechasrojas 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Heart → Rayo ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Rayo ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e rayo 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Finger Heart → Brocha gigante ×8",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Finger Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Brocha gigante ×8",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e superbrocha 8 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Perfume → Columnas de lava ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Perfume"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Columnas de lava ×4",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e laserlava 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Doughnut → Columnas de agua ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Doughnut"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Columnas de agua ×4",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e laseragua 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Paper Crane → TNT ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Paper Crane"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cap → 4 ghasts ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Cap"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → 4 ghasts ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e ghasts 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Confetti → Columnas de agua ×12",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Confetti"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Columnas de agua ×12",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e laseragua 12 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Sunglasses → Magma con TNT ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Sunglasses"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Magma con TNT ×2",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e magma 2 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Corgi → Columnas de lava ×15",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Corgi"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Columnas de lava ×15",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e laserlava 15 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Money Gun → Pisotón ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Money Gun"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Pisotón ×4",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e pisoton 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Swan → Dragón pintor",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Swan"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Dragón pintor",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e dragonpintor 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Galaxy → Pintar todo",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Galaxy"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-epico.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Pintar todo",
+     "image": "gift",
+     "duration": 6,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e todoazul 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Fireworks → Bomba nuclear",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Fireworks"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bomba nuclear",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e nuke 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Lion → Borrar todo",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Lion"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Borrar todo",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e todorojo 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cada 100 likes → TNT",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "like",
+    "likes": 100
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-likes.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡100 likes! → TNT",
+     "image": "",
+     "duration": 3,
+     "style": "info"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Follow → Flechas aliadas ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "follow"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-follow.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡te sigue! → Flechas aliadas ×10",
+     "image": "",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e flechasazules 10 by={user} p={player}"
+    }
+   ]
+  }
+ ]
+}

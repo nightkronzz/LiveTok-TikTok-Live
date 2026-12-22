@@ -1,0 +1,751 @@
+{
+  "name": "Sabotaje con teclado (cualquier juego)",
+  "game": "Cualquier juego de PC",
+  "icon": "⌨️",
+  "description": "Los regalos pulsan teclas en el juego que tengas abierto: saltar, agacharse, recargar, soltar el arma o abrir el inventario. Funciona con shooters, juegos de plataformas, Roblox, GTA, etc.",
+  "requirements": "El juego tiene que estar en primer plano. Ajusta las teclas a los controles de tu juego.",
+  "tags": [
+    "teclas",
+    "shooter",
+    "plataformas",
+    "roblox"
+  ],
+  "rules": [
+    {
+      "name": "Rosa → saltar",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-boing.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → saltar",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 60,
+          "delayMs": 250
+        }
+      ]
+    },
+    {
+      "name": "TikTok → agacharse 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bruh.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → agacharse 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "ctrl",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Finger Heart → recargar",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-oof.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → recargar",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "r",
+          "holdMs": 60
+        }
+      ]
+    },
+    {
+      "name": "Doughnut → caminar hacia atrás 3 s",
+      "enabled": true,
+      "cooldown": 5,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 3000
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te hizo retroceder!",
+          "image": "gift",
+          "duration": 3,
+          "style": "danger"
+        }
+      ]
+    },
+    {
+      "name": "Hand Hearts → soltar arma (G)",
+      "enabled": true,
+      "cooldown": 10,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-oof.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → soltar arma",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "g",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 likes → abrir inventario",
+      "enabled": false,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡1000 likes! → abrir inventario",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "tab",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "GG → saltar 2 veces",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-boing.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → saltar 2 veces",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 500
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Heart → saltar",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-salto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → saltar",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Perfume → izquierda 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → izquierda 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "a",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Cap → derecha 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → derecha 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "d",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Paper Crane → agacharse 5 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Paper Crane"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bruh.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → agacharse 5 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "ctrl",
+          "holdMs": 5000
+        }
+      ]
+    },
+    {
+      "name": "Confetti → recargar 3 veces",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-recarga.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → recargar 3 veces",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "r",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 1200
+        },
+        {
+          "type": "keys",
+          "keys": "r",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 1200
+        },
+        {
+          "type": "keys",
+          "keys": "r",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Sunglasses → abrir el mapa 3 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Sunglasses"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-glitch.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → abrir el mapa 3 s",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "m",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 3000
+        },
+        {
+          "type": "keys",
+          "keys": "m",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Corgi → interactuar (E)",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → interactuar (E)",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "e",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Money Gun → atrás 6 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sirena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → atrás 6 s",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 6000
+        }
+      ]
+    },
+    {
+      "name": "Galaxy → pausa 3 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bruh.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → pausa 3 s",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "esc",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 3000
+        },
+        {
+          "type": "keys",
+          "keys": "esc",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Lion → CAOS: atrás, salta, suelta el arma",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-leon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → CAOS: atrás, salta, suelta el arma",
+          "image": "gift",
+          "duration": 8,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 3000
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 400
+        },
+        {
+          "type": "keys",
+          "keys": "g",
+          "holdMs": 80
+        },
+        {
+          "type": "keys",
+          "keys": "ctrl",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Follow → saltar",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te sigue! → saltar",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Share → agacharse 1 s",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-share.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "compartió el live → agacharse 1 s",
+          "image": "",
+          "duration": 4,
+          "style": "share"
+        },
+        {
+          "type": "keys",
+          "keys": "ctrl",
+          "holdMs": 1000
+        }
+      ]
+    },
+    {
+      "name": "Cada 500 likes → saltar",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 500
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-salto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡500 likes! → saltar",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "!salta → saltar (10 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!salta"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-salto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !salta → saltar",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 80
+        }
+      ],
+      "cost": 10
+    },
+    {
+      "name": "!atras → atrás 2 s (20 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!atras"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !atras → atrás 2 s",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 2000
+        }
+      ],
+      "cost": 20
+    }
+  ],
+  "sounds": {
+    "lt-boing.mp3": "boing",
+    "lt-bruh.mp3": "bruh",
+    "lt-oof.mp3": "roblox oof",
+    "lt-risa.mp3": "laugh",
+    "lt-likes.mp3": "applause",
+    "lt-salto.mp3": "mario jump",
+    "lt-recarga.mp3": "reload",
+    "lt-glitch.mp3": "glitch",
+    "lt-pop.mp3": "pop",
+    "lt-sirena.mp3": "air raid siren",
+    "lt-leon.mp3": "lion roar",
+    "lt-follow.mp3": "notification",
+    "lt-share.mp3": "swoosh"
+  }
+}

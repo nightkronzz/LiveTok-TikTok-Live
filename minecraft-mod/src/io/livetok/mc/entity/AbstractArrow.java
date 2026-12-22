@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class AbstractArrow extends Projectile { AbstractArrow(net.minecraft.world.entity.Entity h) { super(h); } public enum PickupStatus { DISALLOWED, ALLOWED, CREATIVE_ONLY } private net.minecraft.world.entity.projectile.arrow.AbstractArrow o() { return (net.minecraft.world.entity.projectile.arrow.AbstractArrow) h; } public void setDamage(double d) { o().setBaseDamage(d); } public void setPickupStatus(PickupStatus s) { o().pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.valueOf(s.name()); } }

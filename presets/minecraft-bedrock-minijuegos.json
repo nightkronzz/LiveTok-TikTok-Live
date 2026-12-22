@@ -1,0 +1,955 @@
+{
+  "name": "Caja TNT y Sandbox para Bedrock",
+  "game": "Minecraft Bedrock",
+  "icon": "📦",
+  "description": "Los minijuegos de LiveTok en Bedrock. «Construir arena» monta la caja TNT a tu alrededor: el chat te lanza TNT y tú subes con los bloques de los likes. Incluye reglas para cambiar a la arena de sandbox o de supervivencia.",
+  "requirements": "Add-on LiveTok (.mcpack, pestaña Juegos → Minecraft → Bedrock) activado en el mundo, trucos activados, /connect hecho y un sitio plano.",
+  "tags": [
+    "bedrock",
+    "minijuego",
+    "arena",
+    "add-on"
+  ],
+  "setup": [
+    "function livetok/setup",
+    "function livetok/arena_tntbox"
+  ],
+  "rules": [
+    {
+      "name": "Cada 100 likes → 16 bloques",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 100
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡100 likes! → 16 bloques",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} stone 16"
+        }
+      ]
+    },
+    {
+      "name": "Follow → 32 bloques",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te sigue! → 32 bloques",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} stone 32"
+        }
+      ]
+    },
+    {
+      "name": "Rosa → 1 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-explosion.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 1 TNT",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_1\ntitle {player} actionbar §c💣 {user}",
+          "delayMs": 300
+        }
+      ]
+    },
+    {
+      "name": "Finger Heart → 3 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-explosion.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 3 TNT",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_3"
+        }
+      ]
+    },
+    {
+      "name": "Doughnut → 10 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sirena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 10 TNT",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        }
+      ]
+    },
+    {
+      "name": "100+ monedas → vaciar la caja",
+      "enabled": true,
+      "cooldown": 15,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 100
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-oof.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → vaciar la caja",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/clear_tntbox"
+        }
+      ],
+      "fallback": true
+    },
+    {
+      "name": "!gane → victoria (solo moderadores)",
+      "enabled": true,
+      "cooldown": 10,
+      "who": {
+        "mode": "moderators"
+      },
+      "trigger": {
+        "type": "chat",
+        "command": "!gane"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-victoria.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !gane → victoria",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/win"
+        }
+      ]
+    },
+    {
+      "name": "!sandbox → arena de sandbox (moderadores)",
+      "enabled": true,
+      "cooldown": 30,
+      "who": {
+        "mode": "moderators"
+      },
+      "trigger": {
+        "type": "chat",
+        "command": "!sandbox"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !sandbox → arena de sandbox",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/arena_sandbox"
+        }
+      ]
+    },
+    {
+      "name": "TikTok → lluvia de arena (sandbox)",
+      "enabled": false,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-regalo.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de arena",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/sand_rain"
+        }
+      ]
+    },
+    {
+      "name": "!supervivencia → arena de mobs (moderadores)",
+      "enabled": true,
+      "cooldown": 30,
+      "who": {
+        "mode": "moderators"
+      },
+      "trigger": {
+        "type": "chat",
+        "command": "!supervivencia"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !supervivencia → arena de mobs",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/arena_survival"
+        }
+      ]
+    },
+    {
+      "name": "Hand Hearts → oleada de zombis",
+      "enabled": true,
+      "cooldown": 20,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-zombie.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → oleada de zombis",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/zombie_wave"
+        }
+      ]
+    },
+    {
+      "name": "GG → 8 bloques",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-gg.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 8 bloques",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} stone 8"
+        }
+      ]
+    },
+    {
+      "name": "Heart → 4 escaleras",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 4 escaleras",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} ladder 4"
+        }
+      ]
+    },
+    {
+      "name": "Perfume → ⚡ rayo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-trueno.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ⚡ rayo",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/lightning"
+        }
+      ]
+    },
+    {
+      "name": "Cap → ceguera",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bruh.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ceguera",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/blind"
+        }
+      ]
+    },
+    {
+      "name": "Paper Crane → capa de grava",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Paper Crane"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-arena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → capa de grava",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/gravel_layer"
+        }
+      ]
+    },
+    {
+      "name": "Confetti → ¡por los aires!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-boing.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡por los aires!",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/launch"
+        }
+      ]
+    },
+    {
+      "name": "Sunglasses → tormenta",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Sunglasses"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-trueno.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → tormenta",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/storm"
+        }
+      ]
+    },
+    {
+      "name": "Corgi → araña con jinete",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-arana.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → araña con jinete",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/jockey"
+        }
+      ]
+    },
+    {
+      "name": "Money Gun → efecto de caos al azar",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-glitch.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → efecto de caos al azar",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/chaos"
+        }
+      ]
+    },
+    {
+      "name": "Swan → lluvia de arena",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Swan"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-arena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de arena",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/sand_rain"
+        }
+      ]
+    },
+    {
+      "name": "Galaxy → curar + 64 bloques",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aleluya.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → curar + 64 bloques",
+          "image": "gift",
+          "duration": 5,
+          "style": "follow"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/heal\ngive {player} stone 64"
+        }
+      ]
+    },
+    {
+      "name": "Train → 20 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Train"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tren.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 20 TNT",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        },
+        {
+          "type": "wait",
+          "ms": 1500
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        }
+      ]
+    },
+    {
+      "name": "Fireworks → 3 oleadas de zombis",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Fireworks"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-zombie.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 3 oleadas de zombis",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/zombie_wave"
+        },
+        {
+          "type": "wait",
+          "ms": 4000
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/zombie_wave"
+        },
+        {
+          "type": "wait",
+          "ms": 4000
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/zombie_wave"
+        }
+      ]
+    },
+    {
+      "name": "Lion → 30 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-nuke.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 30 TNT",
+          "image": "gift",
+          "duration": 8,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        },
+        {
+          "type": "wait",
+          "ms": 1200
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        },
+        {
+          "type": "wait",
+          "ms": 1200
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        }
+      ]
+    },
+    {
+      "name": "Share → 16 bloques",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-share.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "compartió el live → 16 bloques",
+          "image": "",
+          "duration": 4,
+          "style": "share"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} stone 16"
+        }
+      ]
+    },
+    {
+      "name": "Suscripción → 64 bloques",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "subscribe"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sub.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡se suscribió! → 64 bloques",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} stone 64"
+        }
+      ]
+    },
+    {
+      "name": "Cada 500 likes → velocidad",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 500
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-rapido.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡500 likes! → velocidad",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "effect {player} speed 10 1"
+        }
+      ]
+    },
+    {
+      "name": "!rayo → rayo (20 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!rayo"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-trueno.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !rayo → rayo",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/lightning"
+        }
+      ],
+      "cost": 20
+    },
+    {
+      "name": "!salto → súper salto (15 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!salto"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-salto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !salto → súper salto",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "effect {player} jump_boost 10 2"
+        }
+      ],
+      "cost": 15
+    }
+  ],
+  "sounds": {
+    "lt-explosion.mp3": "minecraft explosion",
+    "lt-sirena.mp3": "air raid siren",
+    "lt-oof.mp3": "roblox oof",
+    "lt-victoria.mp3": "victory",
+    "lt-zombie.mp3": "minecraft zombie",
+    "lt-likes.mp3": "applause",
+    "lt-follow.mp3": "notification",
+    "lt-pop.mp3": "pop",
+    "lt-regalo.mp3": "cash register",
+    "lt-gg.mp3": "gg ez",
+    "lt-trueno.mp3": "thunder sound",
+    "lt-bruh.mp3": "bruh",
+    "lt-arena.mp3": "minecraft sand",
+    "lt-boing.mp3": "boing",
+    "lt-arana.mp3": "minecraft spider",
+    "lt-glitch.mp3": "glitch",
+    "lt-aleluya.mp3": "hallelujah",
+    "lt-tren.mp3": "train horn",
+    "lt-nuke.mp3": "nuclear explosion",
+    "lt-share.mp3": "swoosh",
+    "lt-sub.mp3": "level up",
+    "lt-rapido.mp3": "zoom",
+    "lt-salto.mp3": "mario jump"
+  }
+}

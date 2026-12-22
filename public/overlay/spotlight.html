@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Donante destacado</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 360px; margin: 10px; padding: 16px; border-radius: 24px; --a: #fbbf24; }
+  .main { display: flex; align-items: center; gap: 14px; }
+  .main .av { position: relative; }
+  .main img, .main i { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; font-size: 32px; box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--a), 0 0 28px var(--a); }
+  .crown { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); font-size: 26px; animation: lt-float 2s ease-in-out infinite; }
+  .lbl { font-size: 12px; font-weight: 900; letter-spacing: 2.5px; color: var(--a); text-transform: uppercase; }
+  .nm { font-size: 26px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+  .co { font-size: 18px; }
+  .rest { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .r { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 14px; background: rgba(255,255,255,.07); min-width: 0; }
+  .r .n { font-weight: 900; opacity: .7; font-size: 13px; }
+  .r img, .r i { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; font-size: 13px; }
+  .r .t { min-width: 0; } .r b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r small { font-size: 11px; opacity: .75; }
+  .box.flash { animation: fl .9s ease; } @keyframes fl { 30% { transform: scale(1.06); box-shadow: 0 0 60px var(--a); } }
+  .empty { text-align: center; opacity: .8; padding: 10px; }
+</style>
+</head>
+<body data-mode="fit" data-w="380" data-h="230">
+<div class="box lt-glass lt-ring lt-scale" id="box"></div>
+<script src="common.js"></script>
+<script>
+const LABEL = LT.param('label', 'Top donador');
+const SHOW23 = LT.param('rest', '1') !== '0';
+let lastTop = '';
+function render(top) {
+  const box = document.getElementById('box');
+  if (!top.length) { box.replaceChildren(LT.el('div', 'empty', '👑 ¡Sé el primero en regalar!')); return; }
+  const [a, ...rest] = top;
+  const main = LT.el('div', 'main'), av = LT.el('div', 'av'); av.append(LT.face(a), LT.el('div', 'crown', '👑'));
+  const t = LT.el('div'); t.append(LT.el('div', 'lbl', LABEL), LT.el('div', 'nm lt-grad', a.nick), LT.el('div', 'co lt-coin', '💰 ' + LT.fmt(a.coins)));
+  main.append(av, t);
+  const kids = [main];
+  if (SHOW23 && rest.length) {
+    const g = LT.el('div', 'rest');
+    rest.slice(0, 2).forEach((u, i) => { const r = LT.el('div', 'r'), tx = LT.el('div', 't');
+      tx.append(LT.el('b', '', u.nick), LT.el('small', '', 'le faltan ' + LT.fmt(Math.max(1, a.coins - u.coins + 1)) + ' 💰'));
+      r.append(LT.el('span', 'n', '#' + (i + 2)), LT.face(u), tx); g.append(r); });
+    kids.push(g);
+  }
+  box.replaceChildren(...kids);
+  const id = a.id || a.nick; if (lastTop && lastTop !== id) { box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); } lastTop = id;
+}
+if (LT.preview) render([{ nick: 'Omodox', coins: 2840 }, { nick: 'Gonta', coins: 2315 }, { nick: 'Sahavovo', coins: 1750 }]);
+else LT.live((s, m) => { if (m.kind === 'stats') render(s.top); });
+</script>
+</body>
+</html>

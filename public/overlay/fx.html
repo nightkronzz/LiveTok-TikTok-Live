@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Efectos</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body data-mode="screen" data-w="1920" data-h="1080">
+<canvas id="c"></canvas>
+<script src="common.js"></script>
+<script>
+// ?type=likes   corazones que suben con cada like
+// ?type=snow    nieve suave continua
+// ?type=fireworks fuegos artificiales al recibir regalos (más grandes cuanto más caro)
+// ?type=emoji   los emojis del chat cruzan la pantalla
+// ?type=cannon  la foto del donante sale disparada con su regalo
+const TYPE = LT.param('type', 'likes'), SOUND = true;
+const c = document.getElementById('c'), x = c.getContext('2d');
+let W, H; const fit = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; }; fit(); addEventListener('resize', fit);
+const P = [];
+const imgs = new Map();
+const pic = url => { if (!url) return null; if (!imgs.has(url)) { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = url; imgs.set(url, i); } return imgs.get(url); };
+const R = (a, b) => a + Math.random() * (b - a);
+// La imagen propia de cada emoji, cuando ya cargó.
+const icono = t => { const n = window.LTI?.forEmoji(t), i = n && pic(LTI.url(n)); return i && i.complete && i.naturalWidth ? i : null; };
+const HEARTS = ['💜', '💖', '💗', '🤍', '💕', '❤️'];
+const D = devicePixelRatio;
+
+function heart(n = 1) { for (let i = 0; i < Math.min(n, 40); i++) P.push({ k: 'txt', t: HEARTS[i % HEARTS.length], x: W - R(40, 220) * D, y: H + 20, vx: R(-.6, .6) * D, vy: -R(2, 4.5) * D, s: R(22, 42) * D, life: 1, decay: R(.004, .008), wob: R(0, 6) }); }
+function snowflake() { P.push({ k: 'snow', x: R(0, W), y: -10, vx: R(-.4, .4) * D, vy: R(.6, 1.8) * D, s: R(1.5, 4.5) * D, life: 1, decay: 0, wob: R(0, 6) }); }
+function firework(power = 1) {
+  const cx = R(.2, .8) * W, cy = R(.15, .5) * H, hue = R(0, 360), n = Math.min(260, 60 + power * 30);
+  for (let i = 0; i < n; i++) { const a = R(0, Math.PI * 2), sp = R(1, 5 + power) * D; P.push({ k: 'spark', x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: R(1.5, 3.5) * D, life: 1, decay: R(.008, .02), hue: hue + R(-30, 30), g: .05 * D }); }
+  if (SOUND) boom(power);
+}
+// Sonido opcional: un archivo real de Medios (?sound=explosion.mp3). Sin parámetro, los fuegos son silenciosos.
+const SOUND_FILE = LT.param('sound', '');
+function boom(power) {
+  if (!SOUND_FILE) return;
+  const a = new Audio('/media/' + encodeURIComponent(SOUND_FILE)); a.volume = Math.min(1, .35 + power * .08); a.play().catch(() => {});
+}
+function emoji(list) { list.slice(0, 8).forEach((e, i) => P.push({ k: 'txt', t: e, x: -60 * D - i * 50 * D, y: R(.1, .85) * H, vx: R(3, 6) * D, vy: 0, s: R(40, 70) * D, life: 1, decay: 0, wob: R(0, 6), cross: true })); }
+function cannon(avatar, gift, count) {
+  const n = Math.min(count, 12);
+  for (let i = 0; i < n; i++) setTimeout(() => P.push({ k: 'img', a: pic(avatar), g: pic(gift), x: -40 * D, y: H * R(.6, .9), vx: R(9, 15) * D, vy: -R(9, 15) * D, s: 70 * D, life: 1, decay: .004, rot: 0, vr: R(-.1, .1), grav: .25 * D }), i * 120);
+}
+
+function step() {
+  x.clearRect(0, 0, W, H);
+  if (TYPE === 'snow' && P.length < 220 && Math.random() < .6) snowflake();
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i];
+    p.x += p.vx + (p.wob !== undefined && !p.cross ? Math.sin((p.y / D + p.wob * 40) / 40) * .6 * D : 0); p.y += p.vy;
+    if (p.g) p.vy += p.g; if (p.grav) p.vy += p.grav; if (p.vr) p.rot += p.vr;
+    p.life -= p.decay;
+    if (p.life <= 0 || p.y > H + 100 || p.x > W + 200 || (p.k === 'txt' && !p.cross && p.y < -60)) { P.splice(i, 1); continue; }
+    x.globalAlpha = Math.max(0, Math.min(1, p.life));
+    if (p.k === 'txt' && icono(p.t)) x.drawImage(icono(p.t), p.x, p.y - p.s, p.s * 1.15, p.s * 1.15);
+    else if (p.k === 'txt') { x.font = `${p.s}px "Segoe UI Emoji", sans-serif`; x.fillText(p.t, p.x, p.y); }
+    else if (p.k === 'snow') { x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(p.x, p.y, p.s, 0, 7); x.fill(); }
+    else if (p.k === 'spark') { x.fillStyle = `hsl(${p.hue},100%,65%)`; x.shadowColor = x.fillStyle; x.shadowBlur = 8; x.beginPath(); x.arc(p.x, p.y, p.s, 0, 7); x.fill(); x.shadowBlur = 0; }
+    else if (p.k === 'img') {
+      x.save(); x.translate(p.x, p.y); x.rotate(p.rot);
+      if (p.a?.complete && p.a.naturalWidth) { x.save(); x.beginPath(); x.arc(0, 0, p.s / 2, 0, 7); x.clip(); x.drawImage(p.a, -p.s / 2, -p.s / 2, p.s, p.s); x.restore(); }
+      else { x.fillStyle = '#a855f7'; x.beginPath(); x.arc(0, 0, p.s / 2, 0, 7); x.fill(); }
+      if (p.g?.complete && p.g.naturalWidth) x.drawImage(p.g, p.s * .1, p.s * .1, p.s * .6, p.s * .6);
+      x.restore();
+    }
+  }
+  x.globalAlpha = 1;
+  requestAnimationFrame(step);
+}
+step();
+
+const EMOJI = /\p{Extended_Pictographic}/gu;
+if (LT.preview) {
+  setInterval(() => {
+    if (TYPE === 'likes') heart(6);
+    if (TYPE === 'fireworks') firework(3);
+    if (TYPE === 'emoji') emoji(['😂', '🔥', '💜']);
+    if (TYPE === 'cannon') cannon('', '', 3);
+  }, 1500);
+} else LT.on(m => {
+  if (m.kind !== 'event') return;
+  const e = m.event;
+  if (TYPE === 'likes' && e.type === 'like') heart(Math.ceil(e.likes / 3));
+  if (TYPE === 'fireworks' && e.type === 'gift') firework(Math.min(8, Math.log10(e.gift.coins * e.gift.count + 1) * 2 + 1));
+  if (TYPE === 'emoji' && e.type === 'chat') { const em = e.comment.match(EMOJI); if (em) emoji(em); }
+  if (TYPE === 'cannon' && e.type === 'gift') cannon(e.user.avatar, e.gift.image, e.gift.count);
+});
+</script>
+</body>
+</html>

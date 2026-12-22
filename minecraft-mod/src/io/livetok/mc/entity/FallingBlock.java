@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class FallingBlock extends Entity { FallingBlock(net.minecraft.world.entity.Entity h) { super(h); } private net.minecraft.world.entity.item.FallingBlockEntity f() { return (net.minecraft.world.entity.item.FallingBlockEntity) h; } public void setDropItem(boolean b) { f().dropItem = b; } public void setHurtEntities(boolean b) { f().hurtEntities = b; } public io.livetok.mc.block.data.BlockData getBlockData() { return io.livetok.mc.block.data.BlockData.de(f().getBlockState()); } }

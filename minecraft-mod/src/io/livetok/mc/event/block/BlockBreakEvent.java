@@ -1,0 +1,2 @@
+package io.livetok.mc.event.block;
+public final class BlockBreakEvent extends BlockEvent { private final io.livetok.mc.entity.Player p; public boolean suelta = true; public BlockBreakEvent(io.livetok.mc.block.Block b, io.livetok.mc.entity.Player p) { super(b); this.p = p; } public io.livetok.mc.entity.Player getPlayer() { return p; } public void setDropItems(boolean s) { suelta = s; } public void setExpToDrop(int n) {} }

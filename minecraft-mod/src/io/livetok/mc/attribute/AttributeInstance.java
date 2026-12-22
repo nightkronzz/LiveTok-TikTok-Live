@@ -1,0 +1,2 @@
+package io.livetok.mc.attribute;
+public final class AttributeInstance { private final net.minecraft.world.entity.ai.attributes.AttributeInstance a; public AttributeInstance(net.minecraft.world.entity.ai.attributes.AttributeInstance a) { this.a = a; } public double getValue() { return a.getValue(); } public double getBaseValue() { return a.getBaseValue(); } public void setBaseValue(double v) { a.setBaseValue(v); } }

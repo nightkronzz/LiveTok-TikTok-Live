@@ -1,0 +1,312 @@
+{
+  "name": "Roblox: Dominó",
+  "game": "Roblox",
+  "roblox": "domino",
+  "icon": "🎴",
+  "description": "Corres por una mesa gigante poniendo 250 fichas en espiral. Tu público te ayuda a ponerlas o las tira en cadena hasta el siguiente tope dorado.",
+  "requirements": "Entra al portal de Dominó en el mapa LiveTok Mundo y pega el código de la pestaña Juegos → Roblox.",
+  "tags": [
+    "roblox",
+    "domino",
+    "construir"
+  ],
+  "rules": [
+    {
+      "name": "❤ 100 likes = +3 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 100
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 3,
+          "estilo": "resorte"
+        }
+      ]
+    },
+    {
+      "name": "💜 Follow = +8 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "oncePerUser": true,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 8,
+          "estilo": "globo"
+        }
+      ]
+    },
+    {
+      "name": "🔁 Compartir = turbo",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "turbo",
+          "cantidad": 8,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "💬 !empujar",
+      "enabled": true,
+      "cooldown": 20,
+      "userCooldown": 60,
+      "trigger": {
+        "type": "chat",
+        "command": "!empujar"
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "empujon",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Rosa = pone 2 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose",
+        "giftCoins": 1
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 2,
+          "estilo": "resorte"
+        }
+      ]
+    },
+    {
+      "name": "TikTok = tira 2 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok",
+        "giftCoins": 1
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "bajar",
+          "cantidad": 2,
+          "estilo": "guante"
+        }
+      ]
+    },
+    {
+      "name": "GG = un rival que tira fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG",
+        "giftCoins": 1
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "rival",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Dedo corazón = pone 10 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart",
+        "giftCoins": 5
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 10,
+          "estilo": "cohete"
+        }
+      ]
+    },
+    {
+      "name": "Perfume = tira 25 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume",
+        "giftCoins": 20
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "bajar",
+          "cantidad": 25,
+          "estilo": "ola"
+        }
+      ]
+    },
+    {
+      "name": "Dónut = turbo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut",
+        "giftCoins": 30
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "turbo",
+          "cantidad": 12,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Gorra = meteoritos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap",
+        "giftCoins": 99
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "meteoritos",
+          "cantidad": 6,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Corazón con manos = pone 50 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart",
+        "giftCoins": 100
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 50,
+          "estilo": "cometa"
+        }
+      ]
+    },
+    {
+      "name": "Corgi = tornado",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi",
+        "giftCoins": 299
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "tornado",
+          "cantidad": 10,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Pistola de dinero = Dragón Esmeralda, pone 100 fichas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun",
+        "giftCoins": 500
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "dragon",
+          "cantidad": 100,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Galaxia = a la meta",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy",
+        "giftCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "final",
+          "cantidad": 1,
+          "estilo": "fenix"
+        }
+      ]
+    },
+    {
+      "name": "Regalos de 1.000 o más = al inicio",
+      "enabled": true,
+      "cooldown": 0,
+      "fallback": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "inicio",
+          "cantidad": 1,
+          "estilo": "ovni"
+        }
+      ]
+    }
+  ]
+}

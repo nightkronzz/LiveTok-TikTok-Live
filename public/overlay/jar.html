@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Tarro</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  canvas { position: absolute; inset: 0; }
+  .lab { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 22px; font-weight: 900; text-shadow: 0 2px 6px #000; }
+</style>
+</head>
+<body data-mode="screen" data-w="1080" data-h="1080">
+<canvas id="c"></canvas><div class="lab" id="lab"></div>
+<script src="common.js"></script>
+<script>
+// Los regalos caen dentro de un tarro con física.
+// ?goal=1000 meta de monedas · ?mode=classic|merge (2048: iguales se fusionan)|price (más caro = más grande)
+// ?jar=1|2|3 (tarro, botella, pecera) · ?full=keep|spill (al llenarse: se quedan o rebosan) · ?size=s|m|l (tamaño de los regalos)
+const GOAL = Number(LT.param('goal', 0)), MODE = LT.param('mode', 'classic'), JAR = LT.param('jar', '1'), FULL = LT.param('full', 'keep');
+const GS = { s: .75, m: 1, l: 1.3 }[LT.param('gsize', 'm')] || 1;
+const c = document.getElementById('c'), x = c.getContext('2d');
+let W, H, J; const D = devicePixelRatio;
+function fit() {
+  W = c.width = innerWidth * D; H = c.height = innerHeight * D;
+  const w = JAR === '2' ? Math.min(W * .5, H * .42) : JAR === '3' ? Math.min(W * .86, H * .78) : Math.min(W * .8, H * .62);
+  const h = JAR === '3' ? H * .62 : H * .76;
+  J = { x: (W - w) / 2, y: H - h - H * .1, w, h };
+}
+fit(); addEventListener('resize', fit);
+const balls = []; let coins = 0;
+const MAXB = MODE === 'merge' ? 120 : 220;
+const imgs = new Map(); const pic = u => { if (!u) return null; if (!imgs.has(u)) { const i = new Image(); i.src = u; imgs.set(u, i); } return imgs.get(u); };
+const radius = (coinsEach, v) => {
+  if (MODE === 'merge') return (14 + Math.log2(v || 2) * 6) * D * GS;
+  if (MODE === 'price') return Math.min(70, 12 + Math.log10(Math.max(1, coinsEach)) * 16) * D * GS;
+  return (16 + Math.random() * 6) * D * GS;
+};
+const COL = ['#f59e0b', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#eab308', '#f97316'];
+function addBall(img, coinsEach, v) {
+  balls.push({ x: J.x + J.w * (.3 + Math.random() * .4), y: -40 * D, vx: (Math.random() - .5) * 4 * D, vy: 0, r: radius(coinsEach, v), img: pic(img), rot: 0, v });
+  if (balls.length > MAXB) {
+    const old = balls[0];
+    if (FULL === 'spill') { old.spill = true; old.vy = -18 * D; old.vx = (Math.random() < .5 ? -1 : 1) * 9 * D; } else balls.shift();
+  }
+}
+function drop(img, n, coinsEach) { const k = MODE === 'price' ? Math.min(n, 12) : Math.min(n, 30); for (let i = 0; i < k; i++) setTimeout(() => addBall(img, coinsEach, MODE === 'merge' ? 2 : 0), i * 90); }
+function physics() {
+  const g = .45 * D, floor = J.y + J.h - 14 * D, L = J.x + 14 * D, Rr = J.x + J.w - 14 * D;
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i];
+    b.vy += g; b.x += b.vx; b.y += b.vy; b.rot += b.vx * .02;
+    if (b.spill) { if (b.y > H + 100 || b.x < -100 || b.x > W + 100) balls.splice(i, 1); continue; }
+    if (b.y + b.r > floor) { b.y = floor - b.r; b.vy *= -.25; b.vx *= .9; }
+    if (b.y > J.y) { if (b.x - b.r < L) { b.x = L + b.r; b.vx *= -.4; } if (b.x + b.r > Rr) { b.x = Rr - b.r; b.vx *= -.4; } }
+  }
+  for (let k = 0; k < 2; k++) for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+    const a = balls[i], b = balls[j]; if (a.spill || b.spill) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r;
+    if (d > 0 && d < m) {
+      if (MODE === 'merge' && a.v === b.v && a.v < 4096) { a.v *= 2; a.r = radius(0, a.v); a.x = (a.x + b.x) / 2; a.y = (a.y + b.y) / 2; a.vy = -3 * D; a.pop = 12; balls.splice(j, 1); j--; continue; }
+      const o = (m - d) / 2, nx = dx / d, ny = dy / d; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+      const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v < 0) { a.vx += v * nx * .5; a.vy += v * ny * .5; b.vx -= v * nx * .5; b.vy -= v * ny * .5; }
+    }
+  }
+}
+function jarPath() {
+  const r = 40 * D; x.beginPath();
+  if (JAR === '3') { x.ellipse(J.x + J.w / 2, J.y + J.h / 2, J.w / 2, J.h / 2, 0, Math.PI * 1.15, Math.PI * 1.85, true); }
+  else if (JAR === '2') { x.roundRect(J.x, J.y, J.w, J.h, [r * 1.4, r * 1.4, r * .6, r * .6]); }
+  else x.roundRect(J.x, J.y, J.w, J.h, [r * .4, r * .4, r, r]);
+}
+function draw() {
+  physics();
+  x.clearRect(0, 0, W, H);
+  x.save(); jarPath(); x.fillStyle = 'rgba(168,85,247,.10)'; x.fill(); x.lineWidth = 6 * D; x.strokeStyle = 'rgba(233,213,255,.75)'; x.shadowColor = '#a855f7'; x.shadowBlur = 20 * D; x.stroke(); x.restore();
+  if (JAR !== '3') { x.fillStyle = 'rgba(233,213,255,.85)'; x.beginPath(); const lw = JAR === '2' ? J.w * .55 : J.w + 24 * D; x.roundRect(J.x + (J.w - lw) / 2, J.y - 18 * D, lw, 22 * D, 10 * D); x.fill(); }
+  if (GOAL) { const p = Math.min(1, coins / GOAL), y = J.y + J.h - J.h * p; x.fillStyle = 'rgba(236,72,153,.18)'; x.fillRect(J.x + 4 * D, y, J.w - 8 * D, J.y + J.h - y - 4 * D); }
+  for (const b of balls) {
+    x.save(); x.translate(b.x, b.y);
+    if (MODE === 'merge') {
+      const s = b.pop ? 1 + b.pop-- / 40 : 1; x.scale(s, s);
+      const i = Math.round(Math.log2(b.v)) % COL.length; x.fillStyle = COL[i]; x.beginPath(); x.arc(0, 0, b.r, 0, 7); x.fill();
+      x.lineWidth = 3 * D; x.strokeStyle = 'rgba(255,255,255,.6)'; x.stroke();
+      x.fillStyle = '#fff'; x.font = `900 ${Math.max(11 * D, b.r * .7)}px Outfit, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.v, 0, 1);
+    } else {
+      x.rotate(b.rot);
+      if (b.img?.complete && b.img.naturalWidth) x.drawImage(b.img, -b.r, -b.r, b.r * 2, b.r * 2);
+      else { x.fillStyle = '#fbbf24'; x.beginPath(); x.arc(0, 0, b.r, 0, 7); x.fill(); }
+    }
+    x.restore();
+  }
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(J.x + J.w * .12, J.y + 20 * D, 10 * D, J.h * .7);
+  requestAnimationFrame(draw);
+}
+draw();
+const lab = () => { const best = MODE === 'merge' ? Math.max(0, ...balls.map(b => b.v || 0)) : 0;
+  document.getElementById('lab').textContent = (GOAL ? `💰 ${LT.fmt(coins)} / ${LT.fmt(GOAL)}` : `💰 ${LT.fmt(coins)}`) + (best ? `  ·  🏅 ${best}` : ''); };
+lab(); setInterval(lab, 1000);
+if (LT.preview) setInterval(() => { drop(LT.demoGift.image, 3, [1, 10, 100, 1000][Math.random() * 4 | 0]); coins += 30; lab(); }, 1200);
+else LT.on(m => { if (m.kind === 'event' && m.event.type === 'gift') { drop(m.event.gift.image, m.event.gift.count, m.event.gift.coins); coins += m.event.gift.coins * m.event.gift.count; lab(); } });
+</script>
+</body>
+</html>

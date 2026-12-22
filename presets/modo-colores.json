@@ -1,0 +1,573 @@
+{
+ "name": "Suelo de Colores",
+ "game": "Minecraft · Modos",
+ "icon": "⛏",
+ "description": "Sale un color: ponte encima antes de que el resto del suelo desaparezca. Cada ronda va más rápido.",
+ "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
+ "tags": [
+  "minijuego",
+  "modo"
+ ],
+ "modo": "colores",
+ "setup": [
+  "lt modo colores iniciar p={player}"
+ ],
+ "sounds": {
+  "lt-regalo.mp3": "cash register",
+  "lt-magia.mp3": "magic",
+  "lt-sirena.mp3": "air raid siren",
+  "lt-epico.mp3": "epic",
+  "lt-likes.mp3": "applause",
+  "lt-follow.mp3": "notification"
+ },
+ "rules": [
+  {
+   "name": "Rose → Bailarín con tu nombre ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Rose"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bailarín con tu nombre ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bailarin 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "GG → Cabra que embiste",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "GG"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Cabra que embiste",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e cabras 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "TikTok → Color falso",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "TikTok"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Color falso",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e colorfalso 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Heart → Pista de la próxima ronda ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Pista de la próxima ronda ×2",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e pista 2 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Finger Heart → Barajar el suelo",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Finger Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Barajar el suelo",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e barajarsuelo 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Perfume → Vida extra",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Perfume"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Vida extra",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e vida 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Doughnut → TNT ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Doughnut"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tnt 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Paper Crane → Isla dorada ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Paper Crane"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Isla dorada ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e isla 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cap → Apagón ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Cap"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Apagón ×2",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e apagon 2 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Confetti → Quitar una vida",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Confetti"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Quitar una vida",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e menosvida 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Sunglasses → Cabra que embiste ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Sunglasses"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Cabra que embiste ×4",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e cabras 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Corgi → Saltar ronda ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Corgi"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Saltar ronda ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e saltarronda 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Money Gun → Más rondas ×5",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Money Gun"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Más rondas ×5",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e masrondas 5 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Swan → Meteorito ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Swan"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Meteorito ×4",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e meteorito 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Galaxy → Vida extra ×5",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Galaxy"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-epico.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Vida extra ×5",
+     "image": "gift",
+     "duration": 6,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e vida 5 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Fireworks → Tornado (8 s)",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Fireworks"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Tornado (8 s)",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tornado 8 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Lion → Quitar una vida ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Lion"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Quitar una vida ×3",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e menosvida 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cada 100 likes → Bailarín con tu nombre ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "like",
+    "likes": 100
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-likes.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡100 likes! → Bailarín con tu nombre ×3",
+     "image": "",
+     "duration": 3,
+     "style": "info"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bailarin 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Follow → Pista de la próxima ronda ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "follow"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-follow.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡te sigue! → Pista de la próxima ronda ×2",
+     "image": "",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e pista 2 by={user} p={player}"
+    }
+   ]
+  }
+ ]
+}

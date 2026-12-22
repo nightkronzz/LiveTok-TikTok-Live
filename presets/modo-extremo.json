@@ -1,0 +1,573 @@
+{
+ "name": "Parkour Extremo",
+ "game": "Minecraft · Modos",
+ "icon": "⛏",
+ "description": "Un parkour vertical que crece con los regalos: plataformas con esqueletos, lava, cactus, cadenas, trampillas y estalactitas.",
+ "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
+ "tags": [
+  "minijuego",
+  "modo"
+ ],
+ "modo": "extremo",
+ "setup": [
+  "lt modo extremo iniciar p={player}"
+ ],
+ "sounds": {
+  "lt-regalo.mp3": "cash register",
+  "lt-magia.mp3": "magic",
+  "lt-sirena.mp3": "air raid siren",
+  "lt-epico.mp3": "epic",
+  "lt-likes.mp3": "applause",
+  "lt-follow.mp3": "notification"
+ },
+ "rules": [
+  {
+   "name": "Rose → Saltos normales ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Rose"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Saltos normales ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e normales 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "GG → Subir saltos ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "GG"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Subir saltos ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e trepar 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "TikTok → Vallas ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "TikTok"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Vallas ×2",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e valla 2 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Heart → Bajar saltos ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bajar saltos ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bajar 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Finger Heart → Plataforma con lava ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Finger Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Plataforma con lava ×2",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e lava 2 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Perfume → Guardar aquí",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Perfume"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Guardar aquí",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e guardar 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Doughnut → Cadenas ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Doughnut"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Cadenas ×4",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e cadena 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Paper Crane → Plataforma con esqueletos ×2",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Paper Crane"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Plataforma con esqueletos ×2",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e esqueletos 2 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cap → Subir saltos ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Cap"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Subir saltos ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e trepar 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Confetti → Cactus ×4",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Confetti"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Cactus ×4",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e cactus 4 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Sunglasses → Ceguera (8 s)",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Sunglasses"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Ceguera (8 s)",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e ciego 8 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Corgi → Estalactitas ×6",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Corgi"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Estalactitas ×6",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e estalactita 6 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Money Gun → Bajar saltos ×20",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Money Gun"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Bajar saltos ×20",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e bajar 20 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Swan → Saltos normales ×40",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Swan"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Saltos normales ×40",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e normales 40 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Galaxy → A la meta",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Galaxy"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-epico.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → A la meta",
+     "image": "gift",
+     "duration": 6,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e cima 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Fireworks → Agujero negro (6 s)",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Fireworks"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Agujero negro (6 s)",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e agujero 6 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Lion → Saltos normales ×150",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Lion"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Saltos normales ×150",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e normales 150 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cada 100 likes → Saltos normales ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "like",
+    "likes": 100
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-likes.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡100 likes! → Saltos normales ×3",
+     "image": "",
+     "duration": 3,
+     "style": "info"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e normales 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Follow → Subir saltos ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "follow"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-follow.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡te sigue! → Subir saltos ×3",
+     "image": "",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e trepar 3 by={user} p={player}"
+    }
+   ]
+  }
+ ]
+}

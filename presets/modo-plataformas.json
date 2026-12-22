@@ -1,0 +1,573 @@
+{
+ "name": "Plataformas al Cielo",
+ "game": "Minecraft · Modos",
+ "icon": "⛏",
+ "description": "Una escalera de plataformas de colores hasta el sol. Cada regalo te lanza hacia delante o hacia atrás. Si caes al principio, tu gólem paga los golpes.",
+ "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
+ "tags": [
+  "minijuego",
+  "modo"
+ ],
+ "modo": "plataformas",
+ "setup": [
+  "lt modo plataformas iniciar p={player}"
+ ],
+ "sounds": {
+  "lt-magia.mp3": "magic",
+  "lt-regalo.mp3": "cash register",
+  "lt-sirena.mp3": "air raid siren",
+  "lt-epico.mp3": "epic",
+  "lt-likes.mp3": "applause",
+  "lt-follow.mp3": "notification"
+ },
+ "rules": [
+  {
+   "name": "Rose → Fuegos artificiales",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Rose"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Fuegos artificiales",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e fuegosadelante 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "GG → Flechazo",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "GG"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Flechazo",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e flechazo 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "TikTok → Allays ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "TikTok"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Allays ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e allays 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Heart → Horda de zombis ×3",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Horda de zombis ×3",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e horda 3 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Finger Heart → Delfines ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": true,
+   "trigger": {
+    "type": "gift",
+    "gift": "Finger Heart"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Delfines ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e delfines 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Perfume → Martillo ×10",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Perfume"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Martillo ×10",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e martillo 10 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Doughnut → Caballo al galope ×20",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Doughnut"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Caballo al galope ×20",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e caballo 20 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Paper Crane → Yunque ×20",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Paper Crane"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Yunque ×20",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e yunque 20 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cap → Escudo ×12",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Cap"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Escudo ×12",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e escudos 12 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Confetti → Gallina hacia atrás ×25",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Confetti"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Gallina hacia atrás ×25",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e gallinaatras 25 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Sunglasses → Élitros ×35",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Sunglasses"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-magia.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Élitros ×35",
+     "image": "gift",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e elitros 35 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Corgi → TNT contra reloj ×20",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Corgi"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-regalo.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → TNT contra reloj ×20",
+     "image": "gift",
+     "duration": 4,
+     "style": "gift"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e tntreto 20 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Money Gun → Ataque del dragón ×40",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Money Gun"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Ataque del dragón ×40",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e dragonataque 40 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Swan → Ghast feliz ×50",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Swan"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-epico.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Ghast feliz ×50",
+     "image": "gift",
+     "duration": 6,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e happyghast 50 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Galaxy → A la cima",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Galaxy"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-epico.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → A la cima",
+     "image": "gift",
+     "duration": 6,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e cima 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Fireworks → Golpe del vacío ×90",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Fireworks"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Golpe del vacío ×90",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e abismo 90 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Lion → Al principio",
+   "enabled": true,
+   "cooldown": 0,
+   "perUnit": false,
+   "trigger": {
+    "type": "gift",
+    "gift": "Lion"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-sirena.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "envió {count}× {gift} → Al principio",
+     "image": "gift",
+     "duration": 6,
+     "style": "danger"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e alinicio 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Cada 100 likes → Flechazo",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "like",
+    "likes": 100
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-likes.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡100 likes! → Flechazo",
+     "image": "",
+     "duration": 3,
+     "style": "info"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e flechazo 1 by={user} p={player}"
+    }
+   ]
+  },
+  {
+   "name": "Follow → Fuegos artificiales",
+   "enabled": true,
+   "cooldown": 0,
+   "trigger": {
+    "type": "follow"
+   },
+   "actions": [
+    {
+     "type": "sound",
+     "file": "lt-follow.mp3",
+     "volume": 0.8
+    },
+    {
+     "type": "alert",
+     "title": "{nick}",
+     "text": "¡te sigue! → Fuegos artificiales",
+     "image": "",
+     "duration": 4,
+     "style": "follow"
+    },
+    {
+     "type": "minecraft",
+     "command": "lt e fuegosadelante 1 by={user} p={player}"
+    }
+   ]
+  }
+ ]
+}

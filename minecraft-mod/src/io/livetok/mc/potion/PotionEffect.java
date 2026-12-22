@@ -1,0 +1,3 @@
+package io.livetok.mc.potion;
+import net.minecraft.world.effect.MobEffectInstance;
+public final class PotionEffect { public final MobEffectInstance i; public PotionEffect(PotionEffectType t, int tk, int amp, boolean amb, boolean par, boolean ico) { i = new MobEffectInstance(t.h, tk, amp, amb, par, ico); } public PotionEffect(PotionEffectType t, int tk, int amp) { this(t, tk, amp, false, true, true); } public PotionEffect(MobEffectInstance i) { this.i = i; } public PotionEffectType getType() { return new PotionEffectType(i.getEffect()); } public int getAmplifier() { return i.getAmplifier(); } }

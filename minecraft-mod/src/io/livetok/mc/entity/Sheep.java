@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class Sheep extends Animals { Sheep(net.minecraft.world.entity.Entity h) { super(h); } private net.minecraft.world.entity.animal.sheep.Sheep o() { return (net.minecraft.world.entity.animal.sheep.Sheep) h; } public void setColor(io.livetok.mc.DyeColor c) { o().setColor(c.c()); } public io.livetok.mc.DyeColor getColor() { return io.livetok.mc.DyeColor.valueOf(o().getColor().name()); } public void setSheared(boolean b) { o().setSheared(b); } public boolean isSheared() { return o().isSheared(); } }

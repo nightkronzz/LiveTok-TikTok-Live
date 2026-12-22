@@ -1,0 +1,881 @@
+{
+  "name": "Caos para Bedrock",
+  "game": "Minecraft Bedrock",
+  "icon": "🧱",
+  "description": "Para Minecraft Bedrock (PC, consola o móvil) conectado por /connect. El chat te manda mobs con su nombre, TNT, tormentas y rayos, con marcador en pantalla.",
+  "requirements": "Add-on LiveTok (.mcpack, pestaña Juegos → Minecraft → Bedrock) activado en el mundo como paquete de comportamiento, trucos activados y /connect hecho.",
+  "tags": [
+    "bedrock",
+    "caos",
+    "add-on"
+  ],
+  "setup": [
+    "function livetok/setup",
+    "function livetok/start_chaos"
+  ],
+  "rules": [
+    {
+      "name": "Rosa → zombi con su nombre",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-zombie.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → zombi con su nombre",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon zombie \"{user}\" ~3 ~ ~\nscoreboard players add Mobs livetok 1"
+        }
+      ]
+    },
+    {
+      "name": "TikTok → creeper",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-creeper.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → creeper",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon creeper \"{user}\" ~4 ~ ~4\nscoreboard players add Mobs livetok 1"
+        }
+      ]
+    },
+    {
+      "name": "Finger Heart → TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-explosion.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → TNT",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_1\ntitle {player} actionbar §c💣 {user}"
+        }
+      ]
+    },
+    {
+      "name": "Doughnut → lluvia de 10 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sirena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_10"
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡LLUVIA DE TNT!",
+          "image": "gift",
+          "duration": 3,
+          "style": "danger"
+        }
+      ]
+    },
+    {
+      "name": "Hand Hearts → tormenta",
+      "enabled": true,
+      "cooldown": 30,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-trueno.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → tormenta",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/storm\nfunction livetok/blind"
+        }
+      ]
+    },
+    {
+      "name": "1000+ monedas → Wither",
+      "enabled": true,
+      "cooldown": 30,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-wither.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → Wither",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon wither \"{user}\" ~ ~5 ~10\ntitle {player} title §5WITHER"
+        }
+      ],
+      "fallback": true
+    },
+    {
+      "name": "Follow → comida",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te sigue! → comida",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} cooked_beef 4"
+        }
+      ]
+    },
+    {
+      "name": "Cada 200 likes → curar",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 200
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡200 likes! → curar",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/heal"
+        }
+      ]
+    },
+    {
+      "name": "!rayo",
+      "enabled": true,
+      "cooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!rayo"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-trueno.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !rayo",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/lightning"
+        }
+      ]
+    },
+    {
+      "name": "!jinete → araña con esqueleto (20 puntos)",
+      "enabled": true,
+      "cooldown": 10,
+      "cost": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!jinete"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !jinete → araña con esqueleto",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/jockey"
+        }
+      ]
+    },
+    {
+      "name": "GG → esqueleto",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-esqueleto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → esqueleto",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon skeleton \"{user}\" ~3 ~ ~\nscoreboard players add Mobs livetok 1"
+        }
+      ]
+    },
+    {
+      "name": "Heart → 5 gallinas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-gallina.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 5 gallinas",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon chicken ~2 ~ ~\nsummon chicken ~2 ~ ~\nsummon chicken ~2 ~ ~\nsummon chicken ~2 ~ ~\nsummon chicken ~2 ~ ~"
+        }
+      ]
+    },
+    {
+      "name": "Perfume → ⚡ rayo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-trueno.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ⚡ rayo",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/lightning"
+        }
+      ]
+    },
+    {
+      "name": "Cap → ceguera",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bruh.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ceguera",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/blind"
+        }
+      ]
+    },
+    {
+      "name": "Paper Crane → ¡por los aires!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Paper Crane"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-boing.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡por los aires!",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/launch"
+        }
+      ]
+    },
+    {
+      "name": "Confetti → oleada de zombis",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-zombie.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → oleada de zombis",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/zombie_wave"
+        }
+      ]
+    },
+    {
+      "name": "Sunglasses → 3 TNT",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Sunglasses"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-explosion.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 3 TNT",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/tnt_3"
+        }
+      ]
+    },
+    {
+      "name": "Corgi → lobo con su nombre",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-lobo.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lobo con su nombre",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon wolf \"{user}\" ~2 ~ ~"
+        }
+      ]
+    },
+    {
+      "name": "Money Gun → efecto de caos al azar",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-glitch.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → efecto de caos al azar",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/chaos"
+        }
+      ]
+    },
+    {
+      "name": "Swan → se hace de noche",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Swan"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fantasma.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → se hace de noche",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "time set night"
+        }
+      ]
+    },
+    {
+      "name": "Train → devastador",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Train"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-ravager.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → devastador",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon ravager \"{user}\" ~6 ~ ~"
+        }
+      ]
+    },
+    {
+      "name": "Galaxy → curar + armadura",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aleluya.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → curar + armadura",
+          "image": "gift",
+          "duration": 5,
+          "style": "follow"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/heal\ngive {player} diamond_chestplate 1"
+        }
+      ]
+    },
+    {
+      "name": "Fireworks → 5 creepers",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Fireworks"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-creeper.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 5 creepers",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon creeper \"{user}\" ~5 ~ ~\nsummon creeper ~-5 ~ ~\nsummon creeper ~ ~ ~5\nsummon creeper ~ ~ ~-5\nsummon creeper ~4 ~ ~4"
+        }
+      ]
+    },
+    {
+      "name": "Shooting Stars → 3 phantoms",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Shooting Stars"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fantasma.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → 3 phantoms",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon phantom ~ ~8 ~\nsummon phantom ~ ~8 ~\nsummon phantom ~ ~8 ~"
+        }
+      ]
+    },
+    {
+      "name": "Lion → WARDEN",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-warden.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → WARDEN",
+          "image": "gift",
+          "duration": 8,
+          "style": "danger"
+        },
+        {
+          "type": "minecraft",
+          "command": "summon warden \"{user}\" ~ ~ ~8\ntitle {player} title §4WARDEN"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "name": "Share → manzana dorada",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-share.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "compartió el live → manzana dorada",
+          "image": "",
+          "duration": 4,
+          "style": "share"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} golden_apple 1"
+        }
+      ]
+    },
+    {
+      "name": "Suscripción → tótem de la inmortalidad",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "subscribe"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sub.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡se suscribió! → tótem de la inmortalidad",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "minecraft",
+          "command": "give {player} totem_of_undying 1"
+        }
+      ]
+    },
+    {
+      "name": "Cada 500 likes → regeneración",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 500
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-curar.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡500 likes! → regeneración",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "effect {player} regeneration 10 1"
+        }
+      ]
+    },
+    {
+      "name": "!dia → se hace de día (20 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 60,
+      "trigger": {
+        "type": "chat",
+        "command": "!dia"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-campana.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !dia → se hace de día",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "minecraft",
+          "command": "function livetok/day"
+        }
+      ],
+      "cost": 20
+    }
+  ],
+  "sounds": {
+    "lt-zombie.mp3": "minecraft zombie",
+    "lt-creeper.mp3": "creeper",
+    "lt-explosion.mp3": "minecraft explosion",
+    "lt-sirena.mp3": "air raid siren",
+    "lt-trueno.mp3": "thunder sound",
+    "lt-wither.mp3": "wither spawn",
+    "lt-follow.mp3": "notification",
+    "lt-likes.mp3": "applause",
+    "lt-pop.mp3": "pop",
+    "lt-esqueleto.mp3": "minecraft skeleton",
+    "lt-gallina.mp3": "minecraft chicken",
+    "lt-bruh.mp3": "bruh",
+    "lt-boing.mp3": "boing",
+    "lt-lobo.mp3": "wolf howling",
+    "lt-glitch.mp3": "glitch",
+    "lt-fantasma.mp3": "minecraft phantom",
+    "lt-ravager.mp3": "monster roar",
+    "lt-aleluya.mp3": "hallelujah",
+    "lt-warden.mp3": "warden roar",
+    "lt-share.mp3": "swoosh",
+    "lt-sub.mp3": "level up",
+    "lt-curar.mp3": "level up",
+    "lt-campana.mp3": "church bell"
+  }
+}

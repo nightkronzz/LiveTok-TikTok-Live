@@ -1,0 +1,237 @@
+//! Persistencia en <datos>/config.json (formato en JSON):
+//! ajustes, perfiles con reglas, metas, puntos.
+use crate::state::{State, ST};
+use crate::util::*;
+use once_cell::sync::OnceCell;
+use serde_json::{json, Map, Value};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static DATA: OnceCell<PathBuf> = OnceCell::new();
+pub fn set_paths(data: PathBuf) { let _ = DATA.set(data); }
+pub fn data_dir() -> &'static Path { DATA.get().expect("data") }
+fn file() -> PathBuf { data_dir().join("config.json") }
+
+
+pub fn defaults() -> Value {
+    json!({
+      "settings": {
+        "username": "", "apiKey": "", "mcMode": "java",
+        "rcon": { "host": "127.0.0.1", "port": 25575, "password": "" },
+        "bedrockPort": 19131, "minecraftPlayer": "@p",
+        "obs": { "enabled": false, "host": "127.0.0.1", "port": 4455, "password": "" },
+        "pointsPerCoin": 10, "pointsPerFollow": 50, "pointsPerShare": 20, "pointsPerLikes": 1,
+        "ttsVoice": "", "ttsRate": 0, "ttsChatAll": false, "maxRepeat": 30, "blocked": [],
+        "lan": { "enabled": false, "token": "", "ip": "" },
+        "agent": { "keys": "auto", "tts": "local" },
+        "mcChat": { "enabled": true, "gifts": true, "follows": true },
+        "server": { "ram": 4, "version": "", "motd": "LiveTok Server", "gamemode": "survival", "difficulty": "normal" }
+      },
+      "goals": [
+        { "id": "likes", "label": "Meta de likes", "metric": "likes", "target": 10000 },
+        { "id": "coins", "label": "Meta de monedas", "metric": "coins", "target": 1000 },
+        { "id": "follows", "label": "Meta de follows", "metric": "follows", "target": 50 }
+      ],
+      "wheels": [
+        { "id": "ruleta", "name": "Ruleta del caos", "segments": [
+          { "label": "💣 TNT", "color": "#ef4444", "command": "execute at {player} run summon tnt ~ ~2 ~ {fuse:40}" },
+          { "label": "🧟 Zombis", "color": "#22c55e", "command": "execute at {player} run summon zombie ~2 ~ ~" },
+          { "label": "🍗 Comida", "color": "#f59e0b", "command": "give {player} minecraft:cooked_beef 8" },
+          { "label": "⚡ Rayo", "color": "#3b82f6", "command": "execute at {player} run summon lightning_bolt ~2 ~ ~" },
+          { "label": "💎 Diamante", "color": "#06b6d4", "command": "give {player} minecraft:diamond 1" },
+          { "label": "🙈 Ceguera", "color": "#a855f7", "command": "effect give {player} minecraft:blindness 8 0" }
+        ] }
+      ],
+      "profiles": [], "activeProfile": "principal", "points": {}, "txlog": [],
+      "features": {
+        "currency": "puntos", "pointsPerChatMinute": 1, "subMultiplier": 1.5, "levelBase": 100, "levelMult": 1.25, "resetSessionGoals": true,
+        "tts": {
+          "enabled": false, "voice": "", "randomVoice": false, "rate": 0, "pitch": "medium", "volume": 100, "tiktokVoices": false,
+          "who": "all", "minLevel": 0, "topGifters": 3, "list": [],
+          "platforms": {
+            "tiktok": { "on": true, "who": ["all"], "fanLevel": 1 },
+            "kick": { "on": true, "who": ["all"] },
+            "twitch": { "on": true, "who": ["all"], "subTier": 1 }
+          },
+          "mode": "all", "command": "!tts", "cost": 0,
+          "special": [], "userCooldown": 0, "maxQueue": 5, "maxLength": 150, "filterSpam": true, "filterMentions": true, "filterCommands": true,
+          "template": "{nick} dice: {comment}"
+        },
+        "sounds": { "enabled": true, "simultaneous": false, "maxQueue": 10, "list": [] },
+        "commands": { "help": "!ayuda", "score": "!puntos", "send": "!dar", "spin": "!girar", "drop": "!coger", "list": "!comandos",
+          "helpOn": true, "scoreOn": true, "sendOn": true, "spinOn": true, "dropOn": true, "listOn": true,
+          "songPlay": "!cancion", "songRevoke": "!quitar", "songSkip": "!saltar" },
+        "chatbot": {
+          "enabled": false, "sessionId": "", "ttTargetIdc": "", "maxPerMinute": 5, "off": [],
+          "templates": {
+            "help": "@{user} comandos: {score} para ver tus {currency} · {send} [cantidad] [@usuario] para regalar · {spin} para girar la ruleta · {list} para ver más",
+            "list": "@{user} comandos disponibles: {commands}",
+            "scoreTop": "@{user} tienes {points} {currency} (nivel {level}) y vas en el puesto #{rank}",
+            "score": "@{user} tienes {points} {currency} (nivel {level})",
+            "sendOk": "@{user} le diste {amount} {currency} a @{target}",
+            "sendFail": "@{user} no se pudo enviar: {reason}",
+            "spinNoPoints": "@{user} necesitas {cost} {currency} para girar",
+            "spinWait": "@{user} espera {minutes} min para volver a girar",
+            "spinWin": "@{user} ganó {amount} {currency} en la ruleta",
+            "dropGot": "@{user} atrapó {amount} {currency}",
+            "levelUp": "🎉 @{user} subió al nivel {level}",
+            "song": "@{user} 🎵 {result}",
+            "welcome": ""
+          }
+        },
+        "likeathon": { "decay": false, "percent": 10 },
+        "timer": { "start": 600, "perCoin": 1, "perSub": 60, "perFollow": 10, "perShare": 5, "perLike": 0.05, "perChat": 0, "multOn": false, "multiplier": 2, "expireRule": "", "step": 60, "keyToggle": "", "keyPlus": "", "keyMinus": "" },
+        "days": { "auto": true, "day": 1, "date": "", "hour": "00:00", "total": 0 },
+        "wheelGame": { "enabled": true, "cost": 50, "maxWin": 100, "jackpot": 500, "jackpotRule": "", "cooldown": 1, "custom": false, "fields": [], "bet": false, "maxBet": 1000 },
+        "drop": { "value": 10, "count": 10, "timeout": 60, "onePerUser": true, "auto": false, "interval": 15 },
+        "battle": { "duration": 180, "teams": [{ "name": "Equipo Rosa", "color": "#ec4899", "gift": "Rose" }, { "name": "Equipo GG", "color": "#22d3ee", "gift": "GG" }] },
+        "match": { "title": "Subasta", "duration": 120 },
+        "intervals": [],
+        "screens": [10, 10, 10, 10, 10, 10, 10, 10],
+        "customGoals": [
+          { "id": "c1", "label": "Meta personalizada 1", "value": 0, "target": 100, "onReach": "none", "step": 100, "rule": "" },
+          { "id": "c2", "label": "Meta personalizada 2", "value": 0, "target": 100, "onReach": "none", "step": 100, "rule": "" },
+          { "id": "c3", "label": "Meta personalizada 3", "value": 0, "target": 100, "onReach": "none", "step": 100, "rule": "" }
+        ],
+        "customGoalPoll": false, "counters": [], "counterReset": true, "counterPoll": false,
+        "social": [{ "icon": "📸", "text": "@tu_instagram" }, { "icon": "▶", "text": "youtube.com/@tucanal" }, { "icon": "💬", "text": "discord.gg/tuserver" }],
+        "followersLabel": "Seguidores",
+        "streamerbot": { "enabled": false, "host": "127.0.0.1", "port": 8080, "password": "" },
+        "eventApi": { "enabled": true, "port": 21213 },
+        "wins": { "win": 0, "lose": 0, "target": 5, "rule": "", "autoReset": false, "keyWin": "Alt+Equal", "keyLose": "Alt+Minus", "history": [] },
+        "frenzy": { "auto": false, "spike": 300, "target": 5000, "seconds": 30, "rule": "" },
+        "ranks": [
+          { "name": "Bronce", "coins": 10, "color": "#cd7f32" }, { "name": "Plata", "coins": 100, "color": "#cbd5e1" },
+          { "name": "Oro", "coins": 500, "color": "#fbbf24" }, { "name": "Platino", "coins": 1000, "color": "#67e8f9" },
+          { "name": "Diamante", "coins": 5000, "color": "#a78bfa" }, { "name": "Leyenda", "coins": 20000, "color": "#f472b6" }
+        ],
+        "polls": [ { "question": "¿Qué hacemos ahora?", "seconds": 60, "options": [ { "text": "Seguir jugando" }, { "text": "Reto difícil" }, { "text": "Cambiar de juego" } ] } ],
+        "spinners": [ { "id": "sp1", "name": "Cofre del caos", "seconds": 6, "items": [
+          { "label": "Zombi", "icon": "🧟", "rarity": "common", "rule": "" }, { "label": "Comida", "icon": "🍗", "rarity": "common", "rule": "" },
+          { "label": "TNT", "icon": "💣", "rarity": "rare", "rule": "" }, { "label": "Rayo", "icon": "⚡", "rarity": "rare", "rule": "" },
+          { "label": "Warden", "icon": "👹", "rarity": "epic", "rule": "" }, { "label": "Diamantes", "icon": "💎", "rarity": "legendary", "rule": "" }
+        ] } ],
+        "spotify": { "clientId": "", "windowsSource": true, "playOn": true, "playCost": 0, "skipOn": true, "skipCost": 0, "skipRequested": false, "explicit": false, "maxQueue": 20, "maxPerUser": 3, "who": "all", "alwaysShow": true }
+      }
+    })
+}
+
+/// Mezcla en profundidad objetos simples (los arrays guardados sustituyen a los por defecto).
+pub fn merge(def: Value, saved: Value) -> Value {
+    match (def, saved) {
+        (Value::Object(mut d), Value::Object(s)) => {
+            // insert sobre una clave existente conserva su posición (igual que { ...def } en JS).
+            for (k, v) in s { let dv = d.get(&k).cloned().unwrap_or(Value::Null); d.insert(k, if dv.is_object() { merge(dv, v) } else { v }); }
+            Value::Object(d)
+        }
+        (_, s) => s,
+    }
+}
+
+pub fn uid(p: &str) -> String { format!("{}-{}{}", p, to36(now_ms()), rand_hex(2)) }
+
+fn read_preset(id: &str) -> anyhow::Result<Value> {
+    let name = Path::new(id).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let text = crate::assets::text(&format!("presets/{name}.json")).ok_or_else(|| anyhow::anyhow!("Preset no encontrado"))?;
+    Ok(serde_json::from_str(&text)?)
+}
+
+/// Hasta la 1.9.0 «quién» valía para todas las plataformas: seguidores, suscriptores y moderadores pasan a cada una.
+pub fn tts_by_platform(t: &mut Value) {
+    let w = js(&t["who"]);
+    if !["followers", "subscribers", "moderators"].contains(&w.as_str()) { return; }
+    for p in ["tiktok", "kick", "twitch"] { t["platforms"][p]["who"] = json!([w]); }
+    t["who"] = json!("all");
+}
+
+/// Carga (o crea) la configuración. Se llama una vez al arrancar.
+pub fn load_config() -> Value {
+    let _ = std::fs::create_dir_all(data_dir());
+    let saved: Option<Value> = std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str(&s).ok());
+    let mut st = match saved { Some(s) => merge(defaults(), s), None => defaults() };
+    tts_by_platform(&mut st["features"]["tts"]);
+    // Las metas antiguas pasan a tener comportamiento al alcanzarse.
+    if let Some(goals) = st["goals"].as_array_mut() {
+        for gl in goals {
+            if gl.get("onReach").map_or(true, |v| v.is_null()) { gl["onReach"] = json!("none"); }
+            if gl.get("step").map_or(true, |v| v.is_null()) { gl["step"] = gl["target"].clone(); }
+            if gl.get("rule").map_or(true, |v| v.is_null()) { gl["rule"] = json!(""); }
+        }
+    }
+    if !truthy(&st["settings"]["lan"]["token"]) { st["settings"]["lan"]["token"] = json!(rand_b64url(9)); }
+    if truthy(&st["settings"]["ttsChatAll"]) {
+        st["features"]["tts"]["enabled"] = json!(true);
+        if !truthy(&st["features"]["tts"]["voice"]) { st["features"]["tts"]["voice"] = st["settings"]["ttsVoice"].clone(); }
+        st["features"]["tts"]["rate"] = st["settings"]["ttsRate"].clone();
+        if let Some(m) = st["settings"].as_object_mut() { m.remove("ttsChatAll"); }
+    }
+    if arr(&st["profiles"]).is_empty() {
+        let rules = if st["rules"].is_array() { st["rules"].clone() } else {
+            Value::Array(read_preset("basico-alertas").map(|p| arr(&p["rules"]).iter().map(|r| spread(r, json!({ "id": uid("r") }))).collect()).unwrap_or_default())
+        };
+        st["profiles"] = json!([{ "id": "principal", "name": "Principal", "color": "#a855f7", "rules": rules }]);
+        st["activeProfile"] = json!("principal");
+    }
+    if let Some(m) = st.as_object_mut() { m.remove("rules"); }
+    let act = js(&st["activeProfile"]);
+    if !arr(&st["profiles"]).iter().any(|p| js(&p["id"]) == act) { st["activeProfile"] = st["profiles"][0]["id"].clone(); }
+    write(&st);
+    st
+}
+
+/// Índice del perfil activo.
+pub fn active_idx(cfg: &Value) -> usize {
+    let act = js(&cfg["activeProfile"]);
+    arr(&cfg["profiles"]).iter().position(|p| js(&p["id"]) == act).unwrap_or(0)
+}
+pub fn active_rules(cfg: &Value) -> &Value { &cfg["profiles"][active_idx(cfg)]["rules"] }
+pub fn active_rules_mut(cfg: &mut Value) -> &mut Value { let i = active_idx(cfg); &mut cfg["profiles"][i]["rules"] }
+
+fn write(cfg: &Value) {
+    let tmp = file().with_extension("json.tmp");
+    if let Ok(s) = serde_json::to_string_pretty(cfg) {
+        if std::fs::write(&tmp, s).is_ok() { let _ = std::fs::rename(&tmp, file()); }
+    }
+}
+static DIRTY: AtomicBool = AtomicBool::new(false);
+/// Guarda ya.
+pub fn save_now(st: &State) { DIRTY.store(false, Ordering::SeqCst); write(&st.cfg); }
+/// Guarda en 1 s (agrupa muchos cambios seguidos).
+pub fn save() {
+    if DIRTY.swap(true, Ordering::SeqCst) { return; }
+    tokio::spawn(async {
+        tokio::time::sleep(std::time::Duration::from_millis(1000)).await;
+        if DIRTY.swap(false, Ordering::SeqCst) { let st = ST.lock(); write(&st.cfg); }
+    });
+}
+/// Al salir.
+pub fn flush() { if let Some(st) = once_cell::sync::Lazy::get(&ST) { let st = st.lock(); save_now(&st); } }
+
+// ---------- presets ----------
+pub fn list_presets() -> Value {
+    // Mismo orden que el explorador de Windows / readdir: por nombre de archivo completo (con «.json»).
+    let ids: Vec<String> = crate::assets::presets().into_iter().filter(|f| f.ends_with(".json"))
+        .map(|f| f.trim_start_matches("presets/").trim_end_matches(".json").to_string()).collect();
+    Value::Array(ids.into_iter().filter_map(|id| {
+        let p = read_preset(&id).ok()?;
+        Some(json!({
+            "id": id, "name": p["name"], "game": so(&p["game"], "General"), "icon": so(&p["icon"], "🎮"),
+            "description": p["description"], "requirements": so(&p["requirements"], ""), "tags": if p["tags"].is_array() { p["tags"].clone() } else { json!([]) },
+            "hasSetup": !arr(&p["setup"]).is_empty(), "count": arr(&p["rules"]).len(),
+            "sounds": p["sounds"].as_object().map_or(0, |m| m.len()),
+            "rules": arr(&p["rules"]).iter().map(|r| json!({ "name": r["name"], "trigger": r["trigger"] })).collect::<Vec<_>>()
+        }))
+    }).collect())
+}
+pub fn preset_rules(id: &str) -> anyhow::Result<Vec<Value>> {
+    Ok(arr(&read_preset(id)?["rules"]).iter().map(|r| spread(r, json!({ "id": uid("r") }))).collect())
+}
+pub fn preset_sounds(id: &str) -> Map<String, Value> { read_preset(id).ok().and_then(|p| p["sounds"].as_object().cloned()).unwrap_or_default() }
+pub fn preset_timer(id: &str) -> Option<Value> { read_preset(id).ok().map(|p| p["timer"].clone()).filter(|t| t.is_object()) }
+/// Juego de Roblox al que pertenece el preset.
+pub fn preset_roblox(id: &str) -> Option<String> { read_preset(id).ok().map(|p| js(&p["roblox"])).filter(|g| !g.is_empty() && g != "null") }
+pub fn preset_setup(id: &str) -> Vec<String> { read_preset(id).map(|p| arr(&p["setup"]).iter().map(js).collect()).unwrap_or_default() }
+
+pub fn save_gifts(gifts: &Value) {
+    if !arr(gifts).is_empty() { let _ = std::fs::write(data_dir().join("gifts.json"), gifts.to_string()); }
+}

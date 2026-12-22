@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Encuesta</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 440px; margin: 10px; padding: 18px 18px 14px; border-radius: 26px; transition: opacity .5s, transform .5s; }
+  .box.hide { opacity: 0; transform: translateY(20px) scale(.95); }
+  .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .tag { padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; background: linear-gradient(135deg, var(--lt-p2), var(--lt-pink)); }
+  .votes { font-size: 13px; opacity: .8; }
+  .tm { margin-left: auto; font-weight: 900; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.12); }
+  .tm.low { background: #ef4444; animation: lt-pulse 1s infinite; }
+  .q { font-size: 22px; font-weight: 900; margin-bottom: 12px; line-height: 1.15; }
+  .op { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 8px; border-radius: 14px; background: rgba(255,255,255,.07); overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+  .op .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c, var(--lt-p2)); opacity: .35; transition: width .8s cubic-bezier(.2,1,.3,1); }
+  .op.win { box-shadow: 0 0 0 2px #fbbf24, 0 0 24px rgba(251,191,36,.6); }
+  .op .n { position: relative; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 900; background: var(--c, var(--lt-p2)); }
+  .op .t { position: relative; flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .op .t small { display: block; font-size: 11px; font-weight: 600; opacity: .75; }
+  .op .p { position: relative; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .ft { margin-top: 10px; font-size: 12px; text-align: center; opacity: .75; }
+</style>
+</head>
+<body data-mode="fit" data-w="460" data-h="420">
+<div class="box lt-glass lt-ring lt-scale hide" id="box">
+  <div class="hd"><span class="tag">ENCUESTA</span><span class="votes" id="votes"></span><span class="tm" id="tm"></span></div>
+  <div class="q lt-grad" id="q"></div><div id="ops"></div><div class="ft" id="ft"></div>
+</div>
+<script src="common.js"></script>
+<script>
+const COLORS = ['#3b82f6', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#ef4444'];
+const KEEP = Number(LT.param('keep', 8)) * 1000;
+let poll = null, offset = 0;
+function render() {
+  const box = document.getElementById('box');
+  if (!poll || (!poll.active && !(poll.closedAt && Date.now() - offset - poll.closedAt < KEEP))) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  const total = poll.total || 0;
+  document.getElementById('q').textContent = poll.question;
+  document.getElementById('votes').textContent = LT.fmt(total) + ' votos';
+  const ops = document.getElementById('ops');
+  if (ops.children.length !== poll.options.length) ops.replaceChildren(...poll.options.map((o, i) => {
+    const r = LT.el('div', 'op'); r.style.setProperty('--c', o.color || COLORS[i % COLORS.length]);
+    r.append(LT.el('div', 'fill'), LT.el('span', 'n', i + 1), LT.el('span', 't'), LT.el('span', 'p'));
+    return r;
+  }));
+  poll.options.forEach((o, i) => {
+    const r = ops.children[i], pct = total ? Math.round(o.votes / total * 100) : 0;
+    r.querySelector('.fill').style.width = pct + '%';
+    const t = r.querySelector('.t'); t.textContent = (o.icon ? o.icon + ' ' : '') + o.text; t.append(LT.el('small', '', LT.fmt(o.votes) + ' votos'));
+    r.querySelector('.p').textContent = pct + '%';
+    r.classList.toggle('win', !poll.active && poll.winner && poll.winner.n === o.n);
+  });
+  document.getElementById('ft').textContent = poll.active ? `Vota en el chat: escribe ${poll.options.map((_, i) => i + 1).join(', ')}` : (poll.winner ? `🏆 Ganó «${poll.winner.text}»` : 'Encuesta cerrada');
+}
+setInterval(() => {
+  if (!poll || !poll.active) { render(); return; }
+  const left = Math.max(0, (poll.endsAt - (Date.now() - offset)) / 1000);
+  const tm = document.getElementById('tm'); tm.textContent = LT.clock(left); tm.classList.toggle('low', left <= 10);
+}, 250);
+if (LT.preview) { poll = { active: true, question: '¿Qué jugamos ahora?', total: 63, endsAt: Date.now() + 39000, options: [{ n: 1, text: 'Partida clasificatoria', votes: 22 }, { n: 2, text: 'Juegos con viewers', votes: 32 }, { n: 3, text: 'Mapa de terror', votes: 9 }] }; render(); }
+else LT.live((s, m) => { if (m.kind !== 'extras') return; offset = Date.now() - (s.extras.now || Date.now()); poll = s.extras.poll || null; render(); });
+</script>
+</body>
+</html>

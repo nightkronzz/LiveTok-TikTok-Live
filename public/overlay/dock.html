@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Dock</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0f0a1c; font-family: "Segoe UI", system-ui, sans-serif; color: #e9e3f5; font-size: 13px; }
+  header { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; background: #170f2b; border-bottom: 1px solid #2d2150; z-index: 1; }
+  header label { display: flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 99px; background: #241a40; cursor: pointer; user-select: none; }
+  header input { accent-color: #a855f7; margin: 0; }
+  #list { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .e { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: #1a1230; border-left: 3px solid #555; animation: in .25s ease; }
+  @keyframes in { from { opacity: 0; transform: translateX(-8px); } }
+  .e img { width: 22px; height: 22px; object-fit: contain; }
+  .e b { color: #fff; }
+  .e .t { color: #8b7fae; font-size: 11px; margin-left: auto; flex: none; }
+  .gift { border-color: #ec4899; } .follow { border-color: #8b5cf6; } .share { border-color: #22d3ee; } .like { border-color: #f43f5e; } .chat { border-color: #64748b; } .join { border-color: #10b981; } .subscribe { border-color: #f59e0b; } .fired { border-color: #a855f7; background: #22163d; }
+</style>
+</head>
+<body data-mode="fit" data-w="360" data-h="600">
+<header id="filters"></header>
+<div id="list"></div>
+<script src="common.js"></script>
+<script>
+// Panel para OBS (Docks → Docks personalizados del navegador). Los filtros se recuerdan por dock: ?id=1
+const TYPES = [['gift', '🎁'], ['follow', '💜'], ['share', '🔁'], ['subscribe', '⭐'], ['like', '❤'], ['chat', '💬'], ['join', '👋'], ['fired', '⚡']];
+const KEY = 'lt-dock-' + LT.param('id', '1');
+let on = {}; try { on = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const enabled = t => on[t] ?? !['join', 'like'].includes(t);
+document.getElementById('filters').append(...TYPES.map(([t, ic]) => {
+  const l = LT.el('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = enabled(t); l.title = { gift: 'Regalos', follow: 'Seguidores', share: 'Compartidos', subscribe: 'Suscripciones', like: 'Likes', chat: 'Chat', join: 'Entradas', fired: 'Reglas que se activan' }[t];
+  c.onchange = () => { on[t] = c.checked; localStorage.setItem(KEY, JSON.stringify(on)); };
+  l.append(c, ic); return l;
+}));
+const list = document.getElementById('list');
+function add(type, img, nick, text) {
+  if (!enabled(type)) return;
+  const e = LT.el('div', 'e ' + type);
+  if (img) e.append(LT.img(img));
+  e.append(LT.el('b', null, nick), LT.el('span', null, text), LT.el('span', 't', new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })));
+  list.prepend(e); while (list.children.length > 200) list.lastChild.remove();
+}
+const TXT = { gift: e => `${e.gift.count}× ${e.gift.name} (${e.gift.coins * e.gift.count} 💰)`, follow: () => 'te sigue', share: () => 'compartió', subscribe: () => 'se suscribió', like: e => `${e.likes} likes`, chat: e => e.comment, join: () => 'entró' };
+LT.on(m => {
+  if (m.kind === 'event' && TXT[m.event.type]) add(m.event.type, m.event.gift?.image, m.event.user.nick, TXT[m.event.type](m.event));
+  if (m.kind === 'fired') add('fired', '', '⚡ ' + m.name, m.times > 1 ? '×' + m.times : '');
+});
+</script>
+</body>
+</html>

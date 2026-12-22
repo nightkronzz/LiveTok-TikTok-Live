@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Valores del subathon</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 12px; box-sizing: border-box; }
+  .box { position: relative; width: max-content; min-width: 420px; box-sizing: border-box; padding: 14px 18px 16px; border-radius: 26px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .title { font-size: 15px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; color: #e9d5ff; white-space: nowrap; }
+  .clock { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .clock.paused { opacity: .55; }
+  .mult { font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #ef4444); white-space: nowrap; }
+  /* Una tarjeta que cambia (modo cycle) */
+  .stage { position: relative; height: 84px; min-width: 384px; }
+  .item { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); box-sizing: border-box; }
+  .ic { width: 58px; height: 58px; flex: none; display: grid; place-items: center; font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+  .ic img { width: 58px; height: 58px; object-fit: contain; }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .lbl { font-size: 24px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unit { font-size: 13px; font-weight: 700; opacity: .75; white-space: nowrap; }
+  .eq { font-size: 22px; font-weight: 900; opacity: .55; }
+  .val { font-size: 32px; font-weight: 900; white-space: nowrap; background: linear-gradient(180deg, #bbf7d0, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  .pf { flex: none; }
+  .dots { display: flex; justify-content: center; gap: 5px; margin-top: 9px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .3s, width .3s; }
+  .dots i.on { width: 16px; border-radius: 4px; background: var(--lt-accent, #a855f7); }
+  /* Lista (modo list) y rejilla (grid) */
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .list .item, .grid .item { position: relative; inset: auto; height: 54px; padding: 0 12px; }
+  .list .ic, .grid .ic { width: 38px; height: 38px; font-size: 26px; } .list .ic img, .grid .ic img { width: 38px; height: 38px; }
+  .list .lbl, .grid .lbl { font-size: 17px; } .list .val, .grid .val { font-size: 20px; } .list .eq, .grid .eq { display: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid .item { flex-direction: column; justify-content: center; gap: 2px; height: 92px; text-align: center; }
+  .grid .txt { align-items: center; flex: none; max-width: 100%; }
+  /* Cinta (modo ticker) */
+  .ticker { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .track { display: inline-flex; gap: 26px; white-space: nowrap; animation: tick var(--dur, 30s) linear infinite; }
+  .track .item { position: relative; inset: auto; height: 52px; background: none; border: 0; padding: 0; gap: 8px; }
+  .track .ic { width: 38px; height: 38px; font-size: 28px; } .track .ic img { width: 38px; height: 38px; } .track .lbl { font-size: 18px; } .track .val { font-size: 20px; } .track .eq { font-size: 16px; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  .empty { text-align: center; padding: 18px 6px; opacity: .7; font-weight: 700; }
+</style>
+</head>
+<body data-mode="fit" data-w="444" data-h="190">
+<div class="box lt-glass lt-ring lt-scale" id="box">
+  <div class="head" id="head"><div class="title" id="title"></div><span class="mult" id="mult" hidden></span><div class="clock" id="clock" hidden></div></div>
+  <div id="body"></div>
+</div>
+<script src="common.js"></script>
+<script>
+// ?mode=cycle|list|grid|ticker · ?every=3 (s por valor) · ?trans=dissolve|fade|slide|up|flip|zoom|blur|wipe|none
+// ?title=Subathon (vacío = sin cabecera) · ?clock=1 muestra el temporizador · ?max=8 valores en lista/rejilla · ?dots=0
+const MODE = LT.param('mode', 'cycle'), EVERY = Math.max(1, Number(LT.param('every', 3)) || 3), TRANS = LT.param('trans', 'dissolve');
+const MAX = Math.max(1, Number(LT.param('max', 8)) || 8), CLOCK = LT.param('clock', '0') === '1', DOTS = LT.param('dots', '1') !== '0';
+const SPEED = Math.max(.5, Math.min(2, (Number(LT.param('aspeed', 100)) || 100) / 100));
+const title = LT.param('title', '⏳ Subathon');
+const $ = id => document.getElementById(id);
+$('title').textContent = title; if (!title && !CLOCK) $('head').style.display = 'none';
+$('clock').hidden = !CLOCK;
+const body = $('body');
+const fmtSec = s => { s = Number(s) || 0; if (s >= 3600 && s % 3600 === 0) return `${s / 3600} h`; if (s >= 60) { const m = Math.floor(s / 60), r = Math.round(s % 60); return r ? `${m} min ${r} s` : `${m} min`; } return `${+s.toFixed(2)} s`; };
+const hms = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+if (MODE === 'list') { document.body.dataset.h = 120 + MAX * 60; LT.fit(); }
+if (MODE === 'grid') { document.body.dataset.h = 110 + Math.ceil(MAX / 2) * 98; LT.fit(); }
+if (MODE === 'ticker') { document.body.dataset.w = 900; document.body.dataset.h = 130; $('box').style.width = '880px'; LT.fit(); }
+
+function card(v) {
+  const it = LT.el('div', 'item');
+  const ic = LT.el('div', 'ic'); if (v.image) ic.append(LT.img(v.image)); else ic.textContent = v.emoji || '⏳';
+  const tx = LT.el('div', 'txt'); tx.append(LT.el('div', 'lbl', v.label)); if (v.unit) tx.append(LT.el('div', 'unit', v.unit));
+  it.append(ic, tx);
+  if (v.platform) { const p = LT.pf({ platform: v.platform }); p.classList && p.classList.add('pf'); it.append(p); }
+  it.append(LT.el('div', 'eq', '='), LT.el('div', 'val', '+' + fmtSec(v.seconds)));
+  // Si el nombre no cabe, la letra se reduce en vez de cortarse.
+  requestAnimationFrame(() => { const l = it.querySelector('.lbl'); if (!l) return; let px = parseFloat(getComputedStyle(l).fontSize); while (l.scrollWidth > l.clientWidth + 1 && px > 11) { px -= 1; l.style.fontSize = px + 'px'; } });
+  return it;
+}
+// Transiciones entre valores (entra el nuevo mientras sale el anterior)
+const IN = {
+  dissolve: [{ opacity: 0, filter: 'blur(10px)', scale: '1.06' }, { opacity: 1, filter: 'blur(0)', scale: '1' }], fade: [{ opacity: 0 }, { opacity: 1 }],
+  slide: [{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }], up: [{ opacity: 0, translate: '0 30px' }, { opacity: 1, translate: '0 0' }],
+  flip: [{ opacity: 0, transform: 'perspective(500px) rotateX(-90deg)' }, { opacity: 1, transform: 'perspective(500px) rotateX(0)' }],
+  zoom: [{ opacity: 0, scale: '.6' }, { opacity: 1, scale: '1.04', offset: .7 }, { scale: '1' }], blur: [{ opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0)' }],
+  wipe: [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], none: [{}, {}] };
+const OUT = {
+  dissolve: [{ opacity: 1, filter: 'blur(0)', scale: '1' }, { opacity: 0, filter: 'blur(10px)', scale: '.96' }], fade: [{ opacity: 1 }, { opacity: 0 }],
+  slide: [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '-60px 0' }], up: [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -30px' }],
+  flip: [{ opacity: 1, transform: 'perspective(500px) rotateX(0)' }, { opacity: 0, transform: 'perspective(500px) rotateX(90deg)' }],
+  zoom: [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.3' }], blur: [{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(16px)' }],
+  wipe: [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], none: [{ opacity: 1 }, { opacity: 0 }] };
+
+let values = [], idx = -1, timerId = null, key = '';
+function render(list) {
+  const k = JSON.stringify(list); if (k === key) return; key = k; values = list;
+  clearInterval(timerId); idx = -1;
+  if (!values.length) { body.replaceChildren(LT.el('div', 'empty', 'Añade valores en Herramientas → Subathon')); return; }
+  if (MODE === 'list' || MODE === 'grid') { const w = LT.el('div', MODE); w.append(...values.slice(0, MAX).map(card)); body.replaceChildren(w); return; }
+  if (MODE === 'ticker') {
+    const w = LT.el('div', 'ticker'), tr = LT.el('div', 'track');
+    tr.append(...values.map(card), ...values.map(card)); // dos veces para que el bucle no tenga salto
+    tr.style.setProperty('--dur', Math.max(12, values.length * 4) / SPEED + 's');
+    w.append(tr); body.replaceChildren(w); return;
+  }
+  const stage = LT.el('div', 'stage'), dots = LT.el('div', 'dots');
+  if (DOTS && values.length > 1) dots.append(...values.map(() => LT.el('i')));
+  body.replaceChildren(stage, ...(DOTS && values.length > 1 ? [dots] : []));
+  next(); if (values.length > 1) timerId = setInterval(next, EVERY * 1000);
+}
+function next() {
+  const stage = body.querySelector('.stage'); if (!stage) return;
+  idx = (idx + 1) % values.length;
+  const old = stage.lastElementChild, it = card(values[idx]); it.dataset.ltSeen = '1';
+  stage.append(it);
+  const d = 650 / SPEED, tr = IN[TRANS] ? TRANS : 'dissolve';
+  it.animate(IN[tr], { duration: d, easing: 'cubic-bezier(.2,1,.3,1)', fill: 'both' }).ltOwn = true;
+  if (old) { const a = old.animate(OUT[tr], { duration: d * .8, easing: 'ease-in', fill: 'forwards' }); a.ltOwn = true; a.onfinish = () => old.remove(); }
+  body.querySelectorAll('.dots i').forEach((x, i) => x.classList.toggle('on', i === idx));
+}
+const showClock = (rem, running) => { const c = $('clock'); c.textContent = hms(rem); c.classList.toggle('paused', !running); };
+const showMult = v => { const m = Number(v.multiplier || 1) * Number(v.bonus || 1); $('mult').hidden = !(m > 1); $('mult').textContent = '×' + +m.toFixed(2); };
+if (LT.preview) {
+  render([{ emoji: '💜', label: 'Follow', seconds: 10 }, { emoji: '🎁', image: LT.demoGift.image, label: '1 Rosa', seconds: 5 }, { emoji: '⭐', label: 'Suscripción', seconds: 120 },
+    { emoji: '❤', label: '100 likes', seconds: 10 }, { emoji: '🎁', label: 'Otros regalos', unit: 'por moneda', seconds: 3 }, { emoji: '🚀', label: 'Raid', unit: 'por espectador', seconds: 1, platform: 'twitch' }]);
+  let s = 3725; showClock(s, true); setInterval(() => showClock(--s, true), 1000);
+} else {
+  const load = () => fetch('/api/timer/values' + (LT.param('key') ? '?key=' + encodeURIComponent(LT.param('key')) : '')).then(r => r.json()).then(v => { render(v.values || []); showMult(v); }).catch(() => {});
+  load();
+  LT.on(m => {
+    if (m.kind === 'timervalues') { render(m.values.values || []); showMult(m.values); }
+    if (m.kind === 'timer' && CLOCK) showClock(m.remaining, m.running);
+  });
+}
+</script>
+</body>
+</html>

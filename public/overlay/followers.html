@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Últimos seguidores</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { display: flex; align-items: center; gap: 12px; margin: 10px; padding: 10px 14px; border-radius: 22px; width: max-content; max-width: 900px; }
+  .ttl { font-size: 12px; font-weight: 900; letter-spacing: 1.2px; width: 84px; flex: none; text-align: center; line-height: 1.15; opacity: .9; }
+  .u { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 66px; animation: lt-pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+  .u img, .u i { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; font-size: 20px; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 0 5px var(--lt-p2); }
+  .u span { max-width: 66px; font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u.new img, .u.new i { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #34d399, 0 0 20px #34d399; }
+  .empty { opacity: .8; font-size: 14px; padding: 8px; }
+  html.vert .box { flex-direction: column; width: 110px; } html.vert .ttl { writing-mode: horizontal-tb; transform: none; }
+</style>
+</head>
+<body data-mode="fit" data-w="700" data-h="142">
+<div class="box lt-glass lt-ring lt-scale" id="box"></div>
+<script src="common.js"></script>
+<script>
+const N = Number(LT.param('limit', 8));
+if (LT.param('layout') === 'vertical') { document.documentElement.classList.add('vert'); document.body.dataset.w = 140; document.body.dataset.h = 700; LT.fit(); }
+const TITLE = LT.param('title', 'NUEVOS SEGUIDORES');
+let seen = new Set();
+function render(list) {
+  list = (list || []).slice(0, N);
+  const kids = [LT.el('div', 'ttl lt-grad', TITLE)];
+  if (!list.length) kids.push(LT.el('div', 'empty', '¡Sígueme y sal aquí! 💜'));
+  list.forEach(u => { const d = LT.el('div', 'u' + (seen.size && !seen.has(u.id) ? ' new' : '')); d.append(LT.face(u), LT.el('span', '', u.nick)); kids.push(d); });
+  seen = new Set(list.map(u => u.id));
+  document.getElementById('box').replaceChildren(...kids);
+}
+if (LT.preview) render(['Gonta', 'Omodox', 'Stasie', 'Wolfich', 'Sahavovo', 'Scale', 'jendeRENO'].map(n => ({ id: n, nick: n })));
+else LT.live((s, m) => { if (m.kind === 'extras') render(s.extras.followers); });
+</script>
+</body>
+</html>

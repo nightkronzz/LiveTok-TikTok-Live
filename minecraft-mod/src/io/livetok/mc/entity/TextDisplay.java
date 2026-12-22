@@ -1,0 +1,3 @@
+package io.livetok.mc.entity;
+import io.livetok.mc.text.Component;
+public class TextDisplay extends Display { TextDisplay(net.minecraft.world.entity.Entity h) { super(h); } private net.minecraft.world.entity.Display.TextDisplay t() { return (net.minecraft.world.entity.Display.TextDisplay) h; } public void text(Component c) { t().setText(c.h); } public void setBackgroundColor(io.livetok.mc.Color c) { t().setBackgroundColor(c.argb); } public void setLineWidth(int n) { t().setLineWidth(n); } public void setShadowed(boolean b) { byte f = t().getFlags(); t().setFlags((byte) (b ? f | 1 : f & ~1)); } public void setSeeThrough(boolean b) { byte f = t().getFlags(); t().setFlags((byte) (b ? f | 2 : f & ~2)); } }

@@ -1,0 +1,715 @@
+{
+  "name": "Ruleta, jumpscares y escenas de OBS",
+  "game": "Overlays y OBS",
+  "icon": "🎡",
+  "description": "Los regalos medianos giran la ruleta (cada premio ejecuta un comando de Minecraft), los grandes lanzan un jumpscare a pantalla completa y cambian de escena en OBS.",
+  "requirements": "Overlay de alertas en OBS. Para cambiar escenas: activa OBS WebSocket en OBS (Herramientas → Ajustes del servidor WebSocket) y en Ajustes de LiveTok. Pon tus imágenes o videos en la carpeta de medios.",
+  "tags": [
+    "ruleta",
+    "jumpscare",
+    "obs"
+  ],
+  "rules": [
+    {
+      "name": "Doughnut → girar la ruleta",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → girar la ruleta",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        }
+      ]
+    },
+    {
+      "name": "Hand Hearts → jumpscare",
+      "enabled": true,
+      "cooldown": 15,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart"
+      },
+      "actions": [
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → jumpscare",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 2,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        }
+      ]
+    },
+    {
+      "name": "1000+ monedas → escena «Celebración» en OBS",
+      "enabled": false,
+      "cooldown": 30,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-victoria.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → escena «Celebración» en OBS",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "obs",
+          "op": "scene",
+          "scene": "Celebración"
+        },
+        {
+          "type": "wait",
+          "ms": 8000
+        },
+        {
+          "type": "obs",
+          "op": "scene",
+          "scene": "Juego"
+        }
+      ],
+      "fallback": true
+    },
+    {
+      "name": "Rose → corazones",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-beso.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → corazones",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "TikTok → lluvia del regalo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia del regalo",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "GG → confeti",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-gg.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → confeti",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Perfume → girar la ruleta",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → girar la ruleta",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        }
+      ]
+    },
+    {
+      "name": "Cap → mini susto",
+      "enabled": true,
+      "cooldown": 10,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grito.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → mini susto",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 1,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        }
+      ]
+    },
+    {
+      "name": "Confetti → ¡fiesta!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fiesta.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡fiesta!",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "name": "Sunglasses → temblor de pantalla",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Sunglasses"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-terremoto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → temblor de pantalla",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "name": "Corgi → jumpscare",
+      "enabled": true,
+      "cooldown": 15,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grito.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → jumpscare",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 2,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        }
+      ]
+    },
+    {
+      "name": "Money Gun → ruleta ×3",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ruleta ×3",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        },
+        {
+          "type": "wait",
+          "ms": 7000
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        },
+        {
+          "type": "wait",
+          "ms": 7000
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        }
+      ]
+    },
+    {
+      "name": "Swan → ruleta + confeti",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Swan"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-cisne.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ruleta + confeti",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 5
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        }
+      ]
+    },
+    {
+      "name": "Train → doble jumpscare",
+      "enabled": true,
+      "cooldown": 20,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Train"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tren.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → doble jumpscare",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 2,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        },
+        {
+          "type": "wait",
+          "ms": 4000
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 2,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        }
+      ]
+    },
+    {
+      "name": "Galaxy → fuegos artificiales",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fuegos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → fuegos artificiales",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "name": "Fireworks → fuegos + temblor",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Fireworks"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fuegos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → fuegos + temblor",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Lion → SUSTO DEL REY",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-leon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → SUSTO DEL REY",
+          "image": "gift",
+          "duration": 8,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 10
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 3,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "name": "Follow → corazones",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te sigue! → corazones",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 likes → girar la ruleta",
+      "enabled": true,
+      "cooldown": 30,
+      "trigger": {
+        "type": "like",
+        "likes": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡1000 likes! → girar la ruleta",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        }
+      ]
+    },
+    {
+      "name": "!ruleta → girar la ruleta (50 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 120,
+      "trigger": {
+        "type": "chat",
+        "command": "!ruleta"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !ruleta → girar la ruleta",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "wheel",
+          "wheel": "ruleta"
+        }
+      ],
+      "cost": 50
+    },
+    {
+      "name": "!susto → jumpscare (100 puntos)",
+      "enabled": true,
+      "cooldown": 30,
+      "userCooldown": 300,
+      "trigger": {
+        "type": "chat",
+        "command": "!susto"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grito.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !susto → jumpscare",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 2,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        }
+      ],
+      "cost": 100
+    }
+  ],
+  "sounds": {
+    "lt-tambores.mp3": "drum roll",
+    "lt-victoria.mp3": "victory",
+    "lt-grito.mp3": "jumpscare",
+    "lt-beso.mp3": "kiss",
+    "lt-pop.mp3": "pop",
+    "lt-gg.mp3": "gg ez",
+    "lt-fiesta.mp3": "party horn",
+    "lt-terremoto.mp3": "earthquake",
+    "lt-cisne.mp3": "angelic",
+    "lt-tren.mp3": "train horn",
+    "lt-fuegos.mp3": "fireworks",
+    "lt-leon.mp3": "lion roar",
+    "lt-follow.mp3": "notification"
+  }
+}

@@ -1,0 +1,294 @@
+// LiveTok — funciones nuevas en el panel: victorias, encuesta, sprint de likes, bonificación, captcha,
+// ruletas de rareza y rangos; widgets en Inicio; acciones nuevas para las reglas; y la nueva pantalla de Overlays.
+'use strict';
+let EXTRAS = {};
+
+// ===================================================================== acciones nuevas en el editor de reglas
+const RARITY = [['common', '⚪ Común (60 %)'], ['rare', '🔵 Rara (25 %)'], ['epic', '🟣 Épica (10 %)'], ['legendary', '🟡 Legendaria (5 %)'], ['none', '✖ No sale']];
+const CAPTCHAS = [['random', '🎲 Aleatorio'], ['checkbox', '☑ No soy un robot'], ['runaway', '🏃 Casilla que se escapa'], ['images', '🖼 Elegir imágenes'], ['endless', '♾ Imágenes sin fin'], ['slider', '🧩 Pieza deslizante'], ['rotate', '🔄 Girar la imagen'], ['text', '🔤 Escribir el texto'], ['math', '➗ Resolver la cuenta']];
+Object.assign(ACT, { wins: ['🏆', 'Victorias / derrotas'], poll: ['🗳', 'Encuesta'], frenzy: ['⚡', 'Sprint de likes'], bonus: ['⭐', 'Puntos dobles'], captcha: ['🤖', 'Captcha de castigo'], spinner: ['🎰', 'Ruleta de rareza'] });
+Object.assign(FIELDS, {
+  wins: [['op', 'Operación', 'select', () => opts([['win', '+1 victoria'], ['lose', '+1 derrota'], ['unwin', '−1 victoria'], ['unlose', '−1 derrota'], ['reset', 'Reiniciar contador']])], ['amount', 'Cantidad', 'number']],
+  poll: [['op', 'Operación', 'select', () => opts([['start', 'Abrir encuesta'], ['close', 'Cerrar encuesta']])], ['question', 'Pregunta', 'text', null, 'wide'], ['options', 'Opciones (una por línea; se vota escribiendo 1, 2, 3…)', 'textarea', null, 'wide'], ['seconds', 'Duración (s)', 'number']],
+  frenzy: [['op', 'Operación', 'select', () => opts([['start', 'Empezar sprint'], ['stop', 'Parar']])], ['target', 'Meta de likes', 'number'], ['seconds', 'Duración (s)', 'number'], ['rule', 'Regla al conseguirlo', 'select', () => [['', '(ninguna)'], ...(FX_RULES || []).map(r => [r.id, r.name])]]],
+  bonus: [['op', 'Operación', 'select', () => opts([['start', 'Activar'], ['stop', 'Quitar']])], ['mult', 'Multiplicador (×2, ×3…)', 'number'], ['seconds', 'Duración (s)', 'number']],
+  captcha: [['captcha', 'Tipo de captcha', 'select', () => CAPTCHAS], ['window', 'Abrir la ventana encima del juego', 'checkbox']],
+  spinner: [['spinner', 'Ruleta de rareza', 'select', () => (FX?.spinners || []).map(s => [s.id, s.name])], ['screen', 'Pantalla del overlay', 'select', () => [1, 2, 3, 4, 5, 6, 7, 8].map(n => [String(n), 'Pantalla ' + n])]],
+});
+Object.assign(DEFAULTS, {
+  wins: { op: 'win', amount: 1 }, poll: { op: 'start', question: '¿Qué hacemos?', options: 'Opción A\nOpción B', seconds: 60 },
+  frenzy: { op: 'start', target: 3000, seconds: 30, rule: '' }, bonus: { op: 'start', mult: 2, seconds: 60 },
+  captcha: { captcha: 'random', window: true }, spinner: { spinner: 'sp1', screen: '1' },
+});
+
+// ===================================================================== pestañas nuevas en Herramientas
+TOOLS.push(['wins', '🏆 Victorias'], ['poll', '🗳 Encuesta'], ['frenzy', 'Sprint de likes'], ['bonus', 'Puntos dobles'], ['captcha', '🤖 Captcha'], ['spinners', '🎰 Ruletas de rareza'], ['ranks', '🎖 Rangos']);
+const post = (url, body) => api('POST', url, body);
+function winsCard(compact) {
+  const w = EXTRAS.wins || FX?.wins || { win: 0, lose: 0, target: 5 };
+  const box = el('div', { class: 'wins-widget' },
+    el('div', { class: 'ww-side lose' }, el('small', {}, 'DERROTAS'), el('b', { id: compact ? 'hwLose' : 'twLose' }, w.lose || 0),
+      row(el('button', { class: 'btn tiny ghost', onclick: safe(() => post('/api/wins', { op: 'unlose' })) }, '−'), el('button', { class: 'btn tiny soft', onclick: safe(() => post('/api/wins', { op: 'lose' })) }, '+'))),
+    el('div', { class: 'ww-mid' }, '🏆', el('small', {}, `meta ${w.target || 5}`)),
+    el('div', { class: 'ww-side win' }, el('small', {}, 'VICTORIAS'), el('b', { id: compact ? 'hwWin' : 'twWin' }, w.win || 0),
+      row(el('button', { class: 'btn tiny ghost', onclick: safe(() => post('/api/wins', { op: 'unwin' })) }, '−'), el('button', { class: 'btn tiny soft', onclick: safe(() => post('/api/wins', { op: 'win' })) }, '+'))));
+  return box;
+}
+TOOL_FN.wins = () => {
+  const w = FX.wins;
+  const hist = el('div', { class: 'toplist' }, ...(w.history || []).slice(0, 10).map(h => el('div', { class: 'top-row' }, el('span', {}, new Date(h.t).toLocaleString('es')), el('b', {}, `${h.win} V · ${h.lose} D`))));
+  return el('div', { class: 'grid-2' },
+    el('div', { class: 'card glow' }, head('🏆 Victorias y derrotas'), winsCard(false),
+      row(ctl('⟲ Reiniciar (se guarda en el historial)', '/api/wins', { op: 'reset' }, 'ghost')),
+      urlBox('wins.html', 'Barra'), urlBox('wins.html?style=fraction', 'Fracción')),
+    el('div', { class: 'card' }, head('Ajustes', saveBtn('wins')),
+      row(fld('Meta de victorias', inp(w, 'target', { type: 'number', min: 1 })), fld('Al llegar, ejecutar', sel(w, 'rule', ruleOpts))),
+      sw(w, 'autoReset', 'Victoria automática: al llegar a la meta se guarda y empieza de cero'),
+      el('h3', { class: 'mt' }, 'Atajos de teclado'),
+      row(fld('+1 victoria', hotkeyInput(w, 'keyWin')), fld('+1 derrota', hotkeyInput(w, 'keyLose'))),
+      el('p', { class: 'muted small' }, 'Por defecto Alt + «=» suma una victoria y Alt + «−» una derrota, aunque estés en el juego.'),
+      el('h3', { class: 'mt' }, 'Historial de sesiones'), (w.history || []).length ? hist : el('p', { class: 'muted small' }, 'Aún no hay historial.')));
+};
+TOOL_FN.poll = () => {
+  const list = FX.polls; if (!list.length) list.push({ question: '¿Qué hacemos?', seconds: 60, options: [{ text: 'Sí' }, { text: 'No' }] });
+  const p = list[0];
+  const opsBox = el('div');
+  const draw = () => opsBox.replaceChildren(...p.options.map((o, i) => el('div', { class: 'row item-row' }, el('span', { class: 'tag' }, i + 1), inp(o, 'icon', { ph: '😀', cls: 'tiny-in' }), inp(o, 'text', { ph: 'Opción' }), fld('Si gana', sel(o, 'rule', ruleOpts)), p.options.length > 2 ? el('button', { class: 'btn tiny ghost', onclick: () => { p.options.splice(i, 1); draw(); } }, '✕') : null)),
+    p.options.length < 6 ? el('button', { class: 'btn tiny soft', onclick: () => { p.options.push({ text: '' }); draw(); } }, '＋ Opción') : null);
+  draw();
+  const live = EXTRAS.poll || {};
+  return el('div', { class: 'grid-2' },
+    el('div', { class: 'card' }, head('🗳 Encuesta por chat', saveBtn('polls')),
+      el('p', { class: 'muted small' }, 'Tus espectadores votan escribiendo el número (1, 2, 3…) en el chat. Un voto por persona. Al cerrar, puede ejecutarse la regla de la opción ganadora.'),
+      fld('Pregunta', inp(p, 'question')), opsBox, fld('Duración (s)', inp(p, 'seconds', { type: 'number', min: 10 })),
+      row(el('button', { class: 'btn primary', onclick: safe(async () => { await saveFX('polls'); await post('/api/poll/start', p); toast('Encuesta abierta 🗳', 'ok'); }) }, '▶ Abrir encuesta'), ctl('■ Cerrar ya', '/api/poll/close')),
+      urlBox('poll.html')),
+    el('div', { class: 'card' }, head('Resultados', el('span', { class: 'tag', id: 'pollState' }, live.active ? 'Abierta' : 'Cerrada')), el('div', { id: 'pollLive' })));
+};
+TOOL_FN.frenzy = () => {
+  const f = FX.frenzy;
+  return el('div', { class: 'grid-2' },
+    el('div', { class: 'card' }, head('Sprint de likes', saveBtn('frenzy')),
+      el('p', { class: 'muted small' }, 'Un reto contrarreloj: si el chat llega a la meta de likes antes de que acabe el tiempo, se ejecuta la regla elegida.'),
+      row(fld('Meta de likes', inp(f, 'target', { type: 'number', min: 10 })), fld('Duración (s)', inp(f, 'seconds', { type: 'number', min: 5 }))),
+      fld('Al conseguirlo, ejecutar', sel(f, 'rule', ruleOpts)),
+      row(sw(f, 'auto', 'Empezar solo cuando haya una lluvia de likes'), fld('Likes en 5 s para empezar', inp(f, 'spike', { type: 'number', min: 10 }))),
+      row(el('button', { class: 'btn primary', onclick: safe(async () => { await saveFX('frenzy'); await post('/api/frenzy/start', f); toast('¡Sprint en marcha! ⚡', 'ok'); }) }, '▶ Empezar sprint'), ctl('■ Parar', '/api/frenzy/stop')),
+      urlBox('frenzy.html')),
+    el('div', { class: 'card center' }, head('Ahora'), el('div', { class: 'big-clock', id: 'frenzyLive' }, '—')));
+};
+TOOL_FN.bonus = () => {
+  const b = { mult: 2, seconds: 60 };
+  return el('div', { class: 'card' }, head('Puntos dobles'),
+    el('p', { class: 'muted small' }, 'Durante la bonificación los puntos de tus espectadores y los segundos que suma el temporizador se multiplican. También puedes activarla desde una regla (acción «Bonificación»).'),
+    row(fld('Multiplicador', inp(b, 'mult', { type: 'number', min: 1.5, step: .5 })), fld('Duración (s)', inp(b, 'seconds', { type: 'number', min: 5 }))),
+    row(el('button', { class: 'btn primary', onclick: safe(async () => { await post('/api/bonus/start', b); toast('Bonificación activada', 'ok'); }) }, '▶ Activar'), ctl('■ Quitar', '/api/bonus/stop')),
+    urlBox('bonus.html'));
+};
+TOOL_FN.captcha = () => {
+  const c = { type: 'random' };
+  return el('div', { class: 'card' }, head('🤖 Captcha de castigo'),
+    el('p', { class: 'muted small' }, 'Añade la acción «Captcha de castigo» a una regla: cuando alguien manda ese regalo, se abre una ventana encima del juego y tienes que resolverla para seguir jugando. Tus espectadores la ven en el overlay.'),
+    row(fld('Tipo', sel(c, 'type', CAPTCHAS)), el('button', { class: 'btn primary', onclick: safe(() => post('/api/captcha/start', c)) }, '▶ Probar ahora')),
+    urlBox('captcha.html', 'Overlay'));
+};
+TOOL_FN.spinners = () => {
+  const list = FX.spinners;
+  const wrap = el('div');
+  const draw = () => wrap.replaceChildren(...list.map((sp, si) => {
+    const items = el('div');
+    const drawItems = () => items.replaceChildren(...sp.items.map((it, i) => el('div', { class: 'row item-row' }, inp(it, 'icon', { ph: '🎁', cls: 'tiny-in' }), inp(it, 'label', { ph: 'Premio' }), fld('Rareza', sel(it, 'rarity', RARITY)), fld('Regla', sel(it, 'rule', ruleOpts('(solo visual)'))),
+      el('button', { class: 'btn tiny ghost', onclick: () => { sp.items.splice(i, 1); drawItems(); } }, '✕'))),
+      el('button', { class: 'btn tiny soft', onclick: () => { sp.items.push({ label: '', icon: '🎁', rarity: 'common', rule: '' }); drawItems(); } }, '＋ Premio'));
+    drawItems();
+    return el('div', { class: 'card' }, head('🎰 ' + (sp.name || 'Ruleta'), el('button', { class: 'btn tiny soft', onclick: safe(async () => { await saveFX('spinners'); await post('/api/spinner/test', { id: sp.id }); }) }, '👁 Ver giro'), el('button', { class: 'btn tiny soft', onclick: safe(async () => { await saveFX('spinners'); await post('/api/spinner/test', { id: sp.id, run: true }); }) }, '▶ Girar con premios'), list.length > 1 ? el('button', { class: 'btn tiny ghost', onclick: () => { list.splice(si, 1); draw(); } }, 'Borrar') : null),
+      row(fld('Nombre', inp(sp, 'name')), fld('Segundos de giro', inp(sp, 'seconds', { type: 'number', min: 2, max: 15 }))), items);
+  }), row(el('button', { class: 'btn soft', onclick: () => { list.push({ id: 'sp' + Date.now().toString(36), name: 'Nueva ruleta', seconds: 6, items: [{ label: 'Premio', icon: '🎁', rarity: 'common', rule: '' }, { label: 'Gran premio', icon: '💎', rarity: 'legendary', rule: '' }] }); draw(); } }, '＋ Nueva ruleta'), saveBtn('spinners')));
+  draw();
+  return [el('p', { class: 'muted small' }, 'Como un cofre de botín: un regalo hace girar la ruleta y sale un premio según su rareza (común 60 %, rara 25 %, épica 10 %, legendaria 5 %). Usa la acción «Ruleta de rareza» en tus reglas.'), urlBox('spinner.html'), wrap];
+};
+TOOL_FN.ranks = () => {
+  const list = FX.ranks;
+  const box = el('div');
+  const draw = () => box.replaceChildren(...list.map((r, i) => el('div', { class: 'row item-row' }, inp(r, 'color', { type: 'color' }), inp(r, 'name', { ph: 'Rango' }), fld('Monedas en el directo', inp(r, 'coins', { type: 'number', min: 1 })), el('button', { class: 'btn tiny ghost', onclick: () => { list.splice(i, 1); draw(); } }, '✕'))),
+    el('button', { class: 'btn tiny soft', onclick: () => { list.push({ name: 'Nuevo', coins: 1000, color: '#a855f7' }); draw(); } }, '＋ Rango'));
+  draw();
+  return el('div', { class: 'card' }, head('🎖 Rangos del directo', saveBtn('ranks')),
+    el('p', { class: 'muted small' }, 'Cuando un espectador llega a las monedas de un rango durante el directo, el overlay «Subida de rango» lo anuncia.'), box, urlBox('rankup.html'));
+};
+
+// ===================================================================== widgets en Inicio
+function renderHomeWidgets() {
+  const host = $('#homeWidgets'); if (!host) return;
+  const p = EXTRAS.poll || {}, f = EXTRAS.frenzy || {}, b = EXTRAS.bonus || {};
+  host.replaceChildren(
+    el('div', { class: 'card' }, el('div', { class: 'card-head' }, el('h2', {}, 'Victorias y derrotas'), el('span', { class: 'tag' }, 'Alt + = / Alt + −')), winsCard(true)),
+    el('div', { class: 'card' }, el('div', { class: 'card-head' }, el('h2', {}, 'Acciones rápidas')),
+      el('div', { class: 'row wrap' },
+        el('button', { class: 'btn soft', onclick: safe(async () => { await loadFX(); const q = FX.polls[0]; if (!q) return go('tools'); await post('/api/poll/start', q); toast('Encuesta abierta', 'ok'); }) }, p.active ? 'Encuesta abierta' : 'Abrir encuesta'),
+        el('button', { class: 'btn soft', onclick: safe(async () => { await loadFX(); await post('/api/frenzy/start', FX.frenzy); }) }, f.active ? `⚡ ${fmt(f.likes)}/${fmt(f.target)}` : 'Sprint de likes'),
+        el('button', { class: 'btn soft', onclick: safe(() => post('/api/bonus/start', { mult: 2, seconds: 60 })) }, b.active ? 'Puntos dobles activos' : 'Puntos dobles 60 s'),
+        el('button', { class: 'btn soft', onclick: safe(() => post('/api/captcha/start', { type: 'random' })) }, 'Captcha'),
+        el('button', { class: 'btn soft', onclick: safe(async () => { await loadFX(); await post('/api/spinner/test', { id: (FX.spinners[0] || {}).id }); }) }, 'Ruleta de rareza'))));
+}
+function paintExtras() {
+  const w = EXTRAS.wins || {};
+  for (const [id, v] of [['hwWin', w.win], ['hwLose', w.lose], ['twWin', w.win], ['twLose', w.lose]]) { const e = document.getElementById(id); if (e) e.textContent = v || 0; }
+  const pl = $('#pollLive'), p = EXTRAS.poll;
+  if (pl && p && p.options) { const tot = p.total || 0; pl.replaceChildren(el('b', {}, p.question), ...p.options.map((o, i) => el('div', { class: 'poll-row' }, el('span', {}, `${i + 1}. ${o.text}`), el('div', { class: 'poll-bar' }, el('i', { style: `width:${tot ? o.votes / tot * 100 : 0}%` })), el('b', {}, fmt(o.votes))))); const st = $('#pollState'); if (st) st.textContent = p.active ? 'Abierta' : (p.winner ? 'Ganó: ' + p.winner.text : 'Cerrada'); }
+  const fl = $('#frenzyLive'), f = EXTRAS.frenzy; if (fl) fl.textContent = f && f.target ? `${fmt(f.likes)} / ${fmt(f.target)}${f.active ? '' : f.done ? ' ✔' : ''}` : '—';
+}
+LTX.onMsg.push(m => { if (m.kind === 'extras') { const first = !EXTRAS.wins; EXTRAS = m.extras || {}; if (first) renderHomeWidgets(); paintExtras(); } });
+api('GET', '/api/extras').then(x => { EXTRAS = x; renderHomeWidgets(); paintExtras(); }).catch(() => renderHomeWidgets());
+setInterval(() => { if ($('#view-home')?.classList.contains('active')) renderHomeWidgets(); }, 15000);
+
+// ===================================================================== nueva pantalla de Overlays
+OV_SKIN.push(['minimal', 'Minimalista'], ['aurora', 'Aurora (degradado animado)'], ['sticker', 'Pegatina (blanco con borde)'], ['broadcast', 'Retransmisión (TV)']);
+Object.assign(OV_SIZE, { 'rankup.html': [560, 230], 'poll.html': [460, 420], 'bigift.html': [600, 520], 'spotlight.html': [380, 230], 'frenzy.html': [540, 222], 'streak.html': [580, 110], 'topgift.html': [300, 330],
+  'pk.html': [660, 170], 'smartbar.html': [900, 80], 'wins.html': [580, 80], 'followers.html': [700, 142], 'mchud.html': [620, 80], 'bonus.html': [540, 90], 'captcha.html': [440, 540], 'spinner.html': [780, 250],
+  'board.html': [350, 620], 'notify.html': [460, 120], 'timervalues.html': [444, 190], 'timer.html': [400, 250], 'days.html': [420, 190], 'days.html#pill': [380, 130], 'days.html#big': [320, 320], 'days.html#cal': [290, 310], 'goals.html': [540, 240], 'dashboard.html': [1200, 680] });
+// Opciones propias de cada overlay (se añaden a la URL).
+const OV_OPTS = {
+  'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel']]], ['avatars', 'Fotos', [['1', 'Sí'], ['0', 'No']]], ['badges', 'Insignias TOP/MOD/SUB', [['1', 'Sí'], ['0', 'No']]], ['max', 'Mensajes en pantalla', [['5', '5'], ['7', '7'], ['8', '8'], ['9', '9'], ['12', '12']]], ['gifts', 'Mostrar regalos', [['0', 'No'], ['1', 'Sí']]], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
+  'top.html': [['view', 'Vista', [['podium', 'Podio'], ['list', 'Lista'], ['bars', 'Barras (proporcionales al #1)'], ['grid', 'Rejilla'], ['row', 'En fila'], ['single', 'Solo el #1 (grande)'], ['compact', 'Texto compacto'], ['deco', 'Decorado']]], ['n', 'Cuántos puestos', Array.from({ length: 20 }, (_, i) => [String(i + 1), 'Top ' + (i + 1)]), '6'], ['notitle', 'Título', [['0', 'Mostrar'], ['1', 'Ocultar']]], ['empty', 'Puestos vacíos', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
+  'jar.html': [['mode', 'Modo', [['classic', 'Clásico'], ['merge', '2048 (iguales se fusionan)'], ['price', 'Por precio']]], ['jar', 'Recipiente', [['1', 'Tarro'], ['2', 'Botella'], ['3', 'Pecera']]], ['full', 'Al llenarse', [['keep', 'Se quedan dentro'], ['spill', 'Rebosan']]], ['gsize', 'Tamaño de los regalos', [['m', 'M'], ['s', 'S'], ['l', 'L']]]],
+  'buddies.html': [['type', 'Personajes', [['avatars', 'Fotos'], ['animals', 'Animales'], ['minecraft', 'Criaturas'], ['heroes', 'Héroes']]], ['max', 'Cuántos', [['5', '5'], ['8', '8'], ['10', '10']]]],
+  'rankup.html': [['layout', 'Formato', [['landscape', 'Horizontal'], ['portrait', 'Vertical']]], ['stay', 'Duración', [['4', '4 s'], ['6', '6 s'], ['10', '10 s']]]],
+  'poll.html': [['keep', 'Resultado visible', [['8', '8 s'], ['15', '15 s'], ['30', '30 s']]]],
+  'bigift.html': [['min', 'A partir de (monedas)', [['99', '99'], ['299', '299'], ['999', '999'], ['4999', '4.999']]], ['stay', 'Duración', [['4', '4 s'], ['6', '6 s'], ['10', '10 s']]]],
+  'spotlight.html': [['rest', 'Mostrar #2 y #3', [['1', 'Sí'], ['0', 'No']]]],
+  'frenzy.html': [['keep', 'Resultado visible', [['6', '6 s'], ['12', '12 s']]]],
+  'streak.html': [['window', 'La racha se corta tras', [['30', '30 s'], ['60', '60 s'], ['120', '120 s']]], ['base', 'Monedas del nivel 1', [['200', '200'], ['500', '500'], ['1000', '1.000']]]],
+  'topgift.html': [['type', 'Qué muestra', [['gift', 'Regalo más caro'], ['combo', 'Combo más largo']]]],
+  'pk.html': [['mode', 'Origen', [['auto', 'Batalla PK de TikTok (automático)'], ['teams', 'Batalla de regalos de LiveTok']]], ['boost', 'Barra mínima para el que pierde', [['1', 'Sí'], ['0', 'No']]]],
+  'smartbar.html': [['layout', 'Diseño', [['horizontal', 'Horizontal'], ['vertical', 'Vertical (pila)'], ['tiles', 'Vertical (mosaico)']]], ['parts', 'Partes', [['live,followers,coins,wins', 'Directo · seguidores · monedas · victorias'], ['live,timer,top,coins,likes,followers,subs,wins', 'Todo'], ['timer,coins,likes', 'Temporizador · monedas · likes'], ['top,toplike,viewers', 'Tops y espectadores']]]],
+  'wins.html': [['style', 'Estilo', [['bar', 'Barra victorias/derrotas'], ['fraction', 'Fracción']]], ['look', 'Aspecto (fracción)', [['classic', 'Clásico'], ['kawaii', 'Kawaii'], ['led', 'LED']]], ['net', 'Contar', [['0', 'Victorias'], ['1', 'Victorias − derrotas']]]],
+  'followers.html': [['layout', 'Diseño', [['horizontal', 'Fila'], ['vertical', 'Columna']]], ['limit', 'Cuántos', [['5', '5'], ['8', '8'], ['10', '10']]]],
+  'mchud.html': [['look', 'Aspecto', [['glass', 'Cristal'], ['pixel', 'Bloque (Minecraft)']]], ['limit', 'Minutos objetivo', [['5', '5'], ['10', '10'], ['15', '15'], ['30', '30']]]],
+  'spinner.html': [['screen', 'Pantalla', [1, 2, 3, 4, 5, 6, 7, 8].map(n => [String(n), 'Pantalla ' + n])]],
+  'captcha.html': [['type', 'Vista previa', CAPTCHAS.slice(1)]],
+  'board.html': [['hero', 'Banner del último regalo', [['1', 'Sí'], ['0', 'No']]], ['limit', 'Regalos', [['6', '6'], ['10', '10'], ['15', '15']]]],
+  'notify.html': [['types', 'Eventos', [['follow,share,subscribe', 'Follow, share y sub'], ['follow', 'Solo follows'], ['subscribe', 'Solo subs'], ['share', 'Solo shares']]], ['stay', 'Duración', [['3', '3 s'], ['4', '4 s'], ['6', '6 s']]]],
+  'timer.html': [['style', 'Estilo', [['card', 'Tarjeta'], ['pill', 'Píldora'], ['big', 'Grande'], ['ring', 'Anillo de progreso'], ['digital', 'Digital (LED)'], ['minimal', 'Mínimo']]], ['adds', 'Avisos «+5 s · quién»', [['1', 'Sí'], ['0', 'No']]], ['who', 'Nombre de quien suma', [['1', 'Sí'], ['0', 'No']]], ['low', 'Rojo cuando quede', [['60', '1 min'], ['300', '5 min'], ['30', '30 s'], ['0', 'Nunca']]]],
+  'days.html': [['sub', 'Segunda línea', 'text', '', 'de {total}'], ['style', 'Estilo', [['card', 'Tarjeta'], ['pill', 'Píldora'], ['big', 'Número gigante'], ['cal', 'Hoja de calendario'], ['digital', 'Digital (LED)'], ['minimal', 'Solo texto']]], ['bar', 'Barra de avance', [['1', 'Sí'], ['0', 'No']]]],
+  'timervalues.html': [['mode', 'Modo', [['cycle', 'Uno a uno (recuadro)'], ['list', 'Lista'], ['grid', 'Rejilla'], ['ticker', 'Cinta en movimiento']]], ['trans', 'Transición', [['dissolve', 'Difuminado'], ['fade', 'Fundido'], ['slide', 'Deslizar'], ['up', 'Subir'], ['flip', 'Giro'], ['zoom', 'Zoom'], ['blur', 'Desenfoque'], ['wipe', 'Barrido (se borra)'], ['none', 'Sin transición']]], ['every', 'Tiempo por valor', [['3', '3 s'], ['2', '2 s'], ['4', '4 s'], ['5', '5 s'], ['8', '8 s']]], ['clock', 'Temporizador arriba', [['0', 'No'], ['1', 'Sí']]], ['max', 'Valores (lista/rejilla)', [['8', '8'], ['4', '4'], ['6', '6'], ['10', '10'], ['12', '12']]], ['dots', 'Puntos de posición', [['1', 'Sí'], ['0', 'No']]]],
+  'goal.html': [['style', 'Estilo', [['1', 'Barra morada'], ['2', 'Neón'], ['3', 'Píldora'], ['4', 'Círculo']]], ['mode', 'Modo', [['', 'Progreso'], ['countdown', 'Cuenta atrás (faltan…)']]]],
+  'goals.html': [['design', 'Diseño', [['stacked', 'Apiladas'], ['strip', 'Tira']]], ['goals', 'Metas', [['coins:1000,gift:Rose:100,follows:50', 'Monedas · Rosas · Seguidores'], ['coins:5000,likes:10000', 'Monedas · Likes'], ['follows:100,subs:10,shares:50', 'Seguidores · Subs · Shares']]], ['onreach', 'Al llegar', [['raise', 'Subir la meta'], ['restart', 'Volver a empezar'], ['stay', 'Quedarse llena']]]],
+};
+// Título o texto de arriba de cada overlay (parámetro de la URL y texto por defecto).
+const OV_TITLE = {
+  'timervalues.html': ['title', '⏳ Subathon'], 'timer.html': ['label', 'Subathon'], 'days.html': ['text', 'DÍA {dia}', 'Texto'], 'top.html': ['title', 'Top donadores'], 'followers.html': ['title', 'NUEVOS SEGUIDORES'],
+  'frenzy.html': ['title', '¡Sprint de likes!'], 'menu.html': ['title', '🎁 ¡Mándame un regalo y pasa esto!'], 'spotlight.html': ['label', 'Top donador'], 'streak.html': ['title', 'RACHA DE REGALOS'],
+  'topgift.html': ['title', 'Top Regalo'], 'bonus.html': ['label', 'PUNTOS Y TIEMPO DOBLES'], 'card.html': ['label', 'Último…'],
+};
+// Ajustes que se cambian dentro del editor de un overlay (no van en la URL).
+const OV_PANEL = { 'days.html': () => LT_daysPanel() };
+const OV_ACCENTS = ['', '#a855f7', '#ec4899', '#ef4444', '#f59e0b', '#10b981', '#22d3ee', '#3b82f6'];
+// Botón «Probar»: qué evento de prueba manda cada overlay.
+const OV_TEST = {
+  'rankup.html': () => post('/api/simulate', { type: 'gift', gift: 'Corgi', count: 2 }), 'bigift.html': () => post('/api/simulate', { type: 'gift', gift: 'Galaxy', count: 1 }),
+  'poll.html': () => post('/api/poll/start', { question: '¿Encuesta de prueba?', seconds: 30, options: [{ text: 'Sí' }, { text: 'No' }, { text: 'Puede' }] }),
+  'frenzy.html': () => post('/api/frenzy/start', { target: 500, seconds: 20 }), 'bonus.html': () => post('/api/bonus/start', { mult: 2, seconds: 30 }),
+  'captcha.html': () => post('/api/captcha/start', { type: 'random', window: false }), 'spinner.html': () => post('/api/spinner/test', { id: (FX?.spinners?.[0] || {}).id }),
+  'wins.html': () => post('/api/wins', { op: 'win' }), 'mchud.html': () => post('/api/wins', { op: 'win' }),
+  'followers.html': () => post('/api/simulate', { type: 'follow' }), 'notify.html': () => post('/api/simulate', { type: ['follow', 'share', 'subscribe'][Math.random() * 3 | 0] }),
+  'chat.html': () => post('/api/simulate', { type: 'chat', comment: '¡Hola desde la prueba! 💜' }),
+  'timer.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'gift', gift: 'Rose', count: 3 }); },
+  'timervalues.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'follow' }); },
+};
+const OV_TEST_DEFAULT = () => post('/api/simulate', { type: 'gift', gift: 'Rose', count: 5 });
+const NEW_OV = new Set(['rankup.html', 'poll.html', 'bigift.html', 'spotlight.html', 'frenzy.html', 'streak.html', 'topgift.html', 'pk.html', 'smartbar.html', 'wins.html', 'followers.html', 'mchud.html', 'bonus.html', 'captcha.html', 'spinner.html', 'board.html', 'notify.html', 'goals.html', 'dashboard.html', 'timervalues.html', 'timer.html', 'days.html']);
+let ovCat = 'all';
+/** Todos los overlays por grupos: [id, título, [[nombre, qué hace, ruta], …]]. */
+function ovGroups() {
+  return [
+    ['alerts', 'Alertas y acciones', [
+      ['🔔 Alertas, efectos, ruleta y jumpscares', 'Imprescindible. Pantalla 1 (en Ajustes tienes las 8 pantallas).', 'alerts.html'],
+      ['💥 Regalo grande a pantalla completa', 'Los regalos caros ocupan la pantalla con su contador ×N, rayos y chispas.', 'bigift.html'],
+      ['🔔 Avisos de follow, share y sub', 'Tarjeta compacta con un color por evento.', 'notify.html'],
+      ['🎖 Subida de rango', 'Anuncia cuando alguien llega a Bronce, Plata, Oro… por las monedas del directo (los rangos se ajustan en Dinámicas).', 'rankup.html'],
+      ['🎁 Menú de regalos', 'Todo lo que pueden mandarte, en iconos «regalo = acción» (sale de tus reglas activas). ?from=1&to=8 · ?tile=200 · ?coins=1 · ?style=lista', 'menu.html'],
+      ['📋 Tablero de regalos', 'Lista vertical: qué hace cada regalo, cuántas veces se activó y quién lo mandó.', 'board.html'],
+      ['🎰 Ruleta de rareza', 'Cofre de botín: el premio sale según su rareza (Dinámicas → Ruletas de rareza).', 'spinner.html'],
+      ['🤖 Captcha de castigo', 'Un regalo te pone un captcha que tienes que resolver para seguir jugando.', 'captcha.html'],
+      ['🧾 Información de comandos', 'Respuestas del bot: !puntos, !dar, ruleta, canciones…', 'info.html?mode=commands'],
+      ['🪪 Tarjeta de usuario', 'Aparece cuando alguien escribe !puntos.', 'info.html?mode=user'],
+      ['✨ Animación de puntos', 'Foto del espectador y los puntos que gana.', 'info.html?mode=points'],
+      ['🔁 Interacciones', 'Muestra por turnos qué hace cada regalo según tus reglas.', 'interactions.html']]],
+    ['chat', 'Chat y eventos', [
+      ['💬 Chat', 'Burbujas o panel, con insignias TOP 1, MOD y SUB.', 'chat.html'],
+      ['📜 Feed de eventos', 'Lista animada de regalos, follows y chat.', 'feed.html'],
+      ['🗳 Encuesta por chat', 'Votan escribiendo 1, 2, 3… con barras y cuenta atrás.', 'poll.html'],
+      ['😀 Emojis voladores', 'Los emojis del chat cruzan la pantalla.', 'fx.html?type=emoji'],
+      ['❤ Fuente de likes', 'Corazones que suben con cada like.', 'fx.html?type=likes'],
+      ['🎆 Fuegos artificiales', 'Explotan con cada regalo.', 'fx.html?type=fireworks'],
+      ['🚀 Cañón de regalos', 'La foto del donante sale disparada con su regalo.', 'fx.html?type=cannon'],
+      ['❄ Nieve', 'Nieve suave continua.', 'fx.html?type=snow'],
+      ['🧑‍🤝‍🧑 Compañeros', 'Los mejores donadores pasean por la pantalla y hablan (fotos, animales, criaturas o héroes).', 'buddies.html'],
+      ['🫙 Tarro de regalos', 'Los regalos caen y se amontonan. Modos clásico, 2048 y por precio.', 'jar.html'],
+      ['🖥 Dashboard', 'Estadísticas, top, regalos, eventos y chat en una pantalla (ideal para un segundo monitor).', 'dashboard.html']]],
+    ['ranks', 'Rankings y últimos', [
+      ['💎 Top donadores', 'Podio, lista, barras, rejilla, fila, solo el #1 o texto: de Top 1 a Top 20.', 'top.html'],
+      ['❤ Top likes', 'Para el likeatón.', 'top.html?mode=likes'],
+      ['🏆 Ranking de puntos', 'Puntos de todos los lives.', 'top.html?mode=points'],
+      ['👑 Donante destacado', 'El #1 con el #2 y el #3 y cuánto les falta para pasarle.', 'spotlight.html'],
+      ['🎁 Top regalo', 'El regalo más caro del directo.', 'topgift.html?type=gift'],
+      ['🔥 Top combo', 'El combo más largo del directo.', 'topgift.html?type=combo'],
+      ['🆕 Últimos seguidores', 'Fila de fotos de los últimos que te siguieron.', 'followers.html'],
+      ...[['follow', '💜 Último seguidor'], ['gift', '🎁 Último regalo'], ['subscribe', '⭐ Último suscriptor'], ['share', '🔁 Último share'], ['like', '❤ Último like'], ['chat', '💬 Último mensaje']].map(([k, n]) => [n, 'Se queda fijo con el último.', 'card.html?type=' + k]),
+      ['👀 Espectadores', 'Contador con el pico de la sesión.', 'viewers.html'],
+      ['💜 Seguidores', 'Seguidores totales de tu cuenta.', 'card.html?type=followers']]],
+    ['goals', 'Metas, barras y herramientas', [
+      ['📊 Metas apiladas', 'Varias metas a la vez: monedas, un regalo, seguidores, subs, likes…', 'goals.html'],
+      ...S.goals.map(g => [`🎯 ${g.label}`, 'Barra de meta (estilos y cuenta atrás en «Metas»).', `goal.html?id=${encodeURIComponent(g.id)}`]),
+      ['📈 Barra inteligente', 'Tiempo en directo, seguidores, monedas, likes, victorias… horizontal o vertical.', 'smartbar.html'],
+      ['🏆 Victorias / derrotas', 'Barra o fracción. Se controla con Alt + = y Alt + − o desde Inicio.', 'wins.html'],
+      ['Sprint de likes', 'Reto contrarreloj de likes con likes por segundo y top tapper.', 'frenzy.html'],
+      ['🔥 Racha de regalos', 'Barra de niveles que sube con los regalos y se corta si paran.', 'streak.html'],
+      ['Puntos dobles', 'Barra ×2 con cuenta atrás mientras dura la bonificación.', 'bonus.html'],
+      ['⏳ Temporizador (subathon)', 'Cuenta atrás que alargan tus espectadores, con «+5 s · quién · por qué» y 6 estilos.', 'timer.html'],
+      ['📅 Días del extensible', 'En qué día vas: «DÍA 3», «Día 3 de 30»… El texto lo escribes tú y el día cambia solo.', 'days.html'],
+      ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma tiempo: «Follow = +10 s», «1 Rosa = +5 s»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
+      ['🪂 Lluvia de puntos', 'Premios en pantalla para el chat.', 'drop.html'],
+      ['🔨 Subasta', 'Ranking de pujas con regalos.', 'match.html'],
+      ['🎵 Canciones', 'Lo que suena y la cola de Spotify.', 'songs.html'],
+      ['📣 Redes sociales', 'Tus redes rotando.', 'social.html']]],
+    ['games', 'Juegos y batallas', [
+      ['🆚 Marcador PK', 'Batalla PK de TikTok automática (puntos, tiempo y mejores donantes) o tu batalla de regalos.', 'pk.html'],
+      ['⚔ Batalla de regalos', 'Equipos por regalo.', 'battle.html'],
+      ['⛏ HUD de supervivencia (Minecraft)', 'Tiempo, dos contadores (?a= y ?b= con el id de tus contadores) y victorias.', 'mchud.html']]],
+    ['frames', 'Marcos de cámara', ['Neón', 'Aurora', 'Píxel', 'Cristal', 'Retro', 'Mínimo'].map((n, i) => [`🖼 Marco ${n}`, 'Pon la cámara debajo. ?text=@tuusuario para la etiqueta.', `frame.html?style=${i + 1}&text=@${encodeURIComponent(S.settings.username || 'tuusuario')}`])],
+    ['obs', 'Para OBS', [['🧩 Dock de eventos', 'En OBS: Docks → Docks personalizados del navegador. Cambia ?id=2 para un segundo dock.', 'dock.html?id=1']]]
+  ];
+}
+// Overlays iguales que solo cambian en qué muestran: una tarjeta con un selector.
+const OV_VAR = [
+  ['Lo último que pasó', 'Se queda en pantalla con la última persona que lo hizo.', /^card\.html\?type=(follow|gift|subscribe|share|like|chat)$/],
+  ['Ranking', 'Quién va ganando: por monedas, por likes o por puntos.', /^top\.html/],
+  ['Récords del live', 'El mejor regalo o el combo más largo.', /^topgift\.html/],
+  ['Efectos en pantalla', 'Animaciones que reaccionan a tu live.', /^fx\.html/],
+  ['Respuestas del bot', 'Lo que contesta LiveTok cuando alguien usa un comando.', /^info\.html/],
+  ['Marco de cámara', 'Pon tu cámara debajo. El texto se cambia en «Editar».', /^frame\.html/],
+];
+function ovItems(list) {
+  const out = [], seen = new Map();
+  for (const it of list) { const v = OV_VAR.find(v => v[2].test(it[2])); if (!v) { out.push(it); continue; } if (!seen.has(v)) { const g = { name: v[0], desc: v[1], list: [] }; seen.set(v, g); out.push(g); } seen.get(v).list.push(it); }
+  return out;
+}
+function ovVariant(g, base, n) {
+  const host = el('div', { class: 'ov-var' });
+  const draw = i => { const [, desc, path] = g.list[i];
+    host.replaceChildren(overlayCard(g.name, desc || g.desc, path, base, n, card => card.querySelector('h3').parentElement.after(el('select', { class: 'ov-que', 'aria-label': 'Qué muestra', onchange: e => draw(e.target.selectedIndex) }, g.list.map(([t], k) => el('option', { selected: k === i }, sinEmoji(t))))))); };
+  draw(0); return host;
+}
+function renderOverlays() {
+  const base = overlayBase() + '/overlay/', G = ovGroups();
+  const CAT = { alerts: 'Alertas', chat: 'Chat y efectos', ranks: 'Rankings', goals: 'Metas y barras', games: 'Batallas', frames: 'Marcos', obs: 'Para OBS' };
+  const cats = [['all', 'Todos'], ...G.map(([k]) => [k, CAT[k]])];
+  for (const g of G) g[2] = ovItems(g[2]);
+  const total = G.reduce((a, g) => a + g[2].length, 0);
+  const chips = el('div', { class: 'chips ov-cats' }, cats.map(([k, t]) => el('button', { class: k === ovCat ? 'on' : '', onclick: () => { ovCat = k; renderOverlays(); } }, t + (k === 'all' ? ` (${total})` : ` (${(G.find(g => g[0] === k) || [0, 0, []])[2].length})`))));
+  let n = 0;
+  $('#overlayGrid').replaceChildren(ovAllBar(), chips, ...G.filter(([k]) => ovCat === 'all' || ovCat === k).flatMap(([, title, items]) => [el('h2', { class: 'ov-group' }, title), ...items.map(it => it.list ? ovVariant(it, base, n++) : overlayCard(sinEmoji(it[0]), it[1], it[2], base, n++))]));
+}
+// La tarjeta de cada overlay y su editor están en oveditor.js.

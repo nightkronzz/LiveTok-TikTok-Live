@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "io.livetok.mod.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["MCamara", "MNubes"],
+  "injectors": { "defaultRequire": 1 }
+}

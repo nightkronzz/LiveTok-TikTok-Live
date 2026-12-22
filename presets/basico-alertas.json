@@ -1,0 +1,1248 @@
+{
+  "name": "Alertas básicas",
+  "game": "General",
+  "icon": "✨",
+  "description": "Alertas animadas, efectos, agradecimientos por voz y lectura de chat con !tts. Sirve para cualquier live.",
+  "tags": [
+    "overlays",
+    "tts"
+  ],
+  "rules": [
+    {
+      "name": "Alerta de cualquier regalo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": ""
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-regalo.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift}",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 1
+        }
+      ],
+      "fallback": true
+    },
+    {
+      "name": "Regalo grande (100+ monedas)",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 100
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-regalo-grande.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift}",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 4
+        },
+        {
+          "type": "tts",
+          "text": "¡Muchas gracias {nick} por {gift}!"
+        }
+      ],
+      "fallback": true
+    },
+    {
+      "name": "Nuevo seguidor",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡ahora te sigue! 💜",
+          "duration": 4,
+          "style": "follow"
+        }
+      ]
+    },
+    {
+      "name": "Compartió el live",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-share.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "compartió el live 🔁",
+          "duration": 3,
+          "style": "share"
+        }
+      ]
+    },
+    {
+      "name": "Cada 500 likes",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 500
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡500 likes!",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "!tts lee el mensaje",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!tts"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "📢 {args}",
+          "image": "",
+          "duration": 4,
+          "style": "info"
+        },
+        {
+          "type": "tts",
+          "text": "{nick} dice: {args}"
+        }
+      ]
+    },
+    {
+      "name": "Bienvenida (1 vez por persona)",
+      "enabled": false,
+      "cooldown": 0,
+      "oncePerUser": true,
+      "trigger": {
+        "type": "join"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bienvenida.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "entró al live 👋",
+          "duration": 2,
+          "style": "info"
+        }
+      ]
+    },
+    {
+      "name": "Rose → corazones",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-beso.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → corazones",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "TikTok → lluvia del regalo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia del regalo",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "GG → GG",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-gg.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → GG",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "Heart → corazones",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aww.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → corazones",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "Finger Heart → corazones",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aww.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → corazones",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Perfume → lluvia de perfume",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-magia.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de perfume",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "name": "Doughnut → ¡ñam!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-nom.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡ñam!",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "name": "Cap → confeti",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fiesta.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → confeti",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Paper Crane → lluvia de grullas",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Paper Crane"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-cisne.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de grullas",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Confetti → ¡fiesta!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fiesta.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡fiesta!",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "name": "Hand Heart → lluvia de corazones",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aww.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de corazones",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 6
+        },
+        {
+          "type": "tts",
+          "text": "¡Gracias {nick} por el corazón!"
+        }
+      ]
+    },
+    {
+      "name": "Sunglasses → modo cool",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Sunglasses"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-cool.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → modo cool",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Corgi → ¡guau!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-perro.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡guau!",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 6
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Money Gun → lluvia de dinero",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-dinero.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de dinero",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 8
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 4
+        },
+        {
+          "type": "tts",
+          "text": "¡{nick} está lanzando dinero!"
+        }
+      ]
+    },
+    {
+      "name": "Swan → elegancia",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Swan"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-cisne.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → elegancia",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 6
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "name": "Train → ¡chu chu!",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Train"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tren.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ¡chu chu!",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 4
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Galaxy → galaxia",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-epico.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → galaxia",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 6
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 6
+        },
+        {
+          "type": "tts",
+          "text": "¡Wow, {nick} mandó una galaxia!"
+        }
+      ]
+    },
+    {
+      "name": "Fireworks → fuegos artificiales",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Fireworks"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fuegos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → fuegos artificiales",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "name": "Shooting Stars → estrellas fugaces",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Shooting Stars"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-estrella.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → estrellas fugaces",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 7
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 6
+        },
+        {
+          "type": "tts",
+          "text": "¡Gracias {nick} por las estrellas fugaces!"
+        }
+      ]
+    },
+    {
+      "name": "Whale Diving → ballena",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Whale Diving"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-ballena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → ballena",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 6
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 8
+        },
+        {
+          "type": "tts",
+          "text": "¡{nick} hizo saltar a la ballena!"
+        }
+      ]
+    },
+    {
+      "name": "Meteor Shower → lluvia de meteoritos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Meteor Shower"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-meteoro.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → lluvia de meteoritos",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 8
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 8
+        },
+        {
+          "type": "tts",
+          "text": "¡Lluvia de meteoritos de {nick}!"
+        }
+      ]
+    },
+    {
+      "name": "Interstellar → interestelar",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Interstellar"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-epico.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → interestelar",
+          "image": "gift",
+          "duration": 8,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 5
+        },
+        {
+          "type": "tts",
+          "text": "¡Increíble! {nick} mandó un Interestelar. ¡Muchísimas gracias!"
+        }
+      ]
+    },
+    {
+      "name": "Lion → el rey león",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-leon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → el rey león",
+          "image": "gift",
+          "duration": 10,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 10
+        },
+        {
+          "type": "tts",
+          "text": "¡{nick} es el rey del live! ¡Gracias por el león!"
+        }
+      ]
+    },
+    {
+      "name": "TikTok Universe → UNIVERSO",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok Universe"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-legendario.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → UNIVERSO",
+          "image": "gift",
+          "duration": 12,
+          "style": "danger"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 10
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 10
+        },
+        {
+          "type": "tts",
+          "text": "¡LEYENDA! {nick} mandó el TikTok Universe. ¡Gracias de corazón!"
+        }
+      ]
+    },
+    {
+      "name": "Suscripción → gracias por suscribirte",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "subscribe"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sub.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡se suscribió! → gracias por suscribirte",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 6
+        },
+        {
+          "type": "tts",
+          "text": "¡Gracias {nick} por suscribirte!"
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 likes → fuegos artificiales",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fuegos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡1000 likes! → fuegos artificiales",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Cada 5000 likes → ¡fiesta!",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 5000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-airhorn.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡5000 likes! → ¡fiesta!",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 8
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "name": "!hola → saluda",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 60,
+      "trigger": {
+        "type": "chat",
+        "command": "!hola"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bienvenida.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !hola → saluda",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "tts",
+          "text": "¡Hola {nick}!"
+        }
+      ]
+    },
+    {
+      "name": "!gg → GG",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!gg"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-gg.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !gg → GG",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "!aplausos → aplausos",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!aplausos"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !aplausos → aplausos",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 3
+        }
+      ]
+    }
+  ],
+  "sounds": {
+    "lt-regalo.mp3": "cash register",
+    "lt-regalo-grande.mp3": "wow",
+    "lt-follow.mp3": "notification",
+    "lt-share.mp3": "swoosh",
+    "lt-likes.mp3": "applause",
+    "lt-bienvenida.mp3": "hello",
+    "lt-pop.mp3": "pop",
+    "lt-beso.mp3": "kiss",
+    "lt-gg.mp3": "gg ez",
+    "lt-aww.mp3": "aww",
+    "lt-magia.mp3": "magic",
+    "lt-nom.mp3": "nom nom",
+    "lt-fiesta.mp3": "party horn",
+    "lt-cisne.mp3": "angelic",
+    "lt-cool.mp3": "deal with it",
+    "lt-perro.mp3": "doggy bark",
+    "lt-dinero.mp3": "money",
+    "lt-tren.mp3": "train horn",
+    "lt-epico.mp3": "epic",
+    "lt-fuegos.mp3": "fireworks",
+    "lt-estrella.mp3": "shooting star",
+    "lt-ballena.mp3": "big splash",
+    "lt-meteoro.mp3": "meteor",
+    "lt-leon.mp3": "lion roar",
+    "lt-legendario.mp3": "epic win",
+    "lt-sub.mp3": "level up",
+    "lt-airhorn.mp3": "airhorn"
+  }
+}

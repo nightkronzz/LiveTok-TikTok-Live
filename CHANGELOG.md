@@ -1,5 +1,29 @@
 # Historial de versiones
 
+## 2.0.0 — Un solo mod de Minecraft, dos modos nuevos y código abierto
+
+**Código abierto**
+- LiveTok pasa a ser software libre con licencia AGPL-3.0. Todo el código está en este repositorio: programa, panel, overlays, mod de Minecraft, mapa de Roblox y tablas de la nube.
+
+**Un solo mod en lugar del plugin**
+- Los modos, los personajes 3D, las animaciones, los textos y los mundos van en un único archivo para el servidor y para tu Minecraft (Java 26.3 con Fabric).
+- La app encuentra tus instalaciones de Minecraft y pone el mod con un clic. Si juegas en otro PC, te da una dirección para descargarlo desde él.
+- Si ya tenías un servidor con el plugin, **Pasar mi servidor al mod** guarda una copia de tu mundo y lo conserva.
+
+**Modos: ahora son 35**
+- **TntBox**, nuevo: un mundo entero de TNT con criaturas, ghasts y bombas con aviso.
+- **Caos**, nuevo: tu mundo con un desastre al azar cada pocos segundos, que se acelera con los regalos.
+- **BedrockBox**: el bloque que pones se convierte en el mineral de su altura. Se crea del tamaño que quieras, por ejemplo `/lt bedrockbox 11 9`.
+- **Supervivencia** es ahora tu mundo normal: solo pasa lo que manda el chat, encima de ti o muy cerca.
+- Efectos y personajes 3D con más detalle, y animaciones más fluidas para quien tiene el mod.
+
+**Mundo**
+- Reinícialo con un mapa nuevo, con el mismo mapa limpio o con tu semilla, y vuelve atrás con las copias guardadas.
+- Botón para quitar los restos de arenas antiguas.
+
+**Cambios que conviene saber**
+- Los modos necesitan Minecraft Java 26.3 y dejan de funcionar con el plugin de Paper.
+
 ## 1.9.1 — 33 modos de juego de Minecraft, imágenes nuevas y voz por plataforma
 
 **33 modos de juego dentro de Minecraft Java**

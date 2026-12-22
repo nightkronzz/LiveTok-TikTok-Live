@@ -1,0 +1,330 @@
+{
+  "name": "Roblox: Rey de la Montaña",
+  "game": "Roblox",
+  "roblox": "rey",
+  "icon": "👑",
+  "description": "Aguanta 120 segundos en la cima junto al trono. Tus espectadores te suman tiempo, te mandan rivales con su nombre o te tiran de la montaña con poderes de anime.",
+  "requirements": "Entra al portal de Rey de la Montaña en el mapa LiveTok Mundo y pega el código de la pestaña Juegos → Roblox.",
+  "tags": [
+    "roblox",
+    "supervivencia",
+    "rey"
+  ],
+  "rules": [
+    {
+      "name": "❤ 100 likes = +1 segundos",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 100
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 1,
+          "estilo": "resorte"
+        }
+      ]
+    },
+    {
+      "name": "💜 Follow = +5 segundos",
+      "enabled": true,
+      "cooldown": 0,
+      "oncePerUser": true,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 5,
+          "estilo": "globo"
+        }
+      ]
+    },
+    {
+      "name": "🔁 Compartir = turbo",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "turbo",
+          "cantidad": 8,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "💬 !empujar",
+      "enabled": true,
+      "cooldown": 20,
+      "userCooldown": 60,
+      "trigger": {
+        "type": "chat",
+        "command": "!empujar"
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "empujon",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Rosa = un rival",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose",
+        "giftCoins": 1
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "rival",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "TikTok = empujón",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok",
+        "giftCoins": 1
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "empujon",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "GG = +2 segundos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG",
+        "giftCoins": 1
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 2,
+          "estilo": "resorte"
+        }
+      ]
+    },
+    {
+      "name": "Dedo corazón = +8 segundos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart",
+        "giftCoins": 5
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "subir",
+          "cantidad": 8,
+          "estilo": "cohete"
+        }
+      ]
+    },
+    {
+      "name": "Perfume = te tira, −10 segundos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume",
+        "giftCoins": 20
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "bajar",
+          "cantidad": 10,
+          "estilo": "puno"
+        }
+      ]
+    },
+    {
+      "name": "Dónut = escudo",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut",
+        "giftCoins": 30
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "escudo",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Gorra = Puño Colosal",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap",
+        "giftCoins": 99
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "puno",
+          "cantidad": 1,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Corazón con manos = Aura Dorada",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart",
+        "giftCoins": 100
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "aura",
+          "cantidad": 15,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Corgi = clones y tormenta",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi",
+        "giftCoins": 299
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "clones",
+          "cantidad": 6,
+          "estilo": ""
+        },
+        {
+          "type": "roblox",
+          "accion": "tormenta",
+          "cantidad": 8,
+          "estilo": ""
+        }
+      ]
+    },
+    {
+      "name": "Pistola de dinero = Esfera Estelar y −30",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun",
+        "giftCoins": 500
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "esfera",
+          "cantidad": 1,
+          "estilo": ""
+        },
+        {
+          "type": "roblox",
+          "accion": "bajar",
+          "cantidad": 30,
+          "estilo": "rayo"
+        }
+      ]
+    },
+    {
+      "name": "Galaxia = victoria",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy",
+        "giftCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "final",
+          "cantidad": 1,
+          "estilo": "fenix"
+        }
+      ]
+    },
+    {
+      "name": "Regalos de 1.000 o más = a cero",
+      "enabled": true,
+      "cooldown": 0,
+      "fallback": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "roblox",
+          "accion": "agujero",
+          "cantidad": 6,
+          "estilo": ""
+        },
+        {
+          "type": "roblox",
+          "accion": "inicio",
+          "cantidad": 1,
+          "estilo": "ovni"
+        }
+      ]
+    }
+  ]
+}

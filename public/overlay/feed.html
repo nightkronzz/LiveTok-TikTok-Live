@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Feed</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden; }
+  #list { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .e { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 20px; overflow: hidden; animation: in .55s cubic-bezier(.2,1.5,.4,1) both; --c: #a855f7; }
+  .e.out { animation: out .45s ease forwards; }
+  @keyframes in { from { opacity: 0; transform: translateX(-40px) scale(.9); } }
+  @keyframes out { to { opacity: 0; transform: translateX(-20px); max-height: 0; padding: 0; margin: 0; } }
+  .e::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); box-shadow: 0 0 16px var(--c); }
+  .e .av { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--lt-p1), var(--lt-pink)); display: grid; place-items: center; font-weight: 900; box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 0 0 4px var(--c); }
+  .e .tx { flex: 1; min-width: 0; }
+  .e b { display: block; font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .e span { font-size: 15px; color: #ecdcff; }
+  .e .gift { width: 46px; height: 46px; object-fit: contain; flex: none; animation: lt-float 1.8s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  .e .ico { font-size: 26px; flex: none; }
+  .e .cnt { font-size: 24px; font-weight: 900; font-style: italic; }
+  .gift { --c: #ec4899; } .follow { --c: #8b5cf6; } .share { --c: #22d3ee; } .like { --c: #f43f5e; } .subscribe { --c: #fbbf24; } .join { --c: #34d399; }
+  .e.big { animation: in .55s cubic-bezier(.2,1.5,.4,1) both, lt-pulse 1.6s ease-in-out 2; }
+</style>
+</head>
+<body data-mode="width" data-w="480" data-h="600">
+<div id="list" class="lt-scale"></div>
+<script src="common.js"></script>
+<script>
+// ?max=6 · ?fade=0 (segundos; 0 = no se van) · ?chat=1 incluye mensajes · ?likes=1 incluye likes
+const MAX = Number(LT.param('max', 6)), FADE = Number(LT.param('fade', 0)), CHAT = LT.param('chat', '1') === '1', LIKES = LT.param('likes') === '1';
+const list = document.getElementById('list');
+const TXT = { follow: ['💜', 'te sigue'], share: ['🔁', 'compartió el live'], subscribe: ['⭐', 'se suscribió'], join: ['👋', 'entró al live'], like: ['❤', ''] };
+function add(e) {
+  if (e.type === 'chat' && !CHAT) return; if (e.type === 'like' && !LIKES) return; if (e.type === 'viewers') return;
+  const row = LT.el('div', 'e lt-glass ' + e.type);
+  const av = e.user.avatar ? Object.assign(LT.img(e.user.avatar), { className: 'av' }) : LT.el('div', 'av', (e.user.nick || '?').slice(0, 1).toUpperCase());
+  const tx = LT.el('div', 'tx'); tx.append(LT.el('b', null, e.user.nick));
+  row.append(av, tx);
+  if (e.type === 'gift') {
+    tx.append(LT.el('span', null, `envió ${e.gift.name} · `), LT.el('span', 'lt-coin', '💰 ' + LT.fmt(e.gift.coins * e.gift.count)));
+    if (e.gift.count > 1) row.append(LT.el('div', 'cnt lt-gold', '×' + e.gift.count));
+    if (e.gift.image) { const g = LT.img(e.gift.image); g.className = 'gift'; row.append(g); }
+    if (e.gift.coins * e.gift.count >= 100) row.classList.add('big');
+  } else if (e.type === 'chat') tx.append(LT.el('span', null, e.comment));
+  else if (e.type === 'like') tx.append(LT.el('span', null, `+${e.likes} likes`));
+  else { tx.append(LT.el('span', null, TXT[e.type]?.[1] || e.type)); row.append(LT.el('div', 'ico', TXT[e.type]?.[0] || '⚡')); }
+  list.append(row);
+  while (list.children.length > MAX) list.firstChild.remove();
+  if (FADE > 0) setTimeout(() => { row.classList.add('out'); setTimeout(() => row.remove(), 450); }, FADE * 1000);
+}
+if (LT.preview) {
+  const d = [
+    { type: 'gift', user: { nick: 'Valentina' }, gift: { name: 'Rosa', coins: 1, count: 5, image: '' } },
+    { type: 'follow', user: { nick: 'Mateo_gg' } }, { type: 'chat', user: { nick: 'Sofi✨' }, comment: '¡vamos! 🔥' },
+    { type: 'share', user: { nick: 'CarlosMC' } }, { type: 'gift', user: { nick: 'Lu' }, gift: { name: 'Galaxia', coins: 1000, count: 1, image: '' } }
+  ];
+  fetch('/api/gifts').then(r => r.json()).then(g => { d[0].gift.image = g.find(x => /^rose$/i.test(x.en))?.image || ''; d[4].gift.image = g.find(x => /^galaxy$/i.test(x.en))?.image || ''; }).catch(() => {}).finally(() => { let i = 0; const next = () => add(d[i++ % d.length]); for (let k = 0; k < 4; k++) next(); setInterval(next, 2000); });
+} else LT.on(m => { if (m.kind === 'event') add(m.event); });
+</script>
+</body>
+</html>

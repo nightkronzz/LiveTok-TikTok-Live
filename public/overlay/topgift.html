@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Regalo y combo principal</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 280px; margin: 10px; padding: 16px 14px 14px; border-radius: 26px; text-align: center; }
+  h1 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: .5px; }
+  .gw { position: relative; height: 150px; display: grid; place-items: center; }
+  .gw::before { content: ''; position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(236,72,153,.55), transparent 65%); animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 50% { transform: scale(1.15); opacity: .6; } }
+  .gw img { position: relative; width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); animation: lt-float 3s ease-in-out infinite; }
+  .gw .ph { position: relative; font-size: 80px; }
+  .who { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+  .who img, .who i { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; font-size: 13px; }
+  .who b { font-size: 22px; font-weight: 900; color: #fde047; text-shadow: 0 2px 0 #b45309, 0 0 14px rgba(253,224,71,.5); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .val { margin-top: 6px; font-size: 24px; font-weight: 900; }
+  .box.new { animation: lt-pop .8s cubic-bezier(.2,1.6,.4,1); }
+</style>
+</head>
+<body data-mode="fit" data-w="300" data-h="330">
+<div class="box lt-glass lt-ring lt-scale" id="box"></div>
+<script src="common.js"></script>
+<script>
+// ?type=gift → el regalo más caro del directo · ?type=combo → la racha (combo) más larga
+const TYPE = LT.param('type', 'gift');
+const TITLE = LT.param('title', TYPE === 'combo' ? 'Top Combo' : 'Top Regalo');
+let key = '';
+function render(b) {
+  const box = document.getElementById('box');
+  const gw = LT.el('div', 'gw'), who = LT.el('div', 'who');
+  if (!b) { gw.append(LT.el('span', 'ph', TYPE === 'combo' ? '🔥' : '🎁')); who.append(LT.el('b', '', 'Nadie aún')); box.replaceChildren(LT.el('h1', 'lt-grad', TITLE), gw, who, LT.el('div', 'val', TYPE === 'combo' ? '✘ 0' : '💰 0')); return; }
+  gw.append(b.gift.image ? LT.img(b.gift.image) : LT.el('span', 'ph', '🎁'));
+  who.append(LT.face(b.user), LT.el('b', '', b.user.nick));
+  const val = LT.el('div', 'val' + (TYPE === 'combo' ? '' : ' lt-coin'), TYPE === 'combo' ? '✘ ' + LT.fmt(b.count) + ' ' + b.gift.name : '💰 ' + LT.fmt(b.total));
+  box.replaceChildren(LT.el('h1', 'lt-grad', TITLE), gw, who, val);
+  const k = JSON.stringify([b.user.id, b.gift.name, b.total || b.count]);
+  if (key && k !== key) { box.classList.remove('new'); void box.offsetWidth; box.classList.add('new'); } key = k;
+}
+render(null);
+if (LT.preview) render(TYPE === 'combo' ? { user: { nick: 'Valentina' }, gift: { name: 'Rosa', image: LT.demoGift.image }, count: 99 } : { user: { nick: 'Valentina' }, gift: { name: 'Rosa', image: LT.demoGift.image }, total: 10 });
+else LT.live((s, m) => { if (m.kind === 'lastx') render(TYPE === 'combo' ? s.best.streak : s.best.gift); });
+</script>
+</body>
+</html>

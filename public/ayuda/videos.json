@@ -1,0 +1,8 @@
+[{"id":"empezar","titulo":"Empezar en un minuto","texto":"Conecta tu live y prueba sin estar transmitiendo.","dura":"0:37","vista":"home"},
+{"id":"reglas","titulo":"Que un regalo haga algo","texto":"Crea tu primera regla: cuándo pasa y qué se hace.","dura":"0:40","vista":"rules"},
+{"id":"alertas","titulo":"Poner las alertas en tu live","texto":"Copia la URL y añádela en OBS o en TikTok LIVE Studio.","dura":"0:36","vista":"overlays"},
+{"id":"diseno","titulo":"Cambiar el diseño de un overlay","texto":"Déjalo simple, cambia colores, letras y posición.","dura":"0:36","vista":"overlays"},
+{"id":"voz","titulo":"Leer el chat y poner sonidos","texto":"Voz automática, sonidos por evento y comandos del chat.","dura":"0:35","vista":"audio"},
+{"id":"metas","titulo":"Metas, subathon y dinámicas","texto":"Barras de progreso, contador que se alarga, encuestas y ruletas.","dura":"0:36","vista":"tools"},
+{"id":"roblox","titulo":"Jugar en Roblox con tu público","texto":"Nueve minijuegos que tus espectadores controlan.","dura":"0:36","vista":"roblox"},
+{"id":"minecraft","titulo":"Jugar en Minecraft con tu público","texto":"35 modos de juego con su mod, y un servidor que se crea con un clic.","dura":"0:46","vista":"minecraft"}]

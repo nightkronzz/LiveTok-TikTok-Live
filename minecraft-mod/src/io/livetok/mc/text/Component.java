@@ -1,0 +1,2 @@
+package io.livetok.mc.text;
+public final class Component { public final net.minecraft.network.chat.Component h; public Component(net.minecraft.network.chat.Component h) { this.h = h; } public static Component empty() { return new Component(net.minecraft.network.chat.Component.empty()); } public static Component text(String s) { return new Component(net.minecraft.network.chat.Component.literal(s)); } }

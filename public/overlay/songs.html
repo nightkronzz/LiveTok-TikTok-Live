@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Canciones</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden; }
+  .box { margin: 10px; width: 380px; box-sizing: border-box; padding: 14px; border-radius: 22px;  transition: opacity .4s, transform .4s; }
+  .box.hide { opacity: 0; transform: translateY(-16px); }
+  .now { display: flex; gap: 12px; align-items: center; }
+  .now img, .now i { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; background: #1db954; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+  .eq { display: flex; gap: 3px; align-items: flex-end; height: 18px; margin-bottom: 4px; }
+  .eq b { width: 4px; background: #4ade80; border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+  .eq b:nth-child(2) { animation-delay: .2s; } .eq b:nth-child(3) { animation-delay: .4s; } .eq b:nth-child(4) { animation-delay: .1s; }
+  @keyframes eq { 0%,100% { height: 4px; } 50% { height: 18px; } }
+  .tt { font-size: 19px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ar { font-size: 14px; color: #d8b4fe; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .by { font-size: 12px; color: #86efac; }
+  .q { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 8px; }
+  .q div { font-size: 14px; padding: 3px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: in .4s ease both; }
+  .q div span { color: #a78bfa; }
+  @keyframes in { from { opacity: 0; transform: translateX(-12px); } }
+  .meta { min-width: 0; flex: 1; }
+</style>
+</head>
+<body data-mode="fit" data-w="404" data-h="230">
+<div class="box hide lt-glass lt-ring lt-scale" id="box"><div class="now" id="now"></div><div class="q" id="q"></div></div>
+<script src="common.js"></script>
+<script>
+// ?max=4 canciones de la cola · ?requests=1 solo se ve con canciones pedidas por el chat · ?paused=1 también en pausa
+const MAX = Number(LT.param('max', 4)), ONLY_REQ = LT.param('requests') === '1', SHOW_PAUSED = LT.param('paused') === '1';
+function render(m) {
+  const cur = m.current;
+  const playing = cur && (cur.playing !== false || SHOW_PAUSED);
+  const show = LT.preview || (ONLY_REQ ? (m.queue?.length || cur?.by) : playing);
+  document.getElementById('box').classList.toggle('hide', !show || !cur);
+  const now = document.getElementById('now'); now.replaceChildren();
+  if (m.current) {
+    const meta = LT.el('div', 'meta'); const eq = LT.el('div', 'eq'); for (let i = 0; i < 4; i++) eq.append(LT.el('b'));
+    meta.append(eq, LT.el('div', 'tt', m.current.name), LT.el('div', 'ar', m.current.artist));
+    if (m.current.by) meta.append(LT.el('div', 'by', 'pedida por ' + m.current.by));
+    else if (m.current.app) meta.append(LT.el('div', 'by', '🎧 ' + m.current.app));
+    now.append(m.current.image ? LT.img(m.current.image) : LT.el('i'), meta);
+  }
+  const q = document.getElementById('q'); q.replaceChildren(...(m.queue || []).slice(0, MAX).map((r, i) => { const d = LT.el('div', null, `${i + 1}. ${r.name} – ${r.artist} `); d.append(LT.el('span', null, '· ' + r.nick)); return d; }));
+  q.hidden = !m.queue?.length;
+}
+if (LT.preview) render({ current: { name: 'Canción de ejemplo', artist: 'Artista', by: 'Valentina', playing: true }, queue: [{ name: 'Otra canción', artist: 'Grupo', nick: 'Mateo_gg' }, { name: 'Tema del chat', artist: 'DJ', nick: 'Sofi✨' }] });
+else LT.on(m => { if (m.kind === 'songs') render(m); });
+</script>
+</body>
+</html>

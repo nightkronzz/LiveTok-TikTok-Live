@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class ArmorStand extends LivingEntity { ArmorStand(net.minecraft.world.entity.Entity h) { super(h); } private net.minecraft.world.entity.decoration.ArmorStand o() { return (net.minecraft.world.entity.decoration.ArmorStand) h; } public void setArms(boolean b) { o().setShowArms(b); } public void setBasePlate(boolean b) { o().setNoBasePlate(!b); } public void setVisible(boolean b) { o().setInvisible(!b); } }

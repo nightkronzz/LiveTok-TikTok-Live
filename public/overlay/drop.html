@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Lluvia de puntos</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  .coin { position: absolute; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #3b0764;
+    background: radial-gradient(circle at 35% 30%, #fff7cc, #fbbf24 45%, #b45309); box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 8px 22px rgba(0,0,0,.45), 0 0 26px rgba(251,191,36,.7);
+    animation: fall 1.2s cubic-bezier(.3,1.4,.5,1) both, float 2.4s 1.2s ease-in-out infinite; }
+  @keyframes fall { from { transform: translateY(-120vh) rotate(-200deg); } }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(6deg); } }
+  .coin.taken { animation: grab .6s ease forwards; }
+  @keyframes grab { to { transform: scale(1.8) translateY(-40px); opacity: 0; } }
+  .banner { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); padding: 12px 26px; border-radius: 99px; background: rgba(46,16,101,.92); border: 1px solid #fbbf24; box-shadow: 0 0 30px -8px #fbbf24; font-size: 24px; font-weight: 800; text-shadow: 0 2px 4px #000; white-space: nowrap; transition: opacity .4s, transform .4s; }
+  .banner b { color: #fde047; }
+  .banner.hide { opacity: 0; transform: translate(-50%, -30px); }
+  .name { position: absolute; font-size: 20px; font-weight: 800; color: #fde047; text-shadow: 0 2px 6px #000; animation: rise 1.6s ease-out forwards; white-space: nowrap; }
+  @keyframes rise { to { transform: translateY(-70px); opacity: 0; } }
+</style>
+</head>
+<body data-mode="screen" data-w="1920" data-h="1080">
+<div class="banner hide lt-glass lt-scale" id="banner"></div>
+<script src="common.js"></script>
+<script>
+const coins = [];
+let cmd = '!coger';
+function spawn(n, value) {
+  coins.forEach(c => c.remove()); coins.length = 0;
+  for (let i = 0; i < Math.min(n, 40); i++) {
+    const c = LT.el('div', 'coin', '+' + value);
+    c.style.left = (5 + Math.random() * 88) + 'vw'; c.style.top = (25 + Math.random() * 60) + 'vh'; c.style.animationDelay = (i * 0.08) + 's, ' + (1.2 + i * 0.08) + 's';
+    document.body.append(c); coins.push(c);
+  }
+}
+function banner(text, on) { const b = document.getElementById('banner'); b.replaceChildren(); text.forEach(t => b.append(typeof t === 'string' ? t : LT.el('b', null, t.b))); b.classList.toggle('hide', !on); }
+function take(user, value) {
+  const c = coins.pop(); if (!c) return;
+  const r = c.getBoundingClientRect(); c.classList.add('taken'); setTimeout(() => c.remove(), 600);
+  const n = LT.el('div', 'name', `${user.nick} +${value}`); n.style.left = r.left + 'px'; n.style.top = r.top + 'px'; document.body.append(n); setTimeout(() => n.remove(), 1600);
+}
+function state(m) {
+  if (m.command) cmd = m.command;
+  if (m.active) { if (!coins.length) spawn(m.left, m.value); banner(['¡Escribe ', { b: cmd }, ' para atraparlos! · quedan ', { b: String(m.left) }], true); }
+  else { banner([], false); setTimeout(() => { coins.forEach(c => c.remove()); coins.length = 0; }, 400); }
+}
+if (LT.preview) { state({ active: true, left: 8, value: 10 }); let i = 0; setInterval(() => { if (coins.length) take({ nick: LT.demoUsers[i++ % 5].nick }, 10); else state({ active: true, left: 8, value: 10 }); }, 900); }
+else LT.on(m => { if (m.kind === 'drop') state(m); if (m.kind === 'dropTake') { take(m.user, m.value); banner(['¡Escribe ', { b: cmd }, ' para atraparlos! · quedan ', { b: String(m.left) }], m.left > 0); } });
+</script>
+</body>
+</html>

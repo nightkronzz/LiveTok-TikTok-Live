@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Temporizador</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 14px; box-sizing: border-box; }
+  .t { position: relative; display: inline-flex; flex-direction: column; align-items: center; min-width: 300px; box-sizing: border-box; padding: 14px 30px 18px; border-radius: 30px; }
+  .lab { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #e9d5ff; white-space: nowrap; }
+  .lab .st { font-size: 11px; letter-spacing: 1px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.14); }
+  .clock { font-size: 74px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: 1px; white-space: nowrap;
+    background: linear-gradient(135deg, #fff, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); transition: filter .4s; }
+  .paused .clock { opacity: .55; }
+  .low .clock { background: linear-gradient(135deg, #fecaca, #f43f5e); -webkit-background-clip: text; background-clip: text; animation: beat 1s ease infinite; }
+  .done .clock { background: linear-gradient(135deg, #fde68a, #f59e0b); -webkit-background-clip: text; background-clip: text; }
+  .gain .clock { filter: drop-shadow(0 0 16px rgba(134,239,172,.95)); }
+  @keyframes beat { 50% { transform: scale(1.05); } }
+  /* Avisos «+5 s · Ana · 1× Rosa» dentro de la tarjeta (se escalan con ella) */
+  .adds { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; top: 100%; margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+  .add { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 99px; background: rgba(16, 60, 36, .88); border: 1px solid rgba(134,239,172,.55); font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.4);
+    animation: addIn .45s cubic-bezier(.2,1.4,.4,1) both, addOut .5s ease 3.2s forwards; }
+  .add b { color: #86efac; font-size: 16px; font-weight: 900; }
+  .add img, .add i { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; font-size: 11px; }
+  .add span { white-space: nowrap; }
+  @keyframes addIn { from { opacity: 0; transform: translateY(-10px) scale(.85); } }
+  @keyframes addOut { to { opacity: 0; transform: translateY(-6px); } }
+  /* Estilos (?style=) */
+  .s-pill .t { flex-direction: row; gap: 16px; padding: 10px 24px; border-radius: 99px; }
+  .s-pill .clock { font-size: 46px; }
+  .s-minimal .t { padding: 4px 10px; } .s-minimal .lab { font-size: 13px; }
+  .s-big .clock { font-size: 120px; } .s-big .lab { font-size: 20px; }
+  .s-digital .clock { font-family: Consolas, 'Courier New', monospace !important; background: none; color: #4ade80; -webkit-text-fill-color: #4ade80; text-shadow: 0 0 14px rgba(74,222,128,.8); letter-spacing: 4px; }
+  .s-digital .low .clock { color: #f87171; -webkit-text-fill-color: #f87171; text-shadow: 0 0 14px rgba(248,113,113,.8); }
+  .s-ring .t { padding: 22px; border-radius: 50%; width: 260px; height: 260px; min-width: 0; justify-content: center; }
+  .s-ring .clock { font-size: 58px; }
+  /* Con horas el número es más largo: se reduce para no salirse */
+  .hrs .clock { font-size: 60px; } .s-ring .hrs .clock { font-size: 44px; } .s-pill .hrs .clock { font-size: 40px; } .s-big .hrs .clock { font-size: 96px; }
+  .ring { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); transform: rotate(-90deg); pointer-events: none; }
+  .ring circle { fill: none; stroke-width: 9; } .ring .bg { stroke: rgba(255,255,255,.12); } .ring .fg { stroke: url(#rg); stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
+</style>
+</head>
+<body data-mode="fit" data-w="400" data-h="250">
+<div class="t lt-glass lt-ring lt-scale" id="t">
+  <div class="lab"><span id="lab"></span><span class="st" id="st" hidden></span></div>
+  <div class="clock" id="clock">0:00</div>
+  <div class="adds" id="adds"></div>
+</div>
+<script src="common.js"></script>
+<script>
+// ?label=Subathon · ?style=card|pill|minimal|big|digital|ring · ?adds=0 oculta los avisos · ?who=0 sin nombre · ?low=60 segundos en rojo
+const STYLE = LT.param('style', 'card'), SHOW_ADDS = LT.param('adds', '1') !== '0', WHO = LT.param('who', '1') !== '0', LOW = Number(LT.param('low', 60));
+document.documentElement.classList.add('s-' + STYLE.replace(/[^a-z]/g, ''));
+if (STYLE === 'ring') { document.body.dataset.w = 300; document.body.dataset.h = 360; LT.fit(); }
+if (STYLE === 'pill') { document.body.dataset.w = 460; document.body.dataset.h = 190; LT.fit(); }
+if (STYLE === 'big') { document.body.dataset.w = 520; document.body.dataset.h = 300; LT.fit(); }
+document.getElementById('lab').textContent = LT.param('label', 'Subathon');
+const t = document.getElementById('t'), clock = document.getElementById('clock'), st = document.getElementById('st'), adds = document.getElementById('adds');
+let ring = null, ringMax = 0;
+if (STYLE === 'ring') {
+  t.insertAdjacentHTML('afterbegin', '<svg class="ring" viewBox="0 0 100 100"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg>');
+  ring = t.querySelector('.fg');
+}
+const hms = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtSec = s => { s = Number(s) || 0; if (s >= 3600 && s % 3600 === 0) return `${s / 3600} h`; if (s >= 60) { const m = Math.floor(s / 60), r = Math.round(s % 60); return r ? `${m} min ${r} s` : `${m} min`; } return `${+s.toFixed(1)} s`; };
+let started = false;
+function show(rem, running) {
+  const txt = hms(rem); if (clock.textContent !== txt) clock.textContent = txt;
+  t.classList.toggle('hrs', rem >= 3600);
+  started ||= running || rem > 0;
+  t.classList.toggle('paused', !running && rem > 0);
+  t.classList.toggle('low', running && rem > 0 && rem <= LOW);
+  t.classList.toggle('done', started && rem <= 0);
+  const label = rem <= 0 && started ? '¡Tiempo!' : !running && rem > 0 ? 'En pausa' : '';
+  st.hidden = !label; st.textContent = label;
+  if (ring) { ringMax = Math.max(ringMax, rem, 1); ring.style.strokeDashoffset = String(282.7 * (1 - rem / ringMax)); }
+}
+function added(m) {
+  t.classList.remove('gain'); void t.offsetWidth; t.classList.add('gain'); setTimeout(() => t.classList.remove('gain'), 700);
+  if (!SHOW_ADDS || !(m.seconds > 0)) return;
+  // Varias sumas seguidas de la misma persona y motivo (3 rosas) se juntan en un solo aviso: «+15 s».
+  const k = (m.user?.nick || '') + '|' + (m.reason || ''), f = adds.firstElementChild;
+  if (f && f.dataset.k === k && Date.now() - f.dataset.t < 1500) {
+    f.dataset.s = +f.dataset.s + m.seconds; f.dataset.t = Date.now(); f.querySelector('b').textContent = '+' + fmtSec(+f.dataset.s);
+    f.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 300 }); return;
+  }
+  const a = LT.el('div', 'add'); a.dataset.k = k; a.dataset.t = Date.now(); a.dataset.s = m.seconds;
+  if (WHO && m.user) a.append(LT.face(m.user));
+  a.append(LT.el('b', null, '+' + fmtSec(m.seconds)));
+  const why = [WHO && m.user ? m.user.nick : '', m.reason].filter(Boolean).join(' · ');
+  if (why) a.append(LT.el('span', null, why));
+  adds.prepend(a);
+  while (adds.children.length > 3) adds.lastChild.remove();
+  setTimeout(() => a.remove(), 3800);
+}
+if (LT.preview) {
+  let s = 754; show(s, true);
+  const who = [['Valentina', '1× Rosa', 5], ['Mateo_gg', 'follow', 10], ['Sofi✨', '1× Dónut', 120]]; let i = 0;
+  setInterval(() => { s = s > 0 ? s - 1 : 900; if (s % 6 === 0) { const [n, r, x] = who[i++ % 3]; s += x; added({ seconds: x, user: { nick: n }, reason: r }); } show(s, true); }, 1000);
+} else LT.on(m => { if (m.kind === 'timer') show(m.remaining, m.running); if (m.kind === 'timeradd') added(m); });
+</script>
+</body>
+</html>

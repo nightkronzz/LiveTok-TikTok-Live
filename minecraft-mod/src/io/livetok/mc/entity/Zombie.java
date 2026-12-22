@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class Zombie extends Mob implements Ageable { Zombie(net.minecraft.world.entity.Entity h) { super(h); } public void setAdult() { ((net.minecraft.world.entity.monster.zombie.Zombie) h).setBaby(false); } public void setBaby() { ((net.minecraft.world.entity.monster.zombie.Zombie) h).setBaby(true); } public void setShouldBurnInDay(boolean b) { ((io.livetok.mod.Capa) h).livetok$noArde(!b); } }

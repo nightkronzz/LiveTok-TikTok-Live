@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Interacciones</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden; }
+  .box { margin: 10px; display: flex; align-items: center; gap: 14px; padding: 10px 22px 10px 10px; border-radius: 22px;  width: max-content; box-sizing: border-box; max-width: calc(100vw / var(--lt-scale, 1) - 20px); }
+  .ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; background: rgba(255,255,255,.08); flex: none; }
+  .ic img { width: 48px; height: 48px; object-fit: contain; }
+  .when { font-size: 15px; font-weight: 700; color: #f5d0fe; }
+  .what { font-size: 24px; font-weight: 900; text-shadow: 0 2px 4px #000; }
+  .slide { animation: slide .6s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes slide { from { opacity: 0; transform: translateY(18px); } }
+  .dots { display: flex; gap: 4px; margin-top: 6px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  .dots i.on { background: #e879f9; }
+</style>
+</head>
+<body data-mode="fit" data-w="560" data-h="110">
+<div class="box lt-glass lt-ring lt-scale"><div class="ic" id="ic"></div><div id="txt"><div class="when" id="when"></div><div class="what lt-grad" id="what"></div><div class="dots" id="dots"></div></div></div>
+<script src="common.js"></script>
+<script>
+// Muestra por turnos lo que pasa con cada regalo/evento (sacado de tus reglas y sonidos). ?seconds=5
+const SEC = Number(LT.param('seconds', 5)) * 1000;
+const TRIG = { follow: ['💜', 'Sígueme'], share: ['🔁', 'Comparte el live'], subscribe: ['⭐', 'Suscríbete'], join: ['👋', 'Al entrar'] };
+let items = [], i = 0, gifts = [];
+const gimg = (name, coins) => { const n = String(name || '').toLowerCase(); return gifts.find(g => (g.name.toLowerCase() === n || (g.en || '').toLowerCase() === n) && (!coins || g.coins === coins)); };
+async function load() {
+  const [st, g] = await Promise.all([fetch('/api/state').then(r => r.json()), fetch('/api/gifts').then(r => r.json())]);
+  gifts = g;
+  items = st.rules.filter(r => r.enabled && r.trigger).map(r => {
+    const t = r.trigger, gift = t.type === 'gift' && t.gift ? gimg(t.gift, t.giftCoins) : null;
+    const when = t.type === 'gift' ? (t.gift ? `${gift?.name || t.gift} (${gift?.coins ?? '?'} 💰)` : t.minCoins ? `Regalo de ${t.minCoins}+ 💰` : 'Cualquier regalo')
+      : t.type === 'like' ? `Cada ${t.likes} likes` : t.type === 'chat' ? `Escribe ${t.command || 'algo'}` : TRIG[t.type]?.[1] || t.type;
+    // Imagen y texto propios de la regla (Reglas → editar → «En los overlays»).
+    const own = r.triggerImage || (r.triggerIcon ? '/icons/' + r.triggerIcon + '.svg' : '') || r.overlayImage || (r.icon ? '/icons/' + r.icon + '.svg' : '');
+    return { icon: own || gift?.image || '', emoji: t.type === 'gift' ? '🎁' : t.type === 'like' ? '❤' : t.type === 'chat' ? '💬' : TRIG[t.type]?.[0] || '⚡', when, what: r.overlayText || r.name };
+  });
+}
+function show() {
+  if (!items.length) return;
+  const it = items[i++ % items.length];
+  const ic = document.getElementById('ic'); ic.replaceChildren(it.icon ? LT.img(it.icon) : document.createTextNode(it.emoji));
+  document.getElementById('when').textContent = it.when; document.getElementById('what').textContent = '→ ' + it.what;
+  const t = document.getElementById('txt'); t.classList.remove('slide'); void t.offsetWidth; t.classList.add('slide');
+  document.getElementById('dots').replaceChildren(...items.slice(0, 12).map((_, k) => LT.el('i', k === (i - 1) % items.length ? 'on' : '')));
+}
+load().then(show).catch(() => {});
+setInterval(show, SEC);
+setInterval(() => load().catch(() => {}), 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Días del extensible</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 14px; box-sizing: border-box; }
+  .t { position: relative; display: inline-flex; flex-direction: column; align-items: center; min-width: 220px; box-sizing: border-box; padding: 16px 34px 18px; border-radius: 30px; text-align: center; }
+  .txt { display: flex; align-items: baseline; justify-content: center; gap: .28em; font-size: 46px; font-weight: 900; line-height: 1.1; white-space: nowrap; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+  .n { font-size: 1.45em; line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #fff, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin-top: 6px; font-size: 18px; font-weight: 700; color: #e9d5ff; white-space: nowrap; }
+  .bar { width: 100%; height: 10px; margin-top: 12px; border-radius: 99px; background: rgba(255,255,255,.16); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width .9s ease; }
+  [hidden] { display: none !important; }
+  /* Estilos (?style=) */
+  .s-pill .t { padding: 8px 26px; border-radius: 99px; } .s-pill .txt { font-size: 32px; } .s-pill .sub { font-size: 14px; margin-top: 0; } .s-pill .bar { width: 78%; height: 7px; margin: 7px 0 4px; }
+  .s-big .txt { flex-direction: column; align-items: center; gap: 0; font-size: 30px; letter-spacing: 3px; } .s-big .n { font-size: 5em; letter-spacing: 0; line-height: .95; }
+  .s-cal .t { width: 230px; padding: 0 0 16px; border-radius: 24px; overflow: hidden; } html.s-cal body .t { background: #fff; }
+  .s-cal .txt { flex-direction: column; align-items: center; gap: 0; width: 100%; font-size: 26px; letter-spacing: 2px; color: #3b0764; filter: none; }
+  .s-cal .n { font-size: 5em; letter-spacing: 0; line-height: 1.1; background: none; color: #1e1033; -webkit-text-fill-color: #1e1033; }
+  .s-cal .w:first-child { width: 100%; padding: 11px 0; background: linear-gradient(90deg, #a855f7, #ec4899); color: #fff; }
+  .s-cal .sub { color: #6b21a8; margin-top: 0; font-size: 17px; } .s-cal .bar { width: 82%; background: rgba(59,7,100,.14); }
+  .s-minimal .t { padding: 4px 10px; }
+  .s-digital .txt { font-family: Consolas, 'Courier New', monospace; } .s-digital .n { background: none; color: #4ade80; -webkit-text-fill-color: #4ade80; text-shadow: 0 0 14px rgba(74,222,128,.8); }
+</style>
+</head>
+<body data-mode="fit" data-w="420" data-h="190">
+<div class="t lt-glass lt-ring lt-scale" id="t">
+  <div class="txt" id="txt"></div>
+  <div class="sub" id="sub" hidden></div>
+  <div class="bar" id="bar" hidden><i id="fill"></i></div>
+</div>
+<script src="common.js"></script>
+<script>
+// ?text=DÍA {dia} · ?sub=de {total} · ?style=card|pill|big|cal|digital|minimal · ?bar=0
+// Datos: {dia} día actual · {total} días en total · {faltan} los que quedan · {tiempo} lo que queda en el temporizador
+const STYLE = LT.param('style', 'card').replace(/[^a-z]/g, ''), TEXT = LT.param('text', 'DÍA {dia}'), SUB = LT.param('sub', ''), BAR = LT.param('bar', '1') !== '0';
+document.documentElement.classList.add('s-' + STYLE);
+if (STYLE === 'minimal' || STYLE === 'digital') document.getElementById('t').classList.remove('lt-ring');
+if (STYLE === 'minimal') document.getElementById('t').classList.remove('lt-glass');
+const SIZE = { pill: [380, 130], big: [320, 320], cal: [290, 310] }[STYLE];
+if (SIZE) { document.body.dataset.w = SIZE[0]; document.body.dataset.h = SIZE[1]; }
+const $ = id => document.getElementById(id);
+let cfg = { auto: true, day: 1, date: '', hour: '00:00', total: 0 }, left = 754, last = '', lastDay = 0;
+// En automático el día cambia solo, a la hora elegida; se cuenta por fechas para que el cambio de hora no lo mueva.
+function today() {
+  if (!cfg.auto || !/^\d{4}-\d\d-\d\d$/.test(cfg.date || '')) return Math.max(1, Number(cfg.day) || 1);
+  const [h, m] = String(cfg.hour || '00:00').split(':').map(Number), [y, mo, d] = cfg.date.split('-').map(Number), now = new Date();
+  if (now.getHours() * 60 + now.getMinutes() < (h || 0) * 60 + (m || 0)) now.setDate(now.getDate() - 1);
+  return Math.max(1, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, mo - 1, d)) / 864e5) + 1);
+}
+function draw() {
+  const day = today(), total = Number(cfg.total) || 0;
+  const val = { dia: day, total: total || '', faltan: total ? Math.max(0, total - day) : '', tiempo: LT.clock(left) };
+  const fill = s => s.replace(/\{(dia|día|total|faltan|tiempo)\}/gi, (_, k) => val[k.toLowerCase().replace('í', 'i')]);
+  const needsTotal = /\{(total|faltan)\}/i.test(SUB);
+  const key = [fill(TEXT), fill(SUB), day, total].join('|'); if (key === last) return; last = key;
+  $('txt').replaceChildren(...TEXT.split(/(\{(?:dia|día|total|faltan|tiempo)\})/i).filter(x => x.trim()).map(x => LT.el('span', /^\{.*\}$/.test(x) ? 'n' : 'w', fill(x).trim())));
+  $('txt').hidden = !TEXT.trim();
+  $('sub').textContent = fill(SUB); $('sub').hidden = !SUB.trim() || (needsTotal && !total);
+  $('bar').hidden = !BAR || !total; $('fill').style.width = Math.min(100, total ? day / total * 100 : 0) + '%';
+  if (lastDay && lastDay !== day) $('t').animate([{ scale: '1', filter: 'brightness(1)' }, { scale: '1.12', filter: 'brightness(1.5)', offset: .4 }, { scale: '1', filter: 'brightness(1)' }], { duration: 900, easing: 'ease-out' });
+  lastDay = day; LT.fit();
+}
+// En la vista previa también salen tus días de verdad.
+LT.on(m => { if (m.kind === 'days') { cfg = { ...cfg, ...m.days }; draw(); } else if (m.kind === 'timer' && !LT.preview) { left = m.remaining; draw(); } });
+LT.fit(); draw(); setInterval(draw, 1000);
+</script>
+</body>
+</html>

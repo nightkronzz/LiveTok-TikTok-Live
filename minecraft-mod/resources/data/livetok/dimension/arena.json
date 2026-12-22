@@ -1,0 +1,47 @@
+{
+ "type": "livetok:arena",
+ "generator": {
+  "type": "livetok:mundo",
+  "biome_source": {
+   "type": "livetok:franjas",
+   "biomas": [
+    "livetok:caja",
+    "livetok:arenero",
+    "livetok:supervivencia",
+    "livetok:caos",
+    "livetok:tntbox",
+    "livetok:infinito",
+    "livetok:barberia",
+    "livetok:escudo",
+    "livetok:cielo",
+    "livetok:torre",
+    "livetok:muro",
+    "livetok:oneblock",
+    "livetok:granja",
+    "livetok:casa",
+    "livetok:ovejas",
+    "livetok:parkour",
+    "livetok:pintura",
+    "livetok:rey",
+    "livetok:acuatica",
+    "livetok:cuadros",
+    "livetok:caida",
+    "livetok:colores",
+    "livetok:plataformas",
+    "livetok:diamantes",
+    "livetok:extremo",
+    "livetok:rieles",
+    "livetok:estatua",
+    "livetok:hielo",
+    "livetok:borde",
+    "livetok:escalera",
+    "livetok:tiro",
+    "livetok:batalla",
+    "livetok:vasijas",
+    "livetok:pvp",
+    "livetok:carrera"
+   ],
+   "ancho": 3000
+  }
+ }
+}

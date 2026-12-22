@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "livetok-window",
+  "description": "La ventana de LiveTok carga el panel desde el servidor local; solo puede mover, minimizar, maximizar y cerrar su propia ventana.",
+  "windows": ["main"],
+  "remote": { "urls": ["http://localhost:8787/*", "http://127.0.0.1:8787/*"] },
+  "permissions": [
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:event:default"
+  ]
+}

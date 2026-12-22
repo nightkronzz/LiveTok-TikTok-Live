@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class Fireball extends Projectile { Fireball(net.minecraft.world.entity.Entity h) { super(h); } public void setDirection(io.livetok.mc.util.Vector v) { var d = v.clone().normalize(); h.setDeltaMovement(d.getX() * .6, d.getY() * .6, d.getZ() * .6); h.markHurt(); } public void setYield(float f) { if (h instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball l) l.explosionPower = (int) f; } public void setIsIncendiary(boolean b) {} }

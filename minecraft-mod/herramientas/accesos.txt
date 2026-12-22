@@ -1,0 +1,19 @@
+# Lista corta de lo que el mod necesita abrir del juego (m = métodos, f = campos, c = clase)
+c Display$BillboardConstraints
+m Display setTransformation,setTransformationInterpolationDuration,setTransformationInterpolationDelay,setPosRotInterpolationDuration,setBillboardConstraints,setBrightnessOverride,setViewRange,setShadowRadius,setShadowStrength,setGlowColorOverride,setWidth,setHeight
+m Display$BlockDisplay setBlockState,getBlockState
+m Display$ItemDisplay setItemStack
+m Display$TextDisplay setText,setLineWidth,setBackgroundColor,setTextOpacity,getFlags,setFlags
+m Entity markHurt
+m HangingEntity setDirection
+m net/minecraft/world/entity/decoration/painting/Painting setVariant
+m FallingBlockEntity <init>
+f FallingBlockEntity hurtEntities
+f PrimedTnt explosionPower
+f DecoratedPotBlockEntity decorations
+f FireworkRocketEntity DATA_ID_FIREWORKS_ITEM,lifetime
+f LargeFireball explosionPower
+f WitherBoss bossEvent
+m ArmorStand setShowArms,setNoBasePlate
+f Creeper DATA_IS_POWERED,maxSwell
+m LivingEntity getDamageAfterArmorAbsorb,getDamageAfterMagicAbsorb

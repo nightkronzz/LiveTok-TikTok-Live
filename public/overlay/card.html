@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Tarjeta</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden; }
+  .card { margin: 10px; display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 10px; border-radius: 22px;  position: relative; overflow: hidden; width: max-content; max-width: calc(100vw - 20px); }
+  .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.12) 50%, transparent 70%); transform: translateX(-120%); }
+  .card.flash::after { animation: sweep 1.1s ease; }
+  .card.flash { animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes sweep { to { transform: translateX(120%); } }
+  @keyframes pop { 40% { transform: scale(1.06); } }
+  .pic { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; flex: none; background: linear-gradient(135deg, #7c3aed, #ec4899); display: grid; place-items: center; font-size: 28px; border: 2px solid rgba(255,255,255,.25); }
+  .gift { width: 44px; height: 44px; object-fit: contain; flex: none; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+  .lab { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #d8b4fe; }
+  .name { font-size: 26px; font-weight: 900; line-height: 1.1; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 4px #000; }
+  .sub { font-size: 15px; color: #f5d0fe; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .big { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, #fff, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .empty .name { opacity: .5; }
+</style>
+</head>
+<body data-mode="fit" data-w="460" data-h="110">
+<div class="card empty lt-glass lt-ring lt-scale" id="card"><div class="pic" id="pic">💜</div><img class="gift" id="gift" hidden alt=""><div><div class="lab" id="lab"></div><div class="name lt-grad" id="name">—</div><div class="sub" id="sub"></div></div></div>
+<script src="common.js"></script>
+<script>
+// ?type= follow | gift | subscribe | share | like | chat | bestgift | beststreak | followers   ·  ?label= texto propio
+const TYPE = LT.param('type', 'follow');
+const LABELS = { follow: 'Último seguidor', gift: 'Último regalo', subscribe: 'Último suscriptor', share: 'Último en compartir', like: 'Último like', chat: 'Último mensaje', bestgift: 'Mejor regalo', beststreak: 'Mejor racha', followers: 'Seguidores' };
+const $ = id => document.getElementById(id);
+$('lab').textContent = LT.param('label', LABELS[TYPE] || '');
+let last = '';
+function show({ user, gift, sub, big }) {
+  const key = JSON.stringify([user?.id, gift?.name, sub, big]);
+  if (key === last) return; last = key;
+  const card = $('card'); card.classList.remove('empty');
+  const pic = $('pic'); pic.replaceChildren();
+  if (TYPE === 'followers') pic.textContent = '💜';
+  else if (user?.avatar) pic.append(Object.assign(LT.img(user.avatar), { style: 'width:100%;height:100%;border-radius:50%;object-fit:cover' }));
+  else pic.textContent = (user?.nick || '?').slice(0, 1).toUpperCase();
+  $('gift').hidden = !gift?.image; if (gift?.image) $('gift').src = gift.image;
+  const n = $('name'); n.replaceChildren();
+  if (big != null) n.append(LT.el('span', 'big', LT.fmt(big))); else n.textContent = user?.nick || '—';
+  $('sub').textContent = sub || '';
+  card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+}
+function fromLast(lastx, best) {
+  const b = best || {};
+  switch (TYPE) {
+    case 'bestgift': return b.gift && { user: b.gift.user, gift: b.gift.gift, sub: `${b.gift.gift.count}× ${b.gift.gift.name} · ${LT.fmt(b.gift.total)} monedas` };
+    case 'beststreak': return b.streak && { user: b.streak.user, gift: b.streak.gift, sub: `racha de ${b.streak.count}× ${b.streak.gift.name}` };
+    default: {
+      const v = lastx?.[TYPE]; if (!v) return null;
+      const sub = TYPE === 'gift' ? `${v.gift.count}× ${v.gift.name}` : TYPE === 'chat' ? v.comment : TYPE === 'like' ? `${v.likes} likes` : '';
+      return { user: v.user, gift: TYPE === 'gift' ? v.gift : null, sub };
+    }
+  }
+}
+if (LT.preview) {
+  const u = LT.demoUsers; let i = 0;
+  const tick = () => { const d = u[i++ % u.length]; TYPE === 'followers' ? show({ big: 12480 + i * 7 }) : show({ user: { nick: d.nick }, sub: TYPE === 'chat' ? '¡qué buen live!' : TYPE.includes('gift') || TYPE === 'beststreak' ? `${3 + i}× Rosa` : '' }); };
+  tick(); setInterval(tick, 2500);
+} else LT.on(m => {
+  if (TYPE === 'followers' && m.kind === 'goals' && m.followers) { $('lab').textContent = LT.param('label', m.followersLabel || 'Seguidores'); show({ big: m.followers }); }
+  if (m.kind === 'lastx') { const d = fromLast(m.lastx, m.best); if (d) show(d); }
+});
+</script>
+</body>
+</html>

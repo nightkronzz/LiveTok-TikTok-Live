@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveTok</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/vistas.css">
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("lt_tema")||"morado"}catch(e){}</script>
+</head>
+<body>
+<div class="bg-blobs"><i></i><i></i><i></i></div>
+
+<header class="titlebar">
+  <div class="brand"><img src="/icon.png" alt=""><span>LiveTok</span><small id="appVersion"></small></div>
+  <div class="tb-status" id="tbStatus"><span class="pulse" id="liveDot"></span><span id="liveText">Desconectado</span></div>
+</header>
+
+<aside class="sidebar">
+  <nav id="nav"><div class="nav-pill" id="navPill"></div></nav>
+  <div class="hidden" id="navHidden"><b id="navRuleCount"></b><b id="navGiftCount"></b><b class="dot-mini" id="navMcDot"></b><b class="dot-mini" id="navRbxDot"></b><b class="dot-mini" id="navUpdDot"></b></div>
+  <div class="side-foot">
+    <div class="profile-chip" id="sideProfile" title="Perfil activo"></div>
+      <a class="side-copy" href="https://github.com/nightkronzz/LiveTok-TikTok-Live" target="_blank" rel="noopener" title="LiveTok es software libre (AGPL-3.0). Aquí está su código.">© 2026 Nightkronz · Código abierto</a>
+  </div>
+</aside>
+
+<main id="main">
+
+  <!-- ============ INICIO ============ -->
+  <section class="view active" id="view-home">
+    <div class="hero card glow">
+      <div class="hero-left">
+        <h1>Conecta tu <span class="grad">TikTok LIVE</span></h1>
+        <p class="muted">Inicia tu directo en TikTok, escribe tu usuario y pulsa Conectar.</p>
+        <div class="row">
+          <div class="input-icon"><span>@</span><input id="username" placeholder="tu_usuario" autocomplete="off"></div>
+          <button id="btnConnect" class="btn primary lg">Conectar</button>
+          <button id="btnDisconnect" class="btn ghost lg">Desconectar</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="live-orb" id="liveOrb"><span></span><b id="orbText">OFFLINE</b></div>
+      </div>
+    </div>
+
+
+    <div class="grid-2">
+      <div class="card" id="empezar"></div>
+      <div class="card">
+        <div class="card-head"><h2>Simulador</h2><span class="tag">para probar sin estar en vivo</span></div>
+        <label class="lbl">Regalo</label>
+        <div class="gift-strip" id="simGifts"></div>
+        <div class="row">
+          <input id="simNick" placeholder="Nombre (opcional)">
+          <div class="stepper"><button data-step="-1">−</button><input id="simCount" type="number" value="1" min="1"><button data-step="1">+</button></div>
+          <button class="btn primary" id="btnSimGift">🎁 Enviar regalo</button>
+        </div>
+        <div class="row wrap">
+          <button class="btn soft" data-sim="follow">💜 Follow</button>
+          <button class="btn soft" data-sim="share">🔁 Share</button>
+          <button class="btn soft" data-sim="subscribe">⭐ Suscripción</button>
+          <button class="btn soft" data-sim="like">❤ +100 likes</button>
+          <button class="btn soft" data-sim="join">👋 Entra alguien</button>
+          <button class="btn soft" data-sim="viewers">👀 Espectadores</button>
+        </div>
+        <div class="row">
+          <input id="simComment" placeholder="Mensaje de chat, ej. !tts hola o !puntos">
+          <button class="btn soft" data-sim="chat">💬 Enviar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-widgets" id="homeWidgets"></div>
+  </section>
+
+  <!-- ============ EN DIRECTO ============ -->
+  <section class="view" id="view-directo">
+    <div class="page-head"><div><h1>En directo</h1><p class="muted">Todo lo que pasa en tu live, en tiempo real.</p></div><div class="row"><button class="btn ghost" id="btnResetSession">Empezar de cero</button></div></div>
+    <div class="card dl-head" id="dlHead"><div class="dl-reloj"><b id="dlClock">0:00</b><span id="dlClockLabel">Sin conexión</span></div><div class="dl-pfs" id="dlPf"></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="card dl-entran"><h2>Van entrando</h2><div class="dl-joins" id="dlJoins"></div></div>
+    <div class="dl-cols">
+      <div class="card"><div class="card-head"><h2>Chat</h2></div><div class="dl-list" id="dlChat"></div></div>
+      <div class="card"><div class="card-head"><h2>Últimas donaciones</h2></div><div class="dl-list" id="dlGifts"></div></div>
+      <div class="card"><div class="card-head"><h2>Likes, seguidores y más</h2></div><div class="dl-list" id="dlActs"></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h2>Espectadores durante el live</h2><div class="dl-graf" id="dlGraf"></div></div>
+      <div class="card"><h2>Quién ha donado más</h2><div id="homeTop" class="toplist"></div></div>
+    </div>
+    <details class="card dl-log"><summary>Registro de acciones: qué ha hecho LiveTok con cada evento</summary><div class="row"><button class="btn tiny ghost" id="btnClearQueue">Vaciar cola de acciones</button></div><div id="logs" class="feed mono"></div></details>
+  </section>
+
+  <!-- ============ LIVES ============ -->
+  <section class="view" id="view-lives">
+    <div class="page-head"><div><h1>LIVES</h1><p class="muted">Personas que usan LiveTok y están transmitiendo ahora. Elige una para ver sus enlaces y cuánta gente la ve.</p></div></div>
+    <div class="card lv-yo" id="livesYo"></div>
+    <div class="lv-grid" id="livesGrid"></div>
+  </section>
+
+  <!-- ============ REGLAS ============ -->
+  <section class="view" id="view-rules">
+    <div class="page-head">
+      <div><h1>Reglas</h1><p class="muted">Una regla une dos cosas: <b>cuando pase esto</b> en tu live, <b>haz esto otro</b>. Por ejemplo: cuando llegue una Rosa, suena un aplauso.</p></div>
+      <div class="row"><button class="btn primary" id="btnNewRule">＋ Nueva regla</button></div>
+    </div>
+    <div class="card profiles-bar">
+      <div class="row wrap" id="profileChips"></div>
+      <div class="row">
+        <button class="btn tiny soft" id="btnNewProfile">＋ Perfil</button>
+        <button class="btn tiny soft" id="btnDupProfile">Duplicar</button>
+        <button class="btn tiny soft" id="btnRenameProfile">Renombrar</button>
+        <button class="btn tiny danger" id="btnDeleteProfile">Eliminar</button>
+      </div>
+    </div>
+    <div class="row filter-row">
+      <input id="ruleSearch" placeholder="Buscar regla…">
+      <div class="seg" id="ruleFilter">
+        <button data-f="all" class="on">Todas</button><button data-f="gift">Regalos</button><button data-f="like">Likes</button><button data-f="follow">Follows</button><button data-f="chat">Chat</button>
+      </div>
+    </div>
+    <div id="rulesList" class="rules"></div>
+    <p class="muted small">Variables: <code>{nick}</code> <code>{user}</code> <code>{gift}</code> <code>{count}</code> <code>{coins}</code> <code>{comment}</code> <code>{args}</code> <code>{likes}</code> <code>{player}</code></p>
+  </section>
+
+  <!-- ============ REGALOS ============ -->
+  <section class="view" id="view-gifts">
+    <div class="page-head">
+      <div><h1>Regalos</h1><p class="muted" id="giftCatalogInfo">Catálogo completo de TikTok LIVE. Toca un regalo para crear una regla o simularlo.</p></div>
+      <div class="row"><button class="btn ghost" id="btnGiftRefresh">⟳ Actualizar desde TikTok</button></div>
+    </div>
+    <div class="card" id="giftCatalog"></div>
+  </section>
+
+  <!-- ============ PRESETS ============ -->
+  <section class="view" id="view-presets">
+    <div class="page-head">
+      <div><h1>Listos para usar</h1><p class="muted">Un preset es un paquete de reglas ya hechas para un juego. Elige uno, pulsa «Usar» y ya funciona; después puedes cambiar lo que quieras.</p></div>
+    </div>
+    <div class="seg big" id="gameFilter"></div>
+    <div id="presetGrid" class="preset-grid"></div>
+  </section>
+
+  <!-- ============ MINECRAFT ============ -->
+  <section class="view" id="view-minecraft">
+    <div class="page-head">
+      <div><h1>Minecraft</h1><p class="muted">Elige un modo de juego y tus espectadores entran en tu partida con sus regalos.</p></div>
+      <div class="seg" id="mcMode"><button data-m="java">☕ Java (servidor)</button><button data-m="bedrock">🧱 Bedrock</button></div>
+    </div>
+
+    <div class="seg big" id="mcSec"></div>
+    <div id="mcJava">
+      <div data-sec="modos">
+        <div id="modoVivo"></div>
+        <div class="modo-busca"><div class="chips" id="modoFiltro"></div><input id="modoBusca" type="search" placeholder="Buscar modo o efecto" aria-label="Buscar modo o efecto"></div>
+        <div id="modoGrid" class="modo-grid"></div>
+        <label class="switch mt"><input type="checkbox" id="modosSuma"><i></i> Sumar las victorias y derrotas de mi servidor al overlay «Victorias»</label>
+      </div>
+      <div class="mc-pasa hidden" id="mcPasa" data-sec="srv" data-pasa="1"></div>
+      <div class="grid-mc" data-sec="srv">
+        <div class="card glow" id="mcCard">
+          <div class="card-head"><h2>Servidor</h2><span class="state-badge" id="mcState">—</span></div>
+          <div id="mcNotInstalled">
+            <p class="muted">LiveTok descarga el servidor oficial de <b>Minecraft</b>, el cargador <b>Fabric</b> y, si hace falta, <b>Java</b>, y le pone su mod. Todo queda dentro de LiveTok.</p>
+            <label class="field">Memoria para el servidor (GB) <input id="mcRam" type="number" min="1" max="64" value="4"></label>
+            <button class="btn primary lg" id="btnMcInstall">Crear servidor</button>
+          </div>
+          <div id="mcInstalled" class="hidden">
+            <div class="kv"><span>Versión</span><b id="mcVer"></b><span>Jugadores</span><b id="mcPlayers">0</b><span>Dirección</span><b id="mcAddr">localhost</b></div>
+            <label class="eula" id="mcEulaBox"><input type="checkbox" id="mcEula"> Acepto el <a href="https://aka.ms/MinecraftEULA" target="_blank">EULA de Minecraft</a> (obligatorio para iniciar)</label>
+            <div class="row wrap">
+              <button class="btn primary lg" id="btnMcStart">Iniciar</button>
+              <button class="btn danger lg" id="btnMcStop">Detener</button>
+              <button class="btn soft" id="btnMcFolder">Abrir carpeta</button>
+            </div>
+          </div>
+          <div class="progress hidden" id="mcProgress"><div class="bar"><i id="mcBar"></i></div><span id="mcProgText"></span></div>
+        </div>
+        <div class="card" id="mundoBox"></div>
+        <div class="card" id="modBox"></div>
+        <div class="card">
+          <div class="card-head"><h2>Configuración</h2></div>
+          <div class="row"><label class="field">Tu nombre de jugador <input id="mcPlayerName" placeholder="Steve"></label><button class="btn soft" id="btnMcOp" title="Te da permisos de operador y te pone como objetivo de los comandos">Darme permisos</button></div>
+          <div class="row">
+            <label class="field">Modo <select id="mcGamemode"><option value="survival">Supervivencia</option><option value="creative">Creativo</option><option value="adventure">Aventura</option></select></label>
+            <label class="field">Dificultad <select id="mcDifficulty"><option value="peaceful">Pacífico</option><option value="easy">Fácil</option><option value="normal">Normal</option><option value="hard">Difícil</option></select></label>
+          </div>
+          <div class="row">
+            <label class="field">Mensaje del servidor <input id="mcMotd"></label>
+            <label class="field">Memoria (GB) <input id="mcRam2" type="number" min="1" max="64"></label>
+          </div>
+          <label class="switch" title="Si lo quitas, cualquiera que llegue al servidor puede entrar con el nombre que quiera"><input type="checkbox" id="mcCuentas"><i></i> Comprobar que las cuentas son de Microsoft</label>
+          <button class="btn primary mt" id="btnMcSaveCfg">Guardar</button>
+          <p class="muted small">Se aplica la próxima vez que inicies el servidor.</p>
+        </div>
+      </div>
+
+      <div class="card" id="bridgeCard" data-sec="srv">
+        <div class="card-head"><h2>El chat del directo en Minecraft</h2></div>
+        <div class="row wrap">
+          <label class="switch"><input type="checkbox" id="mcChatOn"><i></i> Escribir el chat del directo en el servidor</label>
+          <label class="switch"><input type="checkbox" id="mcChatGifts"><i></i> También regalos</label>
+          <label class="switch"><input type="checkbox" id="mcChatFollows"><i></i> También seguidores nuevos y compartidos</label>
+        </div>
+      </div>
+
+      <div class="card" data-sec="mas">
+        <div class="card-head"><h2>Consola</h2><div class="row"><button class="btn tiny soft" data-mccmd="time set day">☀ Día</button><button class="btn tiny soft" data-mccmd="weather clear">🌤 Despejado</button><button class="btn tiny soft" data-mccmd="kill @e[type=!player]">🧹 Borrar mobs</button><button class="btn tiny soft" data-mccmd="save-all">💾 Guardar</button></div></div>
+        <pre class="console" id="mcConsole"></pre>
+        <div class="row"><input id="mcCmd" placeholder="Escribe un comando (sin /) y pulsa Enter"><button class="btn primary" id="btnMcCmd">Enviar</button></div>
+      </div>
+
+      <div class="card" data-sec="mas">
+        <div class="card-head"><h2>Otros mods del servidor</h2><span class="tag">desde Modrinth</span></div>
+        <div class="row wrap" id="pluginInstalled"></div>
+        <div class="row"><input id="pluginQuery" placeholder="Buscar: mapas, mundos, protección…" aria-label="Buscar mods"><button class="btn soft" id="btnPluginSearch">Buscar</button></div>
+        <div id="pluginResults" class="plugin-grid"></div>
+      </div>
+    </div>
+
+    <div id="mcBedrock" class="hidden">
+      <div class="card glow">
+        <div class="card-head"><h2>Minecraft Bedrock</h2><span class="state-badge" id="bedrockState">Esperando…</span></div>
+        <ol class="steps">
+          <li>Descarga el <b>add-on de LiveTok</b> <a class="btn tiny soft" href="/api/mc/addon.mcpack" download>⬇ LiveTok.mcpack</a> y ábrelo: Minecraft lo importa solo. Actívalo en tu mundo en <b>Paquetes de comportamiento</b>. Los modos con mod y personajes 3D son solo de Java.</li>
+          <li>Abre un mundo con <b>trucos activados</b>.</li>
+          <li>En <b>Ajustes → General</b> desactiva <b>«Requerir WebSockets cifrados»</b>.</li>
+          <li>En el chat del juego escribe: <code id="bedrockCmd">/connect localhost:19131</code> <button class="btn tiny soft" id="btnCopyBedrock">Copiar</button></li>
+          <li>Si juegas en consola, móvil u otro PC, usa la IP de este PC en lugar de <code>localhost</code> (con la red local activada se pone sola).</li>
+        </ol>
+        <div class="row"><label class="field">Puerto <input id="bedrockPort" type="number"></label><label class="field">Objetivo <code>{player}</code> <input id="bedrockPlayer" placeholder="@s"></label><button class="btn primary" id="btnBedrockSave">Guardar</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-sec="mas" data-bedrock="1">
+      <div class="card-head"><h2>Probar un comando</h2><span class="tag" id="mcTarget"></span></div>
+      <details class="mt"><summary>⚙ Servidor de Minecraft en otro PC (RCON)</summary>
+        <p class="muted small">Si el servidor no lo creó LiveTok o está en otro PC, pon aquí su IP y los datos RCON de su <code>server.properties</code> (<code>enable-rcon=true</code>, <code>rcon.port</code>, <code>rcon.password</code>). Tiene que ser Fabric y llevar el mod de LiveTok en su carpeta <code>mods</code>.</p>
+        <div class="row"><label class="field">IP <input id="rconHost" placeholder="192.168.1.20"></label><label class="field">Puerto RCON <input id="rconPort" type="number" placeholder="25575"></label><label class="field">Contraseña RCON <input id="rconPass" type="password"></label><button class="btn soft" id="btnRconSave">Guardar</button></div>
+      </details>
+      <div class="row"><input id="mcTestCmd" placeholder="say Hola desde LiveTok"><button class="btn soft" id="btnMcTest">Enviar por RCON/Bedrock</button></div>
+      <pre class="console small" id="mcTestOut"></pre>
+    </div>
+  </section>
+
+  <!-- ============ ROBLOX ============ -->
+  <section class="view" id="view-roblox">
+    <div class="page-head"><div><h1>Roblox</h1><p class="muted">Tus espectadores te ayudan o te complican la partida en los mapas de LiveTok.</p></div></div>
+    <div class="rbx-pick" id="rbxPick"></div>
+    <div class="grid-2"><div class="card glow" id="rbxConn"></div><div class="card" id="rbxGame"></div></div>
+    <div class="card" id="rbxTest"></div>
+  </section>
+
+  <!-- ============ VOZ DEL CHAT ============ -->
+  <section class="view estrecha" id="view-voz">
+    <div class="page-head"><div><h1>Voz del chat</h1><p class="muted">Una voz lee en este PC lo que escribe tu público. Todo se guarda solo.</p></div></div>
+    <div class="card" id="ttsCard"></div>
+  </section>
+
+  <!-- ============ SONIDOS ============ -->
+  <section class="view estrecha" id="view-audio">
+    <div class="page-head"><div><h1>Sonidos</h1><p class="muted">Un sonido para cada regalo, follow o comando. Todo se guarda solo.</p></div></div>
+    <div class="card" id="soundsCard"></div>
+  </section>
+
+  <!-- ============ CHAT Y BOT ============ -->
+  <section class="view" id="view-chat">
+    <div class="page-head"><div><h1>Comandos</h1><p class="muted">Lo que tu público puede escribir en el chat (como !puntos) y lo que contesta LiveTok. Todo se guarda solo.</p></div></div>
+    <div class="grid-2"><div class="card" id="cmdCard"></div><div class="card" id="customCmdCard"></div></div>
+    <div class="card" id="botCard"></div>
+  </section>
+
+  <!-- ============ USUARIOS ============ -->
+  <section class="view" id="view-users">
+    <div class="page-head"><div><h1>Usuarios y puntos</h1><p class="muted" id="usersInfo">Tus espectadores, sus puntos, niveles y movimientos.</p></div></div>
+    <div class="grid-2"><div class="card" id="pointsCfgCard"></div><div class="card" id="pointsToolsCard"></div></div>
+    <div class="card" id="usersCard"></div>
+    <div class="card" id="txCard"></div>
+  </section>
+
+  <!-- ============ HERRAMIENTAS ============ -->
+  <section class="view" id="view-tools">
+    <div class="page-head"><div><h1>Dinámicas</h1><p class="muted">Juegos y retos para animar el live: subathon, batallas, encuestas, subastas… Elige uno arriba; cada uno te da la URL de su overlay.</p></div></div>
+    <div class="seg big" id="toolTabs"></div>
+    <div id="toolBody"></div>
+  </section>
+
+  <!-- ============ CANCIONES ============ -->
+  <section class="view" id="view-songs">
+    <div class="page-head"><div><h1>Pedir canciones</h1><p class="muted">Tus espectadores piden canciones de Spotify desde el chat.</p></div></div>
+    <div class="grid-2"><div class="card" id="spotifyCard"></div><div class="card" id="songsCfgCard"></div></div>
+    <div class="card" id="songsQueueCard"></div>
+  </section>
+
+  <!-- ============ OVERLAYS ============ -->
+  <section class="view" id="view-overlays">
+    <div class="page-head"><div><h1>Overlays</h1><p class="muted">Son las imágenes que se ven encima de tu live. Copia la URL y en OBS o TikTok LIVE Studio añade una <b>Fuente → Navegador</b> con ella. Pulsa «Editar» para cambiar su diseño.</p></div></div>
+    <div id="overlayGrid" class="overlay-grid"></div>
+  </section>
+
+  <!-- ============ RULETAS ============ -->
+  <section class="view" id="view-wheel">
+    <div class="page-head"><div><h1>Ruletas</h1><p class="muted">Crea una ruleta con tus premios y hazla girar desde una regla con la acción «Girar ruleta». Se ve en el overlay de alertas.</p></div><button class="btn primary" id="btnAddWheel">＋ Ruleta</button></div>
+    <div id="wheelList"></div>
+  </section>
+
+  <!-- ============ MEDIOS ============ -->
+  <section class="view" id="view-media">
+    <div class="page-head"><div><h1>Mis archivos</h1><p class="muted">Tus imágenes, videos y sonidos. Lo que subas aquí lo puedes elegir en las alertas, los sustos y los sonidos de tus reglas.</p></div><div class="row"><button class="btn primary" id="btnSoundSearch">🔍 Buscar sonidos en internet</button><button class="btn soft" id="btnMediaFolder">📁 Abrir carpeta</button></div></div>
+    <label class="dropzone" id="dropzone"><input type="file" id="mediaInput" multiple accept="image/*,video/mp4,video/webm,audio/*"><span>Arrastra archivos aquí o <b>haz clic para elegir</b></span><small>png, jpg, gif, webp, mp4, webm, mp3, wav, ogg</small></label>
+    <div id="mediaGrid" class="media-grid"></div>
+  </section>
+
+  <!-- ============ METAS ============ -->
+  <section class="view" id="view-community">
+    <div class="page-head"><div><h1>Metas</h1><p class="muted">Barras de progreso para tu live («faltan 200 monedas»). Al llegar a la meta puede pasar algo: elige una regla y si la meta sube, se repite o se queda.</p></div></div>
+    <div class="card" id="statGoalsCard"></div>
+    <div class="card" id="customGoalsCard"></div>
+    <div class="card" id="countersCard"></div>
+  </section>
+  <!-- ============ AYUDA ============ -->
+  <section class="view" id="view-ayuda">
+    <div class="page-head"><div><h1>Aprender a usar LiveTok</h1><p class="muted">Un recorrido de dos minutos, videos cortos con subtítulos y guías paso a paso.</p></div></div>
+    <div id="ayudaBody"></div>
+  </section>
+  <section class="view" id="view-faq">
+    <div class="page-head"><div><h1>Preguntas</h1><p class="muted" id="faqInfo"></p></div></div>
+    <div class="faq-buscar"><input id="faqQ" placeholder="Escribe tu duda, por ejemplo: no se ve el overlay" aria-label="Buscar en las preguntas"></div>
+    <div class="chips" id="faqCats"></div>
+    <div id="faqList"></div>
+  </section>
+  <section class="view" id="view-legal"><div class="legal" id="legalBody"></div></section>
+
+  <!-- ============ APARIENCIA ============ -->
+  <section class="view" id="view-temas">
+    <div class="page-head"><div><h1>Apariencia</h1><p class="muted">Cambia los colores de la app. Tus overlays no cambian: se personalizan en Overlays.</p></div></div>
+    <div id="temasGrid"></div>
+  </section>
+
+  <!-- ============ PANEL DEL CREADOR ============ -->
+  <section class="view" id="view-panel">
+    <div class="page-head"><div><h1>Panel</h1><p class="muted">Quién está usando LiveTok, con qué preset y a qué juega. Solo aparecen quienes aceptaron compartirlo.</p></div></div>
+    <div id="panelBody"></div>
+  </section>
+
+  <!-- ============ CUENTA ============ -->
+  <section class="view" id="view-account">
+    <div class="page-head"><div><h1>Mi cuenta</h1><p class="muted">Guarda tus ajustes en tu cuenta, mantén LiveTok al día y escríbenos.</p></div></div>
+    <div class="grid-2">
+      <div class="card glow" id="accCard"></div>
+      <div class="card" id="updCard"></div>
+      <div class="card" id="fbCard" style="grid-column: 1 / -1"></div>
+    </div>
+  </section>
+  <!-- ============ AJUSTES ============ -->
+  <section class="view" id="view-settings">
+    <div class="page-head"><div><h1>Ajustes generales</h1><p class="muted">Conexiones con otros programas, puntos, usuarios bloqueados y copia de seguridad.</p></div><button class="btn primary" id="btnSaveSettings">Guardar ajustes</button></div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>OBS WebSocket</h2>
+        <p class="muted small">En OBS: Herramientas → Ajustes del servidor WebSocket → activar. Permite cambiar escenas y mostrar u ocultar fuentes desde una regla.</p>
+        <label class="switch"><input type="checkbox" id="obsEnabled"><i></i> Activar</label>
+        <div class="row"><label class="field">Host <input id="obsHost"></label><label class="field">Puerto <input id="obsPort" type="number"></label></div>
+        <label class="field">Contraseña <input id="obsPassword" type="password"></label>
+        <button class="btn soft" id="btnObsTest">Probar y ver escenas</button>
+        <div class="muted small" id="obsOut"></div>
+      </div>
+      <div class="card">
+        <h2>Puntos</h2>
+        <div class="row"><label class="field">Por moneda <input id="pointsPerCoin" type="number"></label><label class="field">Por follow <input id="pointsPerFollow" type="number"></label></div>
+        <div class="row"><label class="field">Por share <input id="pointsPerShare" type="number"></label><label class="field">Por cada 10 likes <input id="pointsPerLikes" type="number"></label></div>
+        <label class="field">Por suscripción <input id="pointsPerSub" type="number"></label>
+        <p class="muted small">Más opciones (moneda, niveles, puntos por chatear, bonus de suscriptor) en <a href="#users">Usuarios y puntos</a>.</p>
+        <label class="field">Máximo de repeticiones por evento (anti-spam) <input id="maxRepeat" type="number"></label>
+      </div>
+      <div class="card">
+        <h2>Moderación</h2>
+        <p class="muted small">Los usuarios bloqueados no disparan reglas, no suman puntos y no aparecen en los overlays.</p>
+        <div class="row"><input id="blockInput" placeholder="@usuario"><button class="btn soft" id="btnBlock">Bloquear</button></div>
+        <div class="row wrap" id="blockedList"></div>
+      </div>
+      <div class="card">
+        <h2>Copia de seguridad</h2>
+        <p class="muted small">Exporta tus perfiles, reglas, ruletas y metas para pasarlos a otro PC o compartirlos.</p>
+        <div class="row"><a class="btn soft" href="/api/export" download>⬇ Exportar</a><label class="btn soft">⬆ Importar<input type="file" id="importInput" accept=".json" hidden></label></div>
+      </div>
+      <div class="card" id="setSocial"></div>
+    </div>
+    <details class="avanzado"><summary><b>Ajustes avanzados</b><small>Usar otro PC, varias pantallas de alertas, Streamer.bot, API de eventos y clave de conexión. Casi nadie los necesita.</small></summary>
+    <div class="grid-2">
+      <div class="card glow" id="setLan" style="grid-column: 1 / -1"></div>
+      <div class="card" id="setScreens"></div>
+      <div class="card" id="setStreamerbot"></div>
+      <div class="card" id="setEventApi"></div>
+      <div class="card">
+        <h2>Conexión</h2>
+        <label class="field">Clave de Euler Stream (opcional) <input id="apiKey" type="password" placeholder="Mejora la estabilidad de la conexión"></label>
+      </div>
+    </div></details>
+    <div class="card">
+      <h2>Acerca de</h2>
+      <p class="muted small">LiveTok <span id="aboutVersion"></span>. Usa una conexión no oficial con TikTok LIVE (tiktok-live-connector). No está afiliado a TikTok, Mojang ni Microsoft.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Editor de reglas -->
+<dialog id="ruleDialog" class="modal">
+  <form method="dialog" id="ruleForm">
+    <div class="modal-head"><h2 id="ruleDialogTitle">Regla</h2><button value="cancel" class="x" formnovalidate>✕</button></div>
+    <div class="modal-body">
+      <label class="field">Nombre <input name="name" required></label>
+      <div class="lbl">Cuándo</div>
+      <div class="trigger-pick" id="triggerPick">
+        <button type="button" data-t="gift">🎁<span>Regalo</span></button>
+        <button type="button" data-t="like">❤<span>Likes</span></button>
+        <button type="button" data-t="follow">💜<span>Follow</span></button>
+        <button type="button" data-t="share">🔁<span>Share</span></button>
+        <button type="button" data-t="chat">💬<span>Comando</span></button>
+        <button type="button" data-t="join">👋<span>Entrada</span></button>
+        <button type="button" data-t="subscribe">⭐<span>Suscripción</span></button>
+      </div>
+      <input type="hidden" name="ttype">
+      <div data-for="gift">
+        <div class="row">
+          <div class="field grow">Regalo <div class="gift-select" id="giftSelect"></div></div>
+          <label class="field">Mín. monedas <input name="minCoins" type="number" min="0" placeholder="0"></label>
+          <label class="field">Cantidad mínima <input name="minQuantity" type="number" min="1" placeholder="1"></label>
+        </div>
+        <label class="switch"><input type="checkbox" name="perUnit"><i></i> Repetir por cada unidad (×5 rosas = 5 veces)</label>
+      </div>
+      <div data-for="like"><label class="field">Cada N likes <input name="likes" type="number" min="1"></label></div>
+      <div data-for="chat"><label class="field">Comando <input name="command" placeholder="!tnt"></label></div>
+      <div class="lbl">Hacer <small class="muted">una o varias cosas, en orden</small></div>
+      <div id="actionsList"></div>
+      <div class="action-add" id="actionAdd"></div>
+      <details class="avanzado chico" id="ruleMas"><summary><b>Más condiciones</b><small>Esperas, quién puede activarla, coste en puntos y plataforma.</small></summary>
+      <div class="row">
+        <label class="field">Espera global (s) <input name="cooldown" type="number" min="0"></label>
+        <label class="field">Espera por usuario (s) <input name="userCooldown" type="number" min="0"></label>
+      </div>
+      <div class="row">
+        <label class="field">Quién puede activarla <select name="whoMode">
+          <option value="all">Todos</option><option value="followers">Solo seguidores</option><option value="subscribers">Solo suscriptores</option>
+          <option value="moderators">Solo moderadores</option><option value="level">Nivel mínimo</option><option value="top">Top donadores</option><option value="list">Usuarios concretos</option>
+        </select></label>
+        <label class="field" data-who="level">Nivel mínimo <input name="whoLevel" type="number" min="1" placeholder="5"></label>
+        <label class="field" data-who="top">Top N donadores <input name="whoTop" type="number" min="1" placeholder="3"></label>
+        <label class="field grow" data-who="list">Usuarios (separados por coma) <input name="whoList" placeholder="@ana, @luis"></label>
+        <label class="field">Coste en puntos <input name="cost" type="number" min="0" placeholder="0"></label>
+      </div>
+      <div class="row wrap">
+        <label class="switch"><input type="checkbox" name="oncePerUser"><i></i> Una vez por usuario en cada live</label>
+        <label class="switch" title="Solo salta si ninguna otra regla coincide (p. ej. la alerta genérica de «cualquier regalo» no se repite cuando el regalo ya tiene su propia regla)"><input type="checkbox" name="fallback"><i></i> Comodín (solo si no hay otra regla)</label>
+      </div>
+      </details>
+      <label class="switch"><input type="checkbox" name="enabled"><i></i> Regla activa</label>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn danger" id="btnDeleteRule">Eliminar</button>
+      <div class="row"><button type="button" class="btn soft" id="btnTestRuleDialog">Probar</button><button value="cancel" class="btn ghost" formnovalidate>Cancelar</button><button type="button" class="btn primary" id="btnSaveRule">Guardar regla</button></div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ficha de un modo de Minecraft -->
+<dialog id="modoDialog" class="modal modo-dlg"></dialog>
+<dialog id="mundoDialog" class="modal small"></dialog>
+
+<!-- Selector de regalos -->
+<dialog id="giftDialog" class="modal wide">
+  <div class="modal-head"><h2>Elegir regalo</h2><button class="x" id="giftDialogClose">✕</button></div>
+  <div class="modal-body" id="giftPicker"></div>
+</dialog>
+
+<!-- Buscador de sonidos de internet -->
+<dialog id="soundDialog" class="modal wide">
+  <div class="modal-head"><h2>🔊 Buscar sonidos en internet</h2><button class="x" id="soundDialogClose">✕</button></div>
+  <div class="modal-body">
+    <div class="row"><input id="soundQuery" class="grow" placeholder="Busca: explosión, aplausos, bruh, sirena, risa, wow…"><button class="btn primary" id="soundSearchBtn">Buscar</button></div>
+    <div class="seg" id="soundTabs"><button data-list="trending">🔥 Tendencias</button><button data-list="best">🏆 Los mejores</button><button data-list="recent">🆕 Recientes</button></div>
+    <div class="chips" id="soundChips"></div>
+    <div class="sound-results" id="soundResults"></div>
+    <p class="muted small">Sonidos de MyInstants. Al añadir uno se descarga a tu carpeta de Medios y queda listo para tus reglas. Muchos son de memes, series o canciones: úsalos con cabeza en tus lives.</p>
+  </div>
+</dialog>
+
+<!-- Diálogo genérico -->
+<dialog id="promptDialog" class="modal tiny">
+  <form method="dialog">
+    <div class="modal-body"><h2 id="promptTitle"></h2><p class="muted" id="promptText"></p><input id="promptInput"></div>
+    <div class="modal-foot"><span></span><div class="row"><button value="cancel" class="btn ghost">Cancelar</button><button value="ok" class="btn primary" id="promptOk">Aceptar</button></div></div>
+  </form>
+</dialog>
+
+<div id="toasts"></div>
+<script src="/icons/map.js"></script>
+<script src="/icons/use.js"></script>
+<script src="/app.js"></script>
+<script src="/menu.js"></script>
+<script src="/features.js"></script>
+<script src="/account.js"></script>
+<script src="/oveditor.js"></script>
+<script src="/extras.js"></script>
+<script src="/platforms.js"></script>
+<script src="/subathon.js"></script>
+<script src="/iconpick.js"></script>
+<script src="/giftcustom.js"></script>
+<script src="/support.js"></script>
+<script src="/roblox.js"></script>
+<script src="/modos.js"></script>
+<script src="/mundo.js"></script>
+<script src="/vivo.js"></script>
+<script src="/faq.js"></script>
+<script src="/ayuda.js"></script>
+<script>LTI.watch(document.body)</script>
+</body>
+</html>

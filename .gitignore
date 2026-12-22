@@ -1,0 +1,13 @@
+# Lo que se crea al compilar
+/dist/
+/rust/target/
+/rust/gen/
+node_modules/
+/minecraft-mod/.cache/
+/minecraft-mod/dist/
+/roblox/dist/
+
+# Claves y datos locales
+*.key
+*.dpapi
+.env*

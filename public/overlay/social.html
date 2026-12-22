@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Redes sociales</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden; }
+  .pill { margin: 10px; display: inline-flex; align-items: center; gap: 12px; padding: 8px 24px 8px 8px; border-radius: 99px; background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(219,39,119,.88)); box-shadow: 0 10px 28px rgba(0,0,0,.45); transform-origin: left center; }
+  .pill.in { animation: in .7s cubic-bezier(.2,1.4,.4,1) both; }
+  .pill.out { animation: out .5s ease forwards; }
+  @keyframes in { from { opacity: 0; transform: scaleX(.2) translateX(-30px); } }
+  @keyframes out { to { opacity: 0; transform: scaleX(.3); } }
+  .ic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: rgba(255,255,255,.18); }
+  .tx { font-size: 24px; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,.5); white-space: nowrap; }
+</style>
+</head>
+<body data-mode="fit" data-w="440" data-h="90">
+<div class="pill lt-scale" id="pill"><div class="ic" id="ic"></div><div class="tx" id="tx"></div></div>
+<script src="common.js"></script>
+<script>
+// Rota tus redes (se editan en Ajustes). ?seconds=6 ?pause=4 (segundos oculto entre una y otra)
+const SEC = Number(LT.param('seconds', 6)) * 1000, PAUSE = Number(LT.param('pause', 2)) * 1000;
+let list = [], i = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function loop() {
+  const p = document.getElementById('pill');
+  for (;;) {
+    if (!list.length) { await sleep(2000); continue; }
+    const s = list[i++ % list.length];
+    document.getElementById('ic').textContent = s.icon || '🔗'; document.getElementById('tx').textContent = s.text;
+    p.className = 'pill in'; await sleep(SEC);
+    p.className = 'pill out'; await sleep(500 + PAUSE);
+  }
+}
+const load = () => fetch('/api/features').then(r => r.json()).then(f => { list = (f.config.social || []).filter(s => s.text); }).catch(() => {});
+if (LT.preview) list = [{ icon: '📸', text: '@tu_instagram' }, { icon: '▶', text: 'youtube.com/@tucanal' }];
+else { load(); setInterval(load, 30000); }
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+ "type": "livetok:tntbox",
+ "generator": {
+  "type": "livetok:mundo",
+  "tnt": true,
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "livetok:tntbox"
+  }
+ }
+}

@@ -1,0 +1,111 @@
+/* LiveTok · sistema visual de los overlays (cristal oscuro, morado neón, brillos y animaciones) */
+@font-face { font-family: 'Outfit'; src: url('/fonts/Outfit.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@property --lt-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root {
+  --lt-p1: #7c3aed; --lt-p2: #a855f7; --lt-p3: #e879f9; --lt-pink: #ec4899; --lt-cyan: #22d3ee; --lt-gold: #fbbf24;
+  --lt-glass: linear-gradient(155deg, rgba(58, 22, 120, .78), rgba(20, 8, 44, .86) 55%, rgba(12, 5, 28, .9));
+  --lt-glass-2: linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+  --lt-ring: conic-gradient(from var(--lt-a), var(--lt-p2), var(--lt-pink), var(--lt-cyan), var(--lt-p3), var(--lt-p2));
+  --lt-shadow: 0 18px 50px -12px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.06) inset, 0 1px 0 rgba(255,255,255,.12) inset;
+  --lt-glow: 0 0 40px -10px rgba(168, 85, 247, .9);
+}
+html, body { font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif !important; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* Panel de cristal con borde animado: añade class="lt-glass lt-ring" */
+.lt-glass { background: var(--lt-glass); box-shadow: var(--lt-shadow), var(--lt-glow); backdrop-filter: blur(10px) saturate(1.3); position: relative; isolation: isolate; }
+.lt-glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 60% at 15% -10%, rgba(255,255,255,.16), transparent 55%); pointer-events: none; z-index: -1; }
+.lt-ring::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: var(--lt-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: lt-spin 4s linear infinite; pointer-events: none; }
+@keyframes lt-spin { to { --lt-a: 360deg; } }
+
+/* Texto con degradado y brillo */
+.lt-grad { background: linear-gradient(100deg, #fff 0%, #f5d0fe 35%, #fff 50%, #c4b5fd 70%, #fff 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: lt-text 5s linear infinite; }
+@keyframes lt-text { to { background-position: -250% 0; } }
+/* El texto con degradado es transparente: una text-shadow se vería por debajo como una mancha oscura. Se usa drop-shadow. */
+.lt-grad { text-shadow: none !important; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+.lt-gold { background: linear-gradient(180deg, #fff7d6, #fbbf24 55%, #d97706); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(251,191,36,.45)); }
+
+/* Barrido de luz: añade/quita la clase lt-sweep */
+.lt-sweep { overflow: hidden; }
+.lt-sweep > .lt-shine, .lt-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); transform: translateX(-120%); }
+.lt-sweep > .lt-shine { animation: lt-sweep 1.2s ease; }
+@keyframes lt-sweep { to { transform: translateX(120%); } }
+
+/* Entradas */
+@keyframes lt-pop { 0% { opacity: 0; transform: scale(.6) translateY(20px); } 60% { opacity: 1; transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes lt-slide { from { opacity: 0; transform: translateX(-28px) scale(.96); } }
+@keyframes lt-float { 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes lt-pulse { 50% { box-shadow: var(--lt-shadow), 0 0 60px -6px rgba(236, 72, 153, .95); } }
+
+/* Avatar con aro de color */
+.lt-avatar { border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--lt-p1), var(--lt-pink)); box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px var(--lt-p2), 0 8px 20px rgba(0,0,0,.5); }
+.lt-coin { color: var(--lt-gold); font-weight: 800; text-shadow: 0 0 12px rgba(251,191,36,.6); }
+.lt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 99px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); font-weight: 700; }
+
+/* ===================== ADAPTATIVO ===================== */
+.lt-scale { zoom: var(--lt-scale, 1); }
+/* Colocación del widget dentro de la fuente (?align=…) */
+html.align-center body { display: grid; place-items: center; min-height: 100vh; margin: 0; }
+html.align-right body { display: flex; justify-content: flex-end; }
+html.align-bottom body { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; margin: 0; }
+html.align-top body { display: flex; flex-direction: column; justify-content: flex-start; }
+/* Fondo degradado animado */
+html.bg-gradient { background: linear-gradient(130deg, #1e0b3a, #4c1d95, #831843, #1e0b3a) !important; background-size: 300% 300% !important; animation: lt-bg 14s ease infinite; }
+@keyframes lt-bg { 50% { background-position: 100% 100%; } }
+html.bg-gradient body { background: transparent !important; }
+
+/* ===================== ESTILOS DE TARJETA (?skin=) ===================== */
+/* oscuro sólido */
+html.skin-dark .lt-glass { background: rgba(14, 10, 24, .94); backdrop-filter: none; }
+/* negro puro */
+html.skin-black .lt-glass { background: #000; backdrop-filter: none; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+/* gris suave semitransparente */
+html.skin-gray .lt-glass { background: rgba(60, 60, 70, .55); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+html.skin-gray .lt-ring::before { background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.15)); animation: none; }
+/* sin fondo: solo el contenido con sombra para que se lea sobre el juego */
+html.skin-clear .lt-glass { background: none !important; box-shadow: none !important; backdrop-filter: none; }
+html.skin-clear .lt-glass::after, html.skin-clear .lt-ring::before { display: none; }
+html.skin-clear body * { text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.7); }
+/* neón: borde brillante sobre negro */
+html.skin-neon .lt-glass { background: rgba(5, 2, 12, .85); box-shadow: 0 0 0 2px #e879f9, 0 0 24px #e879f9, inset 0 0 18px rgba(232,121,249,.35); }
+html.skin-neon .lt-ring::before { display: none; }
+/* caramelo: degradado rosa-violeta vivo */
+html.skin-candy .lt-glass { background: linear-gradient(135deg, rgba(236,72,153,.92), rgba(124,58,237,.92)); }
+/* claro y blanco: texto oscuro */
+html.skin-light .lt-glass { background: rgba(250, 247, 255, .9); color: #1e1036; }
+html.skin-white .lt-glass { background: #fff; color: #1e1036; }
+html.skin-light .lt-glass, html.skin-white .lt-glass { box-shadow: 0 12px 34px rgba(30,16,54,.25); backdrop-filter: none; }
+html.skin-light .lt-glass *, html.skin-white .lt-glass * { color: #1e1036; text-shadow: none; }
+html.skin-light .lt-glass .lt-grad, html.skin-white .lt-glass .lt-grad { background: linear-gradient(100deg, #5b21b6, #be185d, #5b21b6); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.skin-light .lt-coin, html.skin-white .lt-coin, html.skin-light .lt-gold, html.skin-white .lt-gold { color: #b45309 !important; text-shadow: none; -webkit-text-fill-color: #b45309; }
+html.skin-light .lt-glass::after, html.skin-white .lt-glass::after { display: none; }
+/* ===================== ESTILOS NUEVOS (?skin=minimal|aurora|sticker|broadcast) ===================== */
+html.skin-minimal .lt-glass { background: rgba(10, 10, 14, .62); box-shadow: 0 8px 24px rgba(0,0,0,.35); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.08); }
+html.skin-minimal .lt-ring::before, html.skin-minimal .lt-glass::after { display: none; }
+html.skin-aurora .lt-glass { background: linear-gradient(135deg, rgba(16,185,129,.55), rgba(59,130,246,.55) 45%, rgba(168,85,247,.6)); background-size: 220% 220%; animation: lt-aurora 9s ease infinite; }
+@keyframes lt-aurora { 50% { background-position: 100% 60%; } }
+html.skin-sticker .lt-glass { background: #fff; color: #1a1033; border: 4px solid #1a1033; box-shadow: 6px 6px 0 #1a1033; backdrop-filter: none; transform: rotate(-.6deg); }
+html.skin-sticker .lt-glass * { color: #1a1033; text-shadow: none; }
+html.skin-sticker .lt-ring::before, html.skin-sticker .lt-glass::after { display: none; }
+html.skin-sticker .lt-grad { background: none; -webkit-text-fill-color: #7c3aed; color: #7c3aed; }
+html.skin-broadcast .lt-glass { background: linear-gradient(180deg, #13151f, #0a0b12); border-left: 6px solid var(--lt-accent, #ef4444); box-shadow: 0 10px 30px rgba(0,0,0,.55); backdrop-filter: none; }
+html.skin-broadcast .lt-ring::before, html.skin-broadcast .lt-glass::after { display: none; }
+html.skin-broadcast .lt-grad { background: none; -webkit-text-fill-color: #fff; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Color de acento elegido (?accent=) */
+html.lt-has-accent { --lt-ring: conic-gradient(from var(--lt-a), var(--lt-accent), #fff8, var(--lt-accent)); --lt-glow: 0 0 40px -10px var(--lt-accent); }
+html.lt-has-accent .lt-accent-bg { background: var(--lt-accent) !important; }
+
+/* Tema de invierno (?theme=winter): borde escarchado y guirnalda de nieve */
+html.theme-winter .lt-glass { border-top: 3px solid rgba(255,255,255,.85); }
+html.theme-winter .lt-glass::after { background: radial-gradient(120% 60% at 15% -10%, rgba(255,255,255,.22), transparent 55%), repeating-radial-gradient(circle at 10px -4px, #fff 0 4px, transparent 5px 22px) top / 22px 10px repeat-x; }
+
+/* Inicial de color cuando no hay foto */
+.lt-initial { display: grid; place-items: center; font-style: normal; font-weight: 900; color: #fff; border-radius: 50%; }
+
+/* Insignias de plataforma (1.4) */
+.lt-pf { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: .35em; font-size: .72em; font-weight: 900; margin-right: .35em; vertical-align: .1em; color: #fff; }
+.lt-pf-kick { background: #53fc18; color: #0b0e0f; } .lt-pf-twitch { background: #9146ff; } .lt-pf-tiktok { background: linear-gradient(135deg, #25f4ee, #fe2c55); }
+
+/* Títulos vacíos (quitados desde el panel): sin hueco */
+h1:empty, .title:empty, .lab:empty, .ttl:empty, #title:empty, .label:empty { display: none !important; }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Espectadores</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .v { margin: 12px; display: inline-flex; align-items: center; gap: 16px; padding: 12px 26px 12px 14px; border-radius: 26px; }
+  .live { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: linear-gradient(135deg, #f43f5e, #be123c); font-weight: 900; font-size: 15px; letter-spacing: 1px; box-shadow: 0 0 20px rgba(244,63,94,.6); }
+  .live i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .num { font-size: 48px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .lbl { font-size: 14px; color: #e9d5ff; font-weight: 600; }
+  .peak { font-size: 13px; color: #c4b5fd; margin-top: 2px; }
+  .num.bump { animation: bump .5s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes bump { 40% { transform: scale(1.18); } }
+</style>
+</head>
+<body data-mode="fit" data-w="340" data-h="130">
+<div class="v lt-glass lt-ring lt-scale"><div class="live"><i></i>LIVE</div><div><div class="num lt-grad" id="n">0</div><div class="lbl">👀 viendo ahora</div><div class="peak" id="p"></div></div></div>
+<script src="common.js"></script>
+<script>
+const n = document.getElementById('n'), p = document.getElementById('p');
+let cur = 0;
+function show(v, peak) {
+  const from = cur, t0 = performance.now(); cur = v;
+  const step = t => { const k = Math.min(1, (t - t0) / 700); n.textContent = LT.fmt(Math.round(from + (v - from) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  if (v > from) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
+  p.textContent = peak ? `pico de la sesión: ${LT.fmt(peak)}` : '';
+}
+if (LT.preview) { let v = 260; show(v, 312); setInterval(() => { v += Math.round(Math.random() * 40 - 12); show(v, Math.max(312, v)); }, 1600); }
+else LT.on(m => { if (m.kind === 'stats') show(m.stats.viewers || 0, m.stats.peakViewers); });
+</script>
+</body>
+</html>

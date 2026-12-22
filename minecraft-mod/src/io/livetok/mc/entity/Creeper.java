@@ -1,0 +1,2 @@
+package io.livetok.mc.entity;
+public class Creeper extends Mob { Creeper(net.minecraft.world.entity.Entity h) { super(h); } public void setPowered(boolean b) { h.getEntityData().set(net.minecraft.world.entity.monster.Creeper.DATA_IS_POWERED, b); } public boolean isPowered() { return ((net.minecraft.world.entity.monster.Creeper) h).isPowered(); } public void ignite() { ((net.minecraft.world.entity.monster.Creeper) h).ignite(); } public void setMaxFuseTicks(int t) { ((net.minecraft.world.entity.monster.Creeper) h).maxSwell = t; } }

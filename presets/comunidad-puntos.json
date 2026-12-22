@@ -1,0 +1,826 @@
+{
+  "name": "Comunidad y puntos",
+  "game": "General",
+  "icon": "🏆",
+  "description": "Recompensa a los espectadores fieles: bono de bienvenida, puntos extra por compartir, y comandos !tts y !sonido para el chat (con espera por usuario).",
+  "tags": [
+    "puntos",
+    "chat"
+  ],
+  "rules": [
+    {
+      "name": "Bono de 25 puntos al entrar (1 vez por live)",
+      "enabled": true,
+      "cooldown": 0,
+      "oncePerUser": true,
+      "trigger": {
+        "type": "join"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "Bono de 25 puntos al entrar",
+          "image": "",
+          "duration": 2,
+          "style": "info"
+        },
+        {
+          "type": "points",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "name": "Share → +50 puntos extra",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "share"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "compartió el live → +50 puntos extra",
+          "image": "",
+          "duration": 4,
+          "style": "share"
+        },
+        {
+          "type": "points",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "name": "!tts (1 vez cada 60 s por persona)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 60,
+      "trigger": {
+        "type": "chat",
+        "command": "!tts"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "📢 {args}",
+          "image": "",
+          "duration": 4,
+          "style": "info"
+        },
+        {
+          "type": "tts",
+          "text": "{nick} dice: {args}"
+        }
+      ]
+    },
+    {
+      "name": "!hype → confeti",
+      "enabled": true,
+      "cooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!hype"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-airhorn.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !hype → confeti",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Regalo de 5 o más rosas → agradecimiento",
+      "enabled": true,
+      "cooldown": 0,
+      "minQuantity": 5,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → agradecimiento",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "tts",
+          "text": "Gracias {nick} por {count} rosas"
+        }
+      ]
+    },
+    {
+      "name": "Follow → +100 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te sigue! → +100 puntos",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "points",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "name": "Suscripción → +500 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "subscribe"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sub.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡se suscribió! → +500 puntos",
+          "image": "",
+          "duration": 4,
+          "style": "follow"
+        },
+        {
+          "type": "points",
+          "amount": 500
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Cada 300 likes → +10 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 300
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡300 likes! → +10 puntos",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "points",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "name": "TikTok → +5 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +5 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Finger Heart → +10 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +10 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "name": "Perfume → +25 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +25 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 25
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Doughnut → +40 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +40 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 40
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Hand Heart → +150 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Hand Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-dinero.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +150 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 150
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Corgi → +400 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-dinero.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +400 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 400
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Money Gun → +700 puntos",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-dinero.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +700 puntos",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "points",
+          "amount": 700
+        },
+        {
+          "type": "effect",
+          "effect": "rain",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "name": "Galaxy → +1500 puntos y lluvia de premios",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-epico.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +1500 puntos y lluvia de premios",
+          "image": "gift",
+          "duration": 6,
+          "style": "danger"
+        },
+        {
+          "type": "points",
+          "amount": 1500
+        },
+        {
+          "type": "drop",
+          "count": 10,
+          "value": 20,
+          "timeout": 60
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "name": "Lion → +50000 puntos y lluvia de premios",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-leon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → +50000 puntos y lluvia de premios",
+          "image": "gift",
+          "duration": 10,
+          "style": "danger"
+        },
+        {
+          "type": "points",
+          "amount": 50000
+        },
+        {
+          "type": "drop",
+          "count": 30,
+          "value": 100,
+          "timeout": 90
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 10
+        },
+        {
+          "type": "tts",
+          "text": "¡{nick} es el rey del live!"
+        }
+      ]
+    },
+    {
+      "name": "!aplausos → aplausos (10 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!aplausos"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !aplausos → aplausos",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 4
+        }
+      ],
+      "cost": 10
+    },
+    {
+      "name": "!risa → risa (10 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!risa"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !risa → risa",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        }
+      ],
+      "cost": 10
+    },
+    {
+      "name": "!boo → abucheo (10 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!boo"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-boo.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !boo → abucheo",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        }
+      ],
+      "cost": 10
+    },
+    {
+      "name": "!wow → wow (10 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 20,
+      "trigger": {
+        "type": "chat",
+        "command": "!wow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-wow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !wow → wow",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        }
+      ],
+      "cost": 10
+    },
+    {
+      "name": "!grillos → grillos (15 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!grillos"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grillos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !grillos → grillos",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        }
+      ],
+      "cost": 15
+    },
+    {
+      "name": "!tambores → redoble (15 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!tambores"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !tambores → redoble",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        }
+      ],
+      "cost": 15
+    },
+    {
+      "name": "!sirena → sirena (25 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!sirena"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sirena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !sirena → sirena",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "shake",
+          "amount": 3
+        }
+      ],
+      "cost": 25
+    },
+    {
+      "name": "!fuegos → fuegos artificiales (50 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 60,
+      "trigger": {
+        "type": "chat",
+        "command": "!fuegos"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fuegos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !fuegos → fuegos artificiales",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 7
+        }
+      ],
+      "cost": 50
+    },
+    {
+      "name": "!lluvia → lluvia de premios (100 puntos)",
+      "enabled": true,
+      "cooldown": 0,
+      "userCooldown": 120,
+      "trigger": {
+        "type": "chat",
+        "command": "!lluvia"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-moneda.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "usó !lluvia → lluvia de premios",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "drop",
+          "count": 5,
+          "value": 10,
+          "timeout": 45
+        }
+      ],
+      "cost": 100
+    }
+  ],
+  "sounds": {
+    "lt-moneda.mp3": "mario coin",
+    "lt-airhorn.mp3": "airhorn",
+    "lt-likes.mp3": "applause",
+    "lt-pop.mp3": "pop",
+    "lt-follow.mp3": "notification",
+    "lt-sub.mp3": "level up",
+    "lt-dinero.mp3": "money",
+    "lt-epico.mp3": "epic",
+    "lt-leon.mp3": "lion roar",
+    "lt-risa.mp3": "laugh",
+    "lt-boo.mp3": "crowd boo",
+    "lt-wow.mp3": "wow",
+    "lt-grillos.mp3": "crickets",
+    "lt-tambores.mp3": "drum roll",
+    "lt-sirena.mp3": "air raid siren",
+    "lt-fuegos.mp3": "fireworks"
+  }
+}

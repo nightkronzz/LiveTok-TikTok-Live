@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Subida de rango</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  #stage { width: 560px; height: 230px; display: grid; place-items: center; }
+  .card { position: relative; display: flex; align-items: center; gap: 22px; width: 520px; box-sizing: border-box; padding: 22px 26px; border-radius: 28px; --rk: #fbbf24;
+    animation: in .7s cubic-bezier(.2,1.5,.4,1) both; }
+  .card.out { animation: out .5s ease forwards; }
+  @keyframes in { from { opacity: 0; transform: translateY(40px) scale(.7); } }
+  @keyframes out { to { opacity: 0; transform: translateY(-30px) scale(.9); } }
+  .av { position: relative; flex: 0 0 auto; }
+  .av img, .av i { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; font-size: 42px; box-shadow: 0 0 0 4px #fff, 0 0 0 9px var(--rk), 0 0 40px var(--rk); }
+  .badge { position: absolute; right: -10px; bottom: -6px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 26px;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--rk) 60%); box-shadow: 0 4px 14px rgba(0,0,0,.5); animation: spinb 1.2s .4s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes spinb { from { transform: rotate(-200deg) scale(0); } }
+  .tx { min-width: 0; }
+  .up { font-size: 15px; font-weight: 900; letter-spacing: 3px; color: var(--rk); text-transform: uppercase; text-shadow: 0 0 14px var(--rk); }
+  .nm { font-size: 38px; font-weight: 900; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co { margin-top: 6px; font-size: 18px; opacity: .9; }
+  .rays { position: absolute; inset: -60px; z-index: -2; background: repeating-conic-gradient(from 0deg, transparent 0 9deg, color-mix(in srgb, var(--rk) 30%, transparent) 10deg 14deg); border-radius: 50%;
+    -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: rot 8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  html.portrait-layout #stage { width: 300px; height: 380px; }
+  html.portrait-layout .card { flex-direction: column; text-align: center; width: 260px; }
+</style>
+</head>
+<body data-mode="fit" data-w="560" data-h="230">
+<div id="stage" class="lt-scale"></div>
+<script src="common.js"></script>
+<script>
+if (LT.param('layout') === 'portrait') { document.documentElement.classList.add('portrait-layout'); document.body.dataset.w = 300; document.body.dataset.h = 380; LT.fit(); }
+const STAY = Number(LT.param('stay', 6)) * 1000;
+const DEF = [{ name: 'Bronce', coins: 10, color: '#cd7f32' }, { name: 'Plata', coins: 100, color: '#cbd5e1' }, { name: 'Oro', coins: 500, color: '#fbbf24' }, { name: 'Platino', coins: 1000, color: '#67e8f9' }, { name: 'Diamante', coins: 5000, color: '#a78bfa' }, { name: 'Leyenda', coins: 20000, color: '#f472b6' }];
+const ICON = ['🥉', '🥈', '🥇', '💠', '💎', '👑', '🌟', '🔥'];
+const ranks = () => ((LT.state.extras.ranks || []).length ? LT.state.extras.ranks : DEF).slice().sort((a, b) => a.coins - b.coins);
+const rankOf = c => { let r = -1; ranks().forEach((k, i) => { if (c >= k.coins) r = i; }); return r; };
+const queue = []; let busy = false;
+function show(user, coins, idx) {
+  const rk = ranks()[idx];
+  const card = LT.el('div', 'card lt-glass lt-ring'); card.style.setProperty('--rk', rk.color || '#fbbf24');
+  const av = LT.el('div', 'av'); av.append(LT.face(user), LT.el('div', 'badge', ICON[idx] || '⭐'));
+  const tx = LT.el('div', 'tx');
+  tx.append(LT.el('div', 'up', '⬆ Sube a ' + rk.name), LT.el('div', 'nm lt-grad', user.nick || 'Alguien'), LT.el('div', 'co', '💰 ' + LT.fmt(coins) + ' monedas en este directo'));
+  card.append(LT.el('div', 'rays'), av, tx);
+  document.getElementById('stage').replaceChildren(card);
+  setTimeout(() => { card.classList.add('out'); setTimeout(() => { busy = false; next(); }, 500); }, STAY);
+}
+function next() { if (busy || !queue.length) return; busy = true; const q = queue.shift(); show(q.user, q.coins, q.idx); }
+if (LT.preview) { const demo = () => { queue.push({ user: { nick: 'Valentina' }, coins: 1250, idx: 3 }); next(); }; demo(); setInterval(demo, STAY + 1500); }
+else LT.live((s, m) => {
+  if (m.kind !== 'event' || m.event.type !== 'gift') return;
+  const e = m.event, now = Number(e.userCoins) || 0, before = now - (e.gift.coins || 0) * (e.gift.count || 1);
+  const a = rankOf(before), b = rankOf(now);
+  if (b > a && b >= 0) { queue.push({ user: e.user, coins: now, idx: b }); next(); }
+});
+</script>
+</body>
+</html>

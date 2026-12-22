@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Ruleta de rareza</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; position: relative; width: 760px; margin: 10px; padding: 14px 0 16px; border-radius: 24px; transition: opacity .5s, transform .5s; }
+  .box.hide { opacity: 0; transform: scale(.9) translateY(20px); }
+  .hd { display: flex; align-items: center; gap: 10px; padding: 0 18px 10px; }
+  .hd b { font-size: 20px; } .hd .by { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; opacity: .9; }
+  .hd .by img, .hd .by i { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; font-size: 11px; }
+  .win { position: relative; height: 128px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .reel { position: absolute; left: 0; top: 4px; display: flex; gap: 8px; will-change: transform; }
+  .it { flex: 0 0 104px; height: 118px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.25)); border-bottom: 6px solid var(--c); box-shadow: inset 0 -30px 40px -30px var(--c); }
+  .it .ic { font-size: 46px; line-height: 1; } .it span { font-size: 12px; font-weight: 800; padding: 0 4px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it.common { --c: #9ca3af; } .it.rare { --c: #3b82f6; } .it.epic { --c: #a855f7; } .it.legendary { --c: #f59e0b; }
+  .it.won { animation: won 1s ease infinite; } @keyframes won { 50% { box-shadow: inset 0 -30px 40px -30px var(--c), 0 0 30px var(--c); transform: scale(1.06); } }
+  .needle { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fde047; box-shadow: 0 0 14px #fde047; z-index: 2; border-radius: 4px; }
+  .needle::before, .needle::after { content: ''; position: absolute; left: -8px; border: 10px solid transparent; }
+  .needle::before { top: -2px; border-top-color: #fde047; } .needle::after { bottom: -2px; border-bottom-color: #fde047; }
+  .res { text-align: center; margin-top: 10px; font-size: 22px; font-weight: 900; min-height: 30px; }
+  .res .r { font-size: 13px; letter-spacing: 2px; padding: 2px 10px; border-radius: 99px; margin-left: 8px; vertical-align: middle; }
+</style>
+</head>
+<body data-mode="fit" data-w="780" data-h="250">
+<div class="box lt-glass lt-ring lt-scale hide" id="box">
+  <div class="hd"><b class="lt-grad" id="name">Ruleta</b><span class="by" id="by"></span></div>
+  <div class="win"><div class="reel" id="reel"></div><div class="needle"></div></div>
+  <div class="res" id="res"></div>
+</div>
+<script src="common.js"></script>
+<script>
+const SCREEN = Number(LT.param('screen', 1));
+const KEEP = Number(LT.param('keep', 4)) * 1000;
+const W = { common: 60, rare: 25, epic: 10, legendary: 5 };
+const RN = { common: 'COMÚN', rare: 'RARO', epic: 'ÉPICO', legendary: 'LEGENDARIO' };
+const RC = { common: '#9ca3af', rare: '#3b82f6', epic: '#a855f7', legendary: '#f59e0b' };
+const pickW = items => { const tot = items.reduce((a, i) => a + (W[i.rarity || 'common'] || 0), 0) || 1; let r = Math.random() * tot; for (const i of items) { r -= W[i.rarity || 'common'] || 0; if (r <= 0) return i; } return items[0]; };
+let hideT = 0, busy = false; const queue = [];
+function card(it) { const d = LT.el('div', 'it ' + (it.rarity || 'common')); d.append(LT.el('div', 'ic', it.icon || '🎁'), LT.el('span', '', it.label || '?')); return d; }
+function spin(m) {
+  if (busy) { queue.push(m); return; }
+  busy = true; clearTimeout(hideT);
+  const items = (m.spinner.items || []).filter(i => (W[i.rarity || 'common'] || 0) > 0); if (!items.length) { busy = false; return; }
+  const win = m.spinner.items[m.index];
+  const N = 48, at = 42, list = Array.from({ length: N }, (_, k) => k === at ? win : pickW(items));
+  const reel = document.getElementById('reel'); reel.replaceChildren(...list.map(card));
+  document.getElementById('name').textContent = m.spinner.name || 'Ruleta';
+  const by = document.getElementById('by'); by.replaceChildren(LT.face(m.user || {}), LT.el('span', '', (m.user || {}).nick || ''));
+  document.getElementById('res').replaceChildren();
+  const box = document.getElementById('box'); box.classList.remove('hide');
+  const step = 112, view = 760, jitter = (Math.random() - .5) * 70;
+  const target = -(at * step + 52 - view / 2 + jitter);
+  const dur = Math.max(2, Number(m.seconds) || 6) * 1000, t0 = performance.now();
+  reel.style.transform = 'translateX(0)';
+  const ease = k => 1 - Math.pow(1 - k, 4);
+  (function f(t) {
+    const k = Math.min(1, (t - t0) / dur); reel.style.transform = `translateX(${target * ease(k)}px)`;
+    if (k < 1) return requestAnimationFrame(f);
+    reel.children[at].classList.add('won');
+    const res = document.getElementById('res'), tag = LT.el('span', 'r', RN[win.rarity || 'common']); tag.style.background = RC[win.rarity || 'common'];
+    res.replaceChildren((win.icon || '') + ' ' + win.label, tag);
+    hideT = setTimeout(() => { box.classList.add('hide'); busy = false; if (queue.length) setTimeout(() => spin(queue.shift()), 600); }, KEEP);
+  })(t0);
+}
+const DEMO = { name: 'Cofre del caos', items: [{ label: 'Zombi', icon: '🧟', rarity: 'common' }, { label: 'Comida', icon: '🍗', rarity: 'common' }, { label: 'TNT', icon: '💣', rarity: 'rare' }, { label: 'Rayo', icon: '⚡', rarity: 'rare' }, { label: 'Warden', icon: '👹', rarity: 'epic' }, { label: 'Diamantes', icon: '💎', rarity: 'legendary' }] };
+if (LT.preview) { const d = () => spin({ spinner: DEMO, index: Math.random() * 6 | 0, seconds: 5, user: { nick: 'Omodox' } }); d(); setInterval(d, 11000); }
+else LT.on(m => { if (m.kind === 'spinner' && (Number(m.screen) || 1) === SCREEN) spin(m); });
+</script>
+</body>
+</html>

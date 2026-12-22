@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Barra inteligente</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { display: flex; align-items: stretch; gap: 8px; margin: 10px; padding: 8px; border-radius: 20px; width: max-content; }
+  .p { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 14px; background: rgba(255,255,255,.07); white-space: nowrap; }
+  .p .ic { font-size: 20px; } .p small { display: block; font-size: 10px; letter-spacing: 1px; opacity: .75; text-transform: uppercase; font-weight: 800; }
+  .p b { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .p.live .ic { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: lt-pulse 1.2s infinite; font-size: 0; }
+  .p .mini { height: 4px; margin-top: 3px; border-radius: 9px; background: rgba(255,255,255,.15); overflow: hidden; min-width: 60px; }
+  .p .mini i { display: block; height: 100%; background: linear-gradient(90deg, var(--lt-p2), var(--lt-pink)); transition: width .5s; }
+  .p img, .p .lt-initial { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; font-size: 12px; }
+  .p.bump { animation: bump .5s ease; } @keyframes bump { 40% { transform: scale(1.1); background: rgba(255,255,255,.2); } }
+  .p.win { background: linear-gradient(135deg, rgba(16,185,129,.35), rgba(16,185,129,.15)); }
+  /* Vertical (?layout=vertical) */
+  html.vert .box { flex-direction: column; width: 290px; }
+  html.vert .p { justify-content: space-between; }
+  html.vert .p .r { text-align: right; }
+  html.tiles .box { display: grid; grid-template-columns: 1fr 1fr; width: 320px; }
+</style>
+</head>
+<body data-mode="fit" data-w="900" data-h="80">
+<div class="box lt-glass lt-ring lt-scale" id="box"></div>
+<script src="common.js"></script>
+<script>
+// ?parts=live,timer,top,toplike,coins,likes,followers,subs,wins,viewers (orden y qué se muestra)
+const LAYOUT = LT.param('layout', 'horizontal');
+if (LAYOUT !== 'horizontal') { document.documentElement.classList.add('vert'); if (LAYOUT === 'tiles') document.documentElement.classList.add('tiles'); document.body.dataset.w = LAYOUT === 'tiles' ? 340 : 310; document.body.dataset.h = 520; LT.fit(); }
+const PARTS = LT.param('parts', LAYOUT === 'horizontal' ? 'live,followers,coins,wins' : 'live,timer,top,coins,likes,followers,subs,wins').split(',').map(s => s.trim()).filter(Boolean);
+const COIN_STEP = Number(LT.param('coinGoal', 15000)), LIKE_STEP = Number(LT.param('likeGoal', 50000));
+const prev = {};
+function part(k, s) {
+  const st = s.stats || {}, ex = s.extras || {}, w = ex.wins || {};
+  const nextOf = (v, step) => (Math.floor(v / step) + 1) * step;
+  switch (k) {
+    case 'live': { const t = ex.startedAt ? (Date.now() - ex.startedAt) / 1000 : 0; return ['live', '', 'En directo', LT.clock(t)]; }
+    case 'timer': return ['', '⏳', 'Temporizador', s.timer ? LT.clock(s.timer.remaining) : '–'];
+    case 'top': { const u = (s.top || [])[0]; return ['', u ? LT.face(u) : '👑', 'Top donador', u ? u.nick + ' · ' + LT.short(u.coins) : '–']; }
+    case 'toplike': { const u = (s.topLikes || [])[0]; return ['', u ? LT.face(u) : '❤', 'Top likes', u ? u.nick + ' · ' + LT.short(u.likes) : '–']; }
+    case 'coins': return ['', '🪙', 'Monedas', LT.fmt(st.coins || 0), (st.coins || 0) / nextOf(st.coins || 0, COIN_STEP)];
+    case 'likes': return ['', '❤', 'Me gusta', LT.short(st.likes || 0), (st.likes || 0) / nextOf(st.likes || 0, LIKE_STEP)];
+    case 'followers': return ['', '👤', 'Seguidores', '+' + LT.fmt(st.follows || 0)];
+    case 'subs': return ['', '⭐', 'Suscriptores', LT.fmt(st.subs || 0)];
+    case 'viewers': return ['', '👀', 'Espectadores', LT.fmt(st.viewers || 0)];
+    case 'wins': return ['win', '🏆', 'Victorias', (w.win || 0) + ' / ' + (w.target || 5)];
+    case 'shares': return ['', '🔁', 'Compartidos', LT.fmt(st.shares || 0)];
+  }
+  return null;
+}
+function render(s) {
+  document.getElementById('box').replaceChildren(...PARTS.map(k => {
+    const p = part(k, s); if (!p) return null;
+    const [cls, icon, label, val, frac] = p;
+    const d = LT.el('div', 'p ' + cls), ic = typeof icon === 'string' ? LT.el('span', 'ic', icon) : icon, r = LT.el('div', 'r');
+    r.append(LT.el('small', '', label), LT.el('b', '', val));
+    if (frac != null) { const m = LT.el('div', 'mini'), i = LT.el('i'); i.style.width = Math.min(100, frac * 100) + '%'; m.append(i); r.append(m); }
+    d.append(ic, r);
+    if (prev[k] != null && prev[k] !== val && k !== 'live' && k !== 'timer') d.classList.add('bump');
+    prev[k] = val;
+    return d;
+  }).filter(Boolean));
+}
+if (LT.preview) { const s = { stats: { coins: 14535, likes: 48300, follows: 24, subs: 4, viewers: 312 }, extras: { startedAt: Date.now() - 2713000, wins: { win: 3, target: 5 } }, top: [{ nick: 'Omodox', coins: 1234 }], topLikes: [{ nick: 'Gonta', likes: 9800 }], timer: { remaining: 295 } }; render(s); setInterval(() => render(s), 1000); }
+else { LT.live(s => render(s)); setInterval(() => render(LT.state), 1000); }
+</script>
+</body>
+</html>

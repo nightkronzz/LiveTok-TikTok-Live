@@ -1,0 +1,2 @@
+package io.livetok.mc.event.player;
+public final class PlayerInteractEntityEvent extends PlayerEvent { private final io.livetok.mc.entity.Entity e; private final io.livetok.mc.inventory.EquipmentSlot h; public PlayerInteractEntityEvent(io.livetok.mc.entity.Player p, io.livetok.mc.entity.Entity e, io.livetok.mc.inventory.EquipmentSlot h) { super(p); this.e = e; this.h = h; } public io.livetok.mc.entity.Entity getRightClicked() { return e; } public io.livetok.mc.inventory.EquipmentSlot getHand() { return h; } }

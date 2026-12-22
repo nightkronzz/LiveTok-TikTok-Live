@@ -1,0 +1,2 @@
+package io.livetok.mc.attribute;
+public final class Attribute { public final net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> h; private Attribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> h) { this.h = h; } public static Attribute busca(String n) { return net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.get(net.minecraft.resources.Identifier.withDefaultNamespace(n.toLowerCase(java.util.Locale.ROOT))).map(Attribute::new).orElse(null); } }

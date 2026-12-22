@@ -1,0 +1,2 @@
+package io.livetok.mc.event.entity;
+public final class EntityDamageByEntityEvent extends EntityDamageEvent { private final io.livetok.mc.entity.Entity q; public EntityDamageByEntityEvent(io.livetok.mc.entity.Entity e, io.livetok.mc.entity.Entity q, net.minecraft.world.damagesource.DamageSource s, double d) { super(e, s, d); this.q = q; } public io.livetok.mc.entity.Entity getDamager() { return q; } }

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Meta</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden; }
+  .goal { margin: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 850; font-size: 22px; text-shadow: 0 2px 4px #000; margin-bottom: 10px; gap: 12px; }
+  .top small { font-size: 16px; color: #e9d5ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 32px; border-radius: 16px; box-shadow: inset 0 3px 8px rgba(0,0,0,.6); background: rgba(0,0,0,.4); overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,.08); }
+  .fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #7c3aed, #a855f7, #ec4899, #a855f7, #7c3aed); background-size: 300% 100%; animation: flow 4s linear infinite; transition: width .8s cubic-bezier(.2,1.2,.4,1); box-shadow: 0 0 20px rgba(168,85,247,.8); position: relative; }
+  .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-100%); animation: shine 2.5s ease-in-out infinite; }
+  @keyframes flow { to { background-position: -300% 0; } }
+  @keyframes shine { to { transform: translateX(100%); } }
+  .pct { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 15px; text-shadow: 0 1px 3px #000; }
+  .done .fill { background: linear-gradient(90deg, #10b981, #fde047, #10b981); background-size: 300% 100%; }
+  .done { animation: party .6s ease 3; }
+  @keyframes party { 50% { transform: scale(1.04); } }
+  /* 1: tarjeta morada */
+  .s1 { padding: 16px 20px; border-radius: 24px; background: var(--lt-glass); box-shadow: var(--lt-shadow), var(--lt-glow); position: relative; }
+  .goal:not(.s1)::before { display: none; }
+  /* 2: neón sin fondo */
+  .s2 .top { font-size: 26px; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 0 12px #e879f9, 0 0 24px #a855f7; }
+  .s2 .bar { height: 14px; background: rgba(255,255,255,.08); border: 1px solid #e879f9; box-shadow: 0 0 12px #e879f9, inset 0 0 8px rgba(232,121,249,.4); }
+  .s2 .fill { background: linear-gradient(90deg, #22d3ee, #e879f9); box-shadow: 0 0 18px #e879f9; }
+  .s2 .pct { display: none; }
+  /* 3: píldora compacta */
+  .s3 { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 18px; border-radius: 99px; background: rgba(15,8,30,.85); border: 1px solid rgba(255,255,255,.12); }
+  .s3 .top { margin: 0; font-size: 17px; flex: none; }
+  .s3 .top small { display: none; }
+  .s3 .bar { flex: 1; height: 26px; border-radius: 99px; }
+  /* 4: círculo */
+  .s4 { display: flex; align-items: center; gap: 16px; }
+  .s4 .bar { display: none; }
+  .ring { width: 120px; height: 120px; position: relative; flex: none; display: none; }
+  .s4 .ring { display: block; }
+  .ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .ring circle { fill: none; stroke-width: 12; }
+  .ring .bg { stroke: rgba(0,0,0,.45); }
+  .ring .fg { stroke: url(#g); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2,1.2,.4,1); filter: drop-shadow(0 0 8px #a855f7); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; font-weight: 900; text-shadow: 0 2px 4px #000; }
+  .s4 .top { flex-direction: column; align-items: flex-start; font-size: 26px; }
+  /* cuenta atrás */
+  .cd .left { font-size: 44px; font-weight: 900; line-height: 1; background: linear-gradient(135deg, #fff, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-mode="fit" data-w="624" data-h="120">
+<div class="goal lt-ring lt-scale" id="goal">
+  <div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="g"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="arc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><b id="ringPct">0%</b></div>
+  <div class="top"><span id="label">Meta</span><small id="nums">0 / 0</small></div>
+  <div class="bar"><div class="fill" id="fill"></div><div class="pct" id="pct"></div></div>
+</div>
+<script src="common.js"></script>
+<script>
+// ?id=meta  &style=1..4  &mode=countdown  &prefix=Faltan&suffix=likes
+const id = LT.param('id', 'likes'), style = LT.param('style', '1'), countdown = LT.param('mode') === 'countdown';
+const g = document.getElementById('goal');
+g.className = 'goal s' + style + (countdown ? ' cd' : '');
+let wasDone = false;
+function render(label, v, target) {
+  const pct = Math.min(100, (v / Math.max(1, target)) * 100);
+  const left = Math.max(0, target - v);
+  if (countdown) {
+    const lab = document.getElementById('label'); lab.replaceChildren();
+    const pre = LT.param('prefix', 'Faltan'), suf = LT.param('suffix', label);
+    lab.append(LT.el('span', null, pre + ' '), LT.el('span', 'left', LT.fmt(left)), LT.el('span', null, ' ' + suf));
+    document.getElementById('nums').textContent = left ? '' : '🎉 ¡Meta conseguida!';
+  } else {
+    document.getElementById('label').textContent = label;
+    document.getElementById('nums').textContent = `${LT.fmt(v)} / ${LT.fmt(target)}`;
+  }
+  document.getElementById('fill').style.width = pct + '%';
+  document.getElementById('pct').textContent = Math.floor(pct) + '%';
+  document.getElementById('arc').style.strokeDashoffset = 314.16 * (1 - pct / 100);
+  document.getElementById('ringPct').textContent = Math.floor(pct) + '%';
+  const done = pct >= 100;
+  if (done && !wasDone) { g.classList.remove('done'); void g.offsetWidth; }
+  g.classList.toggle('done', done); wasDone = done;
+}
+if (LT.preview) { let v = 3200; render('Meta de likes', v, 10000); setInterval(() => { v = (v + 900) % 11000; render('Meta de likes', v, 10000); }, 1500); }
+else LT.on(m => {
+  if (m.kind !== 'goals' && m.kind !== 'stats') return;
+  const x = m.goals.find(x => x.id === id);
+  if (x) render(x.label, x.value ?? 0, x.target);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LiveTok",
+  "version": "2.0.0",
+  "identifier": "io.livetok.app",
+  "build": {
+    "frontendDist": "vacio"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ0NTE4QzkxOTU0MzFDRUQKUldUdEhFT1ZrWXhSMUlKZWhiWWFBa2NsMkJLcmMwUGd2bTV1clo2TTZhckdabk8xd3RuaWlxVXUK",
+      "endpoints": [
+        "https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Nightkronz",
+    "copyright": "© 2026 Nightkronz. Licencia AGPL-3.0.",
+    "shortDescription": "TikTok LIVE interactivo",
+    "longDescription": "TikTok LIVE interactivo: regalos a acciones, overlays, juegos y servidor de Minecraft",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "languages": [
+          "Spanish"
+        ],
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "license": "AGPL-3.0-only",
+    "homepage": "https://github.com/nightkronzz/LiveTok-TikTok-Live"
+  }
+}

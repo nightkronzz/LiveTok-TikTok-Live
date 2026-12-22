@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Tablero de regalos</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 330px; margin: 10px; padding: 10px; border-radius: 22px; }
+  .hero { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 8px; border-radius: 16px; background: linear-gradient(135deg, rgba(168,85,247,.35), rgba(236,72,153,.25)); min-height: 52px; }
+  .hero img, .hero .lt-initial { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; font-size: 18px; }
+  .hero b { display: block; font-size: 16px; } .hero small { opacity: .85; font-size: 12px; }
+  .hero .x { margin-left: auto; font-size: 22px; font-weight: 900; }
+  .hero.hit { animation: lt-pop .6s cubic-bezier(.2,1.6,.4,1); }
+  .r { position: relative; display: grid; grid-template-columns: 42px 1fr auto auto; align-items: center; gap: 8px; padding: 6px 8px; margin-top: 5px; border-radius: 14px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .r .g { width: 42px; height: 42px; object-fit: contain; display: grid; place-items: center; font-size: 26px; }
+  .r .t b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .r .t small { font-size: 11px; opacity: .75; }
+  .r .n { font-size: 12px; font-weight: 800; opacity: .8; min-width: 26px; text-align: right; }
+  .r .c { font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 99px; background: rgba(251,191,36,.18); color: #fde047; }
+  .r .snd { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: linear-gradient(90deg, rgba(124,58,237,.95), rgba(219,39,119,.9)); transform: translateX(-100%); transition: transform .35s cubic-bezier(.2,1,.3,1); }
+  .r .snd img, .r .snd .lt-initial { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; font-size: 12px; }
+  .r.on .snd { transform: none; }
+  .empty { text-align: center; opacity: .8; padding: 12px; }
+</style>
+</head>
+<body data-mode="fit" data-w="350" data-h="620">
+<div class="box lt-glass lt-ring lt-scale" id="box"><div class="hero" id="hero"><span>🎁 Esperando el primer regalo…</span></div><div id="list"></div></div>
+<script src="common.js"></script>
+<script>
+// Lista vertical de los regalos de tus reglas: qué hace cada uno, cuántas veces se activó y quién lo mandó.
+const STAY = Number(LT.param('stay', 5)) * 1000;
+const LIMIT = Number(LT.param('limit', 10));
+const HERO = LT.param('hero', '1') !== '0';
+if (!HERO) document.getElementById('hero').remove();
+const KIND = { media: 'Vídeo / imagen', sound: 'Sonido', alert: 'Alerta', minecraft: 'Minecraft', keys: 'Tecla', wheel: 'Ruleta', spinner: 'Ruleta de rareza', effect: 'Efecto', tts: 'Voz', obs: 'OBS', points: 'Puntos', captcha: 'Captcha', bonus: 'Bonificación', wins: 'Victoria' };
+let gifts = [], rows = [], lastEv = null; const fired = {};
+const norm = s => String(s || '').toLowerCase();
+function kindOf(r) { const t = (r.actions || []).map(a => a.type).filter(t => t !== 'sound' && t !== 'alert'); return KIND[t[0]] || ((r.actions || []).some(a => a.type === 'sound') ? 'Sonido' : 'Alerta'); }
+function build(rules) {
+  rows = rules.filter(r => r.enabled && r.trigger && r.trigger.type === 'gift' && r.trigger.gift).map(r => {
+    const g = gifts.find(x => [norm(x.name), norm(x.en)].includes(norm(r.trigger.gift)) && (!r.trigger.giftCoins || x.coins === r.trigger.giftCoins)) || {};
+    const label = String(r.name).split(/→|->/).slice(1).join('→').trim() || r.name;
+    return { id: r.id, name: g.name || r.trigger.gift, image: r.triggerImage || (r.triggerIcon ? '/icons/' + r.triggerIcon + '.svg' : '') || g.image, coins: g.coins ?? 0, label, kind: kindOf(r) };
+  }).sort((a, b) => a.coins - b.coins).slice(0, LIMIT);
+  draw();
+}
+function draw() {
+  const list = document.getElementById('list');
+  if (!rows.length) { list.replaceChildren(LT.el('div', 'empty', 'Añade reglas de regalos para verlas aquí')); return; }
+  list.replaceChildren(...rows.map(i => {
+    const r = LT.el('div', 'r'); r.dataset.rule = i.id;
+    const g = i.image ? LT.img(i.image, 'g') : LT.el('span', 'g', '🎁');
+    const t = LT.el('div', 't'); t.append(LT.el('b', '', i.name), LT.el('small', '', i.label + ' · ' + i.kind));
+    r.append(g, t, LT.el('span', 'n', '×' + (fired[i.id] || 0)), LT.el('span', 'c', '💰 ' + LT.fmt(i.coins)), LT.el('div', 'snd'));
+    return r;
+  }));
+}
+function onFired(id, user) {
+  fired[id] = (fired[id] || 0) + 1;
+  const r = document.querySelector(`.r[data-rule="${CSS.escape(id)}"]`); if (!r) return;
+  r.querySelector('.n').textContent = '×' + fired[id];
+  if (user) { const s = r.querySelector('.snd'); s.replaceChildren(LT.face(user), LT.el('b', '', user.nick)); r.classList.add('on'); clearTimeout(r._t); r._t = setTimeout(() => r.classList.remove('on'), STAY); }
+}
+function hero(e) {
+  const h = document.getElementById('hero'); if (!h) return;
+  const t = LT.el('div'); t.append(LT.el('b', '', e.user.nick), LT.el('small', '', 'envió ' + e.gift.name));
+  h.replaceChildren(LT.face(e.user), t, LT.el('span', 'x', '×' + e.gift.count)); h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit');
+}
+async function load() {
+  const [st, g] = await Promise.all([fetch('/api/state').then(r => r.json()), fetch('/api/gifts').then(r => r.json())]);
+  gifts = g; build(st.rules || []);
+}
+if (LT.preview) {
+  gifts = []; rows = [['Rosa', 1, 'Imagen'], ['GG', 1, 'Sonido'], ['Corazón con los dedos', 5, 'Vídeo'], ['Perfume', 20, 'Vídeo'], ['Dónut', 30, 'Imagen'], ['Confeti', 100, 'Vídeo'], ['Pistola de gemas', 500, 'Aleatorio']].map(([n, c, k], i) => ({ id: 'd' + i, name: n, coins: c, label: 'Alerta', kind: k }));
+  draw(); setInterval(() => { const i = rows[Math.random() * rows.length | 0]; onFired(i.id, { nick: 'Omodox' }); hero({ user: { nick: 'Omodox' }, gift: { name: i.name, count: 1 } }); }, 2500);
+} else {
+  load().catch(() => {}); setInterval(() => load().catch(() => {}), 30000);
+  LT.on(m => {
+    if (m.kind === 'event' && m.event.type === 'gift') { lastEv = m.event; hero(m.event); }
+    if (m.kind === 'fired') onFired(m.rule, lastEv && lastEv.user);
+  });
+}
+</script>
+</body>
+</html>

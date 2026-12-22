@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "livetok",
+  "version": "2.0.0",
+  "name": "LiveTok",
+  "description": "Los regalos y el chat de tu directo dentro de Minecraft: 35 modos de juego, personajes 3D, efectos y mundos propios. Todo en un solo mod.",
+  "authors": ["Nightkronz"],
+  "license": "AGPL-3.0-only",
+  "contact": { "homepage": "https://github.com/nightkronzz/LiveTok-TikTok-Live", "sources": "https://github.com/nightkronzz/LiveTok-TikTok-Live", "issues": "https://github.com/nightkronzz/LiveTok-TikTok-Live/issues" },
+  "icon": "assets/livetok/icon.png",
+  "environment": "*",
+  "accessWidener": "livetok.accesswidener",
+  "entrypoints": {
+    "main": ["io.livetok.mod.LiveTok"],
+    "client": ["io.livetok.mod.client.Cliente"]
+  },
+  "mixins": [
+    "livetok.mixins.json",
+    { "config": "livetok.cliente.mixins.json", "environment": "client" }
+  ],
+  "jars": [{ "file": "META-INF/jars/fabric-api.jar" }],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

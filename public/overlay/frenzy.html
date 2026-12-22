@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Sprint de likes</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 520px; margin: 10px; padding: 16px 18px; border-radius: 24px; transition: opacity .5s, transform .5s; }
+  .box.hide { opacity: 0; transform: scale(.9); }
+  .hd { display: flex; align-items: center; gap: 10px; }
+  .ttl { font-size: 24px; font-weight: 900; }
+  .ends { margin-left: auto; text-align: right; font-size: 11px; letter-spacing: 2px; opacity: .8; }
+  .ends b { display: block; font-size: 26px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .ends.low b { color: #f87171; animation: lt-pulse 1s infinite; }
+  .row { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+  .heart { position: relative; font-size: 54px; animation: beat .5s ease-in-out infinite; filter: drop-shadow(0 0 16px #ff2d6f); }
+  @keyframes beat { 50% { transform: scale(1.18); } }
+  .mid { flex: 1; }
+  .barw { height: 22px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; position: relative; }
+  .bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ff2d6f, #ff8a3d, #ffd23f); transition: width .4s; box-shadow: 0 0 20px #ff2d6f; }
+  .nums { display: flex; justify-content: space-between; margin-top: 6px; font-weight: 800; font-size: 14px; }
+  .rate { text-align: center; min-width: 80px; } .rate b { display: block; font-size: 28px; line-height: 1; }
+  .rate small { font-size: 11px; opacity: .8; }
+  .tap { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .tap img, .tap i { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; font-size: 12px; }
+  .done { text-align: center; font-size: 28px; font-weight: 900; margin-top: 6px; }
+  .pop { position: absolute; font-size: 22px; animation: rise 1.2s ease-out forwards; pointer-events: none; }
+  @keyframes rise { to { transform: translateY(-120px) scale(.6); opacity: 0; } }
+</style>
+</head>
+<body data-mode="fit" data-w="540" data-h="222">
+<div class="box lt-glass lt-ring lt-scale hide" id="box"></div>
+<script src="common.js"></script>
+<script>
+const TITLE = LT.param('title', '¡Sprint de likes!');
+const KEEP = Number(LT.param('keep', 6)) * 1000;
+let fr = null, offset = 0, lastLikes = 0;
+function render() {
+  const box = document.getElementById('box');
+  const now = Date.now() - offset;
+  if (!fr || (!fr.active && !(fr.endedAt && now - fr.endedAt < KEEP))) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  const pct = Math.min(100, (fr.likes / fr.target) * 100);
+  const left = Math.max(0, (fr.endsAt - now) / 1000);
+  const hd = LT.el('div', 'hd'); const ends = LT.el('div', 'ends' + (left <= 5 ? ' low' : ''), 'TERMINA EN'); ends.append(LT.el('b', '', LT.clock(left)));
+  hd.append(LT.el('div', 'ttl lt-grad', TITLE), ends);
+  const row = LT.el('div', 'row'), mid = LT.el('div', 'mid'), bw = LT.el('div', 'barw'), bar = LT.el('div', 'bar'); bar.style.width = pct + '%'; bw.append(bar);
+  const nums = LT.el('div', 'nums'); nums.append(LT.el('span', '', LT.fmt(fr.likes) + ' / ' + LT.fmt(fr.target) + ' likes'), LT.el('span', '', Math.round(pct) + '%'));
+  mid.append(bw, nums);
+  const rate = LT.el('div', 'rate'); rate.append(LT.el('b', '', LT.fmt(fr.rate || 0)), LT.el('small', '', 'likes / s'));
+  row.append(LT.el('div', 'heart', '❤'), mid, rate);
+  const kids = [hd, row];
+  if (!fr.active) kids.push(LT.el('div', 'done', fr.done ? '🎉 ¡META CONSEGUIDA!' : '⌛ ¡Se acabó el tiempo!'));
+  else if (fr.top && fr.top[0]) { const t = LT.el('div', 'tap'); t.append('👆 Top tapper:', LT.face(fr.top[0]), LT.el('b', '', fr.top[0].nick), LT.el('span', '', '· ' + LT.fmt(fr.top[0].likes) + ' likes')); kids.push(t); }
+  box.replaceChildren(...kids);
+  if (fr.likes > lastLikes) for (let k = 0; k < Math.min(4, Math.ceil((fr.likes - lastLikes) / 50)); k++) { const p = LT.el('span', 'pop', '❤'); p.style.left = 40 + Math.random() * 40 + 'px'; p.style.top = 70 + 'px'; box.append(p); setTimeout(() => p.remove(), 1300); }
+  lastLikes = fr.likes;
+}
+setInterval(render, 500);
+if (LT.preview) { fr = { active: true, likes: 617, target: 5000, rate: 311, endsAt: Date.now() + 28000, top: [{ nick: 'nightowl_77', likes: 197 }] }; setInterval(() => { fr.likes = Math.min(5000, fr.likes + 140); fr.rate = 280 + Math.random() * 60 | 0; }, 500); }
+else LT.live((s, m) => { if (m.kind !== 'extras') return; offset = Date.now() - (s.extras.now || Date.now()); fr = s.extras.frenzy && s.extras.frenzy.target ? s.extras.frenzy : null; render(); });
+</script>
+</body>
+</html>

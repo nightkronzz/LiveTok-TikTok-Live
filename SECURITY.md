@@ -2,7 +2,7 @@
 
 ## Descargas oficiales
 LiveTok solo se distribuye en **https://github.com/nightkronzz/LiveTok-TikTok-Live/releases**.
-Cada versión publica su análisis de **VirusTotal** y sus sumas **SHA-256** (`SHA256SUMS.txt`). Si descargaste LiveTok de otro sitio, bórralo y descárgalo de aquí.
+Cada versión publica sus sumas **SHA-256** (`SHA256SUMS.txt`). Como el código es abierto, puede haber versiones de otras personas: no están revisadas aquí y no reciben las actualizaciones oficiales.
 
 ## Actualizaciones firmadas
 Desde la 1.2.0, LiveTok se actualiza solo. Cada actualización va **firmada digitalmente** por Nightkronz y el programa **comprueba la firma antes de instalar**: si el archivo no tiene una firma válida (por ejemplo, porque alguien lo modificó), lo rechaza y no instala nada. La clave privada de firma nunca se publica.
@@ -15,4 +15,4 @@ Desde la 1.2.0, LiveTok se actualiza solo. Cada actualización va **firmada digi
 - Nunca pide la contraseña de TikTok ni la de Google.
 
 ## Avisar de un problema de seguridad
-Si encuentras una vulnerabilidad, **no abras un issue público**: usa *Security → Report a vulnerability* en este repositorio. Gracias por ayudar a mantener LiveTok seguro.
+Si encuentras una vulnerabilidad, **no abras un issue público**: escribe desde la app, en *Ajustes → Mi cuenta → Comentarios*, y deja un correo si quieres respuesta. Gracias por ayudar a mantener LiveTok seguro.

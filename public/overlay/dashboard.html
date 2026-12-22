@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Dashboard</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .wrap { width: 1180px; margin: 10px; display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.2fr; grid-template-rows: auto 560px; gap: 10px; }
+  .stats { grid-column: 1 / -1; display: flex; gap: 8px; padding: 10px; border-radius: 18px; }
+  .st { flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.06); }
+  .st span { font-size: 22px; } .st small { display: block; font-size: 10px; letter-spacing: 1px; opacity: .75; text-transform: uppercase; } .st b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .col { display: flex; flex-direction: column; padding: 12px; border-radius: 18px; min-height: 0; }
+  .col h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .col h3 select { margin-left: auto; background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 8px; padding: 2px 6px; font: inherit; font-size: 12px; }
+  .ls { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 5px; }
+  .it { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); animation: lt-slide .4s ease both; font-size: 13px; }
+  .it img, .it .lt-initial { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; font-size: 11px; flex: 0 0 auto; }
+  .it .g { width: 30px; height: 30px; object-fit: contain; border-radius: 0; }
+  .it b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .it .v { margin-left: auto; font-weight: 900; white-space: nowrap; }
+  .it .tx { min-width: 0; flex: 1; } .it .tx div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .9; }
+  .n { width: 20px; font-weight: 900; opacity: .7; text-align: center; }
+  .empty { opacity: .6; font-size: 13px; text-align: center; padding: 20px 0; }
+</style>
+</head>
+<body data-mode="fit" data-w="1200" data-h="680">
+<div class="wrap lt-scale">
+  <div class="stats lt-glass" id="stats"></div>
+  <div class="col lt-glass"><h3>👑 Top espectadores</h3><div class="ls" id="top"></div></div>
+  <div class="col lt-glass"><h3>🎁 Regalos principales</h3><div class="ls" id="gifts"></div></div>
+  <div class="col lt-glass"><h3>⚡ Eventos <select id="flt"><option value="">Todos</option><option value="gift">Regalos</option><option value="follow">Follows</option><option value="share">Shares</option><option value="subscribe">Subs</option><option value="like">Likes</option></select></h3><div class="ls" id="events"></div></div>
+  <div class="col lt-glass"><h3>💬 Chat</h3><div class="ls" id="chat"></div></div>
+</div>
+<script src="common.js"></script>
+<script>
+const GIFTS = {}; const EVENTS = []; const CHAT = [];
+const ICON = { gift: '🎁', follow: '💜', share: '🔁', subscribe: '⭐', like: '❤', join: '👋' };
+const TXT = e => e.type === 'gift' ? `envió ${e.gift.name} ×${e.gift.count}` : e.type === 'like' ? `dio ${LT.fmt(e.likes)} likes` : e.type === 'follow' ? 'te siguió' : e.type === 'share' ? 'compartió el directo' : e.type === 'subscribe' ? 'se suscribió' : e.type;
+function stats(s) {
+  const st = s.stats || {}, ex = s.extras || {};
+  const items = [['⏱', 'En directo', ex.startedAt ? LT.clock((Date.now() - ex.startedAt) / 1000) : '0:00'], ['👀', 'Espectadores', LT.fmt(st.viewers)], ['💜', 'Follows', LT.fmt(st.follows)], ['🪙', 'Monedas', LT.fmt(st.coins)], ['❤', 'Likes', LT.short(st.likes)], ['🔁', 'Shares', LT.fmt(st.shares)], ['💬', 'Mensajes', LT.fmt(st.chats)]];
+  document.getElementById('stats').replaceChildren(...items.map(([i, l, v]) => { const d = LT.el('div', 'st'), t = LT.el('div'); t.append(LT.el('small', '', l), LT.el('b', '', v)); d.append(LT.el('span', '', i), t); return d; }));
+}
+function list(id, arr, row, empty) { const el = document.getElementById(id); el.replaceChildren(...(arr.length ? arr.map(row) : [LT.el('div', 'empty', empty)])); }
+function draw(s) {
+  stats(s);
+  list('top', (s.top || []).slice(0, 12), (u, i) => { const d = LT.el('div', 'it'); d.append(LT.el('span', 'n', i + 1), LT.face(u), LT.el('b', '', u.nick), LT.el('span', 'v lt-coin', '💰 ' + LT.fmt(u.coins))); return d; }, 'Aún no hay donantes');
+  const g = Object.values(GIFTS).sort((a, b) => b.coins - a.coins).slice(0, 12);
+  list('gifts', g, x => { const d = LT.el('div', 'it'); d.append(x.image ? LT.img(x.image, 'g') : LT.el('span', '', '🎁'), LT.el('b', '', x.name), LT.el('span', 'v', '×' + LT.fmt(x.count) + ' · 💰 ' + LT.fmt(x.coins))); return d; }, 'Aún no hay regalos');
+  const f = document.getElementById('flt').value;
+  list('events', EVENTS.filter(e => !f || e.type === f).slice(0, 16), e => { const d = LT.el('div', 'it'), t = LT.el('div', 'tx'); t.append(LT.el('b', '', e.user.nick), LT.el('div', '', TXT(e))); d.append(LT.el('span', '', ICON[e.type] || '•'), LT.face(e.user), t); return d; }, 'Aún no hay eventos');
+  list('chat', CHAT.slice(0, 16), e => { const d = LT.el('div', 'it'), t = LT.el('div', 'tx'); t.append(LT.el('b', '', e.user.nick), LT.el('div', '', e.comment)); d.append(LT.face(e.user), t); return d; }, 'Aún no hay mensajes');
+}
+document.getElementById('flt').onchange = () => draw(LT.state);
+function add(e) {
+  if (e.type === 'chat') { CHAT.unshift(e); CHAT.length = Math.min(CHAT.length, 40); return; }
+  if (e.type === 'viewers' || e.type === 'join') return;
+  EVENTS.unshift(e); EVENTS.length = Math.min(EVENTS.length, 60);
+  if (e.type === 'gift') { const k = e.gift.name; const x = GIFTS[k] || (GIFTS[k] = { name: k, image: e.gift.image, count: 0, coins: 0 }); x.count += e.gift.count; x.coins += e.gift.coins * e.gift.count; }
+}
+if (LT.preview) {
+  const users = LT.demoUsers.map(u => ({ ...u, avatar: '' }));
+  users.forEach((u, i) => { add({ type: ['gift', 'follow', 'share', 'like', 'subscribe'][i], user: u, gift: { name: 'Rosa', coins: 1, count: 5, image: LT.demoGift.image }, likes: 40 }); add({ type: 'chat', user: u, comment: ['hola!!', 'qué buen directo', 'GG', 'jajaja', 'te quiero 💜'][i] }); });
+  draw({ stats: { viewers: 312, follows: 24, coins: 14535, likes: 48300, shares: 12, chats: 480 }, extras: { startedAt: Date.now() - 2713000 }, top: LT.demoUsers });
+} else { LT.live((s, m) => { if (m.kind === 'event') add(m.event); if (m.kind === 'event' || m.kind === 'stats') draw(s); }); setInterval(() => stats(LT.state), 1000); }
+</script>
+</body>
+</html>

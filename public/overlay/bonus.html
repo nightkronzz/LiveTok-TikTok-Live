@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Bonificación</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .wrap { display: flex; align-items: center; gap: 12px; margin: 10px; width: 520px; transition: opacity .5s, transform .5s; }
+  .wrap.hide { opacity: 0; transform: translateY(16px) scale(.9); }
+  .x { font-size: 64px; font-weight: 900; font-style: italic; line-height: 1; background: linear-gradient(180deg, #fff, #93c5fd 50%, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 16px rgba(59,130,246,.9)); animation: zap 1.2s ease-in-out infinite; }
+  @keyframes zap { 50% { transform: scale(1.08) rotate(-3deg); } }
+  .barw { flex: 1; position: relative; height: 40px; border-radius: 99px; padding: 5px; }
+  .bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #60a5fa); box-shadow: 0 0 22px rgba(59,130,246,.85); transition: width .25s linear; position: relative; overflow: hidden; }
+  .bar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.18) 14px 26px); animation: mv 1s linear infinite; }
+  @keyframes mv { to { background-position: 40px 0; } }
+  .tm { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-weight: 900; font-size: 18px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+  .lbl { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 13px; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+</style>
+</head>
+<body data-mode="fit" data-w="540" data-h="90">
+<div class="wrap lt-scale hide" id="w"><div class="x" id="x">X2</div><div class="barw lt-glass"><div class="bar" id="bar"></div><span class="lbl" id="lbl"></span><span class="tm" id="tm"></span></div></div>
+<script src="common.js"></script>
+<script>
+const LABEL = LT.param('label', 'PUNTOS Y TIEMPO DOBLES');
+let b = null, offset = 0;
+function tick() {
+  const w = document.getElementById('w');
+  const now = Date.now() - offset;
+  if (!b || !b.active || now >= b.endsAt) { w.classList.add('hide'); return; }
+  w.classList.remove('hide');
+  const left = (b.endsAt - now) / 1000;
+  document.getElementById('x').textContent = 'X' + String(b.mult).replace('.0', '');
+  document.getElementById('bar').style.width = Math.max(6, left / b.seconds * 100) + '%';
+  document.getElementById('tm').textContent = LT.clock(left);
+  document.getElementById('lbl').textContent = LABEL.replace('DOBLES', b.mult == 2 ? 'DOBLES' : '×' + b.mult);
+}
+setInterval(tick, 250);
+if (LT.preview) b = { active: true, mult: 2, seconds: 60, endsAt: Date.now() + 58000 };
+else LT.live((s, m) => { if (m.kind === 'extras') { offset = Date.now() - (s.extras.now || Date.now()); b = s.extras.bonus; tick(); } });
+</script>
+</body>
+</html>

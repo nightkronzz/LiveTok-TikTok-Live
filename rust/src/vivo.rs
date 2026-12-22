@@ -1,0 +1,118 @@
+//! «En directo»: guarda lo último que pasó en el live (chat, donaciones, entradas…) para que el panel lo enseñe
+//! aunque se abra a mitad del directo, y sabe desde cuándo se transmite y cuánta gente mira en cada plataforma.
+use crate::platforms as pf;
+use crate::state::{broadcast, ST};
+use crate::util::*;
+use once_cell::sync::Lazy;
+use parking_lot::Mutex;
+use serde_json::{json, Map, Value};
+use std::collections::{HashMap, VecDeque};
+
+const MAX_FEED: usize = 400;
+/// Las entradas llegan de golpe: van en su propia lista para no tapar chat ni donaciones.
+const MAX_JOINS: usize = 60;
+const MAX_POINTS: usize = 360;
+
+#[derive(Default)]
+struct Live { feed: VecDeque<Value>, joins: VecDeque<Value>, points: VecDeque<Value>, pf: HashMap<String, (Option<i64>, Option<f64>)>, since: i64 }
+static LV: Lazy<Mutex<Live>> = Lazy::new(|| Mutex::new(Live::default()));
+
+pub fn reset() { let mut l = LV.lock(); l.feed.clear(); l.joins.clear(); l.points.clear(); l.since = now_ms(); }
+
+pub fn on_event(ev: &Value) {
+    let t = js(&ev["type"]);
+    let p = so(&ev["platform"], "tiktok");
+    if t == "viewers" { set(&p, None, Some(n0(&ev["viewers"]))); return; }
+    if t == "pk" { return; }
+    let mut e = ev.clone();
+    e["t"] = json!(now_ms());
+    let mut l = LV.lock();
+    if t == "join" { l.joins.push_back(e); if l.joins.len() > MAX_JOINS { l.joins.pop_front(); } return; }
+    // Los likes seguidos de la misma persona se juntan en una sola línea.
+    if t == "like" {
+        if let Some(last) = l.feed.back_mut() {
+            if last["type"] == "like" && last["user"]["id"] == e["user"]["id"] { last["likes"] = jn(n0(&last["likes"]) + n0(&e["likes"])); last["t"] = e["t"].clone(); return; }
+        }
+    }
+    l.feed.push_back(e);
+    if l.feed.len() > MAX_FEED { l.feed.pop_front(); }
+}
+
+/// Dato nuevo de una plataforma: cuándo empezó el directo (ms) y cuánta gente mira.
+pub fn set(p: &str, started: Option<i64>, viewers: Option<f64>) {
+    let now = now_ms();
+    let changed = {
+        let mut l = LV.lock();
+        let e = l.pf.entry(p.to_string()).or_default();
+        let old = *e;
+        if started.is_some() { e.0 = started; }
+        if viewers.is_some() { e.1 = viewers; }
+        let changed = old != *e;
+        // Un punto de la gráfica cada 20 s como mucho.
+        let total: f64 = l.pf.values().filter_map(|x| x.1).sum();
+        if l.points.back().map_or(true, |x| now - x[0].as_i64().unwrap_or(0) >= 20_000) {
+            l.points.push_back(json!([now, jn(total)]));
+            if l.points.len() > MAX_POINTS { l.points.pop_front(); }
+        }
+        changed
+    };
+    if changed { broadcast(json!({ "kind": "live", "live": summary() })); }
+}
+pub fn clear(p: &str) { if LV.lock().pf.remove(p).is_some() { broadcast(json!({ "kind": "live", "live": summary() })); } }
+
+/// En qué plataformas se está transmitiendo ahora: [{ p, u, v, t }].
+pub fn channels() -> Vec<Value> {
+    let (tt, kk, tw) = { let st = ST.lock(); let s = &st.cfg["settings"]; (so(&s["username"], ""), so(&s["kick"]["channel"], ""), so(&s["twitch"]["channel"], "")) };
+    let l = LV.lock();
+    let mut out = vec![];
+    for (p, u) in [("tiktok", tt), ("kick", kk), ("twitch", tw)] {
+        if u.is_empty() { continue; }
+        let st = if p == "tiktok" { json!({ "status": crate::tiktok::status(), "live": true }) } else { pf::status(p) };
+        if st["status"] != "conectado" || st["live"] != json!(true) { continue; }
+        let (t, v) = l.pf.get(p).copied().unwrap_or((None, None));
+        let u = u.trim().trim_end_matches('/').rsplit('/').next().unwrap_or("").trim_start_matches('@').to_string();
+        out.push(json!({ "p": p, "u": u, "v": v.map(jn), "t": t }));
+    }
+    out
+}
+fn summary() -> Value {
+    let l = LV.lock();
+    let mut m = Map::new();
+    for (k, (t, v)) in &l.pf { m.insert(k.clone(), json!({ "t": t, "v": v.map(jn) })); }
+    json!({ "pf": m, "points": l.points, "since": l.since })
+}
+pub fn view() -> Value {
+    let mut v = summary();
+    let l = LV.lock();
+    v["feed"] = json!(l.feed); v["joins"] = json!(l.joins);
+    v
+}
+
+/// Espectadores de Twitch (con la cuenta vinculada) y de Kick (si Kick deja consultarlos).
+pub fn start() {
+    tokio::spawn(async {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(40)).await;
+            if pf::status("twitch")["status"] == "conectado" { crate::twitch::poll_stream().await; } else { clear("twitch"); }
+            if pf::status("kick")["status"] == "conectado" { crate::kick::poll_stream().await; } else { clear("kick"); }
+            if crate::tiktok::status() != "conectado" { clear("tiktok"); }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn junta_likes_y_separa_entradas() {
+        reset();
+        let u = json!({ "id": "ana", "nick": "Ana" });
+        for _ in 0..3 { on_event(&json!({ "type": "like", "user": u, "likes": 10 })); }
+        on_event(&json!({ "type": "chat", "user": u, "comment": "hola" }));
+        for _ in 0..(MAX_JOINS + 5) { on_event(&json!({ "type": "join", "user": u })); }
+        let v = view();
+        assert_eq!(v["feed"].as_array().unwrap().len(), 2);
+        assert_eq!(v["feed"][0]["likes"], 30);
+        assert_eq!(v["joins"].as_array().unwrap().len(), MAX_JOINS);
+    }
+}
