@@ -1,5 +1,19 @@
 # Historial de versiones
 
+## 1.8.0 — Juegos de Roblox controlados por tu LIVE 🧱
+
+**LiveTok Mundo, el mapa de LiveTok en Roblox**
+- Una plaza con caminos a **3 juegos**: **Torre** (llega arriba), **Rey de la Montaña** (aguanta en la cima) e **Isla de Desastres** (sobrevive). Acércate a un portal y en 5 segundos entras.
+- **38 eventos** que lanza tu LIVE: desastres naturales, poderes de estilo anime, rivales, ayudas, cambios de tamaño, gravedad y más, con el nombre de quien los envía.
+- Antes de ganar hay una **cuenta atrás final** con el 3, 2, 1 más lentos.
+- **Calidad gráfica** automática, baja, media o alta, para que también funcione en equipos modestos.
+
+**Nueva pestaña «Roblox»**
+- Elige el juego, copia tu código y pégalo en Roblox. **Cada código sirve solo para su juego**, y si te equivocas el mapa te dice para cuál es.
+- Botones para probar cada evento sin estar en vivo.
+- Tres presets listos (uno por juego) y nueva acción **«Roblox»** en las reglas.
+- Necesita iniciar sesión en LiveTok (gratis) e internet.
+
 ## 1.7.3 — Enlaces que se abren en tu navegador
 
 - Arreglado: los botones de **«💜 Apoyar LiveTok»** (Ko-fi y GitHub Sponsors) y el resto de enlaces externos del panel no hacían nada al pulsarlos. Ahora se abren en tu navegador.
