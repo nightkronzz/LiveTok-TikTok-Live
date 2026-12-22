@@ -328,9 +328,9 @@ Cada versión se analiza en **VirusTotal** (más de 70 antivirus) antes de publi
 | Archivo | Resultado | Informe completo |
 |---|---|---|
 | `LiveTok-1.9.0-Instalador.exe` | ✅ 0 / 69 detecciones | [Ver en VirusTotal](https://www.virustotal.com/gui/file/2aed468efe1c090b3fa637453f2daf57659fa0b15bc2535821911a7b465bdd65) |
-| `LiveTok-1.9.0-Portable.exe` | Resultado en el enlace | [Ver en VirusTotal](https://www.virustotal.com/gui/file/069673c5a5a21455f80f54540bfff5a1b79c3a391f9aab6bc6463f0cdf97c2ea) |
+| `LiveTok-1.9.0-Portable.exe` | ⚠️ 1 / 70 (aviso genérico) | [Ver en VirusTotal](https://www.virustotal.com/gui/file/069673c5a5a21455f80f54540bfff5a1b79c3a391f9aab6bc6463f0cdf97c2ea) |
 
-<sub>Instalador analizado el 22/12/2026. El portable lleva el mismo programa dentro; abre su enlace para ver el resultado.</sub>
+<sub>Analizado el 22/12/2026. El instalador sale limpio. En el portable solo Trapmine da un aviso genérico de puntuación baja («Suspicious.low.ml.score»), que no nombra ningún virus concreto; los otros 69 no detectan nada.</sub>
 
 **Qué hace LiveTok en tu PC**
 - Funciona **en local**: el panel y los overlays se sirven desde tu propio PC (`localhost:8787`). Por defecto nadie más puede acceder.
