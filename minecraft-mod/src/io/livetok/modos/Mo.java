@@ -48,6 +48,14 @@ final class Mo {
     static final String BRILLO = "a:yellow_concrete 0 0 0 .8 .8 .8 45 0 45";
     static final String BARRIL = "a:stripped_spruce_log 0 0 0 2 1.2 .9;a:stripped_spruce_log 0 0 0 2 1.2 .9 45 0 0;a:stripped_spruce_log 0 0 0 2 1.2 .9 90 0 0;a:stripped_spruce_log 0 0 0 2 1.2 .9 135 0 0;a:iron_block .6 0 0 .2 1.26 1.26 22 0 0;a:iron_block -.6 0 0 .2 1.26 1.26 22 0 0";
     static final String PERSONAJE_FANTASMA = "white_stained_glass 0 1.3 0 1 1.6 .7;white_concrete .22 1.7 .37 .2 .26 .05;white_concrete -.22 1.7 .37 .2 .26 .05";
+    // Ataques estelares: aquí solo van los grupos y sus giros; la malla está en herramientas/ataques.mjs.
+    static final String ESTACION = "@a 0 .2 0;@p1 0 1.3 1.9;@p2 1.9 1.3 0;@p3 0 1.3 -1.9;@p4 -1.9 1.3 0;iron_block 0 0 0 3 5 3;a:gold_block 0 .2 0 9 .4 1;a:gold_block 0 .2 0 1 .4 9;p1:blue_concrete 0 1.6 7.6 4 .1 6;p2:blue_concrete 7.6 1.6 0 6 .1 4;p3:blue_concrete 0 1.6 -7.6 4 .1 6;p4:blue_concrete -7.6 1.6 0 6 .1 4";
+    static final String FENIX = "@i .5 .3 1;@d -.5 .3 1;@i2 2.95 .55 1.3;@d2 -2.95 .55 1.3;@c 0 .2 1.8;@t 0 .05 -1.7;shroomlight 0 0 0 1.4 1.4 4;c:gold_block 0 1.5 3.4 .8 .8 1.2;i:shroomlight 1.8 .5 .4 2.6 .1 2.4;d:shroomlight -1.8 .5 .4 2.6 .1 2.4;i2:magma_block 4.6 .5 .4 3.4 .1 2.6;d2:magma_block -4.6 .5 .4 3.4 .1 2.6;t:magma_block 0 .1 -4.5 1.6 .1 5";
+    static final String ANILLOS = "a:quartz_block 0 0 4.5 4 .2 .4;a:quartz_block 0 0 -4.5 4 .2 .4;b:gold_block 3.2 0 0 .4 .2 3;b:gold_block -3.2 0 0 .4 .2 3;e:sea_lantern 0 0 2 2 .2 .3;e:sea_lantern 0 0 -2 2 .2 .3";
+    static final String ESPADA = "a:iron_block 0 5.7 0 2 11 .5;a:gold_block 0 11.8 0 6 1 .6;a:obsidian 0 14 0 .6 3 .6";
+    static final String PORTAL = "@a 0 0 0;@b 0 0 0;black_concrete 0 0 0 7 .1 7;a:gold_block 0 0 4 3 .2 .5;b:magenta_concrete 0 0 1.5 .4 .1 3";
+    static final String PRISMA = "sea_lantern 0 0 0 1 4 1;a:gold_block 0 0 0 2.4 .2 .2";
+    static final String ESTRELLA = "n:shroomlight 0 0 0 3 3 3;a:magma_block 0 2 0 .4 1 .4;b:orange_concrete 0 0 0 5 .1 1";
     /** Gusano y tentáculos: segmentos colocados por la animación. */
     static String gusano(int n) { String d = gusano0(n); nombre(""); NOM.put(d, "gusano"); return d; }
     static String tentaculo(int n) { String d = tentaculo0(n); nombre(""); NOM.put(d, "tentaculo"); return d; }

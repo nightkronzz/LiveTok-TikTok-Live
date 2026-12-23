@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -63,9 +63,9 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.1.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.1.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~32 MB |
-| **[livetok-mc-2.0.0.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.0.0.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~4 MB |
+| **[LiveTok-2.2.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.2.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~32 MB |
+| **[livetok-mc-2.1.0.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.0.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
 2. Si Windows muestra **«Windows protegió su PC»**, pulsa **Más información → Ejecutar de todas formas**. Sale en los programas independientes que no pagan un certificado de firma.
@@ -105,9 +105,12 @@ En *Ayuda* hay un tutorial, videos cortos y cientos de preguntas con buscador. S
 - **Supervivencia** es tu mundo de siempre: no pasa nada solo, todo lo manda el chat. **Caos** es tu mundo con un desastre al azar cada pocos segundos. **TntBox** es un mundo entero de TNT.
 - Los modos con arena se juegan en un mundo aparte. Al salir recuperas tus objetos y tu sitio.
 - En cada modo cambias los textos, la letra, los colores, el paisaje y las reglas, y pruebas cada efecto con un clic antes de ponerlo en un regalo.
+- **Ataques estelares:** Lanza estelar, Fénix, Anillos de gravedad, Espada celestial, Prisma y Supernova. El cielo se vuelve espacio y la cámara rodea el ataque; mientras dura, el jugador está protegido.
 - En **Mundo** puedes reiniciarlo (mapa nuevo, el mismo mapa limpio o con tu semilla), guardar copias y volver a ellas.
 
 <div align="center"><img src="assets/minecraft-efectos.jpg" alt="Efectos del chat dentro de Minecraft" width="80%"></div>
+
+<div align="center"><img src="assets/minecraft-estelares.jpg" alt="Los seis ataques estelares" width="80%"></div>
 
 <details>
 <summary><b>Comandos del mod</b></summary>
@@ -119,6 +122,8 @@ En *Ayuda* hay un tutorial, videos cortos y cientos de preguntas con buscador. S
 | `/lt tntbox iniciar` | Empieza TntBox. Vale igual con cualquier otro modo |
 | `/lt reiniciar` · `/lt parar` | Otra ronda · terminar y volver a tu sitio |
 | `/lt e meteorito 3` | Lanza un efecto (aquí, 3 meteoritos) |
+| `/lt control` | Te da el control estelar: clic derecho lanza el ataque donde miras; agachado, cambia de ataque |
+| `/lt cine on` · `off` · `siempre` | Cinemáticas de los ataques estelares: con descanso entre una y otra, ninguna o en todos |
 | `/lt limpiar` | Quita restos de arenas antiguas cerca de ti |
 
 En las reglas se usan igual, con el nombre de quien envía el regalo: `lt e tornado 8 by={user} p={player}`.
@@ -185,7 +190,7 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.1.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.2.0-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).
@@ -249,7 +254,7 @@ node minecraft-mod/construir.mjs
 cargo run --release --manifest-path rust/Cargo.toml
 ```
 
-El primer paso crea el mod, que va dentro del programa. Si no quieres compilarlo, descarga `livetok-mc-2.0.0.jar` de [Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest) y ponlo en `minecraft-mod/dist/`.
+El primer paso crea el mod, que va dentro del programa. Si no quieres compilarlo, descarga `livetok-mc-2.1.0.jar` de [Releases](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest) y ponlo en `minecraft-mod/dist/`.
 
 Cómo está organizado el proyecto, cómo pasar las pruebas y cómo proponer cambios: [CONTRIBUTING.md](CONTRIBUTING.md).
 

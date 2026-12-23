@@ -14,6 +14,8 @@ const COM = {
   rayo: ['Rayo', 1, 'n', 'x'], zeus: ['Rayos de Zeus', 1, 'n', 'x'], nuke: ['Bomba nuclear', 1, 'n', 'x'], megacreeper: ['Creeper gigante', 1, 'n', 'x'],
   agujero: ['Agujero negro', 6, 's', 'x'], tornado: ['Tornado', 10, 's', 'x'], tsunami: ['Tsunami', 1, 'n', 'x'], terremoto: ['Terremoto', 8, 's', 'x'],
   tormenta: ['Tormenta', 12, 's', 'x'], volcan: ['Volcán', 8, 's', 'x'], ovni: ['Ovni', 10, 's', 'x'], laser: ['Láser orbital', 1, 'n', 'x'],
+  lanzaestelar: ['Lanza estelar', 1, 'n', 'x'], fenix: ['Fénix', 1, 'n', 'x'], anillos: ['Anillos de gravedad', 1, 'n', 'x'], espadaestelar: ['Espada celestial', 1, 'n', 'x'],
+  prisma: ['Prisma', 1, 'n', 'x'], supernova: ['Supernova', 1, 'n', 'x'], controlestelar: ['Ataque estelar al azar', 1, 'n', 'x'],
   gusano: ['Gusano gigante', 1, 'n', 'x'], tiburon: ['Tiburón', 1, 'n', 'x'], kraken: ['Kraken', 4, 'tentáculos', 'x'], dragon: ['Dragón', 1, 'n', 'x'],
   gato: ['Gato gigante', 8, 's', 'x'], pisoton: ['Pisotón', 3, 'n', 'x'], pala: ['Pala excavadora', 4, 'paladas', 'x'], prensa: ['Prensa', 1, 'golpes', 'x'],
   garra: ['Garra', 3, 'agarres', 'x'], bola: ['Bola de demolición', 4, 'golpes', 'x'], yunques: ['Lluvia de yunques', 6, 'n', 'x'], guante: ['Guante de boxeo', 1, 'n', 'x'],

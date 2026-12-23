@@ -22,6 +22,8 @@ final class Pantalla {
     private static Tit tit; private static final class Av { Component by, q; int c1, c2; double t0; } private static final LinkedList<Av> avisos = new LinkedList<>();
     private static List<Component> rul; private static int rulI, rulN, rulT, rc1, rc2; private static double rul0; private static int fc; private static double ff, f0, ft;
     static void limpia() { hud = null; tit = null; avisos.clear(); rul = null; ft = 0; obra = -1; modo = ""; filas.clear(); lleno = llenoVa = 0; vidAntes = -1; }
+    /** El nombre del ataque ya sale en las franjas: sobra el aviso que lo repite. */
+    static void yaDicho(String n) { avisos.removeIf(a -> a.q.getString().startsWith(n)); }
     static boolean jugando() { return hud != null; }
     static void tick() { if (Minecraft.getInstance().gui.screen() instanceof net.minecraft.client.gui.screens.LevelLoadingScreen) { if (tit != null) tit.t0++; if (rul != null) rul0++; } lleno += (llenoVa - lleno) * .25; obraVa += (Math.max(0, obra) - obraVa) * .3; }
     private static Component mm(String s) { return MiniMessage.miniMessage().deserialize(s).h; }
@@ -51,6 +53,7 @@ final class Pantalla {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return; Font f = mc.font; int w = g.guiWidth(), h = g.guiHeight(); double t = Cliente.tick + d.getGameTimeDeltaPartialTick(false);
         if (ft > 0 && t - f0 < ft) { double k = 1 - (t - f0) / ft, fz = Boolean.TRUE.equals(mc.options.hideLightningFlash().get()) ? .25 : 1; g.fill(0, 0, w, h, al(fc, ff * k * k * fz)); }
         if (hud != null && obra >= 0) { carga(g, f, w, h, t); return; }
+        if (Cine.fuerza() > .02) { Cine.franjas(g, f, w, h); if (Cine.fuerza() > .3) { avisos(g, f, w, t); return; } }
         if (hud != null) { barra(g, f, w, t); panel(g, f, w, h, t); if (t - golpe < 14) { double k = 1 - (t - golpe) / 14; g.fillGradient(0, 0, w, h / 3, al(0xff2030, k * .5), al(0xff2030, 0)); g.fillGradient(0, h * 2 / 3, w, h, al(0xff2030, 0), al(0xff2030, k * .5)); } }
         avisos(g, f, w, t); if (rul != null) ruleta(g, f, w, h, t); if (tit != null) titulo(g, f, w, h, t);
     }

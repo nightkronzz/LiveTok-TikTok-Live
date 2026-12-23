@@ -28,10 +28,12 @@ public final class Red {
     private static final Map<UUID, String> CON = new HashMap<>();
     static void registra() {
         PayloadTypeRegistry.clientboundPlay().register(Dato.TIPO, Dato.CODEC); PayloadTypeRegistry.serverboundPlay().register(Hola.TIPO, Hola.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(Hola.TIPO, (h, c) -> { ServerPlayer p = c.player(); boolean ok = h.p == PROTOCOLO; if (ok) CON.put(p.getUUID(), h.v); LiveTok.LOG.info("[LiveTok] {} lleva el mod {}{}", p.getGameProfile().name(), h.v, ok ? "" : " (versión distinta: actualiza los dos lados)"); if (!ok) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu mod es de otra versión que el del servidor: actualízalo para ver los modelos y la pantalla de LiveTok.")); else if (LiveTok.motor != null) LiveTok.motor.modListo(Bukkit.jugador(p)); });
+        ServerPlayNetworking.registerGlobalReceiver(Hola.TIPO, (h, c) -> { ServerPlayer p = c.player(); boolean ok = h.p == PROTOCOLO; if (ok) CON.put(p.getUUID(), h.v); LiveTok.LOG.info("[LiveTok] {} lleva el mod {}{}", p.getGameProfile().name(), h.v, ok ? "" : " (versión distinta: actualiza los dos lados)"); if (!ok) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu mod es de otra versión que el del servidor: actualízalo para ver los modelos y la pantalla de LiveTok.")); else { if (!h.v.equals(LiveTok.version())) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu Minecraft lleva el mod " + h.v + " y el servidor el " + LiveTok.version() + ". Pon la misma versión en los dos para ver los ataques nuevos.")); if (LiveTok.motor != null) LiveTok.motor.modListo(Bukkit.jugador(p)); } });
     }
     static void olvida(UUID u) { CON.remove(u); }
     static String version(Player p) { return CON.get(p.getUniqueId()); }
+    /** Lleva la misma versión que el servidor: sabe dibujar todo lo de esta. */
+    public static boolean alDia(Player p) { return LiveTok.version().equals(version(p)); }
     public static boolean tiene(ServerPlayer p) { return CON.containsKey(p.getUUID()); }
     public static boolean tiene(Player p) { return CON.containsKey(p.getUniqueId()); }
     public static void manda(Player p, String t, byte[] b) { if (tiene(p) && !p.jug().hasDisconnected()) ServerPlayNetworking.send(p.jug(), new Dato(t, b)); }
@@ -53,6 +55,20 @@ public final class Red {
     public static void bola(Location l, double r, int ticks, String color) { todos(l.getWorld(), "bola", j("x", r(l.getX()), "y", r(l.getY()), "z", r(l.getZ()), "r", r(r), "t", ticks, "c", color)); }
     /** Haz de luz entre dos puntos. */
     public static void haz(Location a, Location b, double r, int ticks, String color) { todos(a.getWorld(), "haz", j("x", r(a.getX()), "y", r(a.getY()), "z", r(a.getZ()), "x2", r(b.getX()), "y2", r(b.getY()), "z2", r(b.getZ()), "r", r(r), "t", ticks, "c", color)); }
+    /** Haz cuyos dos extremos se mueven mientras dura: de «a» y «b» a «a2» y «b2». */
+    public static void haz(Location a, Location b, Location a2, Location b2, double r, int ticks, String color) { JsonObject o = j("x", r(a.getX()), "y", r(a.getY()), "z", r(a.getZ()), "x2", r(b.getX()), "y2", r(b.getY()), "z2", r(b.getZ()), "r", r(r), "t", ticks, "c", color, "fijo", 1); o.add("mv", lista(a2.getX() - a.getX(), a2.getY() - a.getY(), a2.getZ() - a.getZ(), b2.getX() - b.getX(), b2.getY() - b.getY(), b2.getZ() - b.getZ())); todos(a.getWorld(), "haz", o); }
+    private static com.google.gson.JsonArray lista(double... v) { var a = new com.google.gson.JsonArray(); for (double q : v) a.add(r(q)); return a; }
+    private static void punto(String t, Location l, double r, int ticks, String color, boolean fijo) { JsonObject o = j("x", r(l.getX()), "y", r(l.getY()), "z", r(l.getZ()), "r", r(r), "t", ticks, "c", color); if (fijo) o.addProperty("fijo", 1); todos(l.getWorld(), t, o); }
+    /** Cúpula de energía que se abre desde un punto. */
+    public static void esfera(Location l, double r, int ticks, String color) { punto("esfera", l, r, ticks, color, false); }
+    /** Luz en el aire: un destello o, si es fija, una carga que crece y aguanta. */
+    public static void brillo(Location l, double r, int ticks, String color, boolean fijo) { punto("brillo", l, r, ticks, color, fijo); }
+    /** Hilos de luz que caen hacia un punto. */
+    public static void aspira(Location l, double r, int ticks, String color) { punto("aspira", l, r, ticks, color, false); }
+    /** Nube de gas y estrellas. */
+    public static void nebula(Location l, double r, int ticks, String color) { punto("nebula", l, r, ticks, color, false); }
+    /** Constelación: puntos (x, y) y las parejas que se unen; «lado» es la derecha del dibujo. */
+    public static void trazos(Location l, double esc, int ticks, String color, io.livetok.mc.util.Vector lado, double[] puntos, int[] lineas) { JsonObject o = j("x", r(l.getX()), "y", r(l.getY()), "z", r(l.getZ()), "r", r(esc), "t", ticks, "c", color); o.add("mv", lista(lado.getX(), 0, lado.getZ())); o.add("p", lista(puntos)); var a = new com.google.gson.JsonArray(); for (int q : lineas) a.add(q); o.add("l", a); todos(l.getWorld(), "trazos", o); }
     public static void sacude(Player p, double f, int ticks) { manda(p, "sacude", j("f", r(f), "t", ticks)); }
     public static void destello(Player p, String color, double f, int ticks) { manda(p, "destello", j("c", color, "f", r(f), "t", ticks)); }
 }

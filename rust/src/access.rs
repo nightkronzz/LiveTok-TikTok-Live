@@ -78,7 +78,7 @@ mod pruebas {
     fn el_mod_se_descarga_sin_clave_y_lo_demas_no() {
         let Some(ip) = lan_ips().first().cloned() else { return }; let mut h = HeaderMap::new(); h.insert("host", format!("{ip}:8787").parse().unwrap());
         let ve = |ruta: &str, de: &str, on: bool| check(&h, &ruta.parse().unwrap(), de.parse().unwrap(), 8787, &serde_json::json!({ "enabled": on, "token": "abc" }));
-        assert!(ve("/mod", "192.168.1.50", true).ok); assert!(ve("/mod/livetok-mc-2.0.0.jar", "192.168.1.50", true).ok);
+        assert!(ve("/mod", "192.168.1.50", true).ok); assert!(ve("/mod/livetok-mc-2.1.0.jar", "192.168.1.50", true).ok);
         for r in ["/", "/api/state", "/modos.json", "/api/mc/juegos", "/mo"] { assert_eq!(ve(r, "192.168.1.50", true).reason, "key", "{r}"); }
         for n in pc_names() {
             let mut h = HeaderMap::new(); h.insert("host", format!("{n}:8787").parse().unwrap());

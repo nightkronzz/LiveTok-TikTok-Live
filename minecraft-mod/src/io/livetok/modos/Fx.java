@@ -26,7 +26,8 @@ import io.livetok.mc.util.Vector;
 /** Efectos animados que sirven en todos los modos. Lo que rompen o empujan lo decide cada modo en impacto(). */
 final class Fx {
     final Motor m; final Map<Block, Integer> temp = new HashMap<>();
-    Fx(Motor m) { this.m = m; }
+    final Estelar estelar;
+    Fx(Motor m) { this.m = m; estelar = new Estelar(this); }
     Modo o() { return m.modo; }
 
     // ---------- utilidades ----------
@@ -126,6 +127,7 @@ final class Fx {
             case "misteriomalo": misterio(false, by); return;
             case "fuegos": celebra(p.getLocation(), U.lim(n, 1, 40)); return;
             case "fiesta": fiesta(U.lim(n, 1, 60)); return;
+            case "lanzaestelar": case "fenix": case "anillos": case "espadaestelar": case "prisma": case "supernova": case "controlestelar": estelar.lanza(e, U.lim(n, 1, 10), by, null); return;
             default:
         }
     }
@@ -151,7 +153,7 @@ final class Fx {
         Location f = suelo(o().blanco()); Vector d = azar().multiply(U.r(16, 26)); Location a = f.clone().add(d).add(0, 30, 0); int tk = esc > 2 ? 34 : 22;
         Modelo x = new Modelo(m, a, (float) esc, def).llama(by); boolean hielo = def == Mo.COMETA; U.son(f, esc > 2 ? "entity.ender_dragon.growl" : "entity.blaze.shoot", 1.6, .6);
         marca(f, r, tk, hielo ? "#5ef2ff" : "#ff3b3b");
-        vuela(x, a, f, tk, 0, (t, l) -> { if (t % 2 == 0) { x.gira("a", t * 17, t * 11, 0).pose(2); } U.par(l, hielo ? "end_rod" : "flame", (int) (8 * esc), .4 * esc, .04); U.par(l, hielo ? "snowflake" : "large_smoke", (int) (4 * esc), .4 * esc, .02); if (!hielo && esc > 2) U.par(l, "lava", 5, 1, 0); }, () -> { x.quitar(); m.boom(f.clone().add(0, .5, 0), r, by, ""); if (esc > 2) onda(f, r); });
+        vuela(x, a, f, tk, 0, (t, l) -> { if (t % 2 == 0) { x.gira("a", t * 17, t * 11, 0).pose(2); } U.par(l, hielo ? "end_rod" : "flame", (int) (8 * esc), .4 * esc, .04); U.par(l, hielo ? "snowflake" : "large_smoke", (int) (4 * esc), .4 * esc, .02); if (!hielo && esc > 2) U.par(l, "lava", 5, 1, 0); }, () -> { x.quitar(); m.boom(f.clone().add(0, .5, 0), r, by, ""); if (esc > 2) { onda(f, r); Red.esfera(f, r * 2.2, 18, "#ff8a2e"); } });
     }
     /** Objeto grande que cae, golpea y se levanta. */
     void cae(String def, double esc, double r, String by, String son, Runnable fin) {
@@ -167,7 +169,7 @@ final class Fx {
     void zeus(String by) {
         Location c = suelo(o().centro()), n = c.clone().add(0, 15, 0); double r = o().radioArena(); Modelo nube = new Modelo(m, n, 2.6f, Mo.NUBE).llama(by); U.son(c, "entity.lightning_bolt.thunder", 2, .6);
         m.cada(2, 66, t -> { nube.gira("a", 0, t * 2, Math.sin(t * .2) * 4).pose(2); U.par(n, "falling_water", 14, 4, 0);
-            if (t >= 14 && t % 6 == 0 && t < 60) { Location f = suelo(c.clone().add(U.r(-r, r) * .8, 0, U.r(-r, r) * .8)); Modelo b = new Modelo(m, n, 1.6f, Mo.RAYO); vuela(b, n.clone().subtract(0, 4, 0), f, 5, 0, null, () -> { rayo(f, 2.8, by); m.luego(3, b::quitar); }); b.pitch = 0; b.pose(0); }
+            if (t >= 14 && t % 6 == 0 && t < 60) { Location f = suelo(c.clone().add(U.r(-r, r) * .8, 0, U.r(-r, r) * .8)); Red.haz(n.clone().subtract(0, 1.5, 0), f, .3, 9, "#ffe45e"); Modelo b = new Modelo(m, n, 1.6f, Mo.RAYO); vuela(b, n.clone().subtract(0, 4, 0), f, 5, 0, null, () -> { rayo(f, 2.8, by); m.luego(3, b::quitar); }); b.pitch = 0; b.pose(0); }
             if (t >= 64) { nube.quitar(); return false; } return true; });
     }
     void nuke(String by) {
@@ -177,7 +179,7 @@ final class Fx {
             if (t < 56) return true; x.quitar(); hongo(f, r, by); return false; });
     }
     void hongo(Location f, double r, String by) {
-        for (Player p : m.jugs()) U.poc(p, "blindness", .6, 1); U.par(f, "flash", 4, 1, 0); U.son(f, "entity.generic.explode", 3, .5); U.son(f, "entity.warden.sonic_boom", 2, .5); onda(f, r * 1.4);
+        for (Player p : m.jugs()) U.poc(p, "blindness", .6, 1); U.par(f, "flash", 4, 1, 0); Red.esfera(f, r * 3, 26, "#ffd9a0"); Red.brillo(f.clone().add(0, 2, 0), r * 1.6, 18, "#ff8a2e", false); U.son(f, "entity.generic.explode", 3, .5); U.son(f, "entity.warden.sonic_boom", 2, .5); onda(f, r * 1.4);
         Modelo h = new Modelo(m, f, .2f, Mo.HONGO); m.luego(1, () -> { h.esc = (float) (r / 6.5); h.pose(22); });
         for (int i = 0; i < 4; i++) { int q = i; m.luego(1 + i * 4, () -> { o().impacto(f.clone().add(0, .4, 0), r * (q + 1) / 4, by); U.par(f.clone().add(0, 2, 0), "explosion_emitter", 2, r * .25 * (q + 1), 0); }); }
         m.cada(4, 80, t -> { h.gira("s", 0, t * 2, 0); if (t == 56) h.esc = .05f; h.pose(t == 56 ? 20 : 4); U.par(f.clone().add(0, r, 0), "campfire_cosy_smoke", 6, r * .4, .02); if (t >= 76) { h.quitar(); return false; } return true; });
@@ -198,10 +200,10 @@ final class Fx {
         Location c = suelo(o().centro()).add(0, 6, 0);
         Modelo x = new Modelo(m, c, .1f, Mo.AGUJERO).llama(by); m.luego(1, () -> { x.esc = 1.7f; x.pose(12); }); U.son(c, "block.portal.trigger", 1.4, .5); int fin = s * 20;
         m.cada(2, fin + 14, t -> {
-            x.gira("a", 14, t * 9, 8).gira("b", -10, t * 6, -6); x.pose(2); U.par(c, "portal", 24, 2, 1); if (t % 20 == 0) U.son(c, "entity.warden.heartbeat", 1.6, .5);
+            x.gira("a", 14, t * 9, 8).gira("b", -10, t * 6, -6); x.pose(2); U.par(c, "portal", 24, 2, 1); if (t % 20 == 0) { U.son(c, "entity.warden.heartbeat", 1.6, .5); if (t < fin - 20) Red.aspira(c, 12, 30, "#b45cff"); }
             for (Player p : m.jugs()) if (!m.protegido(p) && p.getWorld() == c.getWorld()) { double q = p.getLocation().distance(c); if (q < 18) U.vel(p, p.getVelocity().multiply(.8).add(U.dir(p.getLocation(), c).multiply(.11 + .5 / Math.max(2, q)))); }
             if (t % 6 == 0) { Location f = suelo(c.clone().add(U.r(-7, 7), -3, U.r(-7, 7))).add(0, -.5, 0); Block b = f.getBlock(); BlockData bd = b.getBlockData(); if (!bd.getMaterial().isAir()) absorbe(f, bd, c); o().impacto(f, 1.7, ""); }
-            if (t == fin) { x.esc = .05f; x.pose(8); } if (t >= fin + 10) { x.quitar(); U.par(c, "explosion_emitter", 1, 0, 0); U.son(c, "entity.warden.sonic_boom", 1.5, .7); o().empujar(c, 14, 1.3, by); return false; } return true;
+            if (t == fin) { x.esc = .05f; x.pose(8); } if (t >= fin + 10) { x.quitar(); U.par(c, "explosion_emitter", 1, 0, 0); Red.esfera(c, 13, 20, "#b45cff"); Red.brillo(c, 6, 14, "#b45cff", false); U.son(c, "entity.warden.sonic_boom", 1.5, .7); o().empujar(c, 14, 1.3, by); return false; } return true;
         });
     }
     void absorbe(Location f, BlockData b, Location c) { Modelo x = new Modelo(m, f, .9f, "a:stone 0 0 0 1 1 1"); x.bloque(b); m.cada(1, 16, t -> { double q = t / 14.0; x.va(f.clone().add(c.toVector().subtract(f.toVector()).multiply(q * q))); x.gira("a", t * 20, t * 15, 0); x.esc = (float) (.9 * (1 - q * .8)); x.pose(1); if (t >= 14) { x.quitar(); return false; } return true; }); }
@@ -262,7 +264,7 @@ final class Fx {
     void laser(String by) {
         Location c = suelo(o().centro()); double r = o().radioArena(); Vector d = azar(); Location a = c.clone().subtract(d.clone().multiply(r)); Modelo x = new Modelo(m, a.clone(), 1, Mo.LASER).llama(by); x.g("a").s = .001f; x.g("b").s = .001f; x.pose(0); U.son(c, "block.beacon.activate", 2, 1.8);
         if (x.nombre != null) x.nombre.teleport(a.clone().add(0, 6, 0));
-        m.cada(1, 80, t -> { if (t == 20) { x.g("a").s = 1; x.g("b").s = 1; x.pose(3); U.son(c, "entity.warden.sonic_boom", 2, 1.2); } if (t > 20) { x.va(a.clone().add(d.clone().multiply(2 * r * (t - 20) / 54.0))); if (x.nombre != null) x.nombre.teleport(x.pos.clone().add(2, 5, 0)); Location f = suelo(x.pos.clone().add(0, 2, 0)); U.par(f, "lava", 5, .6, 0); U.par(f, "flame", 12, .7, .08); if (t % 3 == 0) { o().impacto(f.clone().add(0, -.4, 0), 2.6, by); U.son(f, "block.fire.extinguish", 1, .5); x.gira("a", 0, t * 14, 0).pose(3); } } if (t >= 76) { x.quitar(); return false; } return true; });
+        m.cada(1, 80, t -> { if (t == 1) Red.aspira(a.clone().add(0, 3, 0), 9, 20, "#ff4a4a"); if (t == 20) { x.g("a").s = 1; x.g("b").s = 1; x.pose(3); Red.esfera(a, 8, 14, "#ff4a4a"); U.son(c, "entity.warden.sonic_boom", 2, 1.2); } if (t > 20) { x.va(a.clone().add(d.clone().multiply(2 * r * (t - 20) / 54.0))); if (x.nombre != null) x.nombre.teleport(x.pos.clone().add(2, 5, 0)); Location f = suelo(x.pos.clone().add(0, 2, 0)); U.par(f, "lava", 5, .6, 0); U.par(f, "flame", 12, .7, .08); if (t % 3 == 0) { o().impacto(f.clone().add(0, -.4, 0), 2.6, by); U.son(f, "block.fire.extinguish", 1, .5); x.gira("a", 0, t * 14, 0).pose(3); } } if (t >= 76) { x.quitar(); return false; } return true; });
     }
 
     // ---------- bichos gigantes ----------

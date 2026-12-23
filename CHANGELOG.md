@@ -1,5 +1,17 @@
 # Historial de versiones
 
+## 2.2.0 — Ataques estelares con cinemática en Minecraft
+
+**Minecraft: ataques estelares**
+- Seis ataques nuevos con cinemática propia: **Lanza estelar**, **Fénix**, **Anillos de gravedad**, **Espada celestial**, **Prisma** y **Supernova**. Sirven en todos los modos y se ponen en cualquier regalo.
+- **Control estelar** (`/lt control`): un mando para lanzarlos tú. Clic derecho lanza el ataque donde miras; agachado, cambia de ataque.
+- `/lt cine on`, `off` o `siempre` decide cuándo se ven las cinemáticas. Mientras dura una, el jugador no recibe daño ni empujones.
+
+**Minecraft: ataques de siempre**
+- Modelos rehechos o corregidos: meteorito, cometa, bomba, avión, dragón, tiburón, murciélago, flecha, garra, guante, bota y más.
+- Los proyectiles rápidos dejan una estela de luz, y las explosiones tienen humo con volumen.
+- Bomba nuclear, meteorito gigante, agujero negro, láser y rayo de Zeus llevan cúpulas de luz, haces y ondas nuevas.
+
 ## 2.1.0 — Overlays en directo sin volver a copiar la URL y una voz que da las gracias
 
 **Edición en tiempo real**

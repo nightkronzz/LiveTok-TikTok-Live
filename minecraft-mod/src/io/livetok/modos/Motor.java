@@ -180,6 +180,8 @@ public final class Motor implements Listener {
     public boolean prestado(java.util.UUID u) { return modo != null && modo.d != null && !modo.mundoReal() && dentro.contains(u); }
     boolean esta(Player p) { return dentro.contains(p.getUniqueId()); }
     boolean protegido(Player p) { return burbuja.getOrDefault(p.getUniqueId(), 0) > tick; }
+    /** Con la burbuja puesta, las explosiones ni dañan ni empujan. */
+    public boolean aSalvo(UUID u) { return modo != null && burbuja.getOrDefault(u, 0) > tick; }
     void lleva(Player p, Location l) { if (p.getVehicle() != null) p.leaveVehicle(); p.setFallDistance(0); p.setVelocity(new Vector()); p.teleport(l); p.setFallDistance(0); }
 
     java.nio.file.Path ficha(UUID u) { return pl.getDataFolder().toPath().resolve("jugadores/" + u + ".nbt"); }
@@ -264,7 +266,7 @@ public final class Motor implements Listener {
         if (modo == null) return; Modo x = modo; estado = E.NADA;
         for (BukkitTask t : tareas) t.cancel(); tareas.clear();
         try { x.terminar(); } catch (Throwable e) { pl.getLogger().warning("Modo: " + e); }
-        limpiaEntidades(); cola.clear(); burbuja.clear();
+        fx.estelar.corta(); limpiaEntidades(); cola.clear(); burbuja.clear();
         for (UUID u : dentro) { Player p = Bukkit.getPlayer(u); if (p == null) continue; if (barra != null) p.hideBossBar(barra); p.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard()); p.resetPlayerTime(); p.resetPlayerWeather(); p.clearTitle(); Red.manda(p, "fin", new JsonObject());
             if (x.d != null && !x.mundoReal() && salir) { devuelve(p); if (p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE) { p.setFlying(false); p.setAllowFlight(false); } }
             if (x.d != null && !salir) p.setWorldBorder(null); }
@@ -352,7 +354,7 @@ public final class Motor implements Listener {
         if (vidas <= 0) { perder(); return true; } return false;
     }
     void reinicia() {
-        if (modo == null) return; for (BukkitTask t : tareas) t.cancel(); tareas.clear(); vidas = op("vidas"); cuenta = -1; burbuja.clear();
+        if (modo == null) return; for (BukkitTask t : tareas) t.cancel(); tareas.clear(); fx.estelar.corta(); vidas = op("vidas"); cuenta = -1; burbuja.clear();
         try { modo.reiniciar(); } catch (Throwable e) { pl.getLogger().aviso("Reinicio", e); }
         if (modo == null) return; modo.t = 0; estado = E.JUGANDO; if (!modo.mundoReal()) for (Player p : jugs()) { limpiaJugador(p); if (!modo.creativo()) p.setAllowFlight(true); lleva(p, modo.inicio()); p.getInventory().clear(); modo.equipar(p); }
         modo.empezar(); for (Player p : jugs()) titulo(p, "", "<white>" + est(txt("objetivo")), 5, 40, 10);
@@ -465,6 +467,7 @@ public final class Motor implements Listener {
         if (e.getEntity() instanceof FallingBlock f) { if (!modo.aterriza(f, e.getBlock())) { e.setCancelled(true); f.remove(); } else modo.y2 = Math.max(modo.y2, e.getBlock().getY()); } else e.setCancelled(true);
     }
     @EventHandler(priority = EventPriority.HIGH) public void danio(io.livetok.mc.event.entity.EntityDamageEvent e) {
+        if (modo != null && modo.d == null && e.getEntity() instanceof Player p && protegido(p)) { e.setCancelled(true); return; }
         if (modo == null || modo.d == null) return;
         if (e.getEntity() instanceof Player p && esta(p)) {
             String c = e.getCause().name();
@@ -492,6 +495,22 @@ public final class Motor implements Listener {
     }
     public boolean guardaCosas(Player p) { return modo != null && modo.d != null && modo.mundoReal() && esta(p) && op("guardar") > 0; }
     public boolean juega(UUID u) { return modo != null && dentro.contains(u); }
+    // ---------- control estelar ----------
+    private static final String CONTROL = "livetok_control";
+    /** El mando que lanza los ataques estelares donde miras. */
+    public ItemStack control(Player p) {
+        ItemStack i = U.it("echo_shard", 1, "<gradient:#7df9ff:#ff7ad9><bold>Control estelar</bold></gradient>"); var c = new net.minecraft.nbt.CompoundTag(); c.putInt(CONTROL, 0); i.h.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(c)); i.h.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 1);
+        if (Red.alDia(p)) i.h.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, Mundos.id("control")); return i;
+    }
+    /** Clic derecho lanza el ataque elegido; agachado, pasa al siguiente. Devuelve si lo que lleva en la mano era el control. */
+    public boolean usaControl(Player p, net.minecraft.world.item.ItemStack h) {
+        var c = h.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA); if (c == null) return false; var g = c.copyTag(); if (!g.contains(CONTROL)) return false; int n = Estelar.TODOS.size(), i = Math.floorMod(g.getIntOr(CONTROL, 0), n);
+        if (!Mundos.manda(p)) { barraAccion(p, "<#ff6b6b>Solo quien puede usar /lt maneja el control estelar"); return true; }
+        if (p.isSneaking()) { i = (i + 1) % n; g.putInt(CONTROL, i); h.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(g)); Estelar.Ataque a = Estelar.DATOS.get(Estelar.TODOS.get(i)); barraAccion(p, "<" + a.color() + "><bold>" + a.n() + "</bold> <gray>" + (i + 1) + "/" + n); U.sonP(p, "block.note_block.bit", .8, .8 + i * .12); return true; }
+        if (modo != null && modo.d != null && (!esta(p) || estado != E.JUGANDO)) { barraAccion(p, "<gray>Espera a que empiece la partida"); return true; } if (fx.estelar.ocupado()) { barraAccion(p, "<gray>El control se está cargando"); return true; }
+        if (modo == null) libre(List.of(p)); Location o = p.getEyeLocation(), l = o.clone(); Vector d = o.getDirection(); int k = 0; while (k++ < 128 && !l.getBlock().getType().isSolid()) l.add(d.getX() * .5, d.getY() * .5, d.getZ() * .5); if (k > 128) l = o.clone().add(U.plano(d).multiply(22)); else l.subtract(d.getX() * .5, d.getY() * .5, d.getZ() * .5);
+        Estelar.Ataque a = Estelar.DATOS.get(Estelar.TODOS.get(i)); fx.estelar.lanza(Estelar.TODOS.get(i), 1, "", fx.suelo(l)); barraAccion(p, "<" + a.color() + "><bold>" + a.n() + "</bold>"); U.sonP(p, "block.beacon.power_select", 1, 1.4); return true;
+    }
     public boolean usaBloque(Player p, Block b) { if (modo instanceof Modos3.OneBlock o && esta(p) && b.getType().name().endsWith("_BED")) { o.duerme(); return true; } return false; }
     public boolean golpeaCuadro(Player p, Entity e) { if (modo instanceof Modos2.Cuadros c && estado == E.JUGANDO && esta(p)) c.rompeCuadro(e, p); return true; }
     public boolean noSeBaja(Player p, Entity v) { return modo instanceof Modos4.Rieles r && estado == E.JUGANDO && esta(p) && r.esCarro(v); }
