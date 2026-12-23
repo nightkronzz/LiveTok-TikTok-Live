@@ -56,7 +56,8 @@ impl State {
                     b["coins"] = jn(n0(&b["coins"]) + total); b["nick"] = u["nick"].clone();
                     self.push_match();
                 }
-                if truthy(&self.battle["active"]) { self.battle_gift(ev); }
+                self.battle_gift(ev, true);
+                self.thank(ev);
                 let counters = arr(&f["counters"]).to_vec();
                 for (i, c) in counters.iter().enumerate() {
                     if self.gift_matches(&c["gift"], &c["giftCoins"], &ev["gift"]) { self.goal_add(GoalRef::Counter(i), cnt, Some(ev.clone())); }
@@ -237,6 +238,11 @@ impl State {
         if self.drop.as_ref().map_or(false, |d| now() > d.until) { self.end_drop(); }
         if truthy(&self.mtch["active"]) && truthy(&self.mtch["endsAt"]) && now() as f64 > n0(&self.mtch["endsAt"]) { self.end_match(); }
         if truthy(&self.battle["active"]) && now() as f64 > n0(&self.battle["endsAt"]) { self.end_battle(); }
+        // El ganador se queda 10 s; después los equipos vuelven a esperar (o empieza otra con lo que haya llegado mientras).
+        if !truthy(&self.battle["active"]) && truthy(&self.battle["winner"]) && now() as f64 > n0(&self.battle["endedAt"]) + 10_000.0 && self.battle_auto() {
+            if self.battle["next"].is_array() { self.new_battle(&Value::Null, true) } else { self.reset_battle() }
+        }
+        self.say_thanks();
         if truthy(&self.mtch["active"]) || truthy(&self.battle["active"]) { self.push_match(); self.push_battle(); }
         self.extras_tick();
     }
@@ -391,6 +397,36 @@ impl State {
         let rate = sp.as_ref().and_then(|s| if s["rate"].is_null() { None } else { Some(num(&s["rate"])) });
         self.say(&line, voice, rate);
         let entry = json!({ "t": now(), "user": u["nick"], "text": text });
+        self.tts_log.push(entry.clone()); if self.tts_log.len() > 100 { self.tts_log.remove(0); }
+        broadcast(json!({ "kind": "ttslog", "entry": entry }));
+    }
+    // ===================== la voz agradece los regalos =====================
+    /// Apunta el regalo. Si la misma persona manda más del mismo antes de que le toque, se agradecen juntos.
+    fn thank(&mut self, ev: &Value) {
+        let t = &self.f()["tts"]; let (g, u) = (&ev["gift"], &ev["user"]); let c = &t["thanks"];
+        let coins = n0(&g["coins"]) * n0(&g["count"]); let uid = js(&u["id"]);
+        if !truthy(&c["on"]) || coins < n0(&c["minCoins"]) || t["platforms"][so(&u["platform"], "tiktok")]["on"] == json!(false) { return; }
+        if arr(&t["special"]).iter().any(|x| x["allowed"] == json!(false) && js(&x["user"]).to_lowercase().trim_start_matches('@') == uid.to_lowercase()) { return; }
+        let id = js(&g["id"]);
+        if let Some(x) = self.thanks.iter_mut().find(|x| x["uid"] == json!(uid) && x["id"] == json!(id)) {
+            x["count"] = jn(n0(&x["count"]) + n0(&g["count"])); x["coins"] = jn(n0(&x["coins"]) + coins); return;
+        }
+        let name = crate::gifts::by_id(&id).map_or_else(|| js(&g["name"]), |x| js(&x["name"]));
+        // Los bits y los Kicks traen la cantidad en las monedas.
+        let count = if truthy(&g["currency"]) { coins } else { n0(&g["count"]) };
+        self.thanks.push(json!({ "uid": uid, "nick": u["nick"], "id": id, "gift": name, "count": jn(count), "coins": jn(coins) }));
+        // Con muchos regalos a la vez se quedan los más grandes.
+        if self.thanks.len() > 20 { if let Some(i) = (0..self.thanks.len()).min_by(|a, b| n0(&self.thanks[*a]["coins"]).total_cmp(&n0(&self.thanks[*b]["coins"]))) { self.thanks.remove(i); } }
+    }
+    fn say_thanks(&mut self) {
+        if self.thanks.is_empty() || crate::system::tts_queue_length() > 1 { return; }
+        let g = self.thanks.remove(0); let c = self.f()["tts"]["thanks"].clone();
+        if !truthy(&c["on"]) { self.thanks.clear(); return; }
+        let text = js(&c["text"]); let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+        if lines.is_empty() { return; }
+        let text = thanks_text(lines[rand_idx(lines.len())], &g);
+        self.say(&text, None, None);
+        let entry = json!({ "t": now(), "user": g["nick"], "text": text });
         self.tts_log.push(entry.clone()); if self.tts_log.len() > 100 { self.tts_log.remove(0); }
         broadcast(json!({ "kind": "ttslog", "entry": entry }));
     }
@@ -564,28 +600,38 @@ impl State {
     }
 
     // ===================== batalla de regalos por equipos =====================
-    pub fn start_battle(&mut self, seconds: &Value) {
+    pub fn start_battle(&mut self, seconds: &Value) { self.battle["next"] = Value::Null; self.new_battle(seconds, false); }
+    /// ¿Empieza sola con el primer regalo de un equipo? Solo con un overlay de batalla abierto.
+    fn battle_auto(&self) -> bool {
+        truthy(&self.f()["battle"]["auto"]) && (crate::overlays::is_open("battle.html")
+            || (crate::overlays::is_open("pk.html") && js(&crate::overlays::design(&self.cfg, "pk.html")["q"]).split('&').any(|p| p == "mode=teams")))
+    }
+    fn new_battle(&mut self, seconds: &Value, auto: bool) {
         let b = self.f()["battle"].clone();
         let secs = if truthy(seconds) && num(seconds) != 0.0 { num(seconds) } else { nd(&b["duration"], 180.0) };
-        self.battle = json!({ "active": true, "endsAt": now() + (secs * 1000.0) as i64, "scores": arr(&b["teams"]).iter().map(|_| 0).collect::<Vec<_>>(), "winner": null });
+        self.battle = json!({ "active": true, "endsAt": now() + (secs * 1000.0) as i64, "scores": if self.battle["next"].is_array() { self.battle["next"].clone() } else { json!(arr(&b["teams"]).iter().map(|_| 0).collect::<Vec<_>>()) }, "winner": null, "auto": auto });
         log("⚔ Batalla de regalos iniciada");
         self.push_battle();
     }
-    fn battle_gift(&mut self, ev: &Value) {
-        let teams = arr(&self.f()["battle"]["teams"]).to_vec();
-        for (i, t) in teams.iter().enumerate() {
-            if self.gift_matches(&t["gift"], &t["giftCoins"], &ev["gift"]) {
-                let add = n0(&ev["gift"]["coins"]) * n0(&ev["gift"]["count"]);
-                let scores = ensure_arr(&mut self.battle, "scores");
-                while scores.len() <= i { scores.push(json!(0)); }
-                scores[i] = jn(n0(&scores[i]) + add);
-            }
-        }
+    /// `done` = false: racha en marcha. Las rachas suman mientras se mandan y al terminar solo falta la diferencia.
+    pub fn battle_gift(&mut self, ev: &Value, done: bool) {
+        let hit: Vec<usize> = arr(&self.f()["battle"]["teams"]).iter().enumerate().filter(|(_, t)| truthy(&t["gift"]) && self.gift_matches(&t["gift"], &t["giftCoins"], &ev["gift"])).map(|(i, _)| i).collect();
+        let active = truthy(&self.battle["active"]);
+        if hit.is_empty() || !(active || self.battle_auto()) { return; }
+        let key = format!("{}|{}", js(&ev["user"]["id"]), js(&ev["gift"]["id"])); let count = n0(&ev["gift"]["count"]);
+        let before = self.battle_combo.get(&key).copied().filter(|n| *n <= count).unwrap_or(0.0);
+        if done { self.battle_combo.remove(&key); } else { if self.battle_combo.len() > 2000 { self.battle_combo.clear(); } self.battle_combo.insert(key, count); }
+        let add = n0(&ev["gift"]["coins"]) * (count - before);
+        // Mientras se ve el ganador, los puntos se guardan para la siguiente.
+        let wait = !active && truthy(&self.battle["winner"]);
+        if !active && !wait { self.new_battle(&Value::Null, true); }
+        let scores = ensure_arr(&mut self.battle, if wait { "next" } else { "scores" });
+        for i in hit { while scores.len() <= i { scores.push(json!(0)); } scores[i] = jn(n0(&scores[i]) + add); }
         self.push_battle();
     }
     pub fn end_battle(&mut self) {
         if !truthy(&self.battle["active"]) { return; }
-        self.battle["active"] = json!(false);
+        self.battle["active"] = json!(false); self.battle["endedAt"] = json!(now());
         let teams = arr(&self.f()["battle"]["teams"]).to_vec();
         let scores: Vec<f64> = arr(&self.battle["scores"]).iter().map(n0).collect();
         let max = scores.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
@@ -593,15 +639,18 @@ impl State {
         let tie = scores.iter().filter(|s| **s == max).count() > 1;
         let wname = teams.get(wi).map(|t| t["name"].clone()).unwrap_or(Value::Null);
         self.battle["winner"] = if tie { json!("empate") } else { wname.clone() };
-        broadcast(json!({ "kind": "alert", "alert": { "title": if tie { "🤝 ¡Empate!".to_string() } else { format!("⚔ {}", sd(&wname, "undefined")) }, "text": if tie { "la batalla terminó empatada".to_string() } else { format!("gana la batalla con {} monedas", fmt_num(max)) }, "duration": 6, "style": "gift" } }));
+        // Si empezó sola, el ganador ya sale en su overlay.
+        if !truthy(&self.battle["auto"]) { broadcast(json!({ "kind": "alert", "alert": { "title": if tie { "🤝 ¡Empate!".to_string() } else { format!("⚔ {}", sd(&wname, "undefined")) }, "text": if tie { "la batalla terminó empatada".to_string() } else { format!("gana la batalla con {} monedas", fmt_num(max)) }, "duration": 6, "style": "gift" } })); }
         if !tie { if let Some(r) = teams.get(wi).map(|t| t["rule"].clone()).filter(truthy) { self.run_rule(&r, None); } }
         self.push_battle();
     }
     pub fn reset_battle(&mut self) { self.battle = json!({ "active": false, "endsAt": 0, "scores": [], "winner": null }); self.push_battle(); }
-    fn push_battle(&self) {
-        let teams: Vec<Value> = arr(&self.f()["battle"]["teams"]).iter().enumerate().map(|(i, t)| json!({ "name": t["name"], "color": t["color"], "gift": t["gift"], "score": jn(n0(&self.battle["scores"][i])) })).collect();
+    pub fn push_battle(&self) { broadcast(self.battle_view()); }
+    pub fn battle_view(&self) -> Value {
+        let b = &self.f()["battle"];
+        let teams: Vec<Value> = arr(&self.f()["battle"]["teams"]).iter().enumerate().map(|(i, t)| json!({ "name": t["name"], "color": t["color"], "gift": t["gift"], "image": crate::gifts::image(&t["gift"], &t["giftCoins"]), "score": jn(n0(&self.battle["scores"][i])) })).collect();
         let active = truthy(&self.battle["active"]);
-        broadcast(json!({ "kind": "battle", "active": active, "remaining": if active { jn(((n0(&self.battle["endsAt"]) - now() as f64) / 1000.0).ceil().max(0.0)) } else { Value::Null }, "teams": teams, "winner": self.battle["winner"] }));
+        json!({ "kind": "battle", "auto": truthy(&b["auto"]), "seconds": jn(nd(&b["duration"], 180.0)), "active": active, "remaining": if active { jn(((n0(&self.battle["endsAt"]) - now() as f64) / 1000.0).ceil().max(0.0)) } else { Value::Null }, "teams": teams, "winner": self.battle["winner"] })
     }
 
     /// Estado completo para el panel.
@@ -612,12 +661,24 @@ impl State {
         let tail = |v: &Vec<Value>| v[v.len().saturating_sub(50)..].to_vec();
         json!({
             "timer": { "remaining": jn(self.timer_remaining.ceil()), "running": self.timer_running },
-            "drop": self.drop_state(), "match": m, "battle": self.battle,
+            "drop": self.drop_state(), "match": m, "battle": self.battle_view(),
             "lastx": self.lastx, "best": self.best, "goals": self.goal_view(None), "followers": jn(self.followers),
             "botLog": tail(&self.bot_log), "ttsLog": tail(&self.tts_log), "challenge": if self.cfg["challenge"].is_null() { Value::Null } else { self.cfg["challenge"].clone() },
             "lastHalving": if truthy(&self.cfg["lastHalving"]) { self.cfg["lastHalving"].clone() } else { Value::Null }
         })
     }
+}
+
+/// Rellena la frase de agradecimiento: {nick}, {gift}, {count}, {coins} y {regalo} («Rosa», «5 Rosas»).
+fn thanks_text(line: &str, g: &Value) -> String {
+    let (gift, n) = (js(&g["gift"]), n0(&g["count"]));
+    // El nombre se lee sin emojis ni adornos.
+    let nick: String = js(&g["nick"]).chars().map(|c| if c.is_alphanumeric() || " .'-".contains(c) { c } else { ' ' }).collect();
+    let nick = nick.split_whitespace().collect::<Vec<_>>().join(" ");
+    let nick = if nick.chars().any(char::is_alphanumeric) { nick } else { js(&g["uid"]).rsplit(':').next().unwrap_or("").replace(['_', '.'], " ") };
+    let plural = n > 1.0 && !gift.contains(' ') && gift.ends_with(['a', 'e', 'i', 'o', 'u']);
+    let what = if n > 1.0 { format!("{} {gift}{}", js(&g["count"]), if plural { "s" } else { "" }) } else { gift.clone() };
+    line.replace("{regalo}", &what).replace("{gift}", &gift).replace("{count}", &js(&g["count"])).replace("{coins}", &js(&g["coins"])).replace("{nick}", &nick)
 }
 
 #[derive(Clone, Copy)]
@@ -646,4 +707,16 @@ fn group_es(x: f64) -> String {
     let s = i.to_string();
     let g = if s.len() <= 4 { s } else { let mut out = String::new(); for (k, ch) in s.chars().enumerate() { if k > 0 && (s.len() - k) % 3 == 0 { out.push('.'); } out.push(ch); } out };
     format!("{}{}", if neg { "-" } else { "" }, g)
+}
+
+#[cfg(test)]
+mod pruebas_gracias {
+    use super::*;
+    #[test]
+    fn frase_de_agradecimiento() {
+        let g = |nick: &str, gift: &str, n: i32| json!({ "uid": "ana.tiktok", "nick": nick, "gift": gift, "count": n, "coins": n });
+        assert_eq!(thanks_text("¡Gracias {nick} por {regalo}!", &g("Ana 💜", "Rosa", 5)), "¡Gracias Ana por 5 Rosas!");
+        assert_eq!(thanks_text("¡Gracias {nick} por {regalo}!", &g("Ana", "Rosa", 1)), "¡Gracias Ana por Rosa!");
+        assert_eq!(thanks_text("{nick}: {regalo}, {coins}", &g("✨💜", "GG", 3)), "ana tiktok: 3 GG, 3");
+    }
 }

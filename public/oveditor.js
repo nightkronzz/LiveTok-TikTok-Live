@@ -1,5 +1,6 @@
 // LiveTok · Editor de overlays: menú a la izquierda y el overlay en vivo a la derecha.
-// Guarda el diseño en localStorage («ov:<overlay>») y lo pasa al overlay por la URL; common.js (LT.restyle) lo aplica al instante.
+// El diseño se guarda en LiveTok (S.overlays, PUT /api/overlays) y llega al momento a las fuentes abiertas en OBS: la URL no cambia.
+// En la vista previa va por la URL; common.js (LT.apply) lo aplica al instante.
 
 // ===================================================================== datos
 const OV_DESIGN_DEFAULT = { frame: '1', card: 'auto', cardColor: '#140828', cardop: 92, radius: '', bw: 0, bcolor: '#a855f7', font: '', fs: 100, tcolor: '', tshadow: '1', in: 'auto', idle: 'none', aspeed: 100, update: 'bump', loop: '1',
@@ -7,7 +8,46 @@ const OV_DESIGN_DEFAULT = { frame: '1', card: 'auto', cardColor: '#140828', card
   rowbg: 'auto', rowColor: '#000000', rowop: 60, rowr: '', rowbw: 0, rowbc: '#ffffff', rowgap: '', rowpad: '', avsz: 100, avr: '', avring: '1', icsz: 100, barc: '', barc2: '', barbg: '', barh: 0, barr: '' };
 const ovClone = x => JSON.parse(JSON.stringify(x));
 const ovB64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const ovGlobalDesign = () => { try { return JSON.parse(localStorage.getItem('ov:design-global') || '{}'); } catch { return {}; } };
+// Nombre con el que se guarda cada overlay. La etiqueta de los marcos va en la URL y no forma parte de él (igual que en overlays.rs).
+const ovId = path => path.replace(/&text=.*$/, '');
+const ovSaved = path => S.overlays?.d?.[ovId(path)];
+const ovGlobalDesign = () => S.overlays?.all?.m || {};
+// Los cambios se mandan agrupados (unas 8 veces por segundo mientras se arrastra un control) y siempre en orden.
+const ovQueue = { all: null, d: {}, timer: 0, busy: false };
+function ovSend(id, entry) {
+  S.overlays ||= { all: null, d: {} }; S.overlays.d ||= {};
+  if (id === '*') S.overlays.all = ovQueue.all = entry; else S.overlays.d[id] = ovQueue.d[id] = entry;
+  ovQueue.timer ||= setTimeout(ovFlush, 120);
+}
+async function ovFlush() {
+  clearTimeout(ovQueue.timer); ovQueue.timer = 0;
+  if (ovQueue.busy || (!ovQueue.all && !Object.keys(ovQueue.d).length)) return;
+  const body = { d: ovQueue.d }; if (ovQueue.all) body.all = ovQueue.all;
+  ovQueue.all = null; ovQueue.d = {}; ovQueue.busy = true;
+  try { await api('PUT', '/api/overlays', body); }
+  catch (e) { ovQueue.all ||= body.all || null; ovQueue.d = { ...body.d, ...ovQueue.d }; ovQueue.busy = false; ovQueue.timer = setTimeout(ovFlush, 3000); if (Date.now() - (ovQueue.warned || 0) > 15000) { ovQueue.warned = Date.now(); toast('El diseño no se pudo guardar: ' + e.message + '. Se vuelve a intentar solo.', 'err'); } return; }
+  ovQueue.busy = false;
+  if (ovQueue.all || Object.keys(ovQueue.d).length) ovQueue.timer ||= setTimeout(ovFlush, 60);
+}
+// Otro panel abierto (en otro PC o ventana) cambió un diseño.
+LTX.onMsg.push(m => {
+  if (m.kind !== 'diseno' || !S.overlays) return;
+  if (m.all && !ovQueue.all) S.overlays.all = m.all;
+  for (const [k, v] of Object.entries(m.d || {})) if (!ovQueue.d[k]) (S.overlays.d ||= {})[k] = v;
+});
+// Hasta la 2.0 los diseños vivían en este navegador: se pasan una vez a LiveTok, sin pisar los que ya tenga.
+LTX.onState.push(async () => {
+  if (localStorage.getItem('lt_disenos') === '1') return;
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const all = read('ov:design-global'), body = { d: {} };
+  if (all && !S.overlays?.all) S.overlays = { ...S.overlays, all: body.all = { m: all, q: designParams({ ...ovClone(OV_DESIGN_DEFAULT), ...all }).join('&'), own: [], mig: true } };
+  for (const k of Object.keys(localStorage)) {
+    const path = k.slice(3); if (!k.startsWith('ov:') || !/^[a-z]+\.html/.test(path) || ovSaved(path)) continue;
+    const saved = read(k); if (!saved || typeof saved !== 'object') continue;
+    try { body.d[ovId(path)] = { ...ovModel(path, saved).entry(), mig: true }; } catch { }
+  }
+  try { if (body.all || Object.keys(body.d).length) { await api('PUT', '/api/overlays', body); S.overlays = { ...S.overlays, d: { ...body.d, ...S.overlays?.d } }; } localStorage.setItem('lt_disenos', '1'); } catch (e) { console.error(e); }
+});
 const OV_FONTS = [['', 'Outfit (la de LiveTok)'], ['rounded', 'Redondeada'], ['impact', 'Impact (gruesa)'], ['black', 'Arial Black'], ['arial', 'Arial'], ['narrow', 'Arial Narrow (estrecha)'], ['bahn', 'Bahnschrift'], ['calibri', 'Calibri'], ['verdana', 'Verdana'], ['trebuchet', 'Trebuchet'], ['segoe', 'Segoe UI'],
   ['gothic', 'Century Gothic'], ['georgia', 'Georgia (clásica)'], ['times', 'Times New Roman'], ['palatino', 'Palatino'], ['comic', 'Comic'], ['print', 'Manuscrita'], ['script', 'Cursiva'], ['ink', 'Tinta'], ['mono', 'Monoespaciada'], ['courier', 'Courier (máquina de escribir)']];
 const OV_WEIGHTS = [['0', 'La del overlay'], ['300', 'Fina'], ['400', 'Normal'], ['600', 'Seminegrita'], ['700', 'Negrita'], ['900', 'Muy gruesa']];
@@ -71,7 +111,7 @@ function designParams(d) {
   return q;
 }
 // Todo lo que se sabe de un overlay: sus ajustes guardados, su tamaño y su URL.
-function ovModel(path) {
+function ovModel(path, saved = ovSaved(path)?.m) {
   const file = path.split('?')[0], own = (OV_OPTS[file] || []).filter(([k]) => !path.includes(k + '=')), tt = OV_TITLE[file];
   const m = { path, file, own, tt, o: null };
   m.fresh = (saved = {}) => {
@@ -82,7 +122,7 @@ function ovModel(path) {
     for (const [k, , list, def] of own) if (o.opt[k] == null) o.opt[k] = def ?? list[0][0];
     return o;
   };
-  m.o = m.fresh(ovPrefs(path));
+  m.o = m.fresh(saved || {});
   m.size = () => m.o.fmt === 'custom' ? [Number(m.o.w) || 800, Number(m.o.h) || 600] : FMT_SIZE[m.o.fmt] || OV_SIZE[file + '#' + m.o.opt.style] || OV_SIZE[file] || [800, 600];
   m.params = () => {
     const o = m.o, q = [];
@@ -98,25 +138,33 @@ function ovModel(path) {
     return q.join('&');
   };
   m.join = (p, q) => q ? p + (p.includes('?') ? '&' : '?') + q : p;
-  m.url = () => withKey(m.join(overlayBase() + '/overlay/' + path, m.params()));
+  // La URL solo dice qué overlay es: el diseño lo pone LiveTok. La pantalla de la ruleta sí va en ella (puede haber una por pantalla).
+  m.url = () => withKey(m.join(overlayBase() + '/overlay/' + path, Number(m.o.opt.screen) > 1 ? 'screen=' + m.o.opt.screen : ''));
+  /** Con el diseño de ahora dentro: no cambia aunque se edite después. */
+  m.fixedUrl = () => withKey(m.join(overlayBase() + '/overlay/' + path, [m.params(), 'fijo=1'].filter(Boolean).join('&')));
   m.src = (q = m.params()) => m.join(m.join('/overlay/' + path, 'preview=1'), q);
-  m.save = () => localStorage.setItem('ov:' + path, JSON.stringify(m.o));
+  m.snap = () => { const o = ovClone(m.o); o.d.el = o.d.el.filter(x => Object.keys(x[1]).length); for (const k of Object.keys(o.d.st)) if (!Object.keys(o.d.st[k]).length) delete o.d.st[k]; return JSON.stringify(o); };
+  m.entry = () => ({ m: JSON.parse(m.snap()), q: m.params(), own: [...own.map(([k]) => k), ...(tt ? [tt[0]] : [])] });
+  let last = m.snap();
+  /** Guarda en LiveTok si cambió algo desde la última vez. */
+  m.save = () => { const s = m.snap(); if (s === last) return; last = s; ovSend(ovId(path), m.entry()); };
   return m;
 }
 /** Pone un diseño en todos los overlays. Los textos cambiados y lo movido a mano en cada uno se conservan. */
 function ovApplyAll(design) {
   const g = { ...ovClone(design) }; for (const k of ['tx', 'el', 'css', 'tcolorMode']) delete g[k];
-  localStorage.setItem('ov:design-global', JSON.stringify(g));
-  Object.keys(localStorage).filter(k => k.startsWith('ov:') && k !== 'ov:design-global').forEach(k => {
-    try { const v = JSON.parse(localStorage.getItem(k)); const keep = {}; for (const x of ['tx', 'el', 'css']) if (v.d?.[x]?.length) keep[x] = v.d[x]; v.d = keep; localStorage.setItem(k, JSON.stringify(v)); } catch { }
-  });
+  ovSend('*', { m: g, q: designParams({ ...ovClone(OV_DESIGN_DEFAULT), ...g }).join('&'), own: [] });
+  for (const [id, e] of Object.entries(S.overlays.d)) {
+    const v = ovClone(e.m), keep = {}; for (const x of ['tx', 'el', 'css']) if (v.d?.[x]?.length) keep[x] = v.d[x]; v.d = keep;
+    ovSend(id, ovModel(id, v).entry());
+  }
 }
 
 // ===================================================================== tarjeta de la lista
 function ovAllBar() {
   return el('div', { class: 'ov-all' }, el('span', {}, 'Poner todos los overlays en:'),
     ['orig', 'simple', 'texto', 'borde', 'liso'].map(id => { const p = OV_PRESETS.find(x => x[0] === id); return el('button', { class: 'btn tiny soft', title: p[2], onclick: safe(async () => {
-      if (!await confirmBox(`¿Poner todos en «${p[1]}»?`, 'Cambia el diseño de todos los overlays. Los textos que hayas cambiado se conservan. Después hay que volver a copiar las URL en OBS o LIVE Studio.', 'Cambiar todos')) return;
+      if (!await confirmBox(`¿Poner todos en «${p[1]}»?`, 'Cambia el diseño de todos los overlays, también de los que ya tienes puestos en OBS o LIVE Studio. Los textos que hayas cambiado se conservan.', 'Cambiar todos')) return;
       ovApplyAll({ ...ovClone(OV_DESIGN_DEFAULT), ...ovClone(p[3]) }); renderOverlays(); toast(`Todos los overlays en «${p[1]}»`, 'ok'); }) }, p[1]); }));
 }
 function overlayCard(name, desc, path, base, idx, deco) {
@@ -146,14 +194,12 @@ function overlayCard(name, desc, path, base, idx, deco) {
 // ===================================================================== editor
 // Espectadores de ejemplo: en el live salen los nombres reales, así que no se pueden reescribir.
 const OV_DEMO = new Set(['Valentina', 'Mateo_gg', 'Sofi✨', 'Sofi', 'CarlosMC', 'Lu', 'Dani', 'Wolfich', 'Omodox', 'Gonta', 'Stasie', 'Sahavovo', 'Scale', 'jendeRENO', 'nightowl_77']);
-// Parámetros que el overlay aplica al vuelo; el resto recarga la vista previa.
-const OV_LIVE = new Set('scale bg skin align accent plain keepc flat hide st frame card cardop radius bw bcolor pad boxw rot op font fs fw ls up it ow oc tcolor tshadow tshc rowbg rowop rowr rowbw rowbc rowgap rowpad avsz avr avring icsz barc barc2 barbg barh barr loop el css'.split(' '));
 let ovEd = null, ovEdUi = { open: new Set(['own', 'see']), stage: 'game', touch: true };
 function openOverlayEditor(name, path, onClose) {
   ovEd?.close();
   const m = ovModel(path);
   let partsKey = '', frame = null, ready = false, lastQ = '', sel = null, parts = {}, timer = 0, histT = 0, dead = false;
-  const snap = () => { const o = ovClone(m.o); o.d.el = o.d.el.filter(x => Object.keys(x[1]).length); for (const k of Object.keys(o.d.st)) if (!Object.keys(o.d.st[k]).length) delete o.d.st[k]; return JSON.stringify(o); };
+  const snap = m.snap;
   const hist = [snap()]; let hi = 0;
   const D = () => m.o.d;
 
@@ -187,11 +233,8 @@ function openOverlayEditor(name, path, onClose) {
   };
   const refresh = (wait = 220) => {
     m.save(); urlIn.value = m.url(); fit();
-    const q = query(), a = new URLSearchParams(lastQ), b = new URLSearchParams(q);
-    const changed = [...new Set([...a.keys(), ...b.keys()])].filter(k => a.get(k) !== b.get(k));
-    if (!changed.length && ready) return;
-    const emo = x => (x.get('hide') || '').split(',').includes('emo');
-    if (ready && frame.contentWindow?.LT?.restyle && changed.every(k => OV_LIVE.has(k)) && emo(a) === emo(b)) { lastQ = q; frame.contentWindow.LT.restyle(q); return mark(); }
+    const q = query(); if (q === lastQ && ready) return;
+    if (ready && frame.contentWindow?.LT?.apply?.(q)) { lastQ = q; return mark(); }
     clearTimeout(timer); timer = setTimeout(load, wait);
   };
   // ---------- historial ----------
@@ -400,14 +443,15 @@ function openOverlayEditor(name, path, onClose) {
       byHand.length ? group('els', `👆 Cambiado a mano (${byHand.length})`, byHand.map(x => el('div', { class: 'oe-row', 'data-t': 'cambiado a mano' }, el('span', { class: 'oe-l' }, (x[1].h ? '🚫 ' : '') + (x[2] || x[0])), el('div', { class: 'oe-c' },
         el('button', { type: 'button', class: 'btn tiny ghost', onclick: () => { D().el = D().el.filter(y => y !== x); if (sel?.s === x[0]) { sel = null; pause(false); } mark(); changed(true); } }, '⟲ Quitar'))))) : null,
       group('adv', '🧪 Más',
-        el('div', { class: 'row', 'data-t': 'copiar pegar diseño todos' },
+        el('div', { class: 'row', 'data-t': 'copiar pegar diseño todos url fijo' },
           el('button', { type: 'button', class: 'btn tiny soft', onclick: () => { const c = ovClone(D()); delete c.tx; delete c.el; navigator.clipboard.writeText('LT-DISEÑO:' + ovB64(JSON.stringify(c))).then(() => toast('Diseño copiado: ábrelo en otro overlay y pulsa «Pegar diseño»', 'ok')); } }, 'Copiar diseño'),
           el('button', { type: 'button', class: 'btn tiny soft', onclick: safe(async () => {
             const t = await ask('Pegar un diseño', 'Pega aquí el código que copiaste con «Copiar diseño».', ''); if (!t) return;
             let c; try { c = JSON.parse(decodeURIComponent(escape(atob(t.replace(/^LT-DISEÑO:/, '').replace(/-/g, '+').replace(/_/g, '/'))))); } catch { throw new Error('Ese código no es de un diseño'); }
             const ok = {}; for (const k of [...Object.keys(OV_DESIGN_DEFAULT), 'css']) if (c[k] !== undefined && (k === 'css' || typeof c[k] === typeof OV_DESIGN_DEFAULT[k] || typeof c[k] !== 'object')) ok[k] = c[k];
             m.o.d = { ...ovClone(OV_DESIGN_DEFAULT), ...ok, tx: D().tx, el: D().el }; if (!Array.isArray(m.o.d.hide)) m.o.d.hide = []; changed(true); }) }, 'Pegar diseño'),
-          el('button', { type: 'button', class: 'btn tiny soft', onclick: safe(async () => { if (!await confirmBox('¿Usar este diseño en todos los overlays?', 'Reemplaza el diseño de los demás. Los textos que hayas cambiado en cada uno se conservan.', 'Usar en todos')) return; const css = D().css; ovApplyAll(D()); m.o.d.css = css; m.save(); toast('Diseño aplicado a todos los overlays', 'ok'); all = true; }) }, 'Usar en todos')),
+          el('button', { type: 'button', class: 'btn tiny soft', onclick: safe(async () => { if (!await confirmBox('¿Usar este diseño en todos los overlays?', 'Reemplaza el diseño de los demás. Los textos que hayas cambiado en cada uno se conservan.', 'Usar en todos')) return; ovApplyAll(D()); ovSend(ovId(path), m.entry()); toast('Diseño aplicado a todos los overlays', 'ok'); all = true; }) }, 'Usar en todos'),
+          el('button', { type: 'button', class: 'btn tiny soft', title: 'Esta URL se queda con el diseño de ahora aunque lo cambies después. Sirve para tener este overlay dos veces con distinto diseño.', onclick: () => navigator.clipboard.writeText(m.fixedUrl()).then(() => toast('URL copiada: guarda este diseño y no cambia aunque lo edites', 'ok')) }, 'Copiar URL con el diseño fijo')),
         off ? null : el('div', { 'data-t': 'css propio' }, el('div', { class: 'muted small' }, 'CSS propio, para quien sepa usarlo. Se aplica al final de todo.'), el('textarea', { class: 'oe-css', spellcheck: 'false', 'aria-label': 'CSS propio', placeholder: '.name { color: gold !important; }', oninput: e => { D().css = e.target.value; changed(); } }, D().css || ''))));
     side.append(el('p', { class: 'muted small oe-none' }, 'No hay ninguna opción con ese nombre.'));
     side.scrollTop = top; if (search.value) filter();
@@ -428,7 +472,7 @@ function openOverlayEditor(name, path, onClose) {
         el('div', { class: 'oe-bar' }, el('span', { class: 'muted small' }, 'Ver sobre'), bgs, el('span', { class: 'grow' }), pauseB,
           el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: ovEdUi.touch, onchange: e => { ovEdUi.touch = e.target.checked; if (!ovEdUi.touch) { sel = null; pause(false); menu(); } mark(); } }), el('i'), 'Tocar para editar')),
         stage,
-        el('div', { class: 'oe-foot' }, el('p', { class: 'muted small' }, 'Toca cualquier parte del overlay para cambiarla, o arrástrala para moverla. Al terminar, copia la URL y ponla en OBS o LIVE Studio.'), el('div', { class: 'row', style: 'margin:0' }, urlIn, el('button', { class: 'btn tiny soft', onclick: copy }, 'Copiar'))))));
+        el('div', { class: 'oe-foot' }, el('p', { class: 'muted small' }, 'Toca cualquier parte del overlay para cambiarla, o arrástrala para moverla. Si ya lo tienes en OBS o LIVE Studio, se actualiza solo: la URL es siempre la misma.'), el('div', { class: 'row', style: 'margin:0' }, urlIn, el('button', { class: 'btn tiny soft', onclick: copy }, 'Copiar'))))));
   function keys(e) {
     if (dead || document.querySelector('dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') && e.target.type !== 'range' && e.target.type !== 'checkbox';

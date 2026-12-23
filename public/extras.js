@@ -147,7 +147,7 @@ OV_SKIN.push(['minimal', 'Minimalista'], ['aurora', 'Aurora (degradado animado)'
 Object.assign(OV_SIZE, { 'rankup.html': [560, 230], 'poll.html': [460, 420], 'bigift.html': [600, 520], 'spotlight.html': [380, 230], 'frenzy.html': [540, 222], 'streak.html': [580, 110], 'topgift.html': [300, 330],
   'pk.html': [660, 170], 'smartbar.html': [900, 80], 'wins.html': [580, 80], 'followers.html': [700, 142], 'mchud.html': [620, 80], 'bonus.html': [540, 90], 'captcha.html': [440, 540], 'spinner.html': [780, 250],
   'board.html': [350, 620], 'notify.html': [460, 120], 'timervalues.html': [444, 190], 'timer.html': [400, 250], 'days.html': [420, 190], 'days.html#pill': [380, 130], 'days.html#big': [320, 320], 'days.html#cal': [290, 310], 'goals.html': [540, 240], 'dashboard.html': [1200, 680] });
-// Opciones propias de cada overlay (se añaden a la URL).
+// Opciones propias de cada overlay (parámetros que se guardan con su diseño).
 const OV_OPTS = {
   'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel']]], ['avatars', 'Fotos', [['1', 'Sí'], ['0', 'No']]], ['badges', 'Insignias TOP/MOD/SUB', [['1', 'Sí'], ['0', 'No']]], ['max', 'Mensajes en pantalla', [['5', '5'], ['7', '7'], ['8', '8'], ['9', '9'], ['12', '12']]], ['gifts', 'Mostrar regalos', [['0', 'No'], ['1', 'Sí']]], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
   'top.html': [['view', 'Vista', [['podium', 'Podio'], ['list', 'Lista'], ['bars', 'Barras (proporcionales al #1)'], ['grid', 'Rejilla'], ['row', 'En fila'], ['single', 'Solo el #1 (grande)'], ['compact', 'Texto compacto'], ['deco', 'Decorado']]], ['n', 'Cuántos puestos', Array.from({ length: 20 }, (_, i) => [String(i + 1), 'Top ' + (i + 1)]), '6'], ['notitle', 'Título', [['0', 'Mostrar'], ['1', 'Ocultar']]], ['empty', 'Puestos vacíos', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
@@ -160,6 +160,7 @@ const OV_OPTS = {
   'frenzy.html': [['keep', 'Resultado visible', [['6', '6 s'], ['12', '12 s']]]],
   'streak.html': [['window', 'La racha se corta tras', [['30', '30 s'], ['60', '60 s'], ['120', '120 s']]], ['base', 'Monedas del nivel 1', [['200', '200'], ['500', '500'], ['1000', '1.000']]]],
   'topgift.html': [['type', 'Qué muestra', [['gift', 'Regalo más caro'], ['combo', 'Combo más largo']]]],
+  'battle.html': [['wait', 'Sin batalla en marcha', [['1', 'Mostrar los equipos'], ['0', 'Ocultar']]]],
   'pk.html': [['mode', 'Origen', [['auto', 'Batalla PK de TikTok (automático)'], ['teams', 'Batalla de regalos de LiveTok']]], ['boost', 'Barra mínima para el que pierde', [['1', 'Sí'], ['0', 'No']]]],
   'smartbar.html': [['layout', 'Diseño', [['horizontal', 'Horizontal'], ['vertical', 'Vertical (pila)'], ['tiles', 'Vertical (mosaico)']]], ['parts', 'Partes', [['live,followers,coins,wins', 'Directo · seguidores · monedas · victorias'], ['live,timer,top,coins,likes,followers,subs,wins', 'Todo'], ['timer,coins,likes', 'Temporizador · monedas · likes'], ['top,toplike,viewers', 'Tops y espectadores']]]],
   'wins.html': [['style', 'Estilo', [['bar', 'Barra victorias/derrotas'], ['fraction', 'Fracción']]], ['look', 'Aspecto (fracción)', [['classic', 'Clásico'], ['kawaii', 'Kawaii'], ['led', 'LED']]], ['net', 'Contar', [['0', 'Victorias'], ['1', 'Victorias − derrotas']]]],
@@ -181,8 +182,8 @@ const OV_TITLE = {
   'frenzy.html': ['title', '¡Sprint de likes!'], 'menu.html': ['title', '🎁 ¡Mándame un regalo y pasa esto!'], 'spotlight.html': ['label', 'Top donador'], 'streak.html': ['title', 'RACHA DE REGALOS'],
   'topgift.html': ['title', 'Top Regalo'], 'bonus.html': ['label', 'PUNTOS Y TIEMPO DOBLES'], 'card.html': ['label', 'Último…'],
 };
-// Ajustes que se cambian dentro del editor de un overlay (no van en la URL).
-const OV_PANEL = { 'days.html': () => LT_daysPanel() };
+// Ajustes que se cambian dentro del editor de un overlay (no son parámetros).
+const OV_PANEL = { 'days.html': () => LT_daysPanel(), 'battle.html': () => LT_battlePanel() };
 const OV_ACCENTS = ['', '#a855f7', '#ec4899', '#ef4444', '#f59e0b', '#10b981', '#22d3ee', '#3b82f6'];
 // Botón «Probar»: qué evento de prueba manda cada overlay.
 const OV_TEST = {
@@ -194,6 +195,8 @@ const OV_TEST = {
   'followers.html': () => post('/api/simulate', { type: 'follow' }), 'notify.html': () => post('/api/simulate', { type: ['follow', 'share', 'subscribe'][Math.random() * 3 | 0] }),
   'chat.html': () => post('/api/simulate', { type: 'chat', comment: '¡Hola desde la prueba! 💜' }),
   'timer.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'gift', gift: 'Rose', count: 3 }); },
+  'battle.html': async () => { if (!FX) await loadFX(); if (!FXS.battle?.active) await post('/api/battle/start', { seconds: 30 }); for (const t of FX.battle.teams.filter(t => t.gift)) await post('/api/simulate', { type: 'gift', gift: giftByName(t.gift, t.giftCoins)?.id || t.gift, count: 1 + Math.random() * 9 | 0 }); },
+  'match.html': async () => { await post('/api/match/start', { title: FX?.match?.title, seconds: 30 }); for (const count of [3, 7, 5]) await post('/api/simulate', { type: 'gift', gift: 'Rose', count }); },
   'timervalues.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'follow' }); },
 };
 const OV_TEST_DEFAULT = () => post('/api/simulate', { type: 'gift', gift: 'Rose', count: 5 });
@@ -250,12 +253,12 @@ function ovGroups() {
       ['📅 Días del extensible', 'En qué día vas: «DÍA 3», «Día 3 de 30»… El texto lo escribes tú y el día cambia solo.', 'days.html'],
       ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma tiempo: «Follow = +10 s», «1 Rosa = +5 s»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
       ['🪂 Lluvia de puntos', 'Premios en pantalla para el chat.', 'drop.html'],
-      ['🔨 Subasta', 'Ranking de pujas con regalos.', 'match.html'],
+      ['🔨 Subasta', 'Ranking de pujas con regalos. Aparece al abrir la subasta en Herramientas.', 'match.html'],
       ['🎵 Canciones', 'Lo que suena y la cola de Spotify.', 'songs.html'],
       ['📣 Redes sociales', 'Tus redes rotando.', 'social.html']]],
     ['games', 'Juegos y batallas', [
       ['🆚 Marcador PK', 'Batalla PK de TikTok automática (puntos, tiempo y mejores donantes) o tu batalla de regalos.', 'pk.html'],
-      ['⚔ Batalla de regalos', 'Equipos por regalo.', 'battle.html'],
+      ['⚔ Batalla de regalos', 'Rosa contra GG, o los equipos y regalos que elijas. Empieza sola con el primer regalo de un equipo.', 'battle.html'],
       ['⛏ HUD de supervivencia (Minecraft)', 'Tiempo, dos contadores (?a= y ?b= con el id de tus contadores) y victorias.', 'mchud.html']]],
     ['frames', 'Marcos de cámara', ['Neón', 'Aurora', 'Píxel', 'Cristal', 'Retro', 'Mínimo'].map((n, i) => [`🖼 Marco ${n}`, 'Pon la cámara debajo. ?text=@tuusuario para la etiqueta.', `frame.html?style=${i + 1}&text=@${encodeURIComponent(S.settings.username || 'tuusuario')}`])],
     ['obs', 'Para OBS', [['🧩 Dock de eventos', 'En OBS: Docks → Docks personalizados del navegador. Cambia ?id=2 para un segundo dock.', 'dock.html?id=1']]]
@@ -281,6 +284,12 @@ function ovVariant(g, base, n) {
     host.replaceChildren(overlayCard(g.name, desc || g.desc, path, base, n, card => card.querySelector('h3').parentElement.after(el('select', { class: 'ov-que', 'aria-label': 'Qué muestra', onchange: e => draw(e.target.selectedIndex) }, g.list.map(([t], k) => el('option', { selected: k === i }, sinEmoji(t))))))); };
   draw(0); return host;
 }
+// Con el modo red: si OBS está en este mismo PC, la dirección interna no depende de la IP y no cambia nunca.
+function ovWhere() {
+  if (!S.lan?.enabled || !panelLocal) return null;
+  const opt = (v, t) => el('button', { type: 'button', class: obsHere() === (v === '1') ? 'on' : '', onclick: () => { localStorage.setItem('lt_obs_aqui', v); renderOverlays(); } }, t);
+  return el('div', { class: 'ov-all' }, el('span', {}, 'OBS o LIVE Studio está en:'), el('div', { class: 'seg' }, opt('0', 'Otro PC de mi red'), opt('1', 'Este mismo PC')));
+}
 function renderOverlays() {
   const base = overlayBase() + '/overlay/', G = ovGroups();
   const CAT = { alerts: 'Alertas', chat: 'Chat y efectos', ranks: 'Rankings', goals: 'Metas y barras', games: 'Batallas', frames: 'Marcos', obs: 'Para OBS' };
@@ -289,6 +298,6 @@ function renderOverlays() {
   const total = G.reduce((a, g) => a + g[2].length, 0);
   const chips = el('div', { class: 'chips ov-cats' }, cats.map(([k, t]) => el('button', { class: k === ovCat ? 'on' : '', onclick: () => { ovCat = k; renderOverlays(); } }, t + (k === 'all' ? ` (${total})` : ` (${(G.find(g => g[0] === k) || [0, 0, []])[2].length})`))));
   let n = 0;
-  $('#overlayGrid').replaceChildren(ovAllBar(), chips, ...G.filter(([k]) => ovCat === 'all' || ovCat === k).flatMap(([, title, items]) => [el('h2', { class: 'ov-group' }, title), ...items.map(it => it.list ? ovVariant(it, base, n++) : overlayCard(sinEmoji(it[0]), it[1], it[2], base, n++))]));
+  $('#overlayGrid').replaceChildren(ovWhere(), ovAllBar(), chips, ...G.filter(([k]) => ovCat === 'all' || ovCat === k).flatMap(([, title, items]) => [el('h2', { class: 'ov-group' }, title), ...items.map(it => it.list ? ovVariant(it, base, n++) : overlayCard(sinEmoji(it[0]), it[1], it[2], base, n++))]));
 }
 // La tarjeta de cada overlay y su editor están en oveditor.js.

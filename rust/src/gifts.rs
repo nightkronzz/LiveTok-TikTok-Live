@@ -53,6 +53,14 @@ pub fn apply_custom(gift: &mut Value) {
     if truthy(&c["image"]) { gift["image"] = c["image"].clone(); }
 }
 pub fn list() -> Value { Value::Array(GS.read().list.clone()) }
+/// Regalo del catálogo por id, con su nombre en español o el que le hayas puesto.
+pub fn by_id(id: &str) -> Option<Value> { GS.read().list.iter().find(|x| js(&x["id"]) == id).cloned() }
+/// Imagen del regalo elegido en el panel (por nombre y, si hay varios iguales, por precio).
+pub fn image(name: &Value, coins: &Value) -> Value {
+    let n = js(name).to_lowercase(); let g = GS.read(); let ids = g.index.get(&n);
+    let all: Vec<&Value> = g.list.iter().filter(|x| { let id = js(&x["id"]); id == n || ids.map_or(false, |i| i.contains(&id)) }).collect();
+    all.iter().find(|x| truthy(coins) && n0(&x["coins"]) == num(coins)).or(all.first()).map_or(Value::Null, |x| x["image"].clone())
+}
 pub fn updated() -> Value { GS.read().catalog["updated"].clone() }
 pub fn ids(name: &str) -> Option<HashSet<String>> { GS.read().index.get(name).cloned() }
 pub fn set_room(gifts: Vec<Value>) { GS.write().room = gifts; push(); }

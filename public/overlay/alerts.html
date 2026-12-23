@@ -196,7 +196,7 @@ async function nextAlert() {
 // ================= imagen / video / jumpscare =================
 let mediaBusy = Promise.resolve();
 function showMedia(m) {
-  mediaBusy = mediaBusy.then(async () => {
+  mediaBusy = mediaBusy.catch(() => {}).then(async () => {
     const holder = document.getElementById('media');
     holder.replaceChildren(); holder.className = m.fullscreen ? 'full' : '';
     if (m.url === 'jumpscare') { const s = LT.el('div', 'scare'); s.append(LT.el('b', null, '💀')); holder.append(s); particles('shake'); }
@@ -214,7 +214,7 @@ const rim = document.getElementById('rim');
 for (let i = 0; i < 24; i++) { const b = LT.el('div', 'bulb'); const a = i / 24 * Math.PI * 2; b.style.transform = `translate(${Math.cos(a) * 219}px, ${Math.sin(a) * 219}px)`; b.style.animationDelay = (i % 2) * .4 + 's'; rim.append(b); }
 let wheelBusy = Promise.resolve(), wheelRot = 0;
 function spinWheel(m) {
-  wheelBusy = wheelBusy.then(async () => {
+  wheelBusy = wheelBusy.catch(() => {}).then(async () => {
     const w = m.wheel, n = w.segments.length, seg = 360 / n;
     const wheel = document.getElementById('wheel');
     wheel.style.transition = 'none';

@@ -1,7 +1,7 @@
 //! Control de acceso:
 //! - Desde el propio PC (127.0.0.1 / ::1): siempre permitido.
 //! - Desde otro equipo: solo con el modo red activo, IP privada y la clave (?key=… la primera vez; luego cookie).
-//! - Siempre: Host = localhost o una IP de este PC (evita DNS rebinding) y Origin del mismo sitio (evita CSRF).
+//! - Siempre: Host = localhost, una IP de este PC o su nombre en la red (evita DNS rebinding) y Origin del mismo sitio (evita CSRF).
 use crate::util::*;
 use axum::http::{HeaderMap, Uri};
 use serde_json::Value;
@@ -10,6 +10,12 @@ use std::net::IpAddr;
 pub fn lan_ips() -> Vec<String> {
     if_addrs::get_if_addrs().map(|v| v.into_iter().filter(|i| !i.is_loopback()).filter_map(|i| match i.ip() {
         IpAddr::V4(a) if !a.is_link_local() => Some(a.to_string()), _ => None }).collect()).unwrap_or_default()
+}
+/// Nombre de este PC en la red («mi-pc» y «mi-pc.local»): no cambia aunque el router le dé otra IP.
+pub fn pc_names() -> Vec<String> {
+    let n = std::env::var("COMPUTERNAME").unwrap_or_default().trim().to_lowercase();
+    if n.is_empty() || !n.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') { return vec![]; }
+    vec![n.clone(), format!("{n}.local")]
 }
 fn plain(ip: IpAddr) -> IpAddr { match ip { IpAddr::V6(v) => v.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(ip), x => x } }
 pub fn is_loopback(ip: IpAddr) -> bool { let p = plain(ip); p == IpAddr::from([127, 0, 0, 1]) || p == "::1".parse::<IpAddr>().unwrap() }
@@ -47,7 +53,7 @@ pub fn check(h: &HeaderMap, uri: &Uri, remote_ip: IpAddr, port: u16, lan: &Value
     let host_name = host_name.trim_start_matches('[').trim_end_matches(']').to_string();
     let enabled = truthy(&lan["enabled"]);
     let local = is_loopback(remote_ip);
-    let host_ok = host_port == port as u32 && (host_name == "localhost" || host_name == "127.0.0.1" || ((enabled || local) && lan_ips().contains(&host_name)));
+    let host_ok = host_port == port as u32 && (host_name == "localhost" || host_name == "127.0.0.1" || ((enabled || local) && (pc_names().contains(&host_name) || lan_ips().contains(&host_name))));
     if !host_ok { return deny("host"); }
     if let Some(origin) = h.get("origin").and_then(|v| v.to_str().ok()) {
         let o = origin.trim_start_matches("https://").trim_start_matches("http://").to_lowercase();
@@ -74,6 +80,13 @@ mod pruebas {
         let ve = |ruta: &str, de: &str, on: bool| check(&h, &ruta.parse().unwrap(), de.parse().unwrap(), 8787, &serde_json::json!({ "enabled": on, "token": "abc" }));
         assert!(ve("/mod", "192.168.1.50", true).ok); assert!(ve("/mod/livetok-mc-2.0.0.jar", "192.168.1.50", true).ok);
         for r in ["/", "/api/state", "/modos.json", "/api/mc/juegos", "/mo"] { assert_eq!(ve(r, "192.168.1.50", true).reason, "key", "{r}"); }
+        for n in pc_names() {
+            let mut h = HeaderMap::new(); h.insert("host", format!("{n}:8787").parse().unwrap());
+            let por = |ruta: &str, on: bool| check(&h, &ruta.parse().unwrap(), "192.168.1.50".parse().unwrap(), 8787, &serde_json::json!({ "enabled": on, "token": "abc" }));
+            assert!(por("/?key=abc", true).ok); assert_eq!(por("/", true).reason, "key"); assert_eq!(por("/?key=abc", false).reason, "host");
+        }
+        let mut x = HeaderMap::new(); x.insert("host", "otro-pc.local:8787".parse().unwrap());
+        assert_eq!(check(&x, &"/?key=abc".parse().unwrap(), "192.168.1.50".parse().unwrap(), 8787, &serde_json::json!({ "enabled": true, "token": "abc" })).reason, "host");
         assert!(!ve("/mod", "192.168.1.50", false).ok); assert_eq!(ve("/mod", "8.8.8.8", true).reason, "not-private"); assert!(ve("/?key=abc", "192.168.1.50", true).ok);
     }
 }

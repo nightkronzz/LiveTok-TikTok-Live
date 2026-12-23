@@ -36,13 +36,16 @@ async function api(method, url, body) {
 }
 const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, 'err'); } };
 const fmt = n => Number(n || 0).toLocaleString('es');
-// Dirección para los overlays: con el modo red, la IP de este PC + la clave (para pegar en OBS en el PC del juego).
+// Dirección para los overlays. Con el modo red, la IP de este PC + la clave (para pegar en OBS en el PC del juego), salvo que
+// OBS esté en este mismo PC: entonces es la dirección interna, que no cambia nunca.
+const panelLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const obsHere = () => panelLocal && (!S.lan?.enabled || localStorage.getItem('lt_obs_aqui') === '1');
 function overlayBase() {
   const lan = S.lan;
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  return lan?.enabled && local && lan.ips?.length ? `http://${lan.ips[0]}:${lan.port}` : location.origin;
+  if (obsHere()) return `http://127.0.0.1:${location.port}`;
+  return panelLocal && lan.ips?.length ? `http://${lan.ips[0]}:${lan.port}` : location.origin;
 }
-function withKey(url) { return S.lan?.enabled ? url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(S.lan.token) : url; }
+function withKey(url) { return S.lan?.enabled && !obsHere() ? url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(S.lan.token) : url; }
 function ask(title, text = '', value = '', { input = true, ok = 'Aceptar' } = {}) {
   const d = $('#promptDialog');
   $('#promptTitle').textContent = title; $('#promptText').textContent = text;
@@ -574,56 +577,11 @@ $('#btnBedrockSave').onclick = safe(async () => { S.settings = await api('PUT', 
 $('#btnCopyBedrock').onclick = () => navigator.clipboard.writeText($('#bedrockCmd').textContent).then(() => toast('Copiado'));
 $('#btnMcTest').onclick = safe(async () => { const r = await api('POST', '/api/minecraft/command', { command: $('#mcTestCmd').value || 'list' }); $('#mcTestOut').textContent = r.result || '✔ enviado (sin respuesta)'; });
 
-// ---------- overlays ----------
-function renderOverlays() {
-  const base = overlayBase() + '/overlay/';
-  const G = [
-    ['Alertas y acciones', [
-      ['🔔 Alertas, efectos, ruleta y jumpscares', 'Imprescindible. Pantalla 1 (en Ajustes tienes las 8 pantallas).', 'alerts.html'],
-      ['🎁 Menú de regalos', 'Todo lo que pueden mandarte, en iconos «regalo = acción» con el nombre grande (sale de tus reglas activas). El icono salta cuando alguien lo activa y se desplaza solo si no cabe. Opciones: ?from=1&to=8 (repartirlo en dos franjas) · ?tile=200 (iconos más grandes) · ?only=gifts · ?coins=1 · ?title=Texto · ?panel=1 · ?style=lista (estilo anterior en filas)', 'menu.html'],
-      ['🧾 Información de comandos', 'Respuestas del bot: !puntos, !dar, ruleta, canciones…', 'info.html?mode=commands'],
-      ['🪪 Tarjeta de usuario', 'Aparece cuando alguien escribe !puntos.', 'info.html?mode=user'],
-      ['✨ Animación de puntos', 'Foto del espectador y los puntos que gana.', 'info.html?mode=points'],
-      ['🔁 Interacciones', 'Muestra por turnos qué hace cada regalo según tus reglas.', 'interactions.html']]],
-    ['Chat y eventos', [
-      ['💬 Chat', 'Los mensajes del chat en burbujas.', 'chat.html'],
-      ['📜 Feed de eventos', 'Lista animada de regalos, follows y chat.', 'feed.html'],
-      ['😀 Emojis voladores', 'Los emojis del chat cruzan la pantalla.', 'fx.html?type=emoji'],
-      ['❤ Fuente de likes', 'Corazones que suben con cada like.', 'fx.html?type=likes'],
-      ['🎆 Fuegos artificiales', 'Explotan con cada regalo (más grandes cuanto más caro).', 'fx.html?type=fireworks'],
-      ['🚀 Cañón de regalos', 'La foto del donante sale disparada con su regalo.', 'fx.html?type=cannon'],
-      ['❄ Nieve', 'Nieve suave continua (fuente de 1920×1080).', 'fx.html?type=snow'],
-      ['🧑‍🤝‍🧑 Compañeros', 'Los mejores donadores pasean por la pantalla y hablan.', 'buddies.html'],
-      ['🫙 Tarro de regalos', 'Los regalos caen y se amontonan en un tarro.', 'jar.html']]],
-    ['Rankings y últimos', [
-      ['💎 Top donadores', 'Podio de la sesión.', 'top.html'],
-      ['❤ Top likes', 'Para el likeatón.', 'top.html?mode=likes'],
-      ['🏆 Ranking de puntos', 'Puntos de todos los lives.', 'top.html?mode=points'],
-      ['🥇 Mejor regalo', 'El regalo más grande de la sesión.', 'card.html?type=bestgift'],
-      ['🔥 Mejor racha', 'La racha de combo más larga.', 'card.html?type=beststreak'],
-      ...[['follow', '💜 Último seguidor'], ['gift', '🎁 Último regalo'], ['subscribe', '⭐ Último suscriptor'], ['share', '🔁 Último share'], ['like', '❤ Último like'], ['chat', '💬 Último mensaje']].map(([k, n]) => [n, 'Se queda fijo con el último.', 'card.html?type=' + k]),
-      ['👀 Espectadores', 'Contador con el pico de la sesión.', 'viewers.html'],
-      ['💜 Seguidores', 'Seguidores totales de tu cuenta.', 'card.html?type=followers']]],
-    ['Metas y herramientas', [
-      ...S.goals.map(g => [`🎯 ${g.label}`, 'Barra de meta (estilos y cuenta atrás en «Metas»).', `goal.html?id=${encodeURIComponent(g.id)}`]),
-      ['⏳ Temporizador (subathon)', 'Cuenta atrás que alargan tus espectadores.', 'timer.html'],
-      ['🪂 Lluvia de puntos', 'Premios en pantalla para el chat.', 'drop.html'],
-      ['🔨 Subasta', 'Ranking de pujas con regalos.', 'match.html'],
-      ['⚔ Batalla de regalos', 'Equipos por regalo.', 'battle.html'],
-      ['🎵 Canciones', 'Lo que suena y la cola de Spotify.', 'songs.html'],
-      ['📣 Redes sociales', 'Tus redes rotando.', 'social.html']]],
-    ['Marcos de cámara', ['Neón', 'Aurora', 'Píxel', 'Cristal', 'Retro', 'Mínimo'].map((n, i) => [`🖼 Marco ${n}`, 'Pon la cámara debajo. ?text=@tuusuario para la etiqueta.', `frame.html?style=${i + 1}&text=@${encodeURIComponent(S.settings.username || 'tuusuario')}`])],
-    ['Para OBS', [['🧩 Dock de eventos', 'En OBS: Docks → Docks personalizados del navegador. Cambia ?id=2 para un segundo dock.', 'dock.html?id=1']]]
-  ];
-  let n = 0;
-  $('#overlayGrid').replaceChildren(...G.flatMap(([title, items]) => [el('h2', { class: 'ov-group' }, title), ...items.map(([name, desc, path]) => overlayCard(name, desc, path, base, n++))]));
-}
-
 // ---------- personalización de overlays: formato, tamaño, fondo, estilo ----------
 // Tamaño recomendado de la fuente de navegador de OBS para cada overlay (formato «Automático»).
 const OV_SIZE = { 'alerts.html': [1920, 1080], 'fx.html': [1920, 1080], 'drop.html': [1920, 1080], 'buddies.html': [1920, 1080], 'frame.html': [1920, 1080], 'jar.html': [800, 800],
   'chat.html': [480, 700], 'feed.html': [480, 600], 'info.html': [520, 400], 'menu.html': [1080, 620], 'top.html': [420, 620], 'goal.html': [640, 130], 'card.html': [480, 120],
-  'interactions.html': [580, 120], 'timer.html': [360, 160], 'viewers.html': [360, 140], 'match.html': [400, 480], 'battle.html': [660, 190], 'songs.html': [420, 240],
+  'interactions.html': [580, 120], 'timer.html': [360, 160], 'viewers.html': [360, 140], 'match.html': [400, 480], 'battle.html': [660, 230], 'songs.html': [420, 240],
   'social.html': [460, 100], 'dock.html': [360, 600] };
 const OV_FORMATS = [['auto', 'Automático (tamaño del widget)'], ['16:9', '16:9 horizontal · 1920×1080'], ['9:16', '9:16 vertical (TikTok) · 1080×1920'], ['1:1', '1:1 cuadrado · 1080×1080'],
   ['4:5', '4:5 vertical · 1080×1350'], ['wide', 'Banda ancha · 1920×400'], ['tall', 'Columna alta · 500×1920'], ['custom', 'Personalizado']];
@@ -631,67 +589,6 @@ const FMT_SIZE = { '16:9': [1920, 1080], '9:16': [1080, 1920], '1:1': [1080, 108
 const OV_BG = [['none', 'Sin fondo (transparente)'], ['dark', 'Oscuro'], ['black', 'Negro'], ['gray', 'Gris'], ['light', 'Claro'], ['white', 'Blanco'], ['gradient', 'Degradado morado animado'], ['green', 'Verde croma'], ['blue', 'Azul croma'], ['magenta', 'Magenta croma'], ['custom', 'Color propio…']];
 const OV_SKIN = [['glass', 'Cristal morado (por defecto)'], ['dark', 'Oscuro sólido'], ['black', 'Negro'], ['gray', 'Gris suave'], ['light', 'Claro'], ['white', 'Blanco'], ['clear', 'Sin tarjeta (solo texto)'], ['neon', 'Neón'], ['candy', 'Caramelo (rosa-violeta)']];
 const OV_ALIGN = [['', 'Normal'], ['center', 'Centrado'], ['left', 'Izquierda'], ['right', 'Derecha'], ['top', 'Arriba'], ['bottom', 'Abajo']];
-const ovPrefs = path => { try { return JSON.parse(localStorage.getItem('ov:' + path)) || {}; } catch { return {}; } };
-function overlayCard(name, desc, path, base, idx) {
-  const file = path.split('?')[0];
-  const o = { fmt: 'auto', scale: 100, bg: 'none', color: '#222222', skin: 'glass', align: '', w: OV_SIZE[file]?.[0] || 800, h: OV_SIZE[file]?.[1] || 600, ...ovPrefs(path) };
-  const size = () => o.fmt === 'custom' ? [Number(o.w) || 800, Number(o.h) || 600] : FMT_SIZE[o.fmt] || OV_SIZE[file] || [800, 600];
-  const params = () => {
-    const q = [];
-    if (Number(o.scale) !== 100) q.push('scale=' + (Number(o.scale) / 100).toFixed(2));
-    if (o.bg === 'custom') q.push('bg=' + encodeURIComponent(o.color.replace('#', ''))); else if (o.bg !== 'none') q.push('bg=' + o.bg);
-    if (o.skin !== 'glass') q.push('skin=' + o.skin);
-    if (o.align) q.push('align=' + o.align);
-    return q.join('&');
-  };
-  const join = (p, q) => q ? p + (p.includes('?') ? '&' : '?') + q : p;
-  const url = () => withKey(join(base + path, params()));
-  const frame = el('iframe', { loading: 'lazy', tabindex: '-1' });
-  const prev = el('div', { class: 'prev' }, frame);
-  const urlIn = el('input', { readonly: true });
-  const sizeTag = el('span', { class: 'tag' });
-  // La vista previa se dibuja al tamaño real de la fuente de OBS y se reduce para caber en la tarjeta.
-  const fitPrev = () => {
-    // Cabe entera: como mucho el ancho de la tarjeta y 360 px de alto; los formatos verticales quedan centrados.
-    const [w, h] = size(), box = prev.clientWidth || 300;
-    const s = Math.min(box / w, 360 / h);
-    prev.style.height = Math.round(h * s) + 'px';
-    Object.assign(frame.style, { width: w + 'px', height: h + 'px', left: Math.round((box - w * s) / 2) + 'px', transform: `scale(${s})` });
-  };
-  const update = (reload = true) => {
-    localStorage.setItem('ov:' + path, JSON.stringify(o));
-    urlIn.value = url();
-    const [w, h] = size(); sizeTag.textContent = `OBS: ${w} × ${h}`;
-    if (reload) frame.src = join(join('/overlay/' + path, 'preview=1'), params());
-    fitPrev();
-  };
-  const sel = (key, list, cb) => el('select', { onchange: e => { o[key] = e.target.value; cb?.(); update(); } }, list.map(([v, t]) => el('option', { value: v, selected: String(o[key]) === v }, t)));
-  const custom = el('div', { class: 'row', style: o.fmt === 'custom' ? '' : 'display:none' },
-    el('label', { class: 'field' }, 'Ancho', el('input', { type: 'number', value: o.w, min: 100, max: 3840, onchange: e => { o.w = Number(e.target.value); update(); } })),
-    el('label', { class: 'field' }, 'Alto', el('input', { type: 'number', value: o.h, min: 100, max: 3840, onchange: e => { o.h = Number(e.target.value); update(); } })));
-  const colorIn = el('input', { type: 'color', value: o.color, style: o.bg === 'custom' ? '' : 'display:none', oninput: e => { o.color = e.target.value; update(); } });
-  const scaleOut = el('b', {}, o.scale + '%');
-  const panel = el('div', { class: 'ov-custom hidden' },
-    el('div', { class: 'ov-grid' },
-      el('label', { class: 'field' }, 'Formato', sel('fmt', OV_FORMATS, () => { custom.style.display = o.fmt === 'custom' ? '' : 'none'; })),
-      el('label', { class: 'field' }, el('span', {}, 'Tamaño ', scaleOut), el('input', { type: 'range', min: 40, max: 250, step: 5, value: o.scale, oninput: e => { o.scale = Number(e.target.value); scaleOut.textContent = o.scale + '%'; }, onchange: () => update() })),
-      el('label', { class: 'field' }, 'Fondo', el('div', { class: 'row', style: 'margin:0;flex-wrap:nowrap' }, sel('bg', OV_BG, () => { colorIn.style.display = o.bg === 'custom' ? '' : 'none'; }), colorIn)),
-      el('label', { class: 'field' }, 'Estilo de la tarjeta', sel('skin', OV_SKIN)),
-      el('label', { class: 'field' }, 'Posición', sel('align', OV_ALIGN))),
-    custom,
-    el('p', { class: 'muted small' }, 'Pon en OBS la fuente de navegador con el ancho y alto indicados: el overlay se adapta solo. «Tamaño» lo agranda o encoge por encima de eso.'),
-    el('button', { class: 'btn tiny ghost', onclick: () => { localStorage.removeItem('ov:' + path); Object.assign(o, { fmt: 'auto', scale: 100, bg: 'none', skin: 'glass', align: '' }); renderOverlays(); } }, '⟲ Restablecer'));
-  const card = el('div', { class: 'ov', style: `animation-delay:${(idx % 12) * 40}ms` }, prev,
-    el('div', { class: 'body' }, el('div', { class: 'row', style: 'justify-content:space-between;margin:0' }, el('h3', {}, name), sizeTag), el('p', {}, desc),
-      el('div', { class: 'row' }, urlIn,
-        el('button', { class: 'btn tiny soft', onclick: () => navigator.clipboard.writeText(urlIn.value).then(() => toast('URL copiada', 'ok')) }, 'Copiar'),
-        el('button', { class: 'btn tiny ghost', onclick: () => window.open(urlIn.value, '_blank') }, 'Abrir'),
-        el('button', { class: 'btn tiny soft', onclick: () => { panel.classList.toggle('hidden'); fitPrev(); } }, '⚙ Personalizar')),
-      panel));
-  new ResizeObserver(fitPrev).observe(prev);
-  update();
-  return card;
-}
 // ---------- ruletas ----------
 function wheelGradient(w) {
   const n = w.segments.length || 1;

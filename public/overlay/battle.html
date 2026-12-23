@@ -17,29 +17,41 @@
   .names span { display: flex; align-items: center; gap: 6px; }
   .names img { width: 26px; height: 26px; object-fit: contain; }
   .win { text-align: center; margin-top: 10px; font-size: 24px; font-weight: 900; color: #fde047; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  .win.hint { font-size: 15px; color: #fff; opacity: .85; animation: none; }
   @keyframes pop { from { transform: scale(.5); opacity: 0; } }
 </style>
 </head>
-<body data-mode="width" data-w="640" data-h="180">
+<body data-mode="width" data-w="640" data-h="215">
 <div class="box hide lt-glass lt-ring lt-scale" id="box"><div class="head"><span>⚔ BATALLA</span><span class="time" id="time"></span></div><div class="track" id="track"></div><div class="names" id="names"></div><div class="win" id="win" hidden></div></div>
 <script src="common.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const hms = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-let gifts = [];
-fetch('/api/gifts').then(r => r.json()).then(g => { gifts = g; }).catch(() => {});
-const gimg = name => { const n = String(name || '').toLowerCase(); return gifts.find(g => g.name.toLowerCase() === n || (g.en || '').toLowerCase() === n)?.image || ''; };
+// Sin batalla en marcha se ven los equipos esperando; ?wait=0 lo oculta hasta que empieza.
+const WAIT = LT.param('wait', '1') !== '0';
+let segs = [], shape = '';
 function render(m) {
-  const visible = m.active || m.winner || LT.preview;
-  $('box').classList.toggle('hide', !visible);
-  $('time').textContent = m.active ? hms(m.remaining || 0) : 'FIN';
-  const total = m.teams.reduce((a, t) => a + t.score, 0);
-  $('track').replaceChildren(...m.teams.map(t => { const s = LT.el('div', 'seg', LT.fmt(t.score)); s.style.background = t.color; s.style.flexGrow = total ? Math.max(.08, t.score / total) : 1; return s; }));
-  $('names').replaceChildren(...m.teams.map(t => { const s = LT.el('span'); const i = gimg(t.gift); if (i) s.append(LT.img(i)); s.append(t.name); s.style.color = t.color; return s; }));
-  $('win').hidden = m.active || !m.winner; if (m.winner) $('win').textContent = m.winner === 'empate' ? '🤝 ¡EMPATE!' : '🏆 ¡GANA ' + m.winner.toUpperCase() + '!';
+  const wait = !m.active && !m.winner, teams = m.teams || [];
+  $('box').classList.toggle('hide', wait && !WAIT && !LT.preview);
+  $('time').textContent = m.active ? hms(m.remaining || 0) : wait ? hms(m.seconds || 180) : 'FIN';
+  const total = teams.reduce((a, t) => a + t.score, 0), now = JSON.stringify(teams.map(t => [t.name, t.color, t.image]));
+  // Los elementos se conservan entre mensajes para que la barra se mueva con suavidad.
+  if (now !== shape) {
+    shape = now; segs = teams.map(t => { const s = LT.el('div', 'seg'); s.style.background = t.color; return s; });
+    $('track').replaceChildren(...segs);
+    $('names').replaceChildren(...teams.map(t => { const s = LT.el('span'); if (t.image) s.append(LT.img(t.image)); s.append(t.name); s.style.color = t.color; return s; }));
+  }
+  teams.forEach((t, i) => { segs[i].textContent = LT.fmt(t.score); segs[i].style.flexGrow = total ? Math.max(.08, t.score / total) : 1; });
+  const w = $('win'), text = m.active ? '' : wait ? (m.auto ? 'Envía el regalo de tu equipo para empezar' : 'La batalla está por empezar') : m.winner === 'empate' ? '🤝 ¡EMPATE!' : '🏆 ¡GANA ' + String(m.winner).toUpperCase() + '!';
+  w.hidden = !text; w.classList.toggle('hint', wait); if (w.dataset.t !== text) w.textContent = w.dataset.t = text;
 }
-if (LT.preview) { let a = 120, b = 80; setInterval(() => { a += Math.random() * 60; b += Math.random() * 70; render({ active: true, remaining: 97, teams: [{ name: 'Equipo Rosa', color: '#ec4899', score: Math.round(a) }, { name: 'Equipo GG', color: '#22d3ee', score: Math.round(b) }] }); }, 1200); }
-else LT.on(m => { if (m.kind === 'battle') render(m); });
+if (LT.preview) {
+  // Vista previa: tus equipos con una partida de ejemplo.
+  let teams = [{ name: 'Equipo Rosa', color: '#ec4899' }, { name: 'Equipo GG', color: '#22d3ee' }], sc = [120, 80, 95, 70], n = 97;
+  const draw = () => render({ active: true, remaining: n, teams: teams.map((t, i) => ({ ...t, score: Math.round(sc[i]) })) });
+  LT.on(m => { if (m.kind === 'battle' && m.teams?.length) { teams = m.teams; draw(); } });
+  setInterval(() => { n = n > 1 ? n - 1 : 97; sc = sc.map(x => n === 97 ? 100 : x + Math.random() * 60); draw(); }, 1200); draw();
+} else LT.on(m => { if (m.kind === 'battle') render(m); });
 </script>
 </body>
 </html>

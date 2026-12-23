@@ -627,7 +627,7 @@ body.oe-on { overflow: hidden; }
 .cmd-mios button:hover { border-color: var(--p2); } .cmd-mios span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .feed.corto { height: auto; max-height: 240px; } .feed.corto:empty::before { content: 'Nada todavía'; color: var(--muted); font-size: 13px; }
 .grid-2 > .col > .card:last-child { margin-bottom: 0; } .voz-voz .voice-pick { flex: 1 1 420px; } .voz-voz .voice-pick select { max-width: none; }
-.dias .stepper, .dias-n { flex: none; } .dias-n { width: 90px; } .dias .field { flex: none; } .oe-panel { padding: 4px 0 10px; } .oe-panel .switch { margin-top: 8px; }
+.dias .stepper, .dias-n { flex: none; } .dias-n { width: 90px; } .dias .field { flex: none; } .oe-panel { padding: 4px 0 10px; } .oe-panel .switch { margin-top: 8px; } .oe-panel .item-row { flex-wrap: wrap; gap: 8px; } .oe-panel .item-row > input:not([type=color]) { flex: 1 1 110px; min-width: 0; } .oe-panel .item-row .field { flex: 1 1 100%; } .oe-panel .item-row select { width: 100%; min-width: 0; }
 @media (max-width: 760px) { .voz-pf { grid-template-columns: 1fr; } }
 
 /* ---------- modos de juego de Minecraft ---------- */

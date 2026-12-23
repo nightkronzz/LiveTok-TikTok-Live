@@ -125,6 +125,19 @@ function vozPlataforma(p, t, put) {
   };
   draw(); return box;
 }
+/** La misma voz da las gracias a quien manda regalos (aunque no se lea el chat). */
+function vozGracias(t) {
+  const g = t.thanks ||= { on: false, minCoins: 1, text: '¡Gracias {nick} por {regalo}!' }, box = el('div', { hidden: !g.on });
+  const probar = safe(async () => {
+    if (String(t.voice).startsWith('tiktok:') && !t.tiktokVoices) throw new Error('Activa primero las voces de TikTok');
+    const l = String(g.text).split('\n').map(x => x.trim()).filter(Boolean); if (!l.length) throw new Error('Escribe una frase');
+    const v = { nick: 'Ana', regalo: '5 Rosas', gift: 'Rosa', count: 5, coins: 5 }, text = l[Math.random() * l.length | 0].replace(/\{(nick|regalo|gift|count|coins)\}/g, (_, k) => v[k]);
+    await api('POST', '/api/voices/preview', { text, voice: t.voice, rate: t.rate, pitch: t.pitch, volume: t.volume }); toast('Sonando en este PC');
+  });
+  box.append(row(fld('A partir de (monedas)', inp(g, 'minCoins', { type: 'number', min: 1 })), el('button', { type: 'button', class: 'btn soft', onclick: probar }, 'Probar')),
+    fld('Frases, una por línea', el('textarea', { rows: 3, oninput: e => { g.text = e.target.value; } }, g.text), 'Se elige una al azar. Puedes usar {nick}, {regalo} (por ejemplo «5 Rosas») y {coins}'));
+  return el('div', {}, el('h3', { class: 'mt' }, 'Agradecer los regalos'), sw(g, 'on', 'Dar las gracias en voz alta a quien mande un regalo, con esta misma voz', () => { box.hidden = !g.on; }), box);
+}
 function renderVoz() {
   const t = FX.tts, host = $('#ttsCard'), put = autoSave(host, 'tts', t);
   // Voz y prueba.
@@ -156,6 +169,7 @@ function renderVoz() {
     ...['tiktok', 'kick', 'twitch'].map(p => vozPlataforma(p, t, put)),
     el('h3', { class: 'mt' }, 'Qué se lee'),
     row(el('div', { class: 'voz-que' }, sel(t, 'mode', [['all', 'Todos los comentarios'], ['command', 'Solo los que empiecen por un comando'], ['dot', 'Solo los que empiecen por un punto (.)'], ['slash', 'Solo los que empiecen por una barra (/)']], drawCmd)), cmd),
+    vozGracias(t),
     el('div', { class: 'mas-lista' },
       mas('voz-suena', 'Cómo suena', 'velocidad, tono y frase',
         row(fld('Velocidad', inp(t, 'rate', { type: 'range', min: -10, max: 10 })), fld('Tono', sel(t, 'pitch', [['x-low', 'Muy grave'], ['low', 'Grave'], ['medium', 'Normal'], ['high', 'Agudo'], ['x-high', 'Muy agudo']]))),
@@ -381,18 +395,24 @@ function toolMatch() {
       urlBox('match.html')),
     el('div', { class: 'card' }, head('Pujas', el('span', { class: 'tag', id: 'matchState' }, '')), el('div', { class: 'toplist', id: 'matchTop' })));
 }
-function toolBattle() {
-  const b = FX.battle;
-  const teams = el('div');
-  const draw = () => teams.replaceChildren(...b.teams.map((t, i) => el('div', { class: 'row item-row' }, inp(t, 'color', { type: 'color' }), inp(t, 'name', { ph: 'Equipo' }), giftField(t), fld('Regla si gana', sel(t, 'rule', ruleOpts)), b.teams.length > 2 ? el('button', { class: 'btn tiny ghost', onclick: () => { b.teams.splice(i, 1); draw(); } }, '✕') : null)),
-    b.teams.length < 4 ? el('button', { class: 'btn tiny soft', onclick: () => { b.teams.push({ name: 'Equipo ' + (b.teams.length + 1), color: '#f59e0b', gift: '' }); draw(); } }, '＋ Equipo') : null);
+/** Equipos, duración y botones de la batalla: los comparten Herramientas y el editor del overlay. Se guarda solo. */
+function battleForm() {
+  const b = FX.battle, teams = el('div'), form = el('div');
+  const put = autoSave(form, 'battle', b);
+  const draw = () => teams.replaceChildren(...b.teams.map((t, i) => el('div', { class: 'row item-row' }, inp(t, 'color', { type: 'color' }), inp(t, 'name', { ph: 'Equipo' }), giftField(t, 'gift', 'giftCoins', put), fld('Regla si gana', sel(t, 'rule', ruleOpts)), b.teams.length > 2 ? el('button', { class: 'btn tiny ghost', onclick: () => { b.teams.splice(i, 1); draw(); put(); } }, '✕') : null)),
+    b.teams.length < 4 ? el('button', { class: 'btn tiny soft', onclick: () => { b.teams.push({ name: 'Equipo ' + (b.teams.length + 1), color: '#f59e0b', gift: '' }); draw(); put(); } }, '＋ Equipo') : null);
   draw();
+  form.append(teams, row(fld('Duración (s)', inp(b, 'duration', { type: 'number', min: 10 })), sw(b, 'auto', 'Empezar sola con el primer regalo de un equipo')),
+    el('p', { class: 'muted small' }, 'Empieza sola solo si el overlay está abierto en OBS o LIVE Studio. Al acabar enseña al ganador y se prepara la siguiente.'),
+    row(el('button', { type: 'button', class: 'btn primary', onclick: safe(async () => { await put(); await api('POST', '/api/battle/start', { seconds: b.duration }); }) }, '▶ Empezar'), ctl('■ Terminar', '/api/battle/end'), ctl('⟲ Reiniciar', '/api/battle/reset', undefined, 'ghost'), guardado()));
+  return form;
+}
+window.LT_battlePanel = () => { const box = el('div'), draw = () => box.replaceChildren(battleForm()); if (FX) draw(); else loadFX().then(draw).catch(() => {}); return box; };
+function toolBattle() {
   return el('div', { class: 'grid-2' },
-    el('div', { class: 'card' }, head('⚔ Batalla de regalos', saveBtn('battle')),
+    el('div', { class: 'card' }, head('⚔ Batalla de regalos'),
       el('p', { class: 'muted small' }, 'Cada equipo tiene su regalo: las monedas de ese regalo suman puntos a su equipo. Gana el que más tenga al acabar el tiempo.'),
-      teams, fld('Duración (s)', inp(b, 'duration', { type: 'number', min: 10 })),
-      row(el('button', { class: 'btn primary', onclick: safe(async () => { await saveFX('battle'); await api('POST', '/api/battle/start', { seconds: b.duration }); }) }, '▶ Empezar'), ctl('■ Terminar', '/api/battle/end'), ctl('⟲ Reiniciar', '/api/battle/reset', undefined, 'ghost')),
-      urlBox('battle.html')),
+      battleForm(), urlBox('battle.html')),
     el('div', { class: 'card' }, head('Marcador', el('span', { class: 'tag', id: 'battleState' }, '')), el('div', { id: 'battleBars' })));
 }
 function toolIntervals() {
@@ -539,7 +559,7 @@ async function renderLan() {
           : el('p', { class: 'small', style: 'color:var(--warn)' }, '⚠ Ahora mismo este PC tiene ' + ((LAN.detected || []).join(', ') || 'ninguna IP de red') + '. Para que no cambie, reserva la IP ' + LAN.ip + ' para este PC en tu router (DHCP estático) o elige aquí la que tiene.'),
         el('h3', { class: 'mt' }, 'Direcciones'),
         ...(LAN.ips.length ? LAN.ips.map(ip => el('div', { class: 'row url-row' }, el('code', {}, addr(ip)), el('button', { class: 'btn tiny soft', onclick: () => copy(`${addr(ip)}/?key=${encodeURIComponent(LAN.token)}`) }, 'Copiar enlace del panel'))) : [el('p', { class: 'muted' }, 'No se encontró ninguna red. ¿Está conectado este PC?')]),
-        el('p', { class: 'muted small' }, 'Abre ese enlace en el navegador del otro PC para manejar LiveTok desde allí. Las URLs de la sección Overlays ya llevan esta dirección y la clave: pégalas en OBS en tu PC del juego.'),
+        el('p', { class: 'muted small' }, 'Abre ese enlace en el navegador del otro PC para manejar LiveTok desde allí. Las URLs de la sección Overlays ya llevan esta dirección y la clave: pégalas en OBS en tu PC del juego. Si algún día cambia la IP, los overlays que ya funcionaban buscan este PC por su nombre.'),
         el('h3', { class: 'mt' }, '🔑 Clave de acceso'),
         el('div', { class: 'row' }, el('input', { value: LAN.token, readonly: true, class: 'grow mono' }),
           el('button', { class: 'btn tiny ghost', onclick: safe(async () => { if (await confirmBox('¿Cambiar la clave?', 'Tendrás que volver a copiar las URLs de los overlays en OBS y descargar de nuevo el agente.', 'Cambiar')) { await api('POST', '/api/lan/token'); toast('Clave nueva creada', 'ok'); renderLan(); } }) }, 'Cambiar clave')),
@@ -601,7 +621,7 @@ function paintLive() {
   }
   const b = FXS.battle; if (b?.teams && $('#battleBars')) {
     const tot = b.teams.reduce((a, t) => a + t.score, 0) || 1;
-    $('#battleState').textContent = b.active ? 'En curso · ' + hms(b.remaining || 0) : b.winner ? (b.winner === 'empate' ? 'Empate' : 'Ganó ' + b.winner) : 'Parada';
+    $('#battleState').textContent = b.active ? 'En curso · ' + hms(b.remaining || 0) : b.winner ? (b.winner === 'empate' ? 'Empate' : 'Ganó ' + b.winner) : b.auto ? 'Esperando el primer regalo' : 'Parada';
     $('#battleBars').replaceChildren(...b.teams.map(t => el('div', { class: 'battle-bar' }, el('b', {}, t.name), el('div', { class: 'bar' }, el('i', { style: `width:${(t.score / tot) * 100}%;background:${t.color}` })), el('span', {}, '💰 ' + fmt(t.score)))));
   }
 }

@@ -1,17 +1,10 @@
 // Conexión compartida de los overlays con LiveTok. Fondo transparente para OBS / LIVE Studio.
 window.LT = {
+  // Lo que pone LiveTok en la página al servirla: qué overlay es (id), versión (v), diseño guardado (dis) y direcciones de este PC (hosts).
+  page: window.LT_PAGE || {},
   preview: new URLSearchParams(location.search).has('preview'),
-  on(handler) {
-    const go = () => {
-      // Desde otro PC la clave viene en la URL del overlay (?key=…); en este PC no hace falta.
-      const key = new URLSearchParams(location.search).get('key');
-      const ws = new WebSocket(`ws://${location.host}/ws` + (key ? '?key=' + encodeURIComponent(key) : ''));
-      // ?only=kick|twitch|tiktok filtra los eventos en todos los overlays.
-      ws.onmessage = m => { const d = JSON.parse(m.data); if (d.kind === 'event' && LT.platformOk && !LT.platformOk(d.event)) return; handler(d); };
-      ws.onclose = () => setTimeout(go, 1500);
-    };
-    go();
-  },
+  handlers: [],
+  on(handler) { LT.handlers.push(handler); LT.connect(); },
   el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -19,7 +12,7 @@ window.LT = {
     return e;
   },
   img(src, cls) { const i = document.createElement('img'); if (cls) i.className = cls; if (src) i.src = src; else i.style.visibility = 'hidden'; return i; },
-  param(k, d) { return new URLSearchParams(location.search).get(k) ?? d; },
+  param(k, d) { return LT.q.get(k) ?? d; },
   fmt(n) { return Number(n || 0).toLocaleString('es'); },
   demoUsers: [
     { nick: 'Valentina', coins: 1250, likes: 3400, points: 15200 }, { nick: 'Mateo_gg', coins: 980, likes: 2100, points: 11800 },
@@ -27,14 +20,98 @@ window.LT = {
   ]
 };
 
-// Parámetros de diseño «vivos»: el editor del panel los cambia con LT.restyle() sin recargar el overlay.
-LT.q = new URLSearchParams(location.search);
+// =====================================================================
+// DISEÑO GUARDADO: lo que se elige en el panel se guarda en LiveTok y llega aquí, así que la URL no cambia nunca.
+//   · Lo guardado manda sobre los parámetros de diseño de la URL (las URL antiguas llevaban el diseño dentro y también se actualizan).
+//   · ?fijo=1  se queda con el diseño de la URL aunque se cambie en el panel (para tener dos iguales con distinto diseño).
+//   · Los demás parámetros (?key, ?mode, ?only, ?screen, ?from…) siempre salen de la URL.
+// =====================================================================
+// Se aplican al vuelo con LT.restyle(); los demás recargan el overlay.
+LT.LIVE = new Set('scale bg skin align accent plain keepc flat hide st frame card cardop radius bw bcolor pad boxw rot op font fs fw ls up it ow oc tcolor tshadow tshc rowbg rowop rowr rowbw rowbc rowgap rowpad avsz avr avring icsz barc barc2 barbg barh barr loop el css'.split(' '));
+LT.mix = dis => {
+  const q = new URLSearchParams(location.search);
+  if (!dis || LT.preview || q.has('fijo')) return q;
+  const keys = new Set([...LT.LIVE, 'theme', 'tx', 'in', 'idle', 'aspeed', 'update', ...(dis.own || [])]); keys.delete('screen');
+  // Diseño traído de una versión anterior y sin tocar desde entonces: si la URL lleva el suyo, se respeta.
+  if (dis.mig && [...q.keys()].some(k => keys.has(k))) return q;
+  for (const k of keys) q.delete(k);
+  for (const [k, v] of new URLSearchParams(dis.q || '')) if (keys.has(k)) q.set(k, v);
+  return q;
+};
+LT.q = LT.mix(LT.page.dis);
 LT.P = { get: k => LT.q.get(k) };
+/** Cambia el diseño sin recargar. Devuelve false si algún cambio necesita recargar la página. */
+LT.apply = query => {
+  const a = LT.q, b = new URLSearchParams(query), emo = q => (q.get('hide') || '').split(',').includes('emo');
+  const dif = [...new Set([...a.keys(), ...b.keys()])].filter(k => k !== 'preview' && k !== 'key' && a.get(k) !== b.get(k));
+  if (!dif.length) return true;
+  if (!dif.every(k => LT.LIVE.has(k)) || emo(a) !== emo(b)) return false;
+  LT.restyle(query); return true;
+};
+
+// =====================================================================
+// CONEXIÓN: una por overlay. Se recupera sola si se cierra LiveTok, se corta la red, se duerme el otro PC o cambia su IP.
+// =====================================================================
+(() => {
+  const Q = new URLSearchParams(location.search), key = Q.get('key') || '', PAGE = LT.page;
+  let started = false, linked = false, fails = 0, boot = '', cacheT = 0, designT = 0;
+  // Solo se recarga con LiveTok respondiendo (acaba de mandar algo). Como mucho 8 veces cada 15 s, para que nunca entre en bucle.
+  const reload = () => {
+    const now = Date.now(); let last = [];
+    try { last = JSON.parse(sessionStorage.ltReload || '[]').filter(t => now - t < 15000); if (last.length >= 8 || now - (last.at(-1) || 0) < 600) return false; sessionStorage.ltReload = JSON.stringify([...last, now]); } catch { }
+    location.reload(); return true;
+  };
+  // OBS guarda la página para poder abrirla con LiveTok cerrado: se renueva cuando cambia el diseño.
+  const renew = () => { clearTimeout(cacheT); cacheT = setTimeout(() => fetch(location.href, { cache: 'reload' }).catch(() => {}), 1200); };
+  const design = dis => {
+    if (LT.preview || !PAGE.id) return;
+    clearTimeout(designT);
+    if (LT.apply(LT.mix(dis).toString())) { if (JSON.stringify(dis) !== JSON.stringify(PAGE.dis ?? null)) { PAGE.dis = dis; renew(); } } else if (!reload()) designT = setTimeout(() => design(dis), 700);
+  };
+  const hello = m => {
+    if (LT.preview) return;
+    // Se abrió antes que LiveTok, LiveTok se reinició o trae una versión nueva: se vuelve a cargar entero, con todos sus datos.
+    const again = (!linked && fails) || (boot && m.boot !== boot) || (PAGE.v && m.v !== PAGE.v);
+    linked = true; fails = 0; boot = m.boot;
+    if (again && reload()) return;
+    design(m.dis);
+  };
+  // El PC de LiveTok ya no contesta en esta dirección: se prueba con su nombre en la red y sus otras IP.
+  const search = () => {
+    if (!key || LT.preview) return;
+    for (const h of PAGE.hosts || []) {
+      if (h === location.host) continue;
+      const i = new Image(); i.onload = () => { if (fails) location.replace(location.href.replace('//' + location.host, '//' + h)); };
+      i.src = `http://${h}/icons/bolt.svg?key=${encodeURIComponent(key)}&t=${Date.now()}`;
+    }
+  };
+  const open = () => {
+    // Si se abre antes que LiveTok no se ve nada hasta conectar (y entonces se recarga entero).
+    let done = false, seen = performance.now(), ws;
+    const end = () => { if (done) return; done = true; clearInterval(watch); try { ws.onclose = ws.onmessage = null; ws.close(); } catch { } fails++; if (!linked && !LT.preview) document.documentElement.style.visibility = 'hidden'; if (fails === 2 || fails % 8 === 0) search(); setTimeout(open, 1500); };
+    // LiveTok manda un latido cada 8 s: si no llega nada, la conexión está muerta aunque parezca abierta.
+    const watch = setInterval(() => { if (performance.now() - seen > (ws.readyState === 1 ? 25000 : 10000)) end(); }, 2500);
+    try { ws = new WebSocket(`ws://${location.host}/ws?` + new URLSearchParams({ ...(LT.preview || !PAGE.id ? {} : { ov: PAGE.id }), ...(key ? { key } : {}) })); } catch { ws = {}; return end(); }
+    ws.onmessage = e => {
+      seen = performance.now(); const m = JSON.parse(e.data);
+      if (m.kind === 'latido') return;
+      if (m.kind === 'hola') return hello(m);
+      if (m.kind === 'diseno') return design(m.dis);
+      // ?only=kick|twitch|tiktok filtra los eventos en todos los overlays.
+      if (m.kind === 'event' && LT.platformOk && !LT.platformOk(m.event)) return;
+      for (const h of LT.handlers) try { h(m); } catch (x) { console.error(x); }
+    };
+    ws.onclose = end;
+  };
+  LT.connect = () => { if (!started) { started = true; open(); } };
+  // Los que no escuchan eventos (marcos, nieve, redes…) también se conectan, para recibir su diseño.
+  if (!LT.preview) document.addEventListener('DOMContentLoaded', () => LT.connect());
+})();
 
 // TEXTOS PROPIOS (1.7): ?tx=<base64url de [[original, nuevo, frase?], …]>. Cambia cualquier texto del overlay.
 // Por defecto el texto tiene que coincidir entero; con «frase» = 1 también se cambia dentro de frases más largas.
 (() => {
-  const raw = new URLSearchParams(location.search).get('tx'); if (!raw) return;
+  const raw = LT.q.get('tx'); if (!raw) return;
   let list = [];
   try { list = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/'))))).filter(x => Array.isArray(x) && x[0]); } catch { return; }
   if (!list.length) return;
@@ -54,7 +131,7 @@ LT.P = { get: k => LT.q.get(k) };
 })();
 // IMÁGENES EN VEZ DE EMOJIS (?icons=0 lo desactiva): se cargan antes que el código del overlay.
 if (LT.param('icons') !== '0' && document.readyState === 'loading') {
-  document.write('<script src="/icons/map.js"><\/script><script src="/icons/use.js"><\/script><script>document.body ? LTI.watch(document.body) : addEventListener("DOMContentLoaded", () => LTI.watch(document.body))<\/script>');
+  document.write(`<script src="/icons/map.js${LT.page.v ? '?v=' + LT.page.v : ''}"><\/script><script src="/icons/use.js${LT.page.v ? '?v=' + LT.page.v : ''}"><\/script>` + '<script>document.body ? LTI.watch(document.body) : addEventListener("DOMContentLoaded", () => LTI.watch(document.body))<\/script>');
 }
 // VISTA PREVIA SIN SONIDO: en el panel (?preview=1) los overlays nunca reproducen audio.
 if (LT.preview) {
@@ -175,9 +252,8 @@ if (LT.preview) {
 // TEMA DE INVIERNO (?theme=winter) Y ESTADO EN VIVO COMPARTIDO
 // =====================================================================
 (() => {
-  const P = new URLSearchParams(location.search);
   const root = document.documentElement;
-  if (P.get('theme') === 'winter') {
+  if (LT.param('theme') === 'winter') {
     root.classList.add('theme-winter');
     const snow = () => {
       if (document.getElementById('lt-snow')) return;
@@ -198,7 +274,7 @@ if (LT.preview) {
 })();
 
 // =====================================================================
-// DISEÑO A MEDIDA — sirve para todos los overlays. Todo va en la URL:
+// DISEÑO A MEDIDA — sirve para todos los overlays. Son parámetros: los pone el panel (diseño guardado) o se escriben en la URL.
 // Lo de siempre (1.5): ?frame=0 · ?card=none|hex + ?cardop · ?radius · ?bw + ?bcolor · ?font · ?fs · ?tcolor · ?tshadow=0|1|2|3 · ?loop=0
 // MODO SIMPLE: ?plain=1  sin marcos, fondos, brillos ni degradados: quedan los textos (y las fotos o iconos que no se oculten)
 //   ?keepc=1  conserva los colores del texto   ?flat=1  solo quita los degradados del texto

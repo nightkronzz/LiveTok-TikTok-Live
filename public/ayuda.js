@@ -53,7 +53,7 @@
     ['home', '#simGifts', 'Prueba sin estar en vivo', 'Con el simulador mandas regalos de mentira para ver qué pasaría en tu live.'],
     ['presets', '#presetGrid .preset', 'Elige a qué juegas', 'Cada tarjeta es un paquete de reglas listo. Pulsa «Usar» y ya funciona.'],
     ['rules', '#rulesList .rule, #btnNewRule', 'Cambia lo que quieras', 'Una regla dice «cuando pase esto, haz esto otro». Aquí las editas o creas las tuyas.'],
-    ['overlays', '#overlayGrid .ov', 'Ponlo en tu live', 'Copia la URL de «Alertas» y añádela en OBS o TikTok LIVE Studio como fuente de navegador. Con «Editar» cambias su diseño.'],
+    ['overlays', '#overlayGrid .ov', 'Ponlo en tu live', 'Copia la URL de «Alertas» y añádela en OBS o TikTok LIVE Studio como fuente de navegador. Con «Editar» cambias su diseño y se ve al momento, sin copiarla otra vez.'],
     ['directo', '#dlHead', 'Mira tu live en tiempo real', 'Aquí tienes el chat, las donaciones, los likes, quién entra y cuánto tiempo llevas.'],
     ['lives', '#nav [data-group="lives"]', 'Descubre quién transmite', 'En LIVES ves a otras personas que usan LiveTok y entras a su directo con un clic.'],
     ['ayuda', '#nav [data-group="ayuda"]', '¿Dudas? Todo está en Ayuda', 'Videos cortos, guías, un buscador de preguntas y este mismo tutorial para repetirlo cuando quieras.'],

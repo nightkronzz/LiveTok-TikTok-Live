@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.0.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.0.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -63,8 +63,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.0.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.0.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.0.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.0.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~32 MB |
+| **[LiveTok-2.1.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.1.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.1.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~32 MB |
 | **[livetok-mc-2.0.0.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.0.0.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~4 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -75,7 +75,7 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 1. **Conecta tu directo.** En *Inicio* escribe tu usuario (sin contraseña) y pulsa **Conectar**. Tienes que estar en directo.
 2. **Elige un preset.** En *Juegos → Listos para usar* pulsa **Usar** en el que te guste, por ejemplo *Alertas básicas*.
-3. **Añade los overlays.** En *Overlays* copia la dirección y en OBS añade una **Fuente → Navegador** con ella.
+3. **Añade los overlays.** En *Overlays* copia la dirección y en OBS añade una **Fuente → Navegador** con ella. Solo se copia una vez.
 4. **Pruébalo sin estar en directo.** El **Simulador** de *Inicio* envía regalos, seguidores y mensajes falsos.
 5. **Crea tus reglas.** En *Acciones → Reglas*: cuándo (qué pasa en el directo) → hacer (qué hace LiveTok).
 
@@ -159,6 +159,8 @@ El código solo sirve para recibir eventos: si alguien lo ve en tu directo, no p
 
 Con **Editar** dejas cualquiera como quieras: solo texto, sin fondo, con borde, otra letra, otras imágenes… Los overlays se ajustan solos para verse enteros.
 
+Los cambios se ven **al momento** en OBS y LIVE Studio: la dirección es siempre la misma, aunque edites el diseño, desconectes el live o reinicies LiveTok.
+
 ## TikTok, Kick y Twitch a la vez
 
 | | Sin iniciar sesión | Con tu cuenta vinculada |
@@ -183,7 +185,7 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.0.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.1.0-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).

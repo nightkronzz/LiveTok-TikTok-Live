@@ -57,15 +57,13 @@
 </style>
 </head>
 <body data-mode="width" data-w="1080" data-h="620">
-<script>
-// El estilo lista conserva su tamaño de referencia (460 px de ancho); la cuadrícula usa una franja ancha (1080 px).
-if (new URLSearchParams(location.search).get('style') === 'lista') { document.body.dataset.w = '460'; document.body.dataset.h = '700'; }
-else document.documentElement.classList.add('grid');
-if (new URLSearchParams(location.search).get('panel') === '1') document.documentElement.classList.add('panel');
-</script>
 <div class="box lt-glass lt-ring lt-scale"><div class="head lt-grad" id="title"></div><div class="sub" id="sub"></div><div class="view" id="view"><div class="list" id="list"></div></div></div>
 <script src="common.js"></script>
 <script>
+// El estilo lista conserva su tamaño de referencia (460 px de ancho); la cuadrícula usa una franja ancha (1080 px).
+if (LT.param('style') === 'lista') { document.body.dataset.w = '460'; document.body.dataset.h = '700'; }
+else document.documentElement.classList.add('grid');
+if (LT.param('panel') === '1') document.documentElement.classList.add('panel');
 // Todo lo que pueden hacer tus espectadores, sacado de las reglas activas del perfil.
 // ?style=grid (por defecto: iconos "regalo = acción" con el nombre grande) | lista (filas con texto)
 // ?title=Texto  ?cols=1|2 (lista)  ?only=gifts (solo regalos)  ?speed=30 (px/s al desplazarse; 0 = fijo)

@@ -19,7 +19,7 @@ use std::path::PathBuf;
 use tokio::sync::broadcast as bc;
 
 pub static PORT: OnceCell<u16> = OnceCell::new();
-fn port() -> u16 { *PORT.get().unwrap_or(&8787) }
+pub fn port() -> u16 { *PORT.get().unwrap_or(&8787) }
 fn media() -> PathBuf { store::data_dir().join("media") }
 fn version() -> String { env!("CARGO_PKG_VERSION").into() }
 pub fn app_version() -> String { version() }
@@ -172,22 +172,31 @@ async fn ws_route(up: WebSocketUpgrade, ConnectInfo(addr): ConnectInfo<SocketAdd
     let agent = access::query_param(&uri, "role") == "agent";
     let lan = ST.lock().cfg["settings"]["lan"].clone();
     let remote = access::check(&headers, &uri, addr.ip(), port(), &lan).remote;
+    let overlay = access::query_param(&uri, "ov");
     let name = { let n: String = access::query_param(&uri, "name").chars().filter(|c| c.is_ascii_alphanumeric() || " _.-".contains(*c)).collect(); let n = cut(&n, 40); if n.is_empty() { "PC".to_string() } else { n } };
-    up.on_upgrade(move |ws| async move { if agent { agent_socket(ws, name, access::ip_text(addr.ip())).await } else { client_socket(ws, remote).await } })
+    up.on_upgrade(move |ws| async move { if agent { agent_socket(ws, name, access::ip_text(addr.ip())).await } else { client_socket(ws, remote, overlay).await } })
 }
 
-async fn client_socket(mut ws: WebSocket, remote: bool) {
+/// `overlay`: qué overlay es (vacío = panel). Recibe su diseño al conectar y cada vez que se edita.
+async fn client_socket(mut ws: WebSocket, remote: bool, overlay: String) {
     let mut rx = BUS.subscribe();
     let mut kick = KICK.subscribe();
+    if !overlay.is_empty() && ws.send(Message::text(crate::overlays::hello(&overlay).to_string())).await.is_err() { return; }
     let first = [json!({ "kind": "status", "status": tiktok::status() }), json!({ "kind": "mcstatus", "status": mcserver::status() }),
         json!({ "kind": "bedrock", "connected": bedrock::connected() }), spread(&json!({ "kind": "songs" }), spotify::songs_state()),
         json!({ "kind": "extras", "extras": ST.lock().extras_view() }), { let st = ST.lock(); json!({ "kind": "timer", "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running }) }, json!({ "kind": "days", "days": ST.lock().cfg["features"]["days"] }), json!({ "kind": "pstatus", "platform": "kick", "status": crate::platforms::status("kick") }),
         json!({ "kind": "pstatus", "platform": "twitch", "status": spread(&crate::platforms::status("twitch"), crate::twitch::auth_view()) })];
-    for m in first { if ws.send(Message::text(m.to_string())).await.is_err() { return; } }
+    let battle = ST.lock().battle_view();
+    let _open = crate::overlays::opened(&overlay);
+    for m in first.into_iter().chain([battle]) { if ws.send(Message::text(m.to_string())).await.is_err() { return; } }
     ST.lock().push_stats();
+    // Latido: si deja de llegar (el otro PC se durmió, se cayó la red), el overlay lo nota y vuelve a conectar.
+    let mut beat = tokio::time::interval(std::time::Duration::from_secs(8));
     loop {
         tokio::select! {
-            m = rx.recv() => match m { Ok(s) => if ws.send(Message::text(s.to_string())).await.is_err() { break }, Err(bc::error::RecvError::Lagged(_)) => {}, Err(_) => break },
+            _ = beat.tick() => if ws.send(Message::text(r#"{"kind":"latido"}"#)).await.is_err() { break },
+            m = rx.recv() => match m { Ok(s) if !overlay.is_empty() && s.starts_with(r#"{"kind":"diseno""#) => if ws.send(Message::text(crate::overlays::changed(&overlay).to_string())).await.is_err() { break },
+                Ok(s) => if ws.send(Message::text(s.to_string())).await.is_err() { break }, Err(bc::error::RecvError::Lagged(_)) => {}, Err(_) => break },
             r = ws.recv() => match r { Some(Ok(_)) => {}, _ => break },
             k = kick.recv() => if let Ok(only_remote) = k { if !only_remote || remote { break } },
         }
@@ -242,6 +251,7 @@ pub fn router() -> Router {
         .route("/api/profiles/{id}/activate", post(profile_activate))
         .route("/api/presets/{id}/apply", post(preset_apply))
         .route("/api/presets/{id}/setup", post(preset_setup))
+        .route("/api/overlays", put(|b: Bytes| async move { h!(crate::overlays::save(&body(&b)).map(|_| Value::Null)) }))
         .route("/api/goals", put(goals))
         .route("/api/wheels", put(wheels))
         .route("/api/export", get(export))
@@ -411,7 +421,7 @@ pub fn router() -> Router {
     Router::new().merge(api)
         .nest_service("/media", serve_media.clone())
         .nest_service("/sounds", serve_media) // compatibilidad con reglas antiguas
-        .fallback(|uri: Uri, h: HeaderMap| async move { crate::assets::serve_public(uri.path(), &h) })
+        .fallback(|uri: Uri, h: HeaderMap| async move { crate::assets::serve_public(uri.path(), uri.query().unwrap_or(""), &h) })
         .layer(middleware::from_fn(guard))
 }
 
@@ -428,7 +438,7 @@ async fn state() -> R {
     let (mc, ips, ip, presets) = (mcserver::status(), ordered_ips(), preferred_ip(), store::list_presets());
     let st = ST.lock();
     ok(json!({
-        "version": version(), "port": port(), "settings": st.cfg["settings"], "goals": st.cfg["goals"], "wheels": st.cfg["wheels"],
+        "version": version(), "port": port(), "settings": st.cfg["settings"], "goals": st.cfg["goals"], "wheels": st.cfg["wheels"], "overlays": st.cfg["overlays"],
         "profiles": profile_list(&st.cfg), "activeProfile": st.cfg["activeProfile"], "rules": store::active_rules(&st.cfg),
         "status": tiktok::status(), "gifts": gifts::list(), "giftsUpdated": gifts::updated(), "presets": presets, "stats": st.stats, "logs": logs(),
         "mc": mc, "bedrock": bedrock::connected(), "media": list_media(),
@@ -826,6 +836,7 @@ async fn features_put(b: Bytes) -> R {
         store::save_now(&st);
         crate::store::tts_by_platform(&mut st.cfg["features"]["tts"]);
         st.push_goals(); st.push_timer(); push_timer_values(&st);
+        if v["battle"].is_object() { st.push_battle(); }
         if v["days"].is_object() { broadcast(json!({ "kind": "days", "days": st.cfg["features"]["days"] })); }
         (st.cfg["features"].clone(), st.cfg["features"]["spotify"]["windowsSource"] != json!(false))
     };

@@ -68,7 +68,7 @@ else LT.live((s, m) => {
   if (MODE === 'teams' && m.kind === 'battle') {
     if (!m.teams || m.teams.length < 2) { view = null; render(); return; }
     const [a, b] = m.teams;
-    view = { title: m.active ? 'BATALLA' : 'FIN', left: m.remaining, winner: !m.active && m.winner ? (m.winner.name || m.winner) : null,
+    view = { title: m.active || !m.winner ? 'BATALLA' : 'FIN', left: m.remaining, winner: !m.active && m.winner ? (m.winner.name || m.winner) : null,
       sides: [{ nick: a.name, label: a.gift || 'EQUIPO 1', score: a.score, color: a.color || '#ff3b6b' }, { nick: b.name, label: b.gift || 'EQUIPO 2', score: b.score, color: b.color || '#3b8bff' }] };
     render();
   }

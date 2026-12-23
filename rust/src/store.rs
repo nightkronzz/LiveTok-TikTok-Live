@@ -42,7 +42,7 @@ pub fn defaults() -> Value {
           { "label": "🙈 Ceguera", "color": "#a855f7", "command": "effect give {player} minecraft:blindness 8 0" }
         ] }
       ],
-      "profiles": [], "activeProfile": "principal", "points": {}, "txlog": [],
+      "profiles": [], "activeProfile": "principal", "points": {}, "txlog": [], "overlays": { "all": null, "d": {} },
       "features": {
         "currency": "puntos", "pointsPerChatMinute": 1, "subMultiplier": 1.5, "levelBase": 100, "levelMult": 1.25, "resetSessionGoals": true,
         "tts": {
@@ -55,7 +55,8 @@ pub fn defaults() -> Value {
           },
           "mode": "all", "command": "!tts", "cost": 0,
           "special": [], "userCooldown": 0, "maxQueue": 5, "maxLength": 150, "filterSpam": true, "filterMentions": true, "filterCommands": true,
-          "template": "{nick} dice: {comment}"
+          "template": "{nick} dice: {comment}",
+          "thanks": { "on": false, "minCoins": 1, "text": "¡Muchas gracias {nick} por tu regalo, {regalo}!\n¡{nick}, gracias por {regalo}!\n¡Mil gracias por el apoyo, {nick}!" }
         },
         "sounds": { "enabled": true, "simultaneous": false, "maxQueue": 10, "list": [] },
         "commands": { "help": "!ayuda", "score": "!puntos", "send": "!dar", "spin": "!girar", "drop": "!coger", "list": "!comandos",
@@ -84,7 +85,7 @@ pub fn defaults() -> Value {
         "days": { "auto": true, "day": 1, "date": "", "hour": "00:00", "total": 0 },
         "wheelGame": { "enabled": true, "cost": 50, "maxWin": 100, "jackpot": 500, "jackpotRule": "", "cooldown": 1, "custom": false, "fields": [], "bet": false, "maxBet": 1000 },
         "drop": { "value": 10, "count": 10, "timeout": 60, "onePerUser": true, "auto": false, "interval": 15 },
-        "battle": { "duration": 180, "teams": [{ "name": "Equipo Rosa", "color": "#ec4899", "gift": "Rose" }, { "name": "Equipo GG", "color": "#22d3ee", "gift": "GG" }] },
+        "battle": { "duration": 180, "auto": true, "teams": [{ "name": "Equipo Rosa", "color": "#ec4899", "gift": "Rose" }, { "name": "Equipo GG", "color": "#22d3ee", "gift": "GG" }] },
         "match": { "title": "Subasta", "duration": 120 },
         "intervals": [],
         "screens": [10, 10, 10, 10, 10, 10, 10, 10],

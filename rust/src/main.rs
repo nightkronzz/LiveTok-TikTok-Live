@@ -5,7 +5,7 @@
 #![recursion_limit = "512"]
 
 mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcmundo; mod mcserver;
-mod nowplaying; mod obs; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
+mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
 mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia;
 
 use once_cell::sync::OnceCell;

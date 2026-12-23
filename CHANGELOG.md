@@ -1,5 +1,32 @@
 # Historial de versiones
 
+## 2.1.0 — Overlays en directo sin volver a copiar la URL y una voz que da las gracias
+
+**Edición en tiempo real**
+- Lo que cambias en **Overlays → Editar** se ve al momento en OBS y TikTok LIVE Studio. El diseño se guarda en LiveTok y la URL es siempre la misma: se copia una sola vez.
+- Las URL que ya tenías puestas siguen valiendo y conservan su aspecto. En cuanto edites ese overlay, también se actualizan solas.
+- **Usar en todos** y **Poner todos en…** cambian a la vez los overlays que ya tienes abiertos.
+- **Copiar URL con el diseño fijo** (Editar → Más) sirve para tener el mismo overlay dos veces con distinto diseño.
+- Tus diseños ya no dependen del navegador: son los mismos si abres el panel desde otro PC.
+
+**Conexión**
+- Los overlays se recuperan solos si desconectas el live, reinicias LiveTok, se corta la red o el PC se suspende.
+- Puedes abrir OBS antes que LiveTok: los overlays que ya usaste aparecen unos segundos después de abrirlo.
+- Con LiveTok en otro PC, si cambia su IP el overlay lo busca por su nombre en la red.
+- Si usas la red local pero OBS está en el mismo PC, puedes elegir una dirección que no cambia nunca.
+
+**Una voz que agradece los regalos**
+- La misma voz que eliges en **Voz del chat** da las gracias a quien manda un regalo. Tú escribes las frases y eliges desde cuántas monedas. Funciona aunque no se lea el chat.
+- Si alguien manda varios regalos seguidos, los agradece juntos.
+
+**Batalla de regalos (Rosa contra GG)**
+- El overlay ya no se queda vacío: muestra los equipos y la batalla empieza sola con el primer regalo de uno de ellos.
+- Las rachas de rosas suman mientras se mandan, sin esperar a que terminen.
+- Los equipos, los regalos y la duración se cambian también desde el botón **Editar** del overlay.
+
+**Correcciones**
+- Una imagen o un video que falla ya no deja paradas las alertas siguientes.
+
 ## 2.0.0 — Un solo mod de Minecraft, dos modos nuevos y código abierto
 
 **Código abierto**
