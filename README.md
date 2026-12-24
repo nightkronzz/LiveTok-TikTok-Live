@@ -14,7 +14,7 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
 <a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
@@ -69,8 +69,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.6.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.6.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~43 MB |
+| **[LiveTok-2.6.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
+| **[LiveTok-2.6.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.6.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
 | **[livetok-mc-2.2.0.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.2.0.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
