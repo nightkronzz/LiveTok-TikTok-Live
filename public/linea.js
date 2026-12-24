@@ -176,6 +176,8 @@ const CONSEJOS = [
   ['En Minecraft puedes ver el chat de tu live dentro del juego.', 'minecraft'],
   ['También funciona con Bedrock: PC, consola y móvil.', 'minecraft'],
   ['Escribe tu nombre de Minecraft con sus mayúsculas exactas.', 'minecraft'],
+  ['LiveTok también funciona en tu servidor alquilado y en tu mundo de un jugador.', 'minecraft'],
+  ['Con amigos en el servidor, elige a quién le caen los regalos.', 'minecraft'],
 
   // ---------- otros juegos ----------
   ['Un regalo puede pulsar una tecla en casi cualquier juego.', 'presets'],

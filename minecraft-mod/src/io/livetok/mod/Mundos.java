@@ -75,5 +75,5 @@ public final class Mundos {
         @Override public void applyBiomeDecoration(WorldGenLevel l, ChunkAccess c, StructureManager e) {}
     }
     /** Tiene permiso para usar /lt (el dueño del mundo o un operador). */
-    public static boolean manda(io.livetok.mc.entity.Player p) { return net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS).test(p.jug().createCommandSourceStack()); }
+    public static boolean manda(io.livetok.mc.entity.Player p) { return net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS).test(p.jug().createCommandSourceStack()) || io.livetok.mc.Bukkit.S.isSingleplayerOwner(p.jug().nameAndId()); }
 }

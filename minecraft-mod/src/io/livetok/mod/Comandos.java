@@ -37,9 +37,18 @@ public final class Comandos {
         catch (IllegalArgumentException | IllegalStateException e) { s.sendSuccess(() -> ChatColor.texto(P + "§c" + e.getMessage()), false); return 0; }
         catch (Throwable e) { LiveTok.LOG.warn("Orden «{}»", orden, e); s.sendSuccess(() -> ChatColor.texto(P + "§cError: " + e), false); return 0; }
     }
-    static List<Player> quien(Args a) {
+    /** Orden que llega de LiveTok a través del Minecraft de un jugador: se ejecuta con sus permisos y la respuesta vuelve solo a él. Nula si no los tiene. En tu propio mundo mandas tú, aunque no tenga los trucos activados. */
+    static String enviada(net.minecraft.server.level.ServerPlayer p, String orden) {
+        CommandSourceStack s = p.createCommandSourceStack(); if (!Mundos.manda(Bukkit.jugador(p))) return null; if (Bukkit.S.isSingleplayerOwner(p.nameAndId())) s = s.withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER);
+        StringBuilder b = new StringBuilder(); CommandSource o = new CommandSource() {
+            @Override public void sendSystemMessage(net.minecraft.network.chat.Component c) { if (b.length() < 60000) b.append(b.isEmpty() ? "" : "\n").append(c.getString()); }
+            @Override public boolean acceptsSuccess() { return true; } @Override public boolean acceptsFailure() { return true; } @Override public boolean shouldInformAdmins() { return false; }
+        };
+        Bukkit.S.getCommands().performPrefixedCommand(s.withSource(o), orden); return b.toString();
+    }
+    static List<Player> quien(Args a, Player yo) {
         String t = a.o("p", LiveTok.YO.objetivo()); List<Player> on = Bukkit.getOnlinePlayers(), o = new ArrayList<>(); if (on.isEmpty()) return o;
-        if (t.equalsIgnoreCase("@r")) { o.add(on.get(R.nextInt(on.size()))); return o; } if (t.equalsIgnoreCase("@p") || t.equalsIgnoreCase("@s")) { o.add(on.get(0)); return o; }
+        if (t.equalsIgnoreCase("@r")) { o.add(on.get(R.nextInt(on.size()))); return o; } if (t.equalsIgnoreCase("@p") || t.equalsIgnoreCase("@s")) { o.add(yo != null ? yo : on.get(0)); return o; }
         if (!t.startsWith("@")) { Player p = Bukkit.getPlayerExact(t); if (p != null) { o.add(p); return o; } } o.addAll(on); return o;
     }
     static int lim(int v, int a, int b) { return Math.max(a, Math.min(b, v)); }
@@ -49,7 +58,7 @@ public final class Comandos {
     /** Ejecuta una orden y devuelve la respuesta (nula si no hay nada que decir). */
     public static String corre(String orden, Player yo) {
         String[] v = orden.trim().split("\\s+"); String sub = v[0].toLowerCase(Locale.ROOT); Args a = new Args(v, 1); String by = a.o("by", ""); var m = LiveTok.motor; if (m == null) throw new IllegalStateException("El servidor todavía está arrancando");
-        List<Player> ps = quien(a); if (yo != null && !a.opt.containsKey("p") && LiveTok.YO.objetivo().equals("@a") && Bukkit.getOnlinePlayers().size() == 1) ps = List.of(yo);
+        List<Player> ps = quien(a, yo); if (yo != null && !a.opt.containsKey("p") && LiveTok.YO.objetivo().equals("@a") && Bukkit.getOnlinePlayers().size() == 1) ps = List.of(yo);
         // Juegos de versiones anteriores: «arena tntbox build», «game chaos start»…
         if (sub.equals("game") || sub.equals("arena") && a.pos.size() > 0 && !a.s(0, "").matches("\\d+") && !esVerbo(a.s(0, ""))) { String k = a.s(0, ""), op = a.s(1, "start"); if (k.matches("stop|remove") || op.matches("stop|remove")) return m.activo() ? m.comando(new Args(new String[] { "parar" }, 0), ps) : limpiaViejo(yo, 24); if (k.equals("tp") || op.equals("tp")) return m.comando(new Args(new String[] { "ir" }, 0), ps); if (k.equals("reset") || op.equals("reset")) return m.comando(new Args(new String[] { "reiniciar" }, 0), ps); String id = modo(k, m); if (id == null) throw new IllegalArgumentException("Juego desconocido: " + k); return m.comando(new Args(new String[] { id, "start" }, 0), ps); }
         String id = modo(sub, m); if (id != null) return juego(id, a, ps, m);

@@ -156,7 +156,7 @@ public final class Motor implements Listener {
         if (modo == null) { if (ps.isEmpty()) throw new IllegalArgumentException("No hay jugadores conectados"); libre(ps); }
         String nom = nombre(e); if (nom == null) throw new IllegalArgumentException("Efecto desconocido: " + e);
         int n = a.n(1, defecto(e));
-        if (cola.size() < 400) cola.add(new String[] { e, "" + n, by });
+        if (modo.d != null) { if (cola.size() < 400) cola.add(new String[] { e, "" + n, by, "" }); } else for (Player p : ps) if (cola.size() < 400) cola.add(new String[] { e, "" + n, by, p.getUniqueId().toString() });
         return nom + (n > 1 ? " ×" + n : "");
     }
     int defecto(String e) { try { return Integer.parseInt(comunes.get(e)[1]); } catch (Throwable x) { return 1; } }
@@ -315,7 +315,13 @@ public final class Motor implements Listener {
     boolean vuela(Player p) { return modo.agua() ? false : vuelo.contains(p.getUniqueId()); }
     final Set<UUID> vuelo = new HashSet<>();
     int sueltos() { int n = 0; for (Modelo x : modelos) if (!x.fijo) n++; return n; }
-    void sacaCola() { for (int i = 0; i < 3 && !cola.isEmpty() && modo != null && estado == E.JUGANDO; i++) { if (sueltos() > 14 || ents.size() > 900) return; String[] c = cola.poll(); lanza(c[0], Integer.parseInt(c[1]), c[2]); } }
+    void sacaCola() { for (int i = 0; i < 3 && !cola.isEmpty() && modo != null && estado == E.JUGANDO; i++) { if (sueltos() > 14 || ents.size() > 900) return; String[] c = cola.poll(); if (!apunta(c[3])) continue; lanza(c[0], Integer.parseInt(c[1]), c[2]); } }
+
+    /** Sin ningún modo en marcha, cada regalo cae sobre quien lo recibe aunque el anterior fuera para otro. */
+    private boolean apunta(String quien) {
+        if (modo == null || modo.d != null || quien.isEmpty()) return true; Player p = Bukkit.getPlayer(UUID.fromString(quien)); if (p == null || !p.isOnline()) return false;
+        modo.w = p.getWorld(); modo.X = p.getLocation().getBlockX(); modo.Y = p.getLocation().getBlockY(); modo.Z = p.getLocation().getBlockZ(); dentro.clear(); dentro.add(p.getUniqueId()); return true;
+    }
 
     /** Cuenta atrás de la victoria: empieza cuando el modo está cumplido y se corta si deja de estarlo. */
     void contar() {
@@ -335,7 +341,7 @@ public final class Motor implements Listener {
 
     void ganar() {
         if (estado != E.JUGANDO) return; estado = E.GANADO; victorias++; cuenta = -1; extra = 0; int meta = op("meta"), v = modo.gano(victorias); boolean fin = meta > 0 && v >= meta; String tg = modo.textoGana();
-        pl.getLogger().info("[LiveTok] WIN " + modo.d.id + " " + victorias);
+        pl.getLogger().info("[LiveTok] WIN " + modo.d.id + " " + victorias); Red.ronda(true);
         String s = fin ? "<white>" + est("meta de " + meta + " victorias cumplida") : "<white>" + est("victorias") + " " + grad("<bold>" + v + (meta > 0 ? "/" + meta : "") + "</bold>");
         for (Player p : jugs()) { tituloVivo(p, tg == null ? txt("gana") : tg, s, fin ? 120 : 70); U.sonP(p, "ui.toast.challenge_complete", 1, 1); U.sonP(p, "entity.player.levelup", 1, 1); }
         Player j = jug(); if (j != null) fx.celebra(j.getLocation(), fin ? 14 : 7);
@@ -343,7 +349,7 @@ public final class Motor implements Listener {
     }
     void perder() {
         if (estado != E.JUGANDO) return; estado = E.PERDIDO; derrotas++; cuenta = -1; extra = 0;
-        pl.getLogger().info("[LiveTok] LOSE " + modo.d.id + " " + derrotas);
+        pl.getLogger().info("[LiveTok] LOSE " + modo.d.id + " " + derrotas); Red.ronda(false);
         for (Player p : jugs()) { titulo(p, "<gradient:#ff6b6b:#a30000><bold>" + txt("pierde") + "</bold></gradient>", "<gray>" + est("derrotas " + derrotas), 0, 45, 12); U.sonP(p, "entity.wither.death", .5, 1.4); U.sonP(p, "block.anvil.land", .5, .6); p.setHealth(20); p.setFireTicks(0); }
         luego(50, this::reinicia);
     }
@@ -411,7 +417,7 @@ public final class Motor implements Listener {
         h[0] = Bukkit.getScheduler().runTaskTimer(pl, () -> { boolean ok = false; try { ok = f.sigue(t[0]); } catch (Throwable e) { pl.getLogger().aviso("Animación", e); } t[0] += cada; if (!ok || t[0] > max) { h[0].cancel(); tareas.remove(h[0]); } }, 1L, cada);
         tareas.add(h[0]);
     }
-    void luego(int ticks, Runnable r) { BukkitTask[] h = new BukkitTask[1]; h[0] = Bukkit.getScheduler().runTaskLater(pl, () -> { tareas.remove(h[0]); try { r.run(); } catch (Throwable e) { pl.getLogger().aviso("Tarea", e); } }, Math.max(1, ticks)); tareas.add(h[0]); }
+    void luego(int ticks, Runnable r) { String q = modo != null && modo.d == null && dentro.size() == 1 ? dentro.iterator().next().toString() : ""; BukkitTask[] h = new BukkitTask[1]; h[0] = Bukkit.getScheduler().runTaskLater(pl, () -> { tareas.remove(h[0]); try { apunta(q); r.run(); } catch (Throwable e) { pl.getLogger().aviso("Tarea", e); } }, Math.max(1, ticks)); tareas.add(h[0]); }
     <T extends Entity> T marca(T e) { e.addScoreboardTag("livetok"); ents.add(e); return e; }
     void nombra(Entity e, String by) { if (by == null || by.isEmpty()) return; e.customName(U.mm(grad("<bold>" + U.limpia(by) + "</bold>"))); e.setCustomNameVisible(true); }
     TextDisplay cartel(Location l, String s, double esc) {

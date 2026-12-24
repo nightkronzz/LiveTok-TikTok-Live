@@ -165,7 +165,7 @@
   <section class="view" id="view-minecraft">
     <div class="page-head">
       <div><h1>Minecraft</h1><p class="muted">Elige un modo de juego y tus espectadores entran en tu partida con sus regalos.</p></div>
-      <div class="seg" id="mcMode"><button data-m="java">☕ Java (servidor)</button><button data-m="bedrock">🧱 Bedrock</button></div>
+      <div class="seg" id="mcMode"><button data-m="java">☕ Java</button><button data-m="bedrock">🧱 Bedrock</button></div>
     </div>
 
     <div class="seg big" id="mcSec"></div>
@@ -174,11 +174,13 @@
         <div id="modoVivo"></div>
         <div class="modo-busca"><div class="chips" id="modoFiltro"></div><input id="modoBusca" type="search" placeholder="Buscar modo o efecto" aria-label="Buscar modo o efecto"></div>
         <div id="modoGrid" class="modo-grid"></div>
-        <label class="switch mt"><input type="checkbox" id="modosSuma"><i></i> Sumar las victorias y derrotas de mi servidor al overlay «Victorias»</label>
+        <label class="switch mt"><input type="checkbox" id="modosSuma"><i></i> Sumar las victorias y derrotas de los modos al overlay «Victorias»</label>
       </div>
-      <div class="mc-pasa hidden" id="mcPasa" data-sec="srv" data-pasa="1"></div>
+      <div id="mcDonde" class="mc-donde" data-sec="srv"></div>
+      <div class="mc-pasa hidden" id="mcPasa" data-sec="srv" data-pasa="1" data-donde="pc"></div>
       <div class="grid-mc" data-sec="srv">
-        <div class="card glow" id="mcCard">
+        <div class="card glow" id="fueraBox" data-donde="fuera"></div>
+        <div class="card glow" id="mcCard" data-donde="pc">
           <div class="card-head"><h2>Servidor</h2><span class="state-badge" id="mcState">—</span></div>
           <div id="mcNotInstalled">
             <p class="muted">LiveTok descarga el servidor oficial de <b>Minecraft</b>, el cargador <b>Fabric</b> y, si hace falta, <b>Java</b>, y le pone su mod. Todo queda dentro de LiveTok.</p>
@@ -196,9 +198,9 @@
           </div>
           <div class="progress hidden" id="mcProgress"><div class="bar"><i id="mcBar"></i></div><span id="mcProgText"></span></div>
         </div>
-        <div class="card" id="mundoBox"></div>
-        <div class="card" id="modBox"></div>
-        <div class="card">
+        <div class="card" id="mundoBox" data-donde="pc"></div>
+        <div class="fuera-col"><div class="card" id="modBox"></div><div class="card" id="quienBox" data-donde="fuera"></div></div>
+        <div class="card" data-donde="pc">
           <div class="card-head"><h2>Configuración</h2></div>
           <div class="row"><label class="field">Tu nombre de jugador <input id="mcPlayerName" placeholder="Steve"></label><button class="btn soft" id="btnMcOp" title="Te da permisos de operador y te pone como objetivo de los comandos">Darme permisos</button></div>
           <div class="row">
@@ -224,13 +226,13 @@
         </div>
       </div>
 
-      <div class="card" data-sec="mas">
+      <div class="card" data-sec="mas" data-donde="pc">
         <div class="card-head"><h2>Consola</h2><div class="row"><button class="btn tiny soft" data-mccmd="time set day">☀ Día</button><button class="btn tiny soft" data-mccmd="weather clear">🌤 Despejado</button><button class="btn tiny soft" data-mccmd="kill @e[type=!player]">🧹 Borrar mobs</button><button class="btn tiny soft" data-mccmd="save-all">💾 Guardar</button></div></div>
         <pre class="console" id="mcConsole"></pre>
         <div class="row"><input id="mcCmd" placeholder="Escribe un comando (sin /) y pulsa Enter"><button class="btn primary" id="btnMcCmd">Enviar</button></div>
       </div>
 
-      <div class="card" data-sec="mas">
+      <div class="card" data-sec="mas" data-donde="pc">
         <div class="card-head"><h2>Otros mods del servidor</h2><span class="tag">desde Modrinth</span></div>
         <div class="row wrap" id="pluginInstalled"></div>
         <div class="row"><input id="pluginQuery" placeholder="Buscar: mapas, mundos, protección…" aria-label="Buscar mods"><button class="btn soft" id="btnPluginSearch">Buscar</button></div>
@@ -254,11 +256,7 @@
 
     <div class="card" data-sec="mas" data-bedrock="1">
       <div class="card-head"><h2>Probar un comando</h2><span class="tag" id="mcTarget"></span></div>
-      <details class="mt"><summary>⚙ Servidor de Minecraft en otro PC (RCON)</summary>
-        <p class="muted small">Si el servidor no lo creó LiveTok o está en otro PC, pon aquí su IP y los datos RCON de su <code>server.properties</code> (<code>enable-rcon=true</code>, <code>rcon.port</code>, <code>rcon.password</code>). Tiene que ser Fabric y llevar el mod de LiveTok en su carpeta <code>mods</code>.</p>
-        <div class="row"><label class="field">IP <input id="rconHost" placeholder="192.168.1.20"></label><label class="field">Puerto RCON <input id="rconPort" type="number" placeholder="25575"></label><label class="field">Contraseña RCON <input id="rconPass" type="password"></label><button class="btn soft" id="btnRconSave">Guardar</button></div>
-      </details>
-      <div class="row"><input id="mcTestCmd" placeholder="say Hola desde LiveTok"><button class="btn soft" id="btnMcTest">Enviar por RCON/Bedrock</button></div>
+      <div class="row"><input id="mcTestCmd" placeholder="say Hola desde LiveTok"><button class="btn soft" id="btnMcTest">Enviar</button></div>
       <pre class="console small" id="mcTestOut"></pre>
     </div>
   </section>
@@ -537,6 +535,7 @@
 <script src="/giftcustom.js"></script>
 <script src="/support.js"></script>
 <script src="/roblox.js"></script>
+<script src="/fuera.js"></script>
 <script src="/modos.js"></script>
 <script src="/mundo.js"></script>
 <script src="/vivo.js"></script>

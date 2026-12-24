@@ -22,7 +22,7 @@ public final class LiveTok implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(s -> { Bukkit.empieza(s); Mundos.barre(s); carga(); });
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { vivo = true; Mundos.prepara(s); io.livetok.mc.event.Event.limpia(); motor = new Motor(this); String viejo = Comandos.limpiaViejo(null, 0); if (viejo.startsWith("Restos")) LOG.info("[LiveTok] Arena del plugin antiguo quitada. {}", viejo); LOG.info("[LiveTok] LISTO {} · {} modos · Minecraft {}", version(), motor.ids().size(), s.getServerVersion()); });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> { if (motor != null) try { motor.apagar(); } catch (Throwable e) { LOG.warn("Al apagar", e); } vivo = false; motor = null; });
-        ServerTickEvents.END_SERVER_TICK.register(s -> { Bukkit.getScheduler().late(); for (var p : Bukkit.getOnlinePlayers()) p.late(); });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { if (s.getTickCount() % 20 == 0) Red.permisos(); Bukkit.getScheduler().late(); for (var p : Bukkit.getOnlinePlayers()) p.late(); });
     }
     /** Criatura por su nombre, sin contar lo que no es una criatura. */
     public static io.livetok.mc.entity.EntityType mobType(String t) { try { var e = io.livetok.mc.entity.EntityType.valueOf(t.toLowerCase(java.util.Locale.ROOT).replace("minecraft:", "")); return e.isAlive() ? e : null; } catch (IllegalArgumentException e) { return null; } }

@@ -19,7 +19,7 @@ fn file() -> PathBuf { data_dir().join("config.json") }
 /// Ajustes de fábrica de lo que llegó con la 2.5.0 (aparte: todo junto es demasiado para una sola macro).
 fn novedades() -> Value {
     json!({
-      "settings": { "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false } },
+      "settings": { "mcDonde": "", "fuera": { "via": "juego", "rcon": { "host": "", "port": 25575, "password": "" } }, "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false } },
       "clanes": {}, "dias": { "n": 0, "d": "" }, "mascota": { "xp": 0 },
       "features": {
         "pausa": { "key": "", "alSeguir": "sigue" }, "cadenas": [], "retos": [],
@@ -183,12 +183,20 @@ pub fn tts_by_platform(t: &mut Value) {
     t["who"] = json!("all");
 }
 
+/// Hasta la 2.5.0 solo había un RCON. Si apuntaba a un servidor que no creó LiveTok, sigue valiendo desde su sitio nuevo.
+pub fn donde_juega(s: &mut Value, creado: bool) {
+    if ["pc", "fuera"].contains(&js(&s["mcDonde"]).as_str()) { return; }
+    let h = js(&s["rcon"]["host"]).trim().to_lowercase(); let aqui = ["127.0.0.1", "localhost", "::1", "", "null"].contains(&h.as_str());
+    if truthy(&s["rcon"]["password"]) && (!aqui || !creado) { s["fuera"] = json!({ "via": "rcon", "rcon": s["rcon"] }); s["mcDonde"] = json!("fuera"); } else { s["mcDonde"] = json!("pc"); }
+}
+
 /// Carga (o crea) la configuración. Se llama una vez al arrancar.
 pub fn load_config() -> Value {
     let _ = std::fs::create_dir_all(data_dir());
     let saved: Option<Value> = std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str(&s).ok());
     let mut st = match saved { Some(s) => merge(defaults(), s), None => defaults() };
     tts_by_platform(&mut st["features"]["tts"]);
+    let srv = data_dir().join("minecraft-server"); donde_juega(&mut st["settings"], srv.join("livetok.json").exists() || srv.join("paper.jar").exists());
     // Las metas antiguas pasan a tener comportamiento al alcanzarse.
     if let Some(goals) = st["goals"].as_array_mut() {
         for gl in goals {
@@ -270,6 +278,21 @@ pub fn preset_timer(id: &str) -> Option<Value> { read_preset(id).ok().map(|p| p[
 /// Juego de Roblox al que pertenece el preset.
 pub fn preset_roblox(id: &str) -> Option<String> { read_preset(id).ok().map(|p| js(&p["roblox"])).filter(|g| !g.is_empty() && g != "null") }
 pub fn preset_setup(id: &str) -> Vec<String> { read_preset(id).map(|p| arr(&p["setup"]).iter().map(js).collect()).unwrap_or_default() }
+
+#[cfg(test)]
+mod pruebas_donde {
+    use super::*;
+    #[test]
+    fn el_rcon_de_antes_sigue_valiendo() {
+        let ve = |host: &str, pass: &str, creado: bool, donde: &str| { let mut s = json!({ "mcDonde": donde, "fuera": { "via": "juego", "rcon": { "host": "" } }, "rcon": { "host": host, "port": 25575, "password": pass } }); donde_juega(&mut s, creado); (js(&s["mcDonde"]), js(&s["fuera"]["via"]), js(&s["fuera"]["rcon"]["host"])) };
+        let t = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
+        assert_eq!(ve("127.0.0.1", "", false, ""), t("pc", "juego", ""), "recién instalado");
+        assert_eq!(ve("127.0.0.1", "abc", true, ""), t("pc", "juego", ""), "con el servidor de LiveTok");
+        assert_eq!(ve("192.168.1.20", "abc", true, ""), t("fuera", "rcon", "192.168.1.20"), "con uno en otro PC");
+        assert_eq!(ve("127.0.0.1", "abc", false, ""), t("fuera", "rcon", "127.0.0.1"), "con uno propio en este PC");
+        assert_eq!(ve("192.168.1.20", "abc", false, "pc"), t("pc", "juego", ""), "lo que ya eligió no se toca");
+    }
+}
 
 pub fn save_gifts(gifts: &Value) {
     if !arr(gifts).is_empty() { let _ = std::fs::write(data_dir().join("gifts.json"), gifts.to_string()); }

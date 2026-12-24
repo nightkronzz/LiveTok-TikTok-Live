@@ -14,9 +14,9 @@ public final class Cliente implements ClientModInitializer {
     static double ahora() { return tick + parcial; }
     @Override public void onInitializeClient() {
         ClientPlayConnectionEvents.JOIN.register((h, s, c) -> { limpia(); if (ClientPlayNetworking.canSend(Red.Hola.TIPO)) s.sendPacket(new Red.Hola(Red.PROTOCOLO, LiveTok.version())); });
-        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> limpia());
+        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { limpia(); Enlace.sale(); }); Enlace.registra();
         ClientPlayNetworking.registerGlobalReceiver(Red.Dato.TIPO, (d, c) -> { try { recibe(d.t(), d.b()); } catch (Exception e) { LiveTok.LOG.warn("[LiveTok] Mensaje {}: {}", d.t(), e.toString()); } });
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (!mc.isPaused()) { tick++; Escena.tick(mc); Cine.tick(mc); Pantalla.tick(); } });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { Enlace.tick(mc); if (!mc.isPaused()) { tick++; Escena.tick(mc); Cine.tick(mc); Pantalla.tick(); } });
         LevelRenderEvents.COLLECT_SUBMITS.register(Escena::pinta);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Mundos.id("pantalla"), Pantalla::pinta); Cine.registra();
     }
@@ -24,7 +24,7 @@ public final class Cliente implements ClientModInitializer {
     private static void recibe(String t, byte[] b) throws java.io.IOException {
         if (t.length() == 2 && t.charAt(0) == 'm') { Escena.modelo(t.charAt(1), new java.io.DataInputStream(new java.io.ByteArrayInputStream(b))); return; }
         JsonObject o = JsonParser.parseString(new String(b, StandardCharsets.UTF_8)).getAsJsonObject();
-        switch (t) { case "marca", "onda", "bola", "haz", "sacude", "esfera", "brillo", "aspira", "nebula", "trazos" -> Escena.efecto(t, o); case "cine" -> Cine.recibe(o); case "fin" -> { Pantalla.limpia(); Escena.fin(); Cine.fin(); } default -> Pantalla.recibe(t, o); }
+        switch (t) { case "marca", "onda", "bola", "haz", "sacude", "esfera", "brillo", "aspira", "nebula", "trazos" -> Escena.efecto(t, o); case "cine" -> Cine.recibe(o); case "fin" -> { Pantalla.limpia(); Escena.fin(); Cine.fin(); } case "puede", "resp", "ronda" -> Enlace.recibe(t, o); default -> Pantalla.recibe(t, o); }
     }
     static double n(JsonObject o, String k, double d) { return o.has(k) ? o.get(k).getAsDouble() : d; }
     static String s(JsonObject o, String k) { return o.has(k) ? o.get(k).getAsString() : ""; }

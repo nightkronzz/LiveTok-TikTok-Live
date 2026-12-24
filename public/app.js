@@ -506,10 +506,9 @@ function renderMcMode() {
   const m = S.settings.mcMode || 'java';
   $$('#mcMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   $('#mcJava').classList.toggle('hidden', m !== 'java'); $('#mcBedrock').classList.toggle('hidden', m !== 'bedrock');
-  $('#mcTarget').textContent = m === 'java' ? `RCON ${S.settings.rcon.host}:${S.settings.rcon.port}` : `Bedrock :${S.settings.bedrockPort}`;
+  $('#mcTarget').textContent = m === 'bedrock' ? 'Bedrock' : S.settings.mcDonde !== 'fuera' ? 'Servidor de este PC' : S.settings.fuera?.via === 'rcon' ? 'Tu servidor, por RCON' : 'Por tu Minecraft';
   const ip = S.lan?.enabled && S.lan.ips?.[0] ? S.lan.ips[0] : 'localhost';
   $('#mcAddr').textContent = ip;
-  $('#rconHost').value = S.settings.rcon.host; $('#rconPort').value = S.settings.rcon.port; $('#rconPass').value = S.settings.rcon.password || '';
   $('#bedrockPort').value = S.settings.bedrockPort; $('#bedrockPlayer').value = S.settings.minecraftPlayer;
   $('#bedrockCmd').textContent = `/connect ${ip}:${S.settings.bedrockPort}`;
 }
@@ -526,7 +525,8 @@ function renderMc(st) {
   if (!st) return;
   S.mc = st;
   $('#mcState').textContent = STATE_TXT[st.state] || st.state; $('#mcState').className = 'state-badge ' + st.state;
-  $('#navMcDot').className = 'dot-mini ' + (st.state === 'running' ? 'on' : st.state === 'stopped' ? '' : 'wait');
+  const f = S.settings?.mcDonde === 'fuera', e = st.enlace || {}, van = f && S.settings.fuera?.via !== 'rcon';
+  $('#navMcDot').className = 'dot-mini ' + (f ? van && e.conectado ? e.falta === '' ? 'on' : 'wait' : '' : st.state === 'running' ? 'on' : st.state === 'stopped' ? '' : 'wait');
   $('#mcNotInstalled').classList.toggle('hidden', st.installed || st.state === 'installing');
   $('#mcInstalled').classList.toggle('hidden', !st.installed || st.state === 'installing');
   $('#mcVer').textContent = st.tipo === 'mod' ? `${st.version} con el mod` : `Paper ${st.version}`; $('#mcCuentas').checked = st.cuentas !== false; $('#mcPlayers').textContent = st.players.length ? st.players.join(', ') : '0';
@@ -581,7 +581,6 @@ $('#btnPluginSearch').onclick = safe(async () => {
 });
 $('#pluginQuery').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnPluginSearch').click(); });
 function setBedrock(c) { $('#bedrockState').textContent = c ? '✔ Conectado' : 'Esperando /connect…'; $('#bedrockState').className = 'state-badge ' + (c ? 'running' : ''); }
-$('#btnRconSave').onclick = safe(async () => { S.settings = await api('PUT', '/api/settings', { mcMode: 'java', rcon: { host: $('#rconHost').value.trim() || '127.0.0.1', port: Number($('#rconPort').value) || 25575, password: $('#rconPass').value } }); renderMcMode(); toast('RCON guardado', 'ok'); });
 $('#btnBedrockSave').onclick = safe(async () => { S.settings = await api('PUT', '/api/settings', { bedrockPort: Number($('#bedrockPort').value) || 19131, minecraftPlayer: $('#bedrockPlayer').value || '@s' }); renderMcMode(); toast('Guardado', 'ok'); });
 $('#btnCopyBedrock').onclick = () => navigator.clipboard.writeText($('#bedrockCmd').textContent).then(() => toast('Copiado'));
 $('#btnMcTest').onclick = safe(async () => { const r = await api('POST', '/api/minecraft/command', { command: $('#mcTestCmd').value || 'list' }); $('#mcTestOut').textContent = r.result || '✔ enviado (sin respuesta)'; });

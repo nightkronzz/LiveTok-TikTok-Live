@@ -50,15 +50,17 @@ pub fn meta() -> Value { std::fs::read_to_string(dir().join("livetok.json")).ok(
 pub fn pone_meta(m: &Value) { let _ = std::fs::write(dir().join("livetok.json"), serde_json::to_string_pretty(m).unwrap_or_default()); }
 pub fn status() -> Value {
     let m = meta(); let i = M.lock(); let t = tipo(); let f = ficha();
-    let ram = ST.lock().cfg["settings"]["server"]["ram"].clone();
+    let (ram, donde, via) = { let st = ST.lock(); let s = &st.cfg["settings"]; (s["server"]["ram"].clone(), s["mcDonde"].clone(), s["fuera"]["via"].clone()) };
     json!({
-        "dir": dir().to_string_lossy(), "state": i.state, "progress": i.progress,
+        "donde": donde, "via": via, "enlace": crate::mcenlace::vista(), "dir": dir().to_string_lossy(), "state": i.state, "progress": i.progress,
         "installed": !t.is_empty(), "tipo": t, "mod": f["mod"], "modMc": f["minecraft"], "version": so(&m["version"], ""), "build": if truthy(&m["build"]) { m["build"].clone() } else { json!("") }, "java": so(&m["java"], ""),
         "eula": eula_accepted(), "ram": ram, "players": i.players.iter().collect::<Vec<_>>(), "plugins": list_plugins(), "bridge": bridge_state(), "cuentas": crate::mcmundo::prop(&crate::mcmundo::lee_props(), "online-mode") != Some("false")
     })
 }
 pub fn state() -> &'static str { M.lock().state }
 pub fn lines(n: usize) -> Value { let i = M.lock(); let s = i.lines.len().saturating_sub(n); Value::Array(i.lines.iter().skip(s).map(|l| json!(l)).collect()) }
+/// Cambió algo que no pasa por el servidor de LiveTok (otro servidor, el Minecraft unido).
+pub fn avisa() { emit_status(); }
 fn emit_status() { broadcast(json!({ "kind": "mcstatus", "status": status() })); }
 fn set_state(s: &'static str, progress: Value) { { let mut i = M.lock(); i.state = s; i.progress = progress; } emit_status(); }
 fn emit_progress(p: Value) {

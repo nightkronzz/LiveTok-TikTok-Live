@@ -3,6 +3,7 @@
 //! - Desde otro equipo: solo con el modo red activo, IP privada y la clave (?key=… la primera vez; luego cookie).
 //! - Siempre: Host = localhost, una IP de este PC o su nombre en la red (evita DNS rebinding) y Origin del mismo sitio (evita CSRF).
 //!   La extensión de YouTube es la única excepción: desde este PC puede abrir su conexión (/ws?role=musica) y nada más.
+//! - El Minecraft de otro PC no usa la clave de la red: /ws?role=minecraft comprueba la suya (ver mcenlace.rs).
 use crate::util::*;
 use axum::http::{HeaderMap, Uri};
 use serde_json::Value;
@@ -66,6 +67,7 @@ pub fn check(h: &HeaderMap, uri: &Uri, remote_ip: IpAddr, port: u16, lan: &Value
     if !is_private(remote_ip) { return deny("not-private"); }
     // La página del mod no enseña nada de la cuenta: se puede abrir desde el PC en el que se juega sin la clave.
     if uri.path() == "/mod" || uri.path().starts_with("/mod/") { return Access { ok: true, remote: true, key_from_query: false, reason: "" }; }
+    if uri.path() == "/ws" && query_param(uri, "role") == "minecraft" { return Access { ok: true, remote: true, key_from_query: false, reason: "" }; }
     let q = query_param(uri, "key");
     let key = if !q.is_empty() { q.clone() } else if let Some(k) = h.get("x-livetok-key").and_then(|v| v.to_str().ok()) { k.to_string() } else { cookie(h, "lt_key") };
     let token = js(&lan["token"]);
@@ -97,6 +99,9 @@ mod pruebas {
         }
         let mut x = HeaderMap::new(); x.insert("host", "otro-pc.local:8787".parse().unwrap());
         assert_eq!(check(&x, &"/?key=abc".parse().unwrap(), "192.168.1.50".parse().unwrap(), 8787, &serde_json::json!({ "enabled": true, "token": "abc" })).reason, "host");
+        // El Minecraft de otro PC: solo su conexión, solo desde la red y solo con la red activada. Su clave la mira mcenlace.
+        assert!(ve("/ws?role=minecraft", "192.168.1.50", true).ok); assert_eq!(ve("/ws?role=minecraft", "8.8.8.8", true).reason, "not-private"); assert!(!ve("/ws?role=minecraft", "192.168.1.50", false).ok);
+        for r in ["/ws", "/ws?role=agent", "/ws?role=agent&role=minecraft", "/api/state?role=minecraft", "/api/mc/vincular?role=minecraft"] { assert_eq!(ve(r, "192.168.1.50", true).reason, "key", "{r}"); }
         assert!(!ve("/mod", "192.168.1.50", false).ok); assert_eq!(ve("/mod", "8.8.8.8", true).reason, "not-private"); assert!(ve("/?key=abc", "192.168.1.50", true).ok);
     }
 }

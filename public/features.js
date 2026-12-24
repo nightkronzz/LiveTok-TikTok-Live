@@ -615,7 +615,7 @@ async function renderLan() {
         el('ul', { class: 'muted small' },
           el('li', {}, 'OBS: en esta misma pantalla, en «OBS WebSocket», pon como host la IP de tu PC del juego.'),
           el('li', {}, 'Minecraft Java con el servidor de LiveTok: entra desde el juego a ', el('code', {}, (LAN.ips[0] || 'IP-de-este-PC')), ' (el servidor corre aquí y tu PC del juego va más ligero).'),
-          el('li', {}, 'Minecraft en otro PC: pestaña Minecraft → «Servidor de Minecraft en otro PC (RCON)». Bedrock: /connect IP-de-este-PC:19131.'),
+          el('li', {}, 'Minecraft en un servidor que no creó LiveTok: pestaña Minecraft → Mi servidor → «En otro servidor o en mi mundo». Bedrock: /connect IP-de-este-PC:19131.'),
           el('li', {}, 'Streamer.bot: en su tarjeta, pon como host la IP del PC donde corre.'),
           el('li', {}, 'Si no conecta, revisa que el Firewall de Windows permita LiveTok en «Redes privadas».')))) : null);
 }

@@ -23,7 +23,7 @@ pub fn port() -> u16 { *PORT.get().unwrap_or(&8787) }
 fn media() -> PathBuf { store::data_dir().join("media") }
 fn version() -> String { env!("CARGO_PKG_VERSION").into() }
 pub fn app_version() -> String { version() }
-static KICK: Lazy<bc::Sender<bool>> = Lazy::new(|| bc::channel(16).0); // true = solo remotos/agentes, false = todos
+pub static KICK: Lazy<bc::Sender<bool>> = Lazy::new(|| bc::channel(16).0); // true = solo remotos/agentes, false = todos
 
 // ---------- utilidades de respuesta ----------
 pub type R = Result<Response, Response>;
@@ -116,6 +116,8 @@ pub fn on_tiktok_status(s: Value) {
 // Chat de TikTok dentro de Minecraft (con el nombre de cada usuario). Cola limitada para no saturar RCON.
 struct McQ { q: VecDeque<String>, busy: bool, pause_until: i64 }
 static MCQ: Lazy<Mutex<McQ>> = Lazy::new(|| Mutex::new(McQ { q: VecDeque::new(), busy: false, pause_until: 0 }));
+/// El servidor vuelve a estar listo: el chat no espera a que pase el descanso.
+pub fn mc_despierta() { MCQ.lock().pause_until = 0; }
 fn mc_clean(s: &Value) -> String {
     let t = if s.is_null() { String::new() } else { js(s) };
     let t: String = t.chars().map(|c| if (c as u32) < 0x20 || c == '§' { ' ' } else { c }).collect();
@@ -179,6 +181,7 @@ async fn guard(ConnectInfo(addr): ConnectInfo<SocketAddr>, req: Request, next: N
 
 async fn ws_route(up: WebSocketUpgrade, ConnectInfo(addr): ConnectInfo<SocketAddr>, uri: Uri, headers: HeaderMap) -> Response {
     if access::query_param(&uri, "role") == "musica" { return if addr.ip().is_loopback() { up.max_message_size(16 * 1024).on_upgrade(crate::youtube::conexion) } else { StatusCode::FORBIDDEN.into_response() }; }
+    if access::query_param(&uri, "role") == "minecraft" { return crate::mcenlace::entra(up, addr.ip(), &headers); }
     let agent = access::query_param(&uri, "role") == "agent";
     let lan = ST.lock().cfg["settings"]["lan"].clone();
     let remote = access::check(&headers, &uri, addr.ip(), port(), &lan).remote;
@@ -328,6 +331,13 @@ pub fn router() -> Router {
         .route("/api/mc/copia/{id}", post(|Path(i): Path<String>| async move { h!(mcmundo::restaura(&i).await) }).delete(|Path(i): Path<String>| async move { h!(tokio::task::spawn_blocking(move || mcmundo::borra(&i)).await.unwrap_or_else(|e| Err(e.into())).map(|_| Value::Null)) }))
         .route("/api/mc/regla", post(mc_regla))
         .route("/api/mc/juegos", get(|| async { ok(tokio::task::spawn_blocking(mcmundo::juegos).await.unwrap_or(json!([]))) }).post(|b: Bytes| async move { let r = so(&body(&b)["ruta"], ""); h!(tokio::task::spawn_blocking(move || mcmundo::instala_en(&r)).await.unwrap_or_else(|e| Err(e.into())).map(|c| json!({ "changed": c }))) }))
+        // Para el servidor de otro sitio: el archivo del mod a mano y la unión con el Minecraft de otro PC.
+        .route("/api/mc/jar", post(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(mcmundo::jar_a_mano().map(|p| { let _ = std::process::Command::new("explorer.exe").arg("/select,").arg(&p).spawn(); json!({ "archivo": mcserver::mod_nombre() }) })) }))
+        .route("/api/mc/vincular", post(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move {
+            here(a)?; if !lan_enabled() { return Err(err("Activa primero la red local")); }
+            let Some(ip) = preferred_ip() else { return Err(err("Este PC no está conectado a ninguna red")) };
+            ok(json!({ "orden": format!("/livetok {ip}{} {}", if port() == 8787 { String::new() } else { format!(":{}", port()) }, crate::mcenlace::codigo()), "minutos": 10 }))
+        }))
         .route("/mod", get(mod_pagina))
         .route("/mod/{f}", get(|| async { send_file(Some(crate::assets::MOD_JAR.to_vec()), &mcserver::mod_nombre(), "application/java-archive") }))
         .route("/api/mc/addon.mcpack", get(|| async { send_file(crate::assets::get("recursos/LiveTok.mcpack").map(|c| c.into_owned()), "LiveTok.mcpack", "application/zip") }))
@@ -484,7 +494,8 @@ async fn settings(b: Bytes) -> R {
         let mut n = s.clone();
         if let Some(m) = b.as_object() { for (k, v) in m { n[k] = v.clone(); } }
         let sub = |k: &str| spread(&s[k], if b[k].is_object() { b[k].clone() } else { json!({}) });
-        n["rcon"] = sub("rcon"); n["obs"] = sub("obs"); n["server"] = sub("server"); n["mcChat"] = sub("mcChat"); n["agent"] = sub("agent"); n["kick"] = sub("kick"); n["twitch"] = sub("twitch"); n["discord"] = sub("discord");
+        n["rcon"] = sub("rcon"); n["obs"] = sub("obs"); n["server"] = sub("server"); n["mcChat"] = sub("mcChat"); n["agent"] = sub("agent"); n["kick"] = sub("kick"); n["twitch"] = sub("twitch"); n["discord"] = sub("discord"); n["fuera"] = sub("fuera");
+        if b["fuera"]["rcon"].is_object() { n["fuera"]["rcon"] = spread(&s["fuera"]["rcon"], b["fuera"]["rcon"].clone()); }
         let ip = if b["lan"]["ip"].is_null() { s["lan"]["ip"].clone() } else { let t = js(&b["lan"]["ip"]).trim().to_string(); if is_lan_ip(&t) || t.is_empty() { json!(t) } else { s["lan"]["ip"].clone() } };
         n["lan"] = spread(&s["lan"], json!({ "enabled": if b["lan"]["enabled"].is_null() { s["lan"]["enabled"].clone() } else { b["lan"]["enabled"].clone() }, "ip": ip }));
         st.cfg["settings"] = n;
@@ -493,6 +504,7 @@ async fn settings(b: Bytes) -> R {
         (lan_before, st.cfg["settings"].clone())
     };
     sync_bedrock();
+    if ["mcDonde", "fuera", "mcMode"].iter().any(|k| !b[*k].is_null()) { mc_despierta(); mcserver::avisa(); }
     if lan_before != truthy(&out["lan"]["enabled"]) {
         tokio::spawn(async { tokio::time::sleep(std::time::Duration::from_millis(300)).await; if let Err(e) = relisten().await { log(format!("✖ Red: {e}")); } });
         sync_event_api();
@@ -760,7 +772,7 @@ async fn mc_config(b: Bytes) -> R {
 }
 async fn mc_start() -> R {
     mcserver::start().map_err(err)?;
-    let changed = { let mut st = ST.lock(); if js(&st.cfg["settings"]["mcMode"]) != "java" { st.cfg["settings"]["mcMode"] = json!("java"); store::save_now(&st); true } else { false } };
+    let changed = { let mut st = ST.lock(); let s = &mut st.cfg["settings"]; let c = js(&s["mcMode"]) != "java"; if c || js(&s["mcDonde"]) != "pc" { s["mcMode"] = json!("java"); s["mcDonde"] = json!("pc"); store::save_now(&st); } c };
     if changed { sync_bedrock(); }
     ok(Value::Null)
 }
@@ -824,6 +836,7 @@ async fn modo_post(Path(id): Path<String>, b: Bytes) -> R {
     if js(&ST.lock().cfg["settings"]["mcMode"]) == "bedrock" { return Err(err("Los modos de juego son para Minecraft Java")); }
     if a == "start" { modo_manda(&id).await.map_err(err)?; }
     let p = so(&ST.lock().cfg["settings"]["minecraftPlayer"], "@a");
+    let p = if p == "@r" { "@a".to_string() } else { p }; // «uno al azar» es para cada regalo: el modo lo juegan todos
     let r = engine::minecraft(&format!("lt modo {id} {a} p={p}")).await.map_err(err)?;
     if r.contains("§c") { return Err(err(sin_color(&r))); }
     ok(json!({ "result": sin_color(&r) }))
@@ -962,6 +975,7 @@ pub async fn start(p: u16) -> std::io::Result<()> {
     gifts::init();
     { let c = ST.lock().cfg["settings"]["giftCustom"].clone(); gifts::set_custom(&c); }
     tokio::spawn(async { if let Err(e) = gifts::update_catalog(false).await { log(format!("🎁 No se pudo actualizar el catálogo de regalos (se usa el guardado): {e}")); } });
+    crate::mcenlace::prepara();
     sync_bedrock();
     sync_event_api();
     crate::sesion::abre(); crate::sesion::start(); crate::retos::start();

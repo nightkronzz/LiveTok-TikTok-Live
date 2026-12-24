@@ -262,10 +262,11 @@ async fn drain_loop() {
 
 async fn sleep_ms(ms: f64) { if ms > 0.0 { tokio::time::sleep(Duration::from_millis(ms as u64)).await; } }
 
-/// Envía un comando a Minecraft (Java por RCON o Bedrock por /connect).
+/// Envía un comando a Minecraft: Java por RCON o a través del juego del streamer, y Bedrock por /connect.
 pub async fn minecraft(cmd: &str) -> anyhow::Result<String> {
-    let (bedrock, rcon) = { let st = ST.lock(); (js(&st.cfg["settings"]["mcMode"]) == "bedrock", st.cfg["settings"]["rcon"].clone()) };
-    if bedrock { crate::bedrock::run(cmd).await } else { crate::rcon::run_command(&rcon, cmd).await }
+    use crate::mcenlace::{manda, ruta, Ruta};
+    let r = ruta(&ST.lock().cfg);
+    match r { Ruta::Bedrock => crate::bedrock::run(cmd).await, Ruta::Juego => manda(cmd).await, Ruta::Rcon(c) => crate::rcon::run_command(&c, cmd).await }
 }
 pub async fn run_minecraft(command: &Value, ev: &Value) -> anyhow::Result<()> {
     let cmds: Vec<String> = sd(command, "").split('\n').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();

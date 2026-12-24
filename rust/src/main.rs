@@ -4,7 +4,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![recursion_limit = "512"]
 
-mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcmundo; mod mcserver;
+mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcenlace; mod mcmundo; mod mcserver;
 mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
 mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio; mod sesion; mod habla; mod canciones; mod youtube; mod moderar; mod flotante;
 mod retos; mod publico; mod minijuegos; mod escena; mod historial; mod avisos; mod compartir; mod rutas;

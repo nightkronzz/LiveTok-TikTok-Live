@@ -34,6 +34,12 @@ const LTModos = (() => {
     if (vivo && !info?.mod && s.tipo !== 'mod') return ['El servidor que usas lleva el plugin antiguo. Los modos nuevos necesitan el mod de LiveTok.', 'Ver cómo', () => seccion('srv')];
     if ((S.settings.mcMode || 'java') !== 'java') return ['Los modos de juego son para Minecraft Java. En Bedrock tienes los minijuegos del add-on.'];
     if (vivo) return null;
+    const e = s.enlace || {};
+    if (LTFuera.fuera()) {
+      if (LTFuera.via() === 'rcon') return error ? ['Tu servidor no responde por RCON.', 'Revisar', () => seccion('srv')] : ['Conectando con tu servidor…'];
+      return e.falta === 'espera' || !e.falta ? ['Conectando con tu servidor…'] : [e.motivo + '.', e.falta === 'pausa' ? '' : 'Ver los pasos', () => seccion('srv')];
+    }
+    if (e.conectado && e.falta === '' && (s.state === 'stopped' || !s.installed)) return [e.sitio ? `Estás jugando en «${e.sitio}», que ya lleva el mod.` : 'Estás en un servidor que ya lleva el mod.', 'Jugar ahí', LTFuera.usa];
     if (s.installed) {
       if (s.tipo === 'paper') return ['Tu servidor usa el plugin antiguo. Los modos necesitan el mod: LiveTok cambia el servidor y conserva tu mundo.', 'Ver cómo', () => seccion('srv')];
       if (s.state === 'stopped') return s.eula ? ['Tu servidor está apagado.', 'Iniciar servidor', async () => { await api('POST', '/api/mc/start'); toast('Iniciando servidor…'); }] : ['Falta aceptar las condiciones de Minecraft para iniciar tu servidor.', 'Ir al servidor', () => seccion('srv')];
@@ -49,7 +55,7 @@ const LTModos = (() => {
   function pintaVivo() {
     const h = $('#modoVivo'); if (!h || !D) return; const f = falta(), m = vivo?.modo && modo(vivo.modo);
     if (f) return h.replaceChildren(el('div', { class: 'modo-aviso' }, el('span', {}, f[0]), f[1] ? el('button', { class: 'btn primary', onclick: safe(f[2]) }, f[1]) : null));
-    if (!m) return h.replaceChildren(el('div', { class: 'modo-aviso lista' }, el('span', {}, (S.mc?.players || []).length || !S.mc?.installed ? (info?.jugadores || []).some(j => !j.mod) ? 'Todo listo. ' + info.jugadores.filter(j => !j.mod).map(j => j.n).join(', ') + ' juega sin el mod: verá una versión más sencilla.' : 'Todo listo. Elige un modo y dale a Jugar.' : 'El servidor está en marcha. Entra en Minecraft con la dirección «localhost» y elige un modo.')));
+    if (!m) return h.replaceChildren(el('div', { class: 'modo-aviso lista' }, el('span', {}, LTFuera.fuera() || (S.mc?.players || []).length || !S.mc?.installed ? (info?.jugadores || []).some(j => !j.mod) ? 'Todo listo. ' + info.jugadores.filter(j => !j.mod).map(j => j.n).join(', ') + ' juega sin el mod: verá una versión más sencilla.' : 'Todo listo. Elige un modo y dale a Jugar.' : 'El servidor está en marcha. Entra en Minecraft con la dirección «localhost» y elige un modo.')));
     h.replaceChildren(el('div', { class: 'modo-vivo', style: `--c1:${m.c[0]};--c2:${m.c[1]}` },
       el('img', { src: `/img/modos/${m.id}.webp`, alt: '' }),
       el('div', { class: 'grow' }, el('b', {}, txt(m, 'titulo')), el('small', {}, { PREPARANDO: 'Construyendo la arena…', JUGANDO: vivo.cuenta >= 0 ? `Aguanta: ${vivo.cuenta}` : vivo.info, GANADO: '¡Ronda ganada!', PERDIDO: 'Ronda perdida' }[vivo.estado] || vivo.info || '')),
@@ -160,25 +166,25 @@ const LTModos = (() => {
     sec = s; const java = (S.settings.mcMode || 'java') === 'java';
     $('#mcSec').classList.toggle('hidden', !java); $('#mcSec').replaceChildren(...SEC.map(([k, n]) => el('button', { class: k === sec ? 'on' : '', onclick: () => seccion(k) }, n)));
     $$('#view-minecraft [data-sec]').forEach(d => { if (!d.dataset.pasa || d.dataset.sec !== sec) d.classList.toggle('hidden', java ? d.dataset.sec !== sec : d.dataset.sec !== 'mas' || !d.dataset.bedrock); });
-    if (s === 'modos') carga(); if (s === 'srv') { LTMundo.pinta(); LTMundo.carga(); }
+    if (s === 'modos') carga(); if (s === 'srv') { LTFuera.pinta(); LTMundo.pinta(); LTMundo.carga(); } else LTFuera.pinta();
   }
   async function carga() {
     try {
       await datos();
       // Con el servidor apagado la respuesta tarda unos segundos: lo que ya se sabe se enseña al momento.
       if (!$('#modoGrid').children.length) { cfg = S.settings.modos || cfg; pintaLista(); if (S.mc?.installed && S.mc.state !== 'running') pintaVivo(); }
-      const r = await api('GET', '/api/mc/modo'); if (!ficha || !$('#modoDialog').open) cfg = r.cfg || {}; const antes = vivo?.modo; vivo = r.estado; info = r.info; LTMundo.gente(info?.jugadores, vivo?.modo || ''); error = r.error || ''; if (!$('#modoGrid').children.length || antes !== vivo?.modo) pintaLista();
+      const r = await api('GET', '/api/mc/modo'); if (!ficha || !$('#modoDialog').open) cfg = r.cfg || {}; const antes = vivo?.modo; vivo = r.estado; info = r.info; LTMundo.gente(info?.jugadores, vivo?.modo || ''); LTFuera.gente(info?.jugadores); error = r.error || ''; if (!$('#modoGrid').children.length || antes !== vivo?.modo) pintaLista();
     } catch (e) { error = e.message; vivo = null; if (D && !$('#modoGrid').children.length) pintaLista(); }
     pintaVivo();
   }
   const viejo = LTX.onView.minecraft;
   LTX.onView.minecraft = () => {
     viejo?.(); seccion(sec || 'modos'); clearInterval(timer);
-    timer = setInterval(() => { if (!$('#view-minecraft').classList.contains('active')) { clearInterval(timer); return; } if (!document.hidden && (sec === 'modos' || sec === 'srv' && S.mc?.state === 'running')) carga(); }, 2500);
+    timer = setInterval(() => { if (!$('#view-minecraft').classList.contains('active')) { clearInterval(timer); return; } if (!document.hidden && (sec === 'modos' || sec === 'srv' && (S.mc?.state === 'running' || LTFuera.fuera()))) carga(); }, 2500);
   };
   $('#modoBusca').addEventListener('input', e => { busca = e.target.value; pintaLista(); });
   $('#modosSuma').addEventListener('change', safe(async e => { S.settings = await api('PUT', '/api/settings', { modosSuma: e.target.checked }); }));
   LTX.onState.push(() => { $('#modosSuma').checked = S.settings.modosSuma !== false; });
   $$('#mcMode button').forEach(b => b.addEventListener('click', () => setTimeout(() => seccion(sec || 'modos'), 400)));
-  return { abre, seccion, carga, enJuego: () => vivo?.modo || '' };
+  return { abre, seccion, carga, avisa: () => { if (sec === 'modos') pintaVivo(); }, enJuego: () => vivo?.modo || '' };
 })();

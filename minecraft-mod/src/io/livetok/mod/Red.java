@@ -25,12 +25,23 @@ public final class Red {
         public static final StreamCodec<FriendlyByteBuf, Hola> CODEC = StreamCodec.of((b, d) -> { b.writeVarInt(d.p); b.writeUtf(d.v); }, b -> new Hola(b.readVarInt(), b.readUtf(64)));
         @Override public Type<Hola> type() { return TIPO; }
     }
-    private static final Map<UUID, String> CON = new HashMap<>();
-    static void registra() {
-        PayloadTypeRegistry.clientboundPlay().register(Dato.TIPO, Dato.CODEC); PayloadTypeRegistry.serverboundPlay().register(Hola.TIPO, Hola.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(Hola.TIPO, (h, c) -> { ServerPlayer p = c.player(); boolean ok = h.p == PROTOCOLO; if (ok) CON.put(p.getUUID(), h.v); LiveTok.LOG.info("[LiveTok] {} lleva el mod {}{}", p.getGameProfile().name(), h.v, ok ? "" : " (versión distinta: actualiza los dos lados)"); if (!ok) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu mod es de otra versión que el del servidor: actualízalo para ver los modelos y la pantalla de LiveTok.")); else { if (!h.v.equals(LiveTok.version())) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu Minecraft lleva el mod " + h.v + " y el servidor el " + LiveTok.version() + ". Pon la misma versión en los dos para ver los ataques nuevos.")); if (LiveTok.motor != null) LiveTok.motor.modListo(Bukkit.jugador(p)); } });
+    /** Del jugador al servidor: una orden que le manda LiveTok a través de su Minecraft. */
+    public record Orden(int id, String txt) implements CustomPacketPayload {
+        public static final Type<Orden> TIPO = new Type<>(Mundos.id("orden"));
+        public static final StreamCodec<FriendlyByteBuf, Orden> CODEC = StreamCodec.of((b, d) -> { b.writeVarInt(d.id); b.writeUtf(d.txt, 2000); }, b -> new Orden(b.readVarInt(), b.readUtf(2000)));
+        @Override public Type<Orden> type() { return TIPO; }
     }
-    static void olvida(UUID u) { CON.remove(u); }
+    private static final Map<UUID, String> CON = new HashMap<>(); private static final Map<UUID, Boolean> PUEDE = new HashMap<>();
+    static void registra() {
+        PayloadTypeRegistry.clientboundPlay().register(Dato.TIPO, Dato.CODEC); PayloadTypeRegistry.serverboundPlay().register(Hola.TIPO, Hola.CODEC); PayloadTypeRegistry.serverboundPlay().register(Orden.TIPO, Orden.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Orden.TIPO, (o, c) -> { String r = Comandos.enviada(c.player(), o.txt); if (o.id > 0) manda(Bukkit.jugador(c.player()), "resp", r == null ? j("id", o.id, "e", "permiso") : j("id", o.id, "r", r)); });
+        ServerPlayNetworking.registerGlobalReceiver(Hola.TIPO, (h, c) -> { ServerPlayer p = c.player(); boolean ok = h.p == PROTOCOLO; if (ok) { CON.put(p.getUUID(), h.v); PUEDE.remove(p.getUUID()); } LiveTok.LOG.info("[LiveTok] {} lleva el mod {}{}", p.getGameProfile().name(), h.v, ok ? "" : " (versión distinta: actualiza los dos lados)"); if (!ok) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu mod es de otra versión que el del servidor: actualízalo para ver los modelos y la pantalla de LiveTok.")); else { if (!h.v.equals(LiveTok.version())) p.sendSystemMessage(ChatColor.texto("§d[LiveTok] §fTu Minecraft lleva el mod " + h.v + " y el servidor el " + LiveTok.version() + ". Pon la misma versión en los dos para ver los ataques nuevos.")); if (LiveTok.motor != null) LiveTok.motor.modListo(Bukkit.jugador(p)); } });
+    }
+    static void olvida(UUID u) { CON.remove(u); PUEDE.remove(u); }
+    /** Avisa a cada jugador con el mod de si puede mandar órdenes (y de cuándo cambia). */
+    static void permisos() { for (Player p : Bukkit.getOnlinePlayers()) { if (!tiene(p)) continue; boolean si = Mundos.manda(p); if (!Boolean.valueOf(si).equals(PUEDE.put(p.getUniqueId(), si))) manda(p, "puede", j("op", si ? 1 : 0, "v", LiveTok.version())); } }
+    /** Acabó una ronda: lo sabe el LiveTok de quien maneja el servidor. */
+    public static void ronda(boolean gana) { for (Player p : Bukkit.getOnlinePlayers()) if (tiene(p) && Mundos.manda(p)) manda(p, "ronda", j("g", gana ? 1 : 0)); }
     static String version(Player p) { return CON.get(p.getUniqueId()); }
     /** Lleva la misma versión que el servidor: sabe dibujar todo lo de esta. */
     public static boolean alDia(Player p) { return LiveTok.version().equals(version(p)); }

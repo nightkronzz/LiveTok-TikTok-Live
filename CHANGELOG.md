@@ -1,5 +1,16 @@
 # Historial de versiones
 
+## 2.6.0 — Minecraft en cualquier servidor y con tus amigos
+
+- **Juega en otro servidor**: uno alquilado, el de un amigo o tu propio mundo de un jugador. En *Minecraft → Mi servidor* elige **En otro servidor o en mi mundo**.
+- **Sin abrir puertos**: los regalos pasan por tu Minecraft. Solo hace falta que el servidor sea Fabric 26.3 y te deje subir el mod.
+- **LiveTok te dice qué falta** en cada momento: abrir el juego, subir el mod, actualizarlo o hacerte operador.
+- **Elige quién recibe los regalos**: tú, todos, uno al azar o un jugador concreto.
+- **¿Tu Minecraft está en otro PC?** Escribe una vez el código que te da LiveTok en el chat del juego y quedan unidos.
+- **También por RCON**, para servidores que te dan ese puerto. Si ya lo usabas, tus datos se conservan.
+- Las victorias y derrotas de los modos se suman al overlay también en esos servidores.
+- **Mod 2.2.0**: actualízalo en tu Minecraft y en el servidor. El servidor de LiveTok se actualiza solo.
+
 ## 2.5.0 — Presets de la comunidad, juegos del chat y tu live desde el móvil
 
 - **De la comunidad**: mira, copia y dale like a presets de reglas y diseños de overlays de otros streamers. Está en *Juegos*.

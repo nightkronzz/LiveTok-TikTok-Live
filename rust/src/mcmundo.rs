@@ -201,6 +201,8 @@ pub fn pone_mod(mods: &Path) -> anyhow::Result<bool> {
     if igual { return Ok(false); }
     std::fs::write(&dst, data).map_err(|_| anyhow::anyhow!("No se pudo copiar el mod. Cierra Minecraft y vuelve a intentarlo"))?; Ok(true)
 }
+/// El .jar en una carpeta aparte, para subirlo al panel de un servidor de otro sitio.
+pub fn jar_a_mano() -> anyhow::Result<PathBuf> { let d = crate::store::data_dir().join("Mod para tu servidor"); pone_mod(&d)?; Ok(d.join(srv::mod_nombre())) }
 pub fn instala_en(ruta: &str) -> anyhow::Result<bool> { let Some(x) = busca().into_iter().find(|x| x.2.to_string_lossy() == ruta) else { anyhow::bail!("No encuentro esa instalación") }; pone_mod(&x.2.join("mods")) }
 
 #[cfg(test)]
