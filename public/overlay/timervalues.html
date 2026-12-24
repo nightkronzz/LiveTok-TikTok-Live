@@ -23,6 +23,7 @@
   .unit { font-size: 13px; font-weight: 700; opacity: .75; white-space: nowrap; }
   .eq { font-size: 22px; font-weight: 900; opacity: .55; }
   .val { font-size: 32px; font-weight: 900; white-space: nowrap; background: linear-gradient(180deg, #bbf7d0, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  .val.menos { background-image: linear-gradient(180deg, #fecaca, #ef4444); }
   .pf { flex: none; }
   .dots { display: flex; justify-content: center; gap: 5px; margin-top: 9px; }
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .3s, width .3s; }
@@ -73,7 +74,7 @@ function card(v) {
   const tx = LT.el('div', 'txt'); tx.append(LT.el('div', 'lbl', v.label)); if (v.unit) tx.append(LT.el('div', 'unit', v.unit));
   it.append(ic, tx);
   if (v.platform) { const p = LT.pf({ platform: v.platform }); p.classList && p.classList.add('pf'); it.append(p); }
-  it.append(LT.el('div', 'eq', '='), LT.el('div', 'val', '+' + fmtSec(v.seconds)));
+  it.append(LT.el('div', 'eq', '='), LT.el('div', v.seconds < 0 ? 'val menos' : 'val', (v.seconds < 0 ? '−' : '+') + fmtSec(Math.abs(v.seconds))));
   // Si el nombre no cabe, la letra se reduce en vez de cortarse.
   requestAnimationFrame(() => { const l = it.querySelector('.lbl'); if (!l) return; let px = parseFloat(getComputedStyle(l).fontSize); while (l.scrollWidth > l.clientWidth + 1 && px > 11) { px -= 1; l.style.fontSize = px + 'px'; } });
   return it;
@@ -96,7 +97,7 @@ let values = [], idx = -1, timerId = null, key = '';
 function render(list) {
   const k = JSON.stringify(list); if (k === key) return; key = k; values = list;
   clearInterval(timerId); idx = -1;
-  if (!values.length) { body.replaceChildren(LT.el('div', 'empty', 'Añade valores en Herramientas → Subathon')); return; }
+  if (!values.length) { body.replaceChildren(LT.el('div', 'empty', 'Añade valores en Comunidad → Dinámicas → Subathon')); return; }
   if (MODE === 'list' || MODE === 'grid') { const w = LT.el('div', MODE); w.append(...values.slice(0, MAX).map(card)); body.replaceChildren(w); return; }
   if (MODE === 'ticker') {
     const w = LT.el('div', 'ticker'), tr = LT.el('div', 'track');
@@ -112,18 +113,20 @@ function render(list) {
 function next() {
   const stage = body.querySelector('.stage'); if (!stage) return;
   idx = (idx + 1) % values.length;
+  // Con la fuente oculta las animaciones se paran: que no se amontonen las tarjetas viejas.
+  while (stage.children.length > 1) stage.firstElementChild.remove();
   const old = stage.lastElementChild, it = card(values[idx]); it.dataset.ltSeen = '1';
   stage.append(it);
   const d = 650 / SPEED, tr = IN[TRANS] ? TRANS : 'dissolve';
   it.animate(IN[tr], { duration: d, easing: 'cubic-bezier(.2,1,.3,1)', fill: 'both' }).ltOwn = true;
-  if (old) { const a = old.animate(OUT[tr], { duration: d * .8, easing: 'ease-in', fill: 'forwards' }); a.ltOwn = true; a.onfinish = () => old.remove(); }
+  if (old) { const a = old.animate(OUT[tr], { duration: d * .8, easing: 'ease-in', fill: 'forwards' }); a.ltOwn = true; setTimeout(() => old.remove(), tr === 'none' ? 0 : d * .8); }
   body.querySelectorAll('.dots i').forEach((x, i) => x.classList.toggle('on', i === idx));
 }
 const showClock = (rem, running) => { const c = $('clock'); c.textContent = hms(rem); c.classList.toggle('paused', !running); };
 const showMult = v => { const m = Number(v.multiplier || 1) * Number(v.bonus || 1); $('mult').hidden = !(m > 1); $('mult').textContent = '×' + +m.toFixed(2); };
 if (LT.preview) {
   render([{ emoji: '💜', label: 'Follow', seconds: 10 }, { emoji: '🎁', image: LT.demoGift.image, label: '1 Rosa', seconds: 5 }, { emoji: '⭐', label: 'Suscripción', seconds: 120 },
-    { emoji: '❤', label: '100 likes', seconds: 10 }, { emoji: '🎁', label: 'Otros regalos', unit: 'por moneda', seconds: 3 }, { emoji: '🚀', label: 'Raid', unit: 'por espectador', seconds: 1, platform: 'twitch' }]);
+    { emoji: '❤', label: '100 likes', seconds: 10 }, { emoji: '🎁', label: 'Otros regalos', unit: 'por moneda', seconds: 3 }, { emoji: '🚀', label: 'Raid', unit: 'por espectador', seconds: 1, platform: 'twitch' }, { emoji: '🌌', label: '1 Galaxia', seconds: -3600 }]);
   let s = 3725; showClock(s, true); setInterval(() => showClock(--s, true), 1000);
 } else {
   const load = () => fetch('/api/timer/values' + (LT.param('key') ? '?key=' + encodeURIComponent(LT.param('key')) : '')).then(r => r.json()).then(v => { render(v.values || []); showMult(v); }).catch(() => {});

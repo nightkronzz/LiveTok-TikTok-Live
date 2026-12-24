@@ -158,8 +158,8 @@ impl State {
         let t = self.f()["timer"].clone();
         let mut sec = if sec.is_nan() { 0.0 } else { sec };
         if sec == 0.0 || (!self.timer_running && self.timer_remaining <= 0.0) { return; }
-        if truthy(&t["multOn"]) { sec *= nd(&t["multiplier"], 1.0).max(0.0); }
-        if sec > 0.0 { sec *= self.bonus_mult(); }
+        // El multiplicador y la bonificación solo agrandan lo que suma: con «×2» no se quita el doble.
+        if sec > 0.0 { if truthy(&t["multOn"]) { sec *= nd(&t["multiplier"], 1.0).max(0.0); } sec *= self.bonus_mult(); }
         // Tope opcional (features.timer.max, en segundos; 0 = sin tope).
         let cap = n0(&t["max"]);
         let before = self.timer_remaining;
@@ -170,7 +170,17 @@ impl State {
             let u = if user.is_object() { json!({ "nick": user["nick"], "avatar": user["avatar"], "platform": user["platform"] }) } else { Value::Null };
             broadcast(json!({ "kind": "timeradd", "seconds": jn((added * 10.0).round() / 10.0), "user": u, "reason": reason }));
         }
+        self.timer_llega(before);
         self.push_timer();
+    }
+    /// Si estaba en marcha y se acaba de quedar en 0, termina: avisa y lanza su regla.
+    fn timer_llega(&mut self, antes: f64) {
+        if !self.timer_running || antes <= 0.0 || self.timer_remaining > 0.0 { return; }
+        self.timer_running = false;
+        log("⏰ El temporizador llegó a 0");
+        broadcast(json!({ "kind": "alert", "alert": { "title": "⏰ ¡Tiempo!", "text": "El temporizador terminó", "duration": 5, "style": "danger" } }));
+        let r = self.f()["timer"]["expireRule"].clone();
+        if truthy(&r) { self.run_rule(&r, None); }
     }
     pub fn timer_control(&mut self, op: &str, seconds: f64) -> Value {
         match op {
@@ -178,24 +188,25 @@ impl State {
             "pause" => self.timer_running = false,
             "toggle" => self.timer_running = !self.timer_running,
             "reset" => { self.timer_running = false; self.timer_remaining = n0(&self.f()["timer"]["start"]); }
-            "add" => self.timer_remaining = (self.timer_remaining + seconds).max(0.0),
+            "add" => { let antes = self.timer_remaining; self.timer_remaining = (antes + seconds).max(0.0); self.timer_llega(antes); }
             "set" => self.timer_remaining = seconds.max(0.0),
             _ => {}
         }
         self.push_timer();
         json!({ "remaining": jn(self.timer_remaining), "running": self.timer_running })
     }
-    /// Lista para el overlay «Valores del subathon»: qué suma tiempo y cuánto («💜 Follow = +10 s», «🌹 1 Rosa = +5 s»…).
-    /// Sale de las reglas activas con la acción Temporizador (sumar) y de los valores generales del subathon.
+    /// Lista para el overlay «Valores del subathon»: qué suma o quita tiempo y cuánto («💜 Follow = +10 s», «1 Galaxia = −1 h»…).
+    /// Sale de las reglas activas con la acción Temporizador (sumar; en negativo, resta) y de los valores generales del subathon.
     pub fn timer_values(&self) -> Value {
         let mut out: Vec<Value> = vec![];
         let t = self.f()["timer"].clone();
         let pf = |p: &Value| if truthy(p) && js(p) != "all" { p.clone() } else { Value::Null };
         for rule in arr(store::active_rules(&self.cfg)) {
             if !truthy(&rule["enabled"]) { continue; }
-            let adds: Vec<&Value> = arr(&rule["actions"]).iter().filter(|a| js(&a["type"]) == "timer" && so(&a["op"], "add") == "add" && n0(&a["seconds"]) > 0.0).collect();
+            let adds: Vec<&Value> = arr(&rule["actions"]).iter().filter(|a| js(&a["type"]) == "timer" && so(&a["op"], "add") == "add" && n0(&a["seconds"]) != 0.0).collect();
             if adds.is_empty() { continue; }
             let secs: f64 = adds.iter().map(|a| n0(&a["seconds"])).sum();
+            if secs == 0.0 { continue; }
             let per = js(&adds[0]["per"]);
             let tr = &rule["trigger"];
             let (emoji, label, image) = match js(&tr["type"]).as_str() {
@@ -222,7 +233,7 @@ impl State {
         // Valores generales (Herramientas → Subathon)
         for (k, emoji, label) in [("perFollow", "💜", "Follow"), ("perShare", "🔁", "Share"), ("perSub", "⭐", "Suscripción"), ("perCoin", "💰", "1 moneda"), ("perLike", "❤", "1 like"), ("perChat", "💬", "Mensaje")] {
             let v = n0(&t[k]);
-            if v > 0.0 { out.push(json!({ "emoji": emoji, "label": label, "image": "", "seconds": jn(v), "unit": "", "platform": null, "general": true })); }
+            if v != 0.0 { out.push(json!({ "emoji": emoji, "label": label, "image": "", "seconds": jn(v), "unit": "", "platform": null, "general": true })); }
         }
         json!({ "values": out, "multiplier": if truthy(&t["multOn"]) { jn(nd(&t["multiplier"], 1.0)) } else { json!(1) }, "bonus": jn(self.bonus_mult()) })
     }
@@ -233,14 +244,9 @@ impl State {
     // ===================== relojes =====================
     pub fn tick1(&mut self) {
         if self.timer_running && self.timer_remaining > 0.0 {
-            self.timer_remaining = (self.timer_remaining - 1.0).max(0.0);
-            if self.timer_remaining == 0.0 {
-                self.timer_running = false;
-                log("⏰ El temporizador llegó a 0");
-                broadcast(json!({ "kind": "alert", "alert": { "title": "⏰ ¡Tiempo!", "text": "El temporizador terminó", "duration": 5, "style": "danger" } }));
-                let r = self.f()["timer"]["expireRule"].clone();
-                if truthy(&r) { self.run_rule(&r, None); }
-            }
+            let antes = self.timer_remaining;
+            self.timer_remaining = (antes - 1.0).max(0.0);
+            self.timer_llega(antes);
             self.push_timer();
         }
         if self.drop.as_ref().map_or(false, |d| now() > d.until) { self.end_drop(); }

@@ -333,7 +333,7 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
         }
         "timer" => {
             let op = so(&a["op"], "add"); let secs = n0(&a["seconds"]);
-            if op == "add" && secs > 0.0 {
+            if op == "add" && secs != 0.0 {
                 // «Por moneda» multiplica por las monedas del regalo (×cantidad); «por espectador», por los de la raid.
                 let mult = match js(&a["per"]).as_str() { "coin" => (n0(&gift["coins"]) * nd(&gift["count"], 1.0)).max(0.0), "viewer" => n0(&ev["viewers"]).max(0.0), "count" => nd(&ev["count"], 1.0), _ => 1.0 };
                 let reason = match js(&ev["type"]).as_str() {

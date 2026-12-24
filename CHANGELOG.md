@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 2.3.1 — Regalos que quitan tiempo en el extensible
+
+- **«Valores del subathon» enseña también lo que quita tiempo**, en rojo: «1 Galaxia = −1 h». Antes esos regalos no salían.
+- **El temporizador avisa cuando alguien quita tiempo**: «−1 h · quién · con qué regalo».
+- Los avisos de debajo del temporizador («+5 s · quién») salían cortados. Ya se ven enteros.
+- En *Comunidad → Dinámicas → Subathon* eliges si cada cosa **suma o quita** tiempo, en segundos, minutos u horas.
+- Si un regalo deja el temporizador en 0, el directo extensible termina como debe: sale el aviso y se lanza su regla.
+- Al quitar tiempo «por cada moneda» se cuentan las monedas del regalo. El multiplicador ×2 solo afecta a lo que suma.
+
 ## 2.3.0 — La voz lee a todos y música de YouTube gratis
 
 - **La voz ya no se salta mensajes.** Cuando el chat iba rápido, los que no cabían en la cola se perdían. Ahora esperan su turno (hasta 40, se puede cambiar) y, si se acumulan, habla más rápido.

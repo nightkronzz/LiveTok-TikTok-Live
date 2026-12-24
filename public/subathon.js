@@ -2,13 +2,16 @@
 (() => {
   const fmtSec = s => { s = Number(s) || 0; if (s >= 3600 && s % 3600 === 0) return `${s / 3600} h`; if (s >= 60) { const m = Math.floor(s / 60), r = Math.round(s % 60); return r ? `${m} min ${r} s` : `${m} min`; } return `${+s.toFixed(2)} s`; };
   window.LT_fmtSec = fmtSec;
+  const conSigno = s => (s < 0 ? '−' : '+') + fmtSec(Math.abs(s));
+  // «Quita tiempo» o un número en negativo: las dos formas valen.
+  const segundos = v => (v.signo < 0 || Number(v.seconds) < 0 ? -1 : 1) * Math.abs(Number(v.seconds) || 0) * v.unidad;
   const PF_NAME = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch' };
   const KINDS = [
     ['follow', '💜 Follow'], ['share', '🔁 Share'], ['subscribe', '⭐ Suscripción'], ['like', '❤ Cada N likes'], ['gift', '🎁 Un regalo concreto'],
     ['giftcoin', '💰 Cualquier regalo (por moneda)'], ['giftmin', '🎁 Regalos de X monedas o más'], ['raid', '🚀 Raid (por espectador)'], ['redeem', '🎟 Puntos del canal'], ['chat', '💬 Comando del chat']];
 
   function ruleFor(k, v) {
-    const s = Number(v.seconds) || 0, trigger = { type: k }, act = { type: 'timer', op: 'add', seconds: s };
+    const s = segundos(v), trigger = { type: k }, act = { type: 'timer', op: 'add', seconds: s };
     let label = KINDS.find(x => x[0] === k)?.[1].replace(/^\S+\s/, '') || k, perUnit = false, fallback;
     if (k === 'like') { trigger.likes = Math.max(1, Number(v.likes) || 100); label = `${trigger.likes} likes`; }
     if (k === 'gift') { const g = giftByName(v.gift) || S.gifts.find(x => x.name.toLowerCase() === String(v.gift).toLowerCase()); if (!g && !v.gift) throw new Error('Elige el regalo'); trigger.gift = g?.en || g?.name || v.gift; if (g?.coins) trigger.giftCoins = g.coins; perUnit = true; label = `1 ${g?.name || v.gift}`; }
@@ -18,7 +21,7 @@
     if (k === 'redeem') { if (v.reward) trigger.reward = v.reward; label = v.reward || 'Puntos del canal'; }
     if (k === 'chat') { trigger.command = v.command || '!tiempo'; label = trigger.command; }
     if (v.platform) trigger.platform = v.platform;
-    return { id: 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: `⏳ ${label} = +${fmtSec(s)}${act.per === 'coin' ? ' c/moneda' : act.per === 'viewer' ? ' c/espectador' : ''}`,
+    return { id: 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: `⏳ ${label} = ${conSigno(s)}${act.per === 'coin' ? ' c/moneda' : act.per === 'viewer' ? ' c/espectador' : ''}`,
       enabled: true, cooldown: 0, perUnit, fallback, trigger, actions: [act] };
   }
 
@@ -29,13 +32,13 @@
       list.replaceChildren(...(r.values.length ? r.values.map(v => el('div', { class: 'sub-row' },
         v.image ? el('img', { src: v.image }) : el('span', { class: 'sub-emo' }, v.emoji),
         el('b', {}, v.label), v.platform ? el('span', { class: 'tag' }, 'Solo ' + (PF_NAME[v.platform] || v.platform)) : null, v.general ? el('span', { class: 'tag' }, 'general') : null,
-        el('span', { class: 'sub-val' }, '+' + fmtSec(v.seconds) + (v.unit ? ' ' + v.unit : '')),
+        el('span', { class: 'sub-val' + (v.seconds < 0 ? ' menos' : '') }, conSigno(v.seconds) + (v.unit ? ' ' + v.unit : '')),
         v.rule ? el('button', { class: 'btn tiny ghost', onclick: () => { const i = S.rules.findIndex(x => x.id === v.rule); if (i >= 0) { go('rules'); openRule(i); } } }, 'Editar') : null,
         v.rule ? el('button', { class: 'btn tiny ghost', title: 'Quitar este valor', onclick: safe(async () => { S.rules = S.rules.filter(x => x.id !== v.rule); await saveRules(); await load(); toast('Valor quitado'); }) }, '✕') : null))
         : [el('div', { class: 'empty' }, 'Aún no hay valores. Añade uno abajo o carga el preset de subathon.')]));
     };
     // Formulario rápido
-    const v = { kind: 'gift', seconds: 5, likes: 100, gift: 'Rose', min: 100, reward: '', command: '!tiempo', platform: '' };
+    const v = { kind: 'gift', seconds: 5, signo: 1, unidad: 1, likes: 100, gift: 'Rose', min: 100, reward: '', command: '!tiempo', platform: '' };
     const extra = el('div', { class: 'row', style: 'margin:0' });
     const giftList = el('datalist', { id: 'subGifts' }, ...giftGroups().slice(0, 400).map(g => el('option', { value: g.name })));
     const field = (label, key, attrs = {}) => el('label', { class: 'field' }, label, el('input', { value: v[key], oninput: e => v[key] = e.target.value, ...attrs }));
@@ -46,7 +49,7 @@
     const kindSel = el('select', { onchange: e => { v.kind = e.target.value; drawExtra(); } }, ...KINDS.map(([k, t]) => el('option', { value: k, selected: k === v.kind }, t)));
     drawExtra();
     const add = safe(async () => {
-      if (!(Number(v.seconds) > 0)) throw new Error('Pon los segundos que suma');
+      if (!segundos(v)) throw new Error('Pon cuánto tiempo suma o quita');
       S.rules.push(ruleFor(v.kind, v)); await saveRules(); await load(); toast('Valor añadido ✅', 'ok');
     });
     const applyPreset = safe(async () => {
@@ -59,12 +62,14 @@
     load();
     LTX.onMsg.push(d => { if (d.kind === 'timervalues' && document.body.contains(list)) load(); });
     return el('div', { class: 'card' },
-      el('div', { class: 'card-head' }, el('h2', {}, '📋 Valores del subathon'), el('span', { class: 'tag' }, 'lo que suma tiempo y cuánto'), el('button', { class: 'btn soft', onclick: applyPreset }, '⚡ Cargar preset')),
+      el('div', { class: 'card-head' }, el('h2', {}, '📋 Valores del subathon'), el('span', { class: 'tag' }, 'lo que suma o quita tiempo'), el('button', { class: 'btn soft', onclick: applyPreset }, '⚡ Cargar preset')),
       el('p', { class: 'muted small' }, 'Cada valor es una regla con la acción «Temporizador»: puedes cambiarla en Reglas como cualquier otra (plataforma, quién, esperas…). El overlay «Valores del subathon» los enseña uno a uno.'),
       list,
       el('h3', { class: 'mt' }, '➕ Añadir un valor'),
       el('div', { class: 'row wrap' }, el('label', { class: 'field' }, 'Qué', kindSel), extra,
-        el('label', { class: 'field' }, 'Segundos que suma', el('input', { type: 'number', min: 0.1, step: 0.1, value: v.seconds, oninput: e => v.seconds = e.target.value })),
+        el('label', { class: 'field' }, 'Qué hace', el('select', { onchange: e => v.signo = Number(e.target.value) }, el('option', { value: 1 }, 'Suma tiempo'), el('option', { value: -1 }, 'Quita tiempo'))),
+        el('label', { class: 'field' }, 'Cuánto', el('input', { type: 'number', step: 'any', value: v.seconds, oninput: e => v.seconds = e.target.value })),
+        el('label', { class: 'field' }, 'Unidad', el('select', { onchange: e => v.unidad = Number(e.target.value) }, ...[[1, 'Segundos'], [60, 'Minutos'], [3600, 'Horas']].map(([k, t]) => el('option', { value: k }, t)))),
         el('label', { class: 'field' }, 'Plataforma', el('select', { onchange: e => v.platform = e.target.value }, ...[['', 'Todas'], ['tiktok', 'TikTok'], ['kick', 'Kick'], ['twitch', 'Twitch']].map(([k, t]) => el('option', { value: k }, t)))),
         el('button', { class: 'btn primary', onclick: add }, 'Añadir')),
       el('h3', { class: 'mt' }, '📺 Overlays'),

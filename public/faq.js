@@ -141,6 +141,7 @@ window.LT_FAQ = [
   ]],
   ['Dinámicas para el live', [
     ['¿Qué es un subathon?', 'Un directo con cuenta atrás que tu público alarga: cada regalo, seguidor o suscripción suma tiempo. Tú decides cuánto suma cada cosa.', 'tools'],
+    ['¿Un regalo puede quitar tiempo del extensible?', 'Sí. En Comunidad → Dinámicas → Subathon añade el regalo y elige «Quita tiempo». En una regla, usa la acción Temporizador con los segundos en negativo: -3600 quita 1 hora. Los overlays lo enseñan en rojo.', 'tools'],
     ['¿Cómo hago un subathon?', 'En Comunidad → Dinámicas → Subathon pon el tiempo inicial y cuánto suma cada cosa, guarda, añade el overlay «Temporizador» a OBS y pulsa Iniciar. También hay un preset listo.', 'tools'],
     ['¿Qué pasa cuando el temporizador llega a cero?', 'Puede ejecutar la regla que elijas: un sonido, una alerta de despedida, un cambio de escena…', 'tools'],
     ['¿Qué es un likeatón?', 'Un ranking de quién da más likes. Con la bajada automática todos pierden un poco cada 10 segundos y tienen que seguir dando likes para mantenerse.', 'tools'],

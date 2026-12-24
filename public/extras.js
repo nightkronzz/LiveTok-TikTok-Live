@@ -251,7 +251,7 @@ function ovGroups() {
       ['Puntos dobles', 'Barra ×2 con cuenta atrás mientras dura la bonificación.', 'bonus.html'],
       ['⏳ Temporizador (subathon)', 'Cuenta atrás que alargan tus espectadores, con «+5 s · quién · por qué» y 6 estilos.', 'timer.html'],
       ['📅 Días del extensible', 'En qué día vas: «DÍA 3», «Día 3 de 30»… El texto lo escribes tú y el día cambia solo.', 'days.html'],
-      ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma tiempo: «Follow = +10 s», «1 Rosa = +5 s»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
+      ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma o quita tiempo: «Follow = +10 s», «1 Galaxia = −1 h»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
       ['🪂 Lluvia de puntos', 'Premios en pantalla para el chat.', 'drop.html'],
       ['🔨 Subasta', 'Ranking de pujas con regalos. Aparece al abrir la subasta en Herramientas.', 'match.html'],
       ['🎵 Canciones', 'Lo que suena y las canciones pedidas.', 'songs.html'],

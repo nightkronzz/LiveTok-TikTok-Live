@@ -506,7 +506,7 @@ details summary { cursor: pointer; }
 .sub-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 7%, transparent); }
 .sub-row img, .sub-emo { width: 30px; height: 30px; flex: none; object-fit: contain; display: grid; place-items: center; font-size: 22px; }
 .sub-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sub-val { font-weight: 900; color: #4ade80; white-space: nowrap; }
+.sub-val { font-weight: 900; color: #4ade80; white-space: nowrap; } .sub-val.menos { color: #f87171; }
 
 /* ---------- Imágenes de LiveTok (1.6) ---------- */
 img.ico-big { width: 34px; height: 34px; vertical-align: middle; }
