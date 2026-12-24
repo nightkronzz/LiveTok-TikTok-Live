@@ -78,6 +78,28 @@ pub fn frase(s: &str, emojis: bool) -> Result<String, &'static str> {
     Err("solo trae signos")
 }
 
+/// Palabras que la voz dice mal, cambiadas por cómo suenan. Solo la palabra entera, sin mirar mayúsculas ni tildes.
+pub fn pronuncia(texto: &str, lista: &[serde_json::Value]) -> String {
+    use crate::util::{js, locale_key, truthy};
+    let mut t: Vec<char> = texto.chars().collect();
+    for p in lista.iter().take(300) {
+        if !truthy(&p["de"]) || !truthy(&p["como"]) { continue; }
+        let de: Vec<char> = locale_key(js(&p["de"]).trim().trim_start_matches('@')).chars().collect();
+        let como: Vec<char> = js(&p["como"]).trim().chars().take(80).collect();
+        if de.is_empty() || como.is_empty() { continue; }
+        // locale_key cambia letra por letra: las posiciones coinciden.
+        let k: Vec<char> = locale_key(&t.iter().collect::<String>()).chars().collect();
+        if k.len() != t.len() { return texto.to_string(); }
+        let (mut out, mut i) = (Vec::with_capacity(t.len()), 0);
+        while i < t.len() {
+            let fin = i + de.len();
+            if k[i..].starts_with(&de) && (i == 0 || !k[i - 1].is_alphanumeric()) && k.get(fin).map_or(true, |c| !c.is_alphanumeric()) { out.extend(&como); i = fin; } else { out.push(t[i]); i += 1; }
+        }
+        t = out;
+    }
+    t.into_iter().collect()
+}
+
 #[cfg(test)]
 mod pruebas {
     use super::*;
@@ -86,6 +108,12 @@ mod pruebas {
         assert_eq!(llano("𝓐𝓷𝓪 𝕃𝕦𝕚𝕤 Ａｎａ Ⓐⓝⓐ ᴀɴᴀ 🅐🅽🅰"), "Ana Luis Ana Ana ana ANA");
         assert_eq!(llano("n\u{303}andu\u{301} 1º ¡qué!"), "ñandú 1º ¡qué!");
         assert_eq!(llano("h\u{336}o\u{336}l\u{336}a\u{200b}\u{7}\u{ffff}"), "hola");
+    }
+    #[test]
+    fn se_corrige_como_se_dice() {
+        let l = [serde_json::json!({ "de": "Níght", "como": "nait" }), serde_json::json!({ "de": "gg", "como": "yi yi" }), serde_json::json!({ "de": "", "como": "x" }), serde_json::json!({ "de": "@juan", "como": "" })];
+        assert_eq!(pronuncia("NIGHT dice: gg, ggs nightmare night", &l), "nait dice: yi yi, ggs nightmare nait");
+        assert_eq!(pronuncia("año 😀 gg", &l), "año 😀 yi yi"); assert_eq!(pronuncia("", &l), "");
     }
     #[test]
     fn siempre_hay_un_nombre_que_decir() {

@@ -9,6 +9,8 @@ const CONSEJOS = [
   ['Nada pasa cuando comparten tu live. Prueba una regla con «Share».', 'rules', c => c.reglas.length && !c.dispara('share')],
   ['Haz que los likes también cuenten: crea una regla cada 100 likes.', 'rules', c => c.reglas.length && !c.dispara('like')],
   ['Tus reglas no tienen sonido. Añade uno a tu regalo más enviado.', 'rules', c => c.reglas.length && !c.hace('sound')],
+  ['Guarda en video los mejores momentos: OBS lo hace solo cuando llega un regalo grande.', 'tools', c => c.obs && c.fx?.clip && !c.fx.clip.enabled],
+  ['Tu público junta puntos y no tiene en qué gastarlos. Abre la tienda de puntos.', 'tools', c => c.fx?.tienda && !c.fx.tienda.enabled],
   ['Crea un comando para tu chat, por ejemplo !susto, con el disparador «Comando».', 'rules', c => c.reglas.length && !c.dispara('chat')],
   ['Da las gracias a quien se suscribe: crea una regla con «Suscripción».', 'rules', c => c.reglas.length && !c.dispara('subscribe')],
   ['Aún no usas ruletas. Haz que un regalo gire una con premios tuyos.', 'wheel', c => c.reglas.length && !c.hace('wheel')],
@@ -60,6 +62,13 @@ const CONSEJOS = [
   ['Puedes cerrar LiveTok en pleno directo: los tops y contadores siguen al volver.', 'directo'],
   ['¿Un top de todo el mes? Elige «Se guardan siempre» en «En directo».', 'directo'],
   ['Una acción «Regla» puede lanzar otra regla que ya tengas hecha.', 'rules'],
+  ['Haz un combo: Rosa + GG + Perfume en un minuto lanzan algo especial.', 'tools'],
+  ['Mira los presets de otros streamers en Juegos → De la comunidad.', 'galeria'],
+  ['Comparte tus reglas con un código. Tus contraseñas nunca se incluyen.', 'rules'],
+  ['«Pausar todo» detiene acciones, sonidos y voz con un clic o una tecla.', 'directo'],
+  ['Maneja tu live desde el móvil: escanea el código en «Usar el móvil».', 'directo'],
+  ['Al terminar tu live, crea la imagen con el resumen y súbela a TikTok.', 'historial'],
+  ['En «Mis lives» comparas cada directo con los anteriores.', 'historial'],
   ['Una regla puede sumar o quitar puntos a quien la activa.', 'rules'],
 
   // ---------- overlays ----------
@@ -90,6 +99,11 @@ const CONSEJOS = [
   ['¿Sonidos dobles? Tienes el overlay de alertas puesto dos veces.', 'overlays'],
   ['Las 8 pantallas sirven para que cada alerta salga en un sitio distinto.', 'settings'],
   ['El marcador PK sigue solo tus batallas de TikTok.', 'overlays'],
+  ['El jefe final pierde vida con cada regalo. Avisa a tu público cuando le quede poca.', 'overlays'],
+  ['La mascota crece con los regalos y se guarda de un live a otro.', 'overlays'],
+  ['Pon «Empezamos pronto» en una escena de OBS y entra cuando haya gente.', 'overlays'],
+  ['Despide el live con los créditos: salen los nombres de quienes apoyaron.', 'overlays'],
+  ['Usa diseños de overlays hechos por otras personas y deshaz el cambio si no te gusta.', 'galeria'],
 
   ['Inicia sesión en TikTok una vez y su chat aparece solo al empezar tu live.', 'directo'],
   ['El chat flotante se queda encima de cualquier juego y no se ve en tu live.', 'directo'],
@@ -114,6 +128,10 @@ const CONSEJOS = [
   ['Ponle nombre propio a los puntos de tu live.', 'users'],
   ['Tu público ve sus puntos escribiendo !puntos.', 'users'],
   ['Los puntos se guardan entre un live y otro.', 'users'],
+  ['Toca el nombre de alguien para ver su ficha: regalos, logros y desde cuándo viene.', 'users'],
+  ['¿La voz dice mal un nombre? Corrígelo en la ficha de esa persona.', 'users'],
+  ['Premia a quien viene cada día con la racha de asistencia.', 'tools'],
+  ['Tu público puede formar clanes escribiendo !clan y un nombre.', 'tools'],
   ['Bloquea a quien moleste: no activa reglas ni sale en los overlays.', 'settings'],
   ['Regala puntos a quien quieras desde la lista de usuarios.', 'users'],
 
@@ -122,6 +140,8 @@ const CONSEJOS = [
   ['Al acabar el temporizador puede activarse una regla tuya.', 'tools'],
   ['Haz una encuesta: tu público vota escribiendo 1, 2 o 3.', 'tools'],
   ['Prueba un sprint de likes cuando el live esté tranquilo.', 'tools'],
+  ['Lanza una trivia, un ahorcado o adivina el número y reparte puntos.', 'tools'],
+  ['Promete un reto: «a las 5000 monedas canto». El overlay enseña cuánto falta.', 'tools'],
   ['En el likeatón gana quien más likes da.', 'tools'],
   ['La lluvia de puntos premia a los primeros que escriben el comando.', 'tools'],
   ['Programa la lluvia de puntos para que salga sola cada cierto tiempo.', 'tools'],
@@ -172,6 +192,7 @@ const CONSEJOS = [
   ['Explica al empezar qué hace cada regalo. Repítelo de vez en cuando.', 'directo'],
   ['Mira la gráfica de «En directo» para saber qué momentos gustaron más.', 'directo'],
   ['Transmite a la misma hora: tu público sabrá cuándo encontrarte.', 'directo'],
+  ['Avisa solo en tu Discord cada vez que empieces live. Se activa en Ajustes.', 'settings'],
   ['Haz una prueba de sonido con el Simulador antes de empezar.', 'home'],
 ];
 

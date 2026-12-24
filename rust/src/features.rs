@@ -78,7 +78,8 @@ impl State {
                 self.lastx["chat"] = json!({ "user": u, "comment": ev["comment"] });
                 self.timer_add_by(num(&f["timer"]["perChat"]), &u, "mensaje");
                 self.chat_points(&u);
-                self.chat_tts(ev);
+                // Los intentos de los juegos del chat no se leen.
+                if !self.juego_chat(ev) { self.chat_tts(ev); }
                 self.commands(ev);
             }
             _ => {}
@@ -258,9 +259,12 @@ impl State {
         }
         self.say_thanks();
         if truthy(&self.mtch["active"]) || truthy(&self.battle["active"]) { self.push_match(); self.push_battle(); }
-        self.extras_tick();
+        self.extras_tick(); self.juego_tick(); self.escena_tick();
+        if std::mem::take(&mut self.rt.clanes) { broadcast(self.clanes_vista()); }
     }
     pub fn tick10(&mut self) {
+        if std::mem::take(&mut self.rt.tops) { broadcast(self.tops_vista()); if crate::overlays::is_open("muro.html") { broadcast(self.escena_vista("muro")); } }
+        self.animo_mira(); self.juego_auto();
         // Likeatón: los likes de la sesión bajan un porcentaje cada 10 s.
         let lk = self.f()["likeathon"].clone();
         if truthy(&lk["decay"]) {
@@ -305,6 +309,7 @@ impl State {
         }
     }
     pub fn play_sound(&self, snd: &Value) {
+        if self.pausa { return; }
         let s = &self.f()["sounds"];
         let files = arr(&snd["files"]);
         broadcast(json!({ "kind": "sound", "file": files[rand_idx(files.len())], "volume": if snd["volume"].is_null() { json!(1) } else { snd["volume"].clone() },
@@ -317,6 +322,7 @@ impl State {
         if truthy(&t["keyToggle"]) { out.push((js(&t["keyToggle"]), "timer:toggle".into())); }
         if truthy(&t["keyPlus"]) { out.push((js(&t["keyPlus"]), "timer:plus".into())); }
         if truthy(&t["keyMinus"]) { out.push((js(&t["keyMinus"]), "timer:minus".into())); }
+        for (f, que) in [("pausa", "pausa:toggle"), ("clip", "clip:ya")] { if truthy(&self.f()[f]["key"]) { out.push((js(&self.f()[f]["key"]), que.into())); } }
         let w = &self.f()["wins"];
         if truthy(&w["keyWin"]) { out.push((js(&w["keyWin"]), "wins:win".into())); }
         if truthy(&w["keyLose"]) { out.push((js(&w["keyLose"]), "wins:lose".into())); }
@@ -329,6 +335,8 @@ impl State {
         let (kind, a) = id.split_once(':').unwrap_or((id, ""));
         if kind == "snd" { if let Some(snd) = arr(&self.f()["sounds"]["list"]).iter().find(|x| js(&x["id"]) == a).cloned() { self.play_sound(&snd); } }
         if kind == "wins" { self.wins_op(a, 1.0); }
+        if kind == "pausa" { self.pausa_op(None); }
+        if kind == "clip" { self.clip("Atajo de teclado", &json!({ "nick": "" })); }
         // Aparte: la ventana necesita leer los ajustes, que ahora están ocupados.
         if kind == "flot" { let a = a.to_string(); tokio::spawn(async move { crate::flotante::atajo(&a); }); }
         if kind == "timer" { let step = num(&self.f()["timer"]["step"]); self.timer_control(if a == "toggle" { "toggle" } else { "add" }, if a == "plus" { step } else { -step }); }
@@ -381,6 +389,7 @@ impl State {
         if !truthy(&t["enabled"]) { return; }
         let dicho = js(&ev["comment"]); let mut text = dicho.trim().to_string();
         let u = ev["user"].clone(); let uid = js(&u["id"]).to_lowercase();
+        if self.pausa { return self.tts_note(&u, &dicho, "todo está en pausa"); }
         let sp = arr(&t["special"]).iter().find(|x| truthy(&x["user"]) && js(&x["user"]).to_lowercase().trim_start_matches('@') == uid).cloned();
         if let Some(sp) = &sp { if sp["allowed"] == json!(false) { return self.tts_note(&u, &dicho, "lo silenciaste en «Personas concretas»"); } }
         match js(&t["mode"]).as_str() {
@@ -415,7 +424,7 @@ impl State {
         if crate::system::tts_queue_length() as f64 >= nd(&t["cola"], 40.0) { return self.tts_note(&u, &dicho, "había demasiados mensajes esperando"); }
         if num(&t["cost"]) > 0.0 && !self.charge(&u, num(&t["cost"]), "texto a voz") { return self.tts_note(&u, &dicho, "no le alcanzan los puntos"); }
         self.tts_cd.insert(id.clone(), now());
-        let line = so(&t["template"], "{nick} dice: {comment}").replace("{nick}", &crate::habla::nombre(&sd(&u["nick"], ""), &id)).replace("{user}", &id).replace("{comment}", &text);
+        let line = so(&t["template"], "{nick} dice: {comment}").replace("{nick}", &self.nombre_voz(&sd(&u["nick"], ""), &id)).replace("{user}", &id).replace("{comment}", &text);
         let voice = match &sp { Some(s) if truthy(&s["voice"]) => Some(js(&s["voice"])), _ => if truthy(&t["randomVoice"]) && !self.voices.is_empty() { Some(self.voices[rand_idx(self.voices.len())].clone()) } else { Some(js(&t["voice"])) } };
         let rate = sp.as_ref().and_then(|s| if s["rate"].is_null() { None } else { Some(num(&s["rate"])) });
         self.di(&line, voice, rate, false, true, &uid);
@@ -447,20 +456,26 @@ impl State {
         if self.thanks.len() > 20 { if let Some(i) = (0..self.thanks.len()).min_by(|a, b| n0(&self.thanks[*a]["coins"]).total_cmp(&n0(&self.thanks[*b]["coins"]))) { self.thanks.remove(i); } }
     }
     fn say_thanks(&mut self) {
-        if self.thanks.is_empty() || crate::system::tts_first_waiting() { return; }
+        if self.thanks.is_empty() || self.pausa || crate::system::tts_first_waiting() { return; }
         let g = self.thanks.remove(0); let c = self.f()["tts"]["thanks"].clone();
         if !truthy(&c["on"]) { self.thanks.clear(); return; }
         let text = js(&c["text"]); let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
         if lines.is_empty() { return; }
-        let text = thanks_text(lines[rand_idx(lines.len())], &g);
+        let text = thanks_text(lines[rand_idx(lines.len())], &g, &self.nombre_voz(&js(&g["nick"]), &js(&g["uid"])));
         // Las gracias pasan delante de los comentarios: si no, con el chat lleno llegaban tarde o nunca.
         self.di(&text, None, None, true, false, "");
         self.tts_note(&g, &text, "");
     }
+    /// Cómo dice la voz el nombre de alguien: como se haya corregido, o la versión que se puede leer de su apodo.
+    pub fn nombre_voz(&self, nick: &str, id: &str) -> String {
+        arr(&self.f()["tts"]["pronuncia"]).iter().find(|p| truthy(&p["como"]) && (crate::publico::same_id(&p["de"], id) || (truthy(&p["de"]) && js(&p["de"]).eq_ignore_ascii_case(nick))))
+            .map(|p| js(&p["como"])).unwrap_or_else(|| crate::habla::nombre(nick, id))
+    }
     pub fn say(&self, text: &str, voice: Option<String>, rate: Option<f64>) { self.di(text, voice, rate, false, false, "") }
     fn di(&self, text: &str, voice: Option<String>, rate: Option<f64>, antes: bool, fluida: bool, de: &str) {
+        if self.pausa { return; }
         let t = &self.f()["tts"];
-        crate::agents::speak_out(text, crate::system::Voice {
+        crate::agents::speak_out(&crate::habla::pronuncia(text, arr(&t["pronuncia"])), crate::system::Voice {
             voice: voice.unwrap_or_else(|| sd(&t["voice"], "")), rate: rate.unwrap_or_else(|| num(&t["rate"])),
             volume: if t["volume"].is_null() { 100.0 } else { num(&t["volume"]) }, pitch: so(&t["pitch"], "medium"), antes, fluida, de: de.trim_start_matches('@').to_string(),
         }, &so(&self.cfg["settings"]["agent"]["tts"], "local"));
@@ -472,7 +487,7 @@ impl State {
         let tpl = cb["templates"][key].clone();
         if !truthy(&tpl) || arr(&cb["off"]).iter().any(|x| js(x) == key) { return; }
         let c = &self.f()["commands"];
-        let mut all = json!({ "currency": self.f()["currency"], "score": c["score"], "send": c["send"], "spin": c["spin"], "list": c["list"], "drop": c["drop"],
+        let mut all = json!({ "currency": self.f()["currency"], "score": c["score"], "send": c["send"], "spin": c["spin"], "list": c["list"], "drop": c["drop"], "shop": c["shop"], "buy": c["buy"], "clanCmd": c["clan"],
             "user": so(&user["id"], ""), "nick": so(&user["nick"], "") });
         if let (Some(m), Some(v)) = (all.as_object_mut(), vars.as_object()) { for (k, x) in v { m.insert(k.clone(), x.clone()); } }
         let text = crate::engine::fill_with(all.as_object().unwrap(), &js(&tpl), false);
@@ -536,7 +551,16 @@ impl State {
             return self.bot("sendFail", json!({ "reason": why }), &u);
         }
         if is("spin", "spinOn") { return self.spin(&u, args.first().cloned().unwrap_or_default()); }
-        if is("drop", "dropOn") { self.take_drop(&u); }
+        if is("drop", "dropOn") { return self.take_drop(&u); }
+        let resto = comment.trim_start().get(cmd.len()..).unwrap_or("").trim().to_string();
+        if is("clan", "clanOn") { return self.clan_chat(&u, &resto); }
+        if is("shop", "shopOn") { return self.tienda_chat(&u); }
+        if is("buy", "buyOn") { return self.tienda_compra(ev, &resto); }
+        if is("streak", "streakOn") {
+            let a = &self.cfg["points"][js(&u["id"])]["asis"];
+            let v = json!({ "days": jn(n0(&a["r"]).max(1.0)), "visits": jn(n0(&a["n"]).max(1.0)), "best": jn(n0(&a["m"]).max(1.0)) });
+            self.bot("streak", v, &u);
+        }
     }
 
     // ===================== ruleta de puntos (!girar) =====================
@@ -699,12 +723,11 @@ impl State {
 }
 
 /// Rellena la frase de agradecimiento: {nick}, {gift}, {count}, {coins} y {regalo} («Rosa», «5 Rosas»).
-fn thanks_text(line: &str, g: &Value) -> String {
+fn thanks_text(line: &str, g: &Value, nick: &str) -> String {
     let (gift, n) = (js(&g["gift"]), n0(&g["count"]));
-    let nick = crate::habla::nombre(&js(&g["nick"]), &js(&g["uid"]));
     let plural = n > 1.0 && !gift.contains(' ') && gift.ends_with(['a', 'e', 'i', 'o', 'u']);
     let what = if n > 1.0 { format!("{} {gift}{}", js(&g["count"]), if plural { "s" } else { "" }) } else { gift.clone() };
-    line.replace("{regalo}", &what).replace("{gift}", &gift).replace("{count}", &js(&g["count"])).replace("{coins}", &js(&g["coins"])).replace("{nick}", &nick)
+    line.replace("{regalo}", &what).replace("{gift}", &gift).replace("{count}", &js(&g["count"])).replace("{coins}", &js(&g["coins"])).replace("{nick}", nick)
 }
 
 #[derive(Clone, Copy)]
@@ -740,9 +763,12 @@ mod pruebas_gracias {
     use super::*;
     #[test]
     fn frase_de_agradecimiento() {
-        let g = |nick: &str, gift: &str, n: i32| json!({ "uid": "ana.tiktok", "nick": nick, "gift": gift, "count": n, "coins": n });
-        assert_eq!(thanks_text("¡Gracias {nick} por {regalo}!", &g("Ana 💜", "Rosa", 5)), "¡Gracias Ana por 5 Rosas!");
-        assert_eq!(thanks_text("¡Gracias {nick} por {regalo}!", &g("Ana", "Rosa", 1)), "¡Gracias Ana por Rosa!");
-        assert_eq!(thanks_text("{nick}: {regalo}, {coins}", &g("✨💜", "GG", 3)), "ana tiktok: 3 GG, 3");
+        let mut s = crate::state::nuevo(crate::store::defaults());
+        let t = |s: &State, l: &str, nick: &str, gift: &str, n: i32| { let g = json!({ "uid": "ana.tiktok", "nick": nick, "gift": gift, "count": n, "coins": n }); thanks_text(l, &g, &s.nombre_voz(nick, "ana.tiktok")) };
+        assert_eq!(t(&s, "¡Gracias {nick} por {regalo}!", "Ana 💜", "Rosa", 5), "¡Gracias Ana por 5 Rosas!");
+        assert_eq!(t(&s, "¡Gracias {nick} por {regalo}!", "Ana", "Rosa", 1), "¡Gracias Ana por Rosa!");
+        assert_eq!(t(&s, "{nick}: {regalo}, {coins}", "✨💜", "GG", 3), "ana tiktok: 3 GG, 3");
+        s.cfg["features"]["tts"]["pronuncia"] = json!([{ "de": "", "como": "nadie" }, { "de": "@Ana.TikTok", "como": "Anita" }]);
+        assert_eq!(t(&s, "Hola {nick}", "Xx_4n4_xX", "GG", 1), "Hola Anita"); assert_eq!(s.nombre_voz("Leo", "leo"), "Leo");
     }
 }

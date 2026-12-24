@@ -224,5 +224,5 @@ mod pruebas {
         assert_eq!(l("world/data/minecraft/world_gen_settings.dat"), "semilla"); assert_eq!(l("world/data/minecraft/game_rules.dat"), "reglas"); std::fs::remove_dir_all(d).unwrap();
     }
     #[test]
-    fn copia_fuera_de_su_carpeta_no() { crate::store::set_paths(std::env::temp_dir()); for x in ["..", "../../x", "123", "1766412345678/../..", ""] { assert!(id_ok(x).is_err(), "{x}"); } }
+    fn copia_fuera_de_su_carpeta_no() { crate::store::de_prueba(); for x in ["..", "../../x", "123", "1766412345678/../..", ""] { assert!(id_ok(x).is_err(), "{x}"); } }
 }

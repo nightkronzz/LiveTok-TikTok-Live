@@ -12,6 +12,16 @@ pub struct Job { pub action: Value, pub ev: Value, pub rule: String, pub unit: u
 
 pub struct Drop { pub left: i64, pub value: f64, pub until: i64, pub one_per_user: bool, pub takers: HashSet<String> }
 
+/// Lo que solo hace falta mientras LiveTok está abierto (retos.rs, publico.rs, minijuegos.rs y escena.rs).
+#[derive(Default)]
+pub struct Rt {
+    pub cadenas: HashMap<String, HashMap<usize, i64>>, // regla en cadena y persona → qué regalos llegaron y cuándo
+    pub clip: i64, pub animo: i64, pub idea: String,
+    pub tops: bool, pub clanes: bool,                  // hay cambios por mandar
+    pub tienda: HashMap<String, i64>, pub letras: HashMap<String, i64>, pub vistas: VecDeque<String>, pub juego: i64,
+    pub escena: std::collections::BTreeSet<&'static str>,
+}
+
 pub struct State {
     pub cfg: Value,
     // motor
@@ -47,6 +57,8 @@ pub struct State {
     pub voices: Vec<String>,
     pub last_auto_drop: i64,
     pub live: bool,             // ¿conectado a TikTok? (isLive)
+    pub pausa: bool,            // todo parado: acciones, sonidos y voz
+    pub rt: Rt,
     pub extra: Value,           // encuesta, sprint de likes, bonus, PK, últimos seguidores… (extras.rs)
 }
 
@@ -65,7 +77,7 @@ pub fn nuevo(cfg: Value) -> State {
         battle: json!({ "active": false, "endsAt": 0, "scores": [], "winner": null }), battle_combo: HashMap::new(), thanks: vec![],
         spin_cd: HashMap::new(), tts_cd: HashMap::new(), chat_minute: HashMap::new(),
         bot_sent: vec![], bot_log: vec![], tts_log: vec![], last_interval: HashMap::new(),
-        followers: 0.0, voices: vec![], last_auto_drop: 0, live: false, extra: json!({}),
+        followers: 0.0, voices: vec![], last_auto_drop: 0, live: false, pausa: false, rt: Rt::default(), extra: json!({}),
     }
 }
 

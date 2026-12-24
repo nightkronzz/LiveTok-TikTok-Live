@@ -19,7 +19,7 @@ const MAX_COUNT: usize = 500;
 
 /// Parámetro que distingue a dos overlays que comparten página (Top donadores y Top likes son top.html).
 fn variant(file: &str) -> Option<&'static str> {
-    match file { "top.html" | "info.html" => Some("mode"), "card.html" | "topgift.html" | "fx.html" => Some("type"), "goal.html" | "dock.html" => Some("id"), "frame.html" => Some("style"), _ => None }
+    match file { "top.html" | "info.html" => Some("mode"), "card.html" | "topgift.html" | "fx.html" => Some("type"), "goal.html" | "dock.html" => Some("id"), "frame.html" => Some("style"), "espera.html" => Some("que"), _ => None }
 }
 /// Nombre con el que se guarda el diseño: «chat.html», «top.html?mode=likes»… El panel usa el mismo.
 pub fn id(file: &str, query: &str) -> String {

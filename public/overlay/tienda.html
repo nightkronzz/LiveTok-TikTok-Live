@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Tienda de puntos</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 420px; margin: 10px; padding: 18px; border-radius: 26px; }
+  h1 { margin: 0 0 12px; font-size: 24px; font-weight: 900; text-align: center; letter-spacing: .5px; }
+  #list { display: grid; gap: 8px; }
+  .r { display: grid; grid-template-columns: 26px 36px 1fr auto; align-items: center; gap: 11px; min-height: 50px; padding: 0 14px; border-radius: 15px; background: rgba(255,255,255,.08); animation: lt-slide .45s both; }
+  .r .n { font-size: 19px; font-weight: 900; opacity: .9; } .r img { width: 34px; height: 34px; object-fit: contain; }
+  .r b { font-size: 18px; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; } .r .lt-coin { font-size: 19px; }
+  .r.ya { background: linear-gradient(100deg, rgba(251,191,36,.45), rgba(236,72,153,.3)); }
+  .pie { margin-top: 12px; text-align: center; font-size: 16px; font-weight: 600; opacity: .9; min-height: 20px; }
+</style>
+</head>
+<body data-mode="fit" data-w="440" data-h="470">
+<div class="box lt-glass lt-ring lt-scale"><h1 class="lt-grad" id="title"></h1><div id="list"></div><div class="pie" id="pie"></div></div>
+<script src="common.js"></script>
+<script>
+// Lo que el chat puede canjear. ?n= cuántos por página: si hay más, van pasando.
+const N = Math.max(1, Math.min(12, Number(LT.param('n', 6)) || 6)); let T = { list: [] }, pag = 0, quien = 0;
+document.getElementById('title').textContent = LT.param('title', 'TIENDA DE PUNTOS');
+function render() {
+  const pags = Math.max(1, Math.ceil(T.list.length / N)); pag %= pags;
+  document.getElementById('list').replaceChildren(...T.list.slice(pag * N, pag * N + N).map((x, i) => { const r = LT.el('div', 'r'); r.style.animationDelay = i * 60 + 'ms'; r.dataset.n = x.name; r.append(LT.el('span', 'n', x.n), LT.img(`/icons/${encodeURIComponent(x.icon || 'gift')}.svg`), LT.el('b', '', x.name), LT.el('span', 'lt-coin', LT.fmt(x.cost))); return r; }));
+  if (Date.now() > quien) document.getElementById('pie').textContent = `Escribe ${T.comprar || '!comprar'} y el número`;
+}
+function compra(m) {
+  quien = Date.now() + 6000; document.getElementById('pie').textContent = `${m.user?.nick || 'Alguien'} canjeó ${m.item.name}`;
+  const r = [...document.querySelectorAll('.r')].find(r => r.dataset.n === m.item.name); if (r) { r.classList.add('ya'); setTimeout(() => r.classList.remove('ya'), 2500); } setTimeout(render, 6100);
+}
+setInterval(() => { if (T.list.length > N) { pag++; render(); } }, 9000);
+if (LT.preview) { T = { comprar: '!comprar', list: [['Confeti', 'party', 50], ['Corazones', 'heart', 50], ['Fuegos artificiales', 'fireworks', 100], ['Que la voz lea tu mensaje', 'mega', 80], ['Temblor', 'warning', 150], ['Susto', 'skull', 400]].map((x, i) => ({ n: i + 1, name: x[0], icon: x[1], cost: x[2] })) }; render(); setTimeout(() => compra({ user: { nick: 'Valentina' }, item: { name: 'Fuegos artificiales' } }), 1800); }
+else LT.on(m => { if (m.kind === 'tienda') { T = m; render(); } if (m.kind === 'compra') compra(m); });
+</script>
+</body>
+</html>

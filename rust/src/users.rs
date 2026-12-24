@@ -57,10 +57,15 @@ impl State {
     fn entries(&self) -> Vec<Value> {
         self.cfg["points"].as_object().map(|m| m.iter().map(|(id, u)| spread(&spread(&json!({ "id": id }), u.clone()), json!({ "level": self.lvl(u) }))).collect()).unwrap_or_default()
     }
+    /// Se llama con cada evento: solo se copian los que salen, y sin lo que un overlay no usa.
     pub fn top(&self, n: usize) -> Value {
-        let mut v = self.entries();
-        v.sort_by(|a, b| n0(&b["points"]).partial_cmp(&n0(&a["points"])).unwrap_or(std::cmp::Ordering::Equal));
-        v.truncate(n); Value::Array(v)
+        let mut v: Vec<(&String, &Value, f64)> = self.cfg["points"].as_object().map(|m| m.iter().map(|(id, u)| (id, u, n0(&u["points"]))).collect()).unwrap_or_default();
+        v.sort_by(|a, b| b.2.total_cmp(&a.2)); v.truncate(n);
+        Value::Array(v.into_iter().map(|(id, u, _)| {
+            let mut x = json!({ "id": id, "level": self.lvl(u) });
+            for k in ["nick", "avatar", "points", "coins", "likes", "firstSeen", "lastSeen", "follower", "subscriber", "moderator"] { if let Some(y) = u.get(k) { x[k] = y.clone(); } }
+            x
+        }).collect())
     }
     pub fn user_list(&self, q: &str, sort: &str, limit: usize) -> Value {
         let s = q.to_lowercase(); let s = s.trim_start_matches('@');

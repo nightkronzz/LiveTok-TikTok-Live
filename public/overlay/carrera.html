@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Carrera de avatares</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; position: relative; width: 720px; margin: 10px; padding: 16px 18px 18px; border-radius: 26px; }
+  .cab { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; } h1 { margin: 0; font-size: 24px; font-weight: 900; flex: 1; } .cab span { font-size: 15px; font-weight: 700; opacity: .85; white-space: nowrap; }
+  .pista { position: relative; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #334155, #1e293b); padding: 6px 0; }
+  .meta { position: absolute; right: 18px; top: 0; bottom: 0; width: 26px; background: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0) 0 0 / 13px 13px; opacity: .9; }
+  .c { position: relative; height: 58px; } .c + .c::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 2px dashed rgba(255,255,255,.28); }
+  .co { position: absolute; top: 5px; left: 0; display: flex; align-items: center; transition: transform .9s cubic-bezier(.3,.9,.4,1); }
+  .co .cara { position: relative; z-index: 1; animation: trote .5s ease-in-out infinite; } @keyframes trote { 50% { transform: translateY(-3px) rotate(4deg); } }
+  .co img, .co .lt-initial { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--c); font-size: 20px; }
+  .estela { position: absolute; right: 100%; top: 14px; width: 90px; height: 20px; margin-right: -16px; border-radius: 20px 0 0 20px; background: linear-gradient(90deg, transparent, var(--c)); opacity: .75; }
+  .et { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); padding: 2px 10px; border-radius: 99px; background: rgba(0,0,0,.55); font-size: 14px; font-weight: 700; white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; left: 58px; } .et b { color: #fde68a; margin-left: 6px; } .co.der .et { left: auto; right: 58px; }
+  .libre { height: 100%; display: grid; place-items: center start; padding-left: 20px; opacity: .45; font-size: 15px; font-weight: 600; }
+  .gana { position: absolute; inset: 0; border-radius: inherit; display: none; place-content: center; justify-items: center; gap: 10px; background: rgba(10,5,25,.82); z-index: 5; } .gana.on { display: grid; animation: lt-pop .7s cubic-bezier(.2,1.4,.4,1); }
+  .gana img, .gana .lt-initial { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 6px #fbbf24, 0 0 50px #fbbf24; font-size: 50px; } .gana b { font-size: 38px; font-weight: 900; } .gana span { font-size: 19px; font-weight: 700; opacity: .9; }
+</style>
+</head>
+<body data-mode="fit" data-w="740" data-h="440">
+<div class="box lt-glass lt-ring lt-scale" id="box">
+  <div class="cab"><h1 class="lt-grad" id="title"></h1><span id="pie"></span></div>
+  <div class="pista" id="pista"></div><div class="gana" id="gana"></div>
+</div>
+<script src="common.js"></script>
+<script>
+// Cada like empuja; los regalos empujan más. El primero en llegar a la meta gana. ?n= calles (2 a 6)
+const N = Math.max(2, Math.min(6, Number(LT.param('n', 6)) || 6)), COL = ['#22d3ee', '#f59e0b', '#ec4899', '#22c55e', '#a855f7', '#ef4444'], ANCHO = 684, $ = id => document.getElementById(id);
+$('title').textContent = LT.param('title', 'CARRERA DE LIKES');
+document.body.dataset.h = 92 + N * 58; LT.fit();
+const calles = Array.from({ length: N }, () => { const c = LT.el('div', 'c'); $('pista').append(c); return { c, id: null }; }); $('pista').prepend(LT.el('div', 'meta'));
+let listo = false;
+function pon(m) {
+  const k = m.carrera; if (!k) return; const l = (k.c || []).slice(0, N);
+  // Cada quien conserva su calle mientras siga entre los primeros.
+  for (const x of calles) if (x.id != null && !l.some(u => u.id === x.id)) x.id = null;
+  for (const u of l) if (!calles.some(x => x.id === u.id)) { const x = calles.find(x => x.id == null); if (x) { x.id = u.id; x.co = null; } }
+  calles.forEach((x, i) => {
+    const u = l.find(u => u.id === x.id);
+    if (!u) { x.co = null; x.c.replaceChildren(LT.el('div', 'libre', i === calles.findIndex(y => y.id == null) ? 'Da likes para entrar' : '')); return; }
+    if (!x.co) { x.co = LT.el('div', 'co'); x.co.style.setProperty('--c', COL[i]); const f = LT.el('div', 'cara'), e = LT.el('div', 'et'); f.append(LT.face(u)); x.nm = LT.el('span', '', ''); x.v = LT.el('b', '', ''); e.append(x.nm, x.v); x.co.append(LT.el('div', 'estela'), f, e); x.c.replaceChildren(x.co); void x.co.offsetWidth; }
+    const p = Math.max(0, Math.min(1, u.n / k.meta)); x.nm.textContent = u.nick; x.v.textContent = Math.floor(p * 100) + '%'; x.co.classList.toggle('der', p > .5); x.co.style.transform = `translateX(${10 + p * (ANCHO - 84)}px)`;
+  });
+  $('pie').textContent = `Meta: ${LT.fmt(k.meta)} likes` + (k.cuantos > N ? ` · ${k.cuantos} corriendo` : '');
+  const g = $('gana');
+  if (k.cayo && k.ganador) { if (!listo) { listo = true; setTimeout(() => { if (!listo) return; g.replaceChildren(LT.face(k.ganador), LT.el('b', 'lt-gold', '¡Gana ' + k.ganador.nick + '!'), LT.el('span', '', 'La siguiente carrera sale enseguida')); g.classList.add('on'); }, 900); } }
+  else { listo = false; g.classList.remove('on'); }
+}
+if (LT.preview) {
+  let l = LT.demoUsers.map((u, i) => ({ id: i, nick: u.nick, n: 300 - i * 55 })); const meta = 500; const d = x => pon({ carrera: { meta, c: [...l].sort((a, b) => b.n - a.n), cuantos: 5, ...x } }); d(); let p = 0;
+  setInterval(() => { if (p) { if (++p > 4) { p = 0; l.forEach((u, i) => { u.n = 30 + i * 12; }); d(); } return; } l.forEach(u => { u.n = Math.min(meta, u.n + Math.random() * 40); }); const g = l.find(u => u.n >= meta); if (g) p = 1; d(g ? { cayo: 1, ganador: g } : {}); }, 1000);
+} else LT.on(m => { if (m.kind === 'carrera') pon(m); });
+</script>
+</body>
+</html>

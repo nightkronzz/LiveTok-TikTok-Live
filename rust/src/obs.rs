@@ -93,6 +93,28 @@ pub async fn al_abrir() {
         if let Ok(n) = recarga(&cfg, true).await { if n > 0 { crate::state::log(format!("OBS: {n} overlays recargados")); } }
     }
 }
+/// Enciende el búfer de repetición si no lo estaba. Devuelve si ya estaba en marcha.
+pub async fn bufer(cfg: &Value) -> anyhow::Result<bool> {
+    let r = request(cfg, "GetReplayBufferStatus", json!({})).await.map_err(|e| if e.to_string().contains("no se pudo conectar") { e } else { anyhow::anyhow!("activa el «Búfer de repetición» en OBS (Ajustes → Salida)") })?;
+    if truthy(&r["outputActive"]) { return Ok(true); }
+    request(cfg, "StartReplayBuffer", json!({})).await?;
+    Ok(false)
+}
+/// Guarda los últimos segundos y devuelve el archivo. None = el búfer estaba apagado (se acaba de encender).
+pub async fn clip(cfg: &Value, espera: f64) -> anyhow::Result<Option<String>> {
+    if !bufer(cfg).await? { return Ok(None); }
+    // Un momento más, para que en el clip se vea la reacción.
+    tokio::time::sleep(std::time::Duration::from_millis((espera * 1000.0) as u64)).await;
+    let ruta = |r: anyhow::Result<Value>| r.map(|r| so(&r["savedReplayPath"], "")).unwrap_or_default();
+    let antes = ruta(request(cfg, "GetLastReplayBufferReplay", json!({})).await);
+    request(cfg, "SaveReplayBuffer", json!({})).await?;
+    for _ in 0..20 {
+        tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+        let r = ruta(request(cfg, "GetLastReplayBufferReplay", json!({})).await);
+        if !r.is_empty() && r != antes { return Ok(Some(r)); }
+    }
+    anyhow::bail!("OBS no guardó el clip")
+}
 pub async fn list_scenes(cfg: &Value) -> anyhow::Result<Value> {
     let r = request(cfg, "GetSceneList", json!({})).await?;
     Ok(Value::Array(arr(&r["scenes"]).iter().rev().map(|s| s["sceneName"].clone()).collect()))

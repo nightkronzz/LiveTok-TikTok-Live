@@ -35,6 +35,8 @@ pub async fn keys(combo: &str, hold_ms: &Value) -> anyhow::Result<()> {
     tokio::time::sleep(std::time::Duration::from_millis(hold + 60)).await;
     Ok(())
 }
+/// Pausa: que se calle también la voz del otro PC.
+pub fn calla() { let _ = send(json!({ "op": "calla" })); }
 /// Voz: en este PC o en el PC del juego. mode = settings.agent.tts (se pasa para no volver a bloquear el estado).
 pub fn speak_out(text: &str, o: Voice, mode: &str) {
     // Las voces nuevas solo se generan aquí; el agente del otro PC usa las de Windows.

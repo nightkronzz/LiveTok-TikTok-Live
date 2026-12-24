@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Pantalla de espera</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden; }
+  #fondo { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .caja { position: fixed; inset: 0; display: grid; place-items: center; } #c { display: grid; justify-items: center; text-align: center; gap: 22px; width: 1800px; padding: 40px; box-sizing: border-box; } html.lt-portrait #c { width: 980px; gap: 30px; }
+  #t { font-size: 150px; font-weight: 900; line-height: 1.02; letter-spacing: -2px; animation: ent 1s cubic-bezier(.2,1.4,.4,1); overflow-wrap: anywhere; } html.lt-portrait #t { font-size: 128px; } @keyframes ent { from { opacity: 0; transform: translateY(50px) scale(.8); } }
+  #s { font-size: 44px; font-weight: 600; opacity: .95; text-shadow: 0 3px 12px rgba(0,0,0,.6); overflow-wrap: anywhere; }
+  #r { font-size: 190px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 60px rgba(232,121,249,.75), 0 8px 24px rgba(0,0,0,.6); } #r.ya { font-size: 110px; animation: lt-pulse 1.2s infinite; }
+  .puntos { display: flex; gap: 16px; } .puntos i { width: 20px; height: 20px; border-radius: 50%; background: #fff; animation: pu 1.2s ease-in-out infinite; } .puntos i:nth-child(2) { animation-delay: .18s; } .puntos i:nth-child(3) { animation-delay: .36s; } @keyframes pu { 50% { transform: translateY(-18px); opacity: .45; } }
+  .red { display: flex; align-items: center; gap: 16px; min-height: 74px; margin-top: 14px; padding: 12px 34px; border-radius: 99px; background: rgba(255,255,255,.14); font-size: 36px; font-weight: 700; } .red:empty { visibility: hidden; } .red.cambia { animation: cam .6s; } @keyframes cam { from { opacity: 0; transform: translateY(20px); } }
+</style>
+</head>
+<body data-mode="screen">
+<canvas id="fondo"></canvas>
+<div class="caja"><div id="c" class="lt-scale"><div id="t" class="lt-grad"></div><div id="s"></div><div id="r"></div><div class="puntos" id="p"><i></i><i></i><i></i></div><div class="red" id="red"></div></div></div>
+<script src="common.js"></script>
+<script>
+// ?que=pronto | vuelvo | fin · ?min= minutos de cuenta atrás · ?hora=21:00 hasta esa hora · ?fondo=estrellas|ondas|luces|nada · ?redes=0
+const QUE = LT.param('que', 'pronto'), TX = { pronto: ['EMPEZAMOS PRONTO', 'Ponte cómodo, ya casi estamos'], vuelvo: ['VUELVO ENSEGUIDA', 'No te vayas, regreso en un momento'], fin: ['GRACIAS POR VENIR', 'Nos vemos en el próximo live'] }[QUE] || ['EMPEZAMOS PRONTO', ''];
+const $ = id => document.getElementById(id), FONDO = LT.param('fondo', { pronto: 'estrellas', vuelvo: 'ondas', fin: 'luces' }[QUE] || 'estrellas');
+$('t').textContent = LT.param('title', TX[0]); $('s').textContent = LT.param('sub', TX[1]);
+// ---------- cuenta atrás ----------
+let fin = 0;
+const pon = () => {
+  const h = /^(\d{1,2}):(\d\d)$/.exec(LT.param('hora', '')), min = Number(LT.param('min', QUE === 'pronto' ? 5 : 0)) || 0;
+  if (h) { const d = new Date(); d.setHours(+h[1], +h[2], 0, 0); if (d < Date.now() - 6 * 3600e3) d.setDate(d.getDate() + 1); fin = +d; } else fin = min > 0 ? Date.now() + min * 60000 : 0;
+};
+const tic = () => {
+  const r = $('r'); $('p').style.display = fin ? 'none' : ''; r.style.display = fin ? '' : 'none'; if (!fin) return;
+  const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); r.classList.toggle('ya', !s); r.textContent = s ? (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0') : LT.param('ya', QUE === 'pronto' ? '¡Ya empezamos!' : '¡Ya vuelvo!');
+};
+pon(); tic(); setInterval(tic, 250); addEventListener('obsSourceActiveChanged', e => { if (e.detail?.active) { pon(); tic(); } });
+// ---------- redes ----------
+let redes = [], i = 0;
+const gira = () => { const e = $('red'); if (!redes.length) return e.replaceChildren(); const x = redes[i++ % redes.length]; e.classList.remove('cambia'); void e.offsetWidth; e.classList.add('cambia'); e.textContent = (x.icon ? x.icon + ' ' : '') + x.text; };
+if (LT.param('redes') !== '0') { if (LT.preview) { redes = [{ icon: '📸', text: '@tu_instagram' }, { icon: '▶', text: 'youtube.com/@tucanal' }]; gira(); } else fetch('/api/features').then(r => r.json()).then(f => { redes = (f.config.social || []).filter(s => s.text); gira(); }).catch(() => {}); setInterval(gira, 6000); }
+// ---------- fondo ----------
+const cv = $('fondo'), x = cv.getContext('2d'); let W = 0, H = 0; const mide = () => { W = cv.width = Math.min(1920, innerWidth); H = cv.height = Math.round(W * innerHeight / Math.max(1, innerWidth)); }; mide(); addEventListener('resize', mide);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), P = Array.from({ length: 150 }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
+// Las luces se dibujan en pequeño y se amplían: son difuminadas y así no cuestan nada.
+const cc = document.createElement('canvas'), y = cc.getContext('2d'); cc.width = 192; cc.height = 192;
+function pinta(t) {
+  t /= 1000; const a = css('--lt-p1') || '#7c3aed', b = css('--lt-pink') || '#ec4899', c = css('--lt-cyan') || '#22d3ee';
+  const g = y.createLinearGradient(0, 0, 77, 192), m = Math.max(W, H); g.addColorStop(0, '#12062b'); g.addColorStop(.55, '#1f0a47'); g.addColorStop(1, '#0a0418'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.fillStyle = g; y.fillRect(0, 0, 192, 192);
+  y.setTransform(192 / W, 0, 0, 192 / H, 0, 0); const luz = (px, py, r, col, o) => { const q = y.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, col); q.addColorStop(1, 'transparent'); y.globalAlpha = o; y.fillStyle = q; y.fillRect(0, 0, W, H); };
+  luz(W * (.25 + .1 * Math.sin(t * .23)), H * (.3 + .1 * Math.cos(t * .19)), m * .5, a, .55); luz(W * (.78 + .08 * Math.cos(t * .17)), H * (.7 + .1 * Math.sin(t * .21)), m * .45, b, .4); luz(W * (.6 + .15 * Math.sin(t * .11)), H * .1, m * .3, c, .25);
+  x.globalAlpha = 1; x.imageSmoothingQuality = 'high'; x.drawImage(cc, 0, 0, W, H);
+  if (FONDO === 'estrellas') for (const p of P) { const z = .3 + p[2] * .7, py = (p[1] + t * .012 * z) % 1; x.globalAlpha = z * (.45 + .55 * Math.sin(t * (1 + p[3] * 2) + p[0] * 40) ** 2); x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0] * W, py * H, z * m / 700, 0, 7); x.fill(); }
+  if (FONDO === 'ondas') for (let k = 0; k < 5; k++) { x.globalAlpha = .22; x.fillStyle = [a, b, c, a, b][k]; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W + 20; px += 20) x.lineTo(px, H * (.62 + k * .075) + Math.sin(px / W * 5 + t * (.4 + k * .12) + k * 1.7) * H * .045); x.lineTo(W, H); x.fill(); }
+  if (FONDO === 'luces') for (const p of P.slice(0, 40)) { const r = (.02 + p[2] * .05) * m, py = 1.1 - (p[1] + t * .02 * (.4 + p[3])) % 1.2; x.globalAlpha = .1 + p[3] * .16; x.fillStyle = [b, c, '#fbbf24', a][p[2] * 4 | 0]; x.beginPath(); x.arc((p[0] + Math.sin(t * .3 + p[1] * 9) * .02) * W, py * H, r, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+}
+if (FONDO === 'nada') cv.style.display = 'none'; else { let u = 0; const f = t => { if (t - u > 30) { u = t; pinta(t); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
+</script>
+</body>
+</html>

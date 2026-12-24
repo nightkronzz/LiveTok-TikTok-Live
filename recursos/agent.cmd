@@ -84,6 +84,7 @@ while ($true) {
         if ($m.kind -eq 'agent') {
           if ($m.op -eq 'keys') { Invoke-Keys $m }
           elseif ($m.op -eq 'speak') { Invoke-Speak $m }
+          elseif ($m.op -eq 'calla') { $synth.SpeakAsyncCancelAll() }
         }
       } catch { Write-Line Yellow ('Mensaje ignorado: ' + $_.Exception.Message) }
     }

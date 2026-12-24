@@ -17,6 +17,9 @@ Desde la 1.2.0, LiveTok se actualiza solo. Cada actualización va **firmada digi
 - **Chat oficial de TikTok, Kick y Twitch (opcional):** se abre la página de la plataforma en una ventana aparte, sin ningún permiso sobre LiveTok ni sobre tu PC. Inicias sesión ahí, y la sesión se queda en tu PC: no se copia en la nube ni se envía a nadie. LiveTok solo mira si hay una sesión de TikTok iniciada, para saber qué botón enseñar, y no lee lo que haces en esa ventana. Se cierra desde *En directo → Cerrar sesión*.
 - **Moderar en Twitch (opcional):** al vincular tu cuenta se piden permisos para silenciar, bloquear y borrar mensajes. Solo se usan cuando tú lo pulsas.
 - El chat flotante solo se abre y se mueve desde el propio PC.
+- **Panel del móvil (opcional):** usa el mismo acceso desde la red local. Está apagado hasta que lo activas, solo funciona dentro de tu WiFi y pide la clave que lleva el código QR. Esa clave da el mismo acceso que usar LiveTok desde otro PC, así que no enseñes el código en tu live. «Cambiar código» invalida el anterior.
+- **Presets y diseños de otras personas:** un código solo contiene datos, nunca programas. Al crearlo y también al abrirlo, LiveTok deja únicamente los campos conocidos y quita webhooks, Streamer.bot, OBS, enlaces, imágenes de internet, atajos con Ctrl o Alt y los comandos de Minecraft que administran el servidor. Antes de copiarlo se enseña todo lo que hace.
+- **Aviso en Discord (opcional):** el webhook se queda en tu PC y solo se aceptan direcciones de Discord.
 - LiveTok nunca ve tu contraseña de TikTok ni la de Google.
 
 ## Avisar de un problema de seguridad

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120a20">
+<title>LiveTok en tu móvil</title>
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<style>
+  :root { --bg: #120a20; --s1: #1c1230; --s2: #271a42; --s3: #352457; --text: #f5f0ff; --muted: #b3a5cf; --p: #a855f7; --p2: #c084fc; --ok: #34d399; --warn: #fbbf24; --mal: #f87171; --line: rgba(255,255,255,.1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 Outfit, system-ui, "Segoe UI", Roboto, sans-serif; }
+  body { padding: 0 14px calc(92px + env(safe-area-inset-bottom)); }
+  button, input, select { font: inherit; color: inherit; } button { cursor: pointer; touch-action: manipulation; }
+  h2 { font-size: 17px; margin: 22px 0 10px; } p { margin: 0; } small, .m { color: var(--muted); font-size: 13.5px; }
+  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  header { position: sticky; top: 0; z-index: 5; margin: 0 -14px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+  header > div { flex: 1; min-width: 0; } header b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; } .punto.on { background: var(--ok); }
+  #pausa { flex: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--mal); color: #2a0505; font-weight: 800; } #pausa.on { background: var(--ok); color: #03281c; }
+  .franja { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--warn) 16%, var(--s1)); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  .franja .btn { margin-top: 10px; width: 100%; }
+
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--s1); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { border: 0; background: none; border-radius: 12px; padding: 7px 2px; color: var(--muted); font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; } nav button.on { color: var(--text); background: var(--s3); }
+
+  .datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .datos div { background: var(--s1); border-radius: 14px; padding: 11px 6px; text-align: center; min-width: 0; } .datos b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; } .datos span { font-size: 12px; color: var(--muted); }
+  .btn { min-height: 46px; padding: 8px 14px; border: 0; border-radius: 13px; background: var(--s3); font-weight: 650; } .btn.p { background: var(--p); color: #fff; } .btn:active { filter: brightness(1.25); } .btn:disabled { opacity: .5; }
+  .rej { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rej .btn { min-height: 54px; overflow-wrap: anywhere; line-height: 1.2; }
+  .rej .btn.off { opacity: .55; }
+  .caja { background: var(--s1); border-radius: 16px; padding: 14px; } .caja + .caja { margin-top: 10px; } .fila { display: flex; gap: 8px; align-items: center; } .fila > .btn { flex: 1; } .fila > .gr { flex: 1; min-width: 0; }
+  .reloj { font-size: 40px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+  .barra { height: 8px; border-radius: 9px; background: var(--s3); overflow: hidden; margin: 8px 0; } .barra i { display: block; height: 100%; background: var(--p); border-radius: 9px; }
+  input, select { width: 100%; height: 46px; padding: 0 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--s1); font-size: 16px; }
+
+  #feed > div { display: flex; gap: 10px; align-items: center; padding: 9px 2px; border-bottom: 1px solid var(--line); } #feed .t { flex: 1; min-width: 0; overflow-wrap: anywhere; } #feed .t b { color: var(--p2); } #feed img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+  #feed .g { background: color-mix(in srgb, var(--warn) 13%, transparent); border: 0; border-radius: 12px; padding: 10px; margin: 5px 0; } #feed .g strong { color: var(--warn); font-variant-numeric: tabular-nums; } #feed .a { color: var(--muted); font-size: 14px; }
+  .nada { text-align: center; color: var(--muted); padding: 26px 10px; }
+  #aviso { position: fixed; left: 14px; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 9; padding: 13px 16px; border-radius: 14px; background: var(--s3); border: 1px solid var(--line); text-align: center; font-weight: 600; } #aviso.mal { background: #5b1620; }
+  footer { text-align: center; margin: 30px 0 6px; font-size: 13px; color: var(--muted); } footer a { color: var(--p2); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><div><b id="canal">LiveTok</b><small id="estado">Conectando…</small></div><button id="pausa"></button></header>
+<div id="franja"></div>
+<main id="main"></main>
+<!-- Crédito obligatorio: tiene que seguir a la vista en cualquier versión. Ver CREDITOS.md -->
+<footer>Creado por Nightkronz · <a href="https://www.tiktok.com/@nightkronzz" target="_blank" rel="noopener">TikTok @nightkronzz</a></footer>
+<nav id="nav"></nav>
+<div id="aviso" role="status" hidden></div>
+<script>
+'use strict';
+// LiveTok · Panel para el móvil. Lo que escribe la gente se pinta como texto, nunca como HTML.
+const $ = s => document.querySelector(s);
+function el(tag, a = {}, ...k) {
+  const e = document.createElement(tag);
+  for (const [n, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (n === 'class') e.className = v; else if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else if (n === 'style') e.style.cssText = v; else if (n === 'value') e.value = v; else e.setAttribute(n, v === true ? '' : v); }
+  for (const x of k.flat(Infinity)) if (x != null && x !== false) e.append(x instanceof Node ? x : document.createTextNode(String(x)));
+  return e;
+}
+const TRAZO = { live: '<circle cx="12" cy="12" r="3"/><path d="M7.800 16.200a6 6 0 0 1 0-8.400M16.200 7.800a6 6 0 0 1 0 8.400M4.900 19.100a10 10 0 0 1 0-14.200M19.100 4.900a10 10 0 0 1 0 14.200"/>', acciones: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', juegos: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/>', mas: '<path d="M4 7h16M4 12h16M4 17h16"/>', pausa: '<path d="M8 5v14M16 5v14" stroke-width="3.500"/>', seguir: '<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>' };
+const ico = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.innerHTML = TRAZO[n]; return s; };
+const fmt = n => Number(n || 0).toLocaleString('es');
+const limpio = t => String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim() || String(t || '');
+const METRICA = { coins: 'monedas', likes: 'likes', follows: 'seguidores nuevos', viewers: 'espectadores', shares: 'compartidos', gifts: 'regalos', subs: 'suscripciones', chats: 'mensajes' };
+const hms = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+async function api(metodo, ruta, cuerpo) {
+  const r = await fetch(ruta, { method: metodo, headers: cuerpo === undefined ? {} : { 'content-type': 'application/json' }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) }).catch(() => { throw new Error('No se llega a tu PC. ¿Sigues en el mismo WiFi?'); });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || (r.status === 403 ? 'Vuelve a escanear el código en LiveTok' : 'LiveTok no respondió')); return j;
+}
+let quita = 0;
+function avisa(t, mal) { const a = $('#aviso'); a.textContent = t; a.className = mal ? 'mal' : ''; a.hidden = false; clearTimeout(quita); quita = setTimeout(() => { a.hidden = true; }, 2600); }
+/** Botón que manda una orden y avisa del resultado. */
+const orden = (texto, f, listo = 'Hecho', cls = '') => el('button', { class: 'btn ' + cls, onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await f(); if (listo) avisa(listo); } catch (x) { avisa(x.message, true); } setTimeout(() => { b.disabled = false; }, 350); trae(); } }, texto);
+
+let D = null, ver = 'live', busca = '', feed = [], tick = 0;
+try { ver = localStorage.getItem('lt_movil') || 'live'; } catch { }
+const PEST = [['live', 'live', 'Mi live'], ['acciones', 'acciones', 'Acciones'], ['juegos', 'juegos', 'Juegos'], ['mas', 'mas', 'Más']]; if (!PEST.some(p => p[0] === ver)) ver = 'live';
+
+// ---------- cabecera ----------
+function cabecera() {
+  const on = !!D?.live?.length;
+  $('#canal').textContent = D?.canal ? '@' + D.canal.replace(/^@/, '') : 'LiveTok';
+  $('#estado').replaceChildren(el('i', { class: 'punto' + (on ? ' on' : '') }), D ? on ? 'En directo' : 'Sin conexión al live' : 'Conectando…');
+  const p = $('#pausa'); p.className = D?.pausa ? 'on' : ''; p.replaceChildren(ico(D?.pausa ? 'seguir' : 'pausa'), D?.pausa ? 'Seguir' : 'Pausar'); p.hidden = !D;
+  if (D?.pausa) $('#franja').replaceChildren(el('div', { class: 'franja' }, el('b', {}, 'Todo en pausa'), el('p', { class: 'm' }, D.espera ? `${fmt(D.espera)} ${D.espera === 1 ? 'acción espera' : 'acciones esperan'}` : 'Sin acciones, sonidos ni voz')));
+  else if (idea) $('#franja').replaceChildren(el('div', { class: 'franja' }, el('b', {}, `Bajaron los espectadores: de ${fmt(idea.antes)} a ${fmt(idea.ahora)}`), el('p', { class: 'm' }, idea.idea.text), orden(idea.idea.btn, async () => { await api('POST', '/api/animo/' + idea.idea.id); idea = null; }, 'Lanzado', 'p')));
+  else $('#franja').replaceChildren();
+}
+let idea = null;
+$('#pausa').onclick = async () => { try { const r = await api('POST', '/api/pausa', { on: !D.pausa }); D.pausa = r.on; D.espera = r.espera; cabecera(); } catch (e) { avisa(e.message, true); } };
+
+// ---------- pantallas ----------
+function linea(e) {
+  const q = el('b', {}, e.user?.nick || 'Alguien');
+  if (e.type === 'chat') return el('div', {}, el('div', { class: 't' }, q, ' ', e.comment || ''));
+  if (e.type === 'gift') return el('div', { class: 'g' }, /^(https:|\/)/.test(e.gift.image || '') ? el('img', { src: e.gift.image, alt: '', referrerpolicy: 'no-referrer' }) : null, el('div', { class: 't' }, q, ` ${fmt(e.gift.count)} × ${e.gift.name}`), el('strong', {}, fmt((e.gift.coins || 0) * (e.gift.count || 1))));
+  const t = { follow: 'te empezó a seguir', share: 'compartió tu live', subscribe: 'se suscribió', raid: `llegó con ${fmt(e.viewers)} personas` }[e.type]; return t ? el('div', { class: 'a' }, el('div', { class: 't' }, q, ' ', t)) : null;
+}
+function pLive() {
+  const s = D.stats, f = el('div', { id: 'feed' }, feed.length ? feed.map(linea) : el('p', { class: 'nada' }, 'Aquí verás el chat y las donaciones.'));
+  return [el('div', { class: 'datos' }, [['viewers', 'viendo'], ['coins', 'monedas'], ['likes', 'likes'], ['follows', 'seguidores'], ['gifts', 'regalos'], ['chats', 'mensajes']].map(([k, t]) => el('div', {}, el('b', { 'data-k': k }, fmt(s[k])), el('span', {}, t)))),
+    D.retos.length ? [el('h2', {}, 'Retos'), D.retos.map(r => el('div', { class: 'caja' }, el('b', {}, r.text), el('div', { class: 'barra' }, el('i', { style: `width:${Math.min(100, r.target ? r.valor / r.target * 100 : 0)}%` })), r.hecho ? el('small', {}, 'Hecho') : r.listo ? orden('Ya lo hice', () => api('POST', `/api/retos/${encodeURIComponent(r.id)}`, { op: 'hecho' }), 'Bien hecho', 'p') : el('small', {}, `${fmt(r.valor)} de ${fmt(r.target)} ${METRICA[r.metric] || ''}`)))] : null,
+    el('h2', {}, 'Qué está pasando'), f];
+}
+function pAcciones() {
+  const lista = el('div'), draw = () => { const q = busca.toLowerCase(), l = D.reglas.filter(r => limpio(r.name).toLowerCase().includes(q)); lista.replaceChildren(l.length ? el('div', { class: 'rej' }, l.map(r => { const b = orden(limpio(r.name), () => api('POST', `/api/reglas/${encodeURIComponent(r.id)}/lanza`), 'Lanzada'); if (!r.on) b.classList.add('off'); return b; })) : el('p', { class: 'nada' }, D.reglas.length ? 'No hay ninguna con ese nombre.' : 'Este perfil no tiene reglas.')); };
+  draw();
+  return [D.sonidos.length ? [el('h2', {}, 'Sonidos'), el('div', { class: 'rej' }, D.sonidos.map(s => orden(limpio(s.name), () => api('POST', '/api/sound/play', { id: s.id }), 'Sonando')))] : null,
+    el('h2', {}, 'Lanzar una regla'), D.reglas.length > 8 ? el('input', { type: 'search', placeholder: 'Buscar', value: busca, 'aria-label': 'Buscar regla', oninput: e => { busca = e.target.value; draw(); }, style: 'margin-bottom:10px' }) : null, lista];
+}
+function pJuegos() {
+  const j = D.juego?.activo ? D.juego : null, x = D.extras, enc = D.encuestas[0], b = D.batalla || {};
+  return [el('h2', {}, 'Con el chat'), j ? el('div', { class: 'caja' }, el('b', {}, { trivia: 'Trivia', ahorcado: 'Ahorcado', numero: 'Adivina el número' }[j.tipo]), el('p', { class: 'm', style: 'margin:4px 0 12px' }, j.pregunta || j.pista || `Entre ${fmt(j.lo)} y ${fmt(j.hi)}`), orden('Terminar juego', () => api('POST', '/api/juego/para'), 'Terminado'))
+    : el('div', { class: 'rej' }, [['trivia', 'Trivia'], ['ahorcado', 'Ahorcado'], ['numero', 'Adivina el número'], ['azar', 'Uno al azar']].map(([k, t]) => orden(t, () => api('POST', '/api/juego/' + k), 'Juego lanzado', k === 'azar' ? 'p' : ''))),
+    el('h2', {}, 'Animar'), el('div', { class: 'rej' }, orden(x.frenzy?.active ? 'Parar sprint de likes' : 'Sprint de likes', () => x.frenzy?.active ? api('POST', '/api/frenzy/stop') : api('POST', '/api/animo/sprint'), x.frenzy?.active ? 'Parado' : 'Lanzado'), orden('Lluvia de puntos', () => api('POST', '/api/animo/lluvia'), 'Lanzada'),
+      orden(x.bonus?.active ? 'Quitar puntos dobles' : 'Puntos dobles', () => x.bonus?.active ? api('POST', '/api/bonus/stop') : api('POST', '/api/animo/bonus'), 'Hecho'), x.poll?.active ? orden('Cerrar encuesta', () => api('POST', '/api/poll/close'), 'Cerrada') : enc ? orden('Encuesta: ' + enc.question, () => api('POST', '/api/poll/start', enc), 'Encuesta abierta') : null,
+      orden(b.active ? 'Terminar batalla' : 'Batalla de regalos', () => api('POST', '/api/battle/' + (b.active ? 'end' : 'start'), {}), 'Hecho')),
+    el('h2', {}, 'Tiempo del extensible'), el('div', { class: 'caja' }, el('div', { class: 'reloj', id: 'reloj' }, hms(D.timer.remaining)), el('div', { class: 'fila' }, orden('−' + D.timer.step + ' s', () => api('POST', '/api/timer/add', { seconds: -D.timer.step }), ''), orden(D.timer.running ? 'Pausar' : 'Iniciar', () => api('POST', '/api/timer/' + (D.timer.running ? 'pause' : 'start')), '', 'p'), orden('+' + D.timer.step + ' s', () => api('POST', '/api/timer/add', { seconds: D.timer.step }), ''))),
+    el('h2', {}, 'Victorias y derrotas'), el('div', { class: 'caja fila' }, ...[['Derrotas', D.wins.lose, 'unlose', 'lose'], ['Victorias', D.wins.win, 'unwin', 'win']].map(([t, v, m, p]) => el('div', { class: 'gr', style: 'text-align:center' }, el('small', {}, t), el('div', { class: 'reloj' }, fmt(v)), el('div', { class: 'fila' }, orden('−', () => api('POST', '/api/wins', { op: m }), ''), orden('+', () => api('POST', '/api/wins', { op: p }), '')))))];
+}
+function pMas() {
+  return [el('h2', {}, 'Perfil de reglas'), el('select', { 'aria-label': 'Perfil', onchange: async e => { try { await api('POST', `/api/profiles/${encodeURIComponent(e.target.value)}/activate`); avisa('Perfil cambiado'); } catch (x) { avisa(x.message, true); } trae(); } }, D.perfiles.map(p => el('option', { value: p.id, selected: p.id === D.perfil }, limpio(p.name)))),
+    el('h2', {}, 'Durante el live'), el('div', { class: 'rej' }, D.clip ? orden('Guardar momento', async () => { const r = await api('POST', '/api/clip'); if (!r.si) throw new Error('Acabas de guardar uno. Espera un poco'); }, 'Guardando en OBS') : null, orden(D.tts ? 'Callar la voz del chat' : 'Leer el chat en voz alta', async () => { const f = await api('GET', '/api/features'); await api('PUT', '/api/features', { tts: { ...f.config.tts, enabled: !D.tts } }); }, 'Hecho'),
+      orden('Lanzar los créditos', () => api('POST', '/api/escena/creditos', { op: 'lanza' }), 'Créditos en pantalla'), orden('Vaciar lo que espera', () => api('POST', '/api/queue/clear'), 'Cola vacía')),
+    el('p', { class: 'm', style: 'margin-top:18px' }, 'Para el resto de ajustes usa LiveTok en el PC.')];
+}
+function pinta() {
+  cabecera(); $('#nav').replaceChildren(...PEST.map(([k, i, t]) => el('button', { class: k === ver ? 'on' : '', 'aria-current': k === ver ? 'page' : null, onclick: () => { ver = k; try { localStorage.setItem('lt_movil', k); } catch { } scrollTo(0, 0); pinta(); } }, ico(i), t)));
+  if (!D) return; $('#main').replaceChildren(...[{ live: pLive, acciones: pAcciones, juegos: pJuegos, mas: pMas }[ver]()].flat(3).filter(Boolean));
+}
+let ult = '', pidiendo = false;
+async function trae() {
+  if (pidiendo) return; pidiendo = true;
+  try { const d = await api('GET', '/api/movil'); D = d; tick = Date.now();
+    // Solo se vuelve a pintar si cambió algo que se ve, y nunca mientras se escribe.
+    const { stats, timer, espera, ...x } = d, k = JSON.stringify([ver, x, timer.running, d.retos]); numeros(); if (k !== ult && !/INPUT|SELECT/.test(document.activeElement?.tagName || '')) { ult = k; pinta(); } else cabecera();
+  } catch (e) { $('#estado').textContent = e.message; } finally { pidiendo = false; }
+}
+function numeros() { if (!D) return; for (const b of document.querySelectorAll('[data-k]')) b.textContent = fmt(D.stats[b.dataset.k]); }
+setInterval(() => { const r = $('#reloj'); if (r && D) r.textContent = hms(D.timer.remaining - (D.timer.running ? (Date.now() - tick) / 1000 : 0)); }, 500);
+
+// ---------- en vivo ----------
+let ws = null, vuelve = 0;
+function conecta() {
+  clearTimeout(vuelve); ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws' + location.search);
+  ws.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.kind === 'event') { const n = linea(m.event); if (n) { feed.unshift(m.event); feed.length = Math.min(feed.length, 60); const f = $('#feed'); if (f) { f.querySelector('.nada')?.remove(); f.prepend(n); while (f.children.length > 60) f.lastChild.remove(); } } }
+    else if (m.kind === 'stats' && D) { D.stats = { ...D.stats, ...m.stats }; numeros(); }
+    else if (m.kind === 'pausa' && D) { D.pausa = m.on; D.espera = m.espera; cabecera(); }
+    else if (m.kind === 'animo') { idea = m; cabecera(); setTimeout(() => { if (idea === m) { idea = null; cabecera(); } }, 480000); }
+    else if (m.kind === 'timer' && D) { D.timer.remaining = m.remaining ?? D.timer.remaining; D.timer.running = m.running ?? D.timer.running; tick = Date.now(); }
+    else if (['juego', 'retos', 'extras', 'profiles', 'resumen'].includes(m.kind)) { clearTimeout(trae.t); trae.t = setTimeout(trae, 250); }
+  };
+  ws.onclose = () => { vuelve = setTimeout(conecta, 2500); };
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) { trae(); if (ws.readyState > 1) conecta(); } });
+api('GET', '/api/live').then(l => { feed = (l.feed || []).slice(-40).reverse(); ult = ''; trae(); }).catch(() => {});
+pinta(); trae(); conecta(); setInterval(() => { if (!document.hidden) trae(); }, 5000);
+</script>
+</body>
+</html>

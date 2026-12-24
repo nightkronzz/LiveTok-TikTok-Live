@@ -66,7 +66,7 @@ function giftField(obj, keyName = 'gift', keyCoins = 'giftCoins', on) {
 }
 // Captura de atajo de teclado (Ctrl+Shift+F1…).
 function hotkeyInput(obj, key) {
-  const i = el('input', { class: 'hotkey', readonly: true, placeholder: 'clic y pulsa teclas', value: obj[key] || '' });
+  const i = el('input', { class: 'hotkey', readonly: true, placeholder: 'Pulsa una tecla', value: obj[key] || '' });
   i.onkeydown = e => {
     e.preventDefault();
     const done = v => { obj[key] = v; i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -180,6 +180,7 @@ function renderVoz() {
         row(sw(t, 'filterSpam', 'Quitar letras repetidas'), sw(t, 'filterMentions', 'Quitar @menciones'), sw(t, 'filterCommands', 'No leer los !comandos'), sw(t, 'emojis', 'Leer los mensajes que solo traen emojis')),
         row(fld('Además, solo a', sel(t, 'who', [['all', 'Sin otra condición'], ['level', 'Quien tenga cierto nivel de puntos'], ['top', 'Quienes más han donado'], ['list', 'Una lista de usuarios']], drawWho)), extra)),
       mas('voz-personas', 'Personas concretas', 'su propia voz, o que no se les lea', sp),
+      mas('voz-nombres', 'Corregir cómo se dice un nombre', 'cuando la voz lo lee mal', LT_pronuncia(t, put)),
       mas('voz-log', 'Lo último que se leyó', 'y por qué no se leyó algo', el('div', { class: 'feed mono corto', id: 'ttsLog' }, ...(FXS.ttsLog || []).slice().reverse().map(ttsLine)))));
 }
 const ttsLine = e => el('div', { class: e.no ? 'no-leido' : '' }, el('span', { class: 'time' }, new Date(e.t).toLocaleTimeString()), el('b', {}, e.user + ': '), el('span', {}, e.text), e.no ? el('em', {}, ' · No se leyó: ' + e.no) : null);
@@ -227,8 +228,8 @@ LTX.onView.audio = safe(async () => { await loadFX(); renderAudio(); });
 // =====================================================================
 // COMANDOS Y RESPUESTAS
 // =====================================================================
-const CMD_DEF = [['help', 'Ayuda', 'lista los comandos'], ['score', 'Puntos', 'muestra los puntos y el nivel'], ['send', 'Regalar puntos', 'por ejemplo !dar 50 @amigo'], ['spin', 'Ruleta de puntos', 'gira la ruleta (Comunidad → Dinámicas)'], ['drop', 'Coger lluvia', 'atrapa la lluvia de puntos'], ['list', 'Lista de comandos', 'enseña los que creaste tú']];
-const TPL_DEF = [['help', 'Ayuda'], ['list', 'Lista de comandos'], ['scoreTop', 'Puntos (top 100)'], ['score', 'Puntos (resto)'], ['sendOk', 'Envío correcto'], ['sendFail', 'Envío fallido'], ['spinNoPoints', 'Ruleta: sin puntos'], ['spinWait', 'Ruleta: esperar'], ['spinWin', 'Ruleta: premio'], ['dropGot', 'Lluvia: atrapado'], ['song', 'Canciones'], ['levelUp', 'Subida de nivel']];
+const CMD_DEF = [['help', 'Ayuda', 'lista los comandos'], ['score', 'Puntos', 'muestra los puntos y el nivel'], ['send', 'Regalar puntos', 'por ejemplo !dar 50 @amigo'], ['spin', 'Ruleta de puntos', 'gira la ruleta (Comunidad → Dinámicas)'], ['drop', 'Coger lluvia', 'atrapa la lluvia de puntos'], ['list', 'Lista de comandos', 'enseña los que creaste tú'], ['shop', 'Tienda', 'enseña los premios y cuánto cuestan'], ['buy', 'Canjear', 'por ejemplo !comprar 2'], ['clan', 'Clan', 'entra en un clan'], ['streak', 'Racha', 'cuántos lives seguidos lleva']];
+const TPL_DEF = [['help', 'Ayuda'], ['list', 'Lista de comandos'], ['scoreTop', 'Puntos (top 100)'], ['score', 'Puntos (resto)'], ['sendOk', 'Envío correcto'], ['sendFail', 'Envío fallido'], ['spinNoPoints', 'Ruleta: sin puntos'], ['spinWait', 'Ruleta: esperar'], ['spinWin', 'Ruleta: premio'], ['dropGot', 'Lluvia: atrapado'], ['song', 'Canciones'], ['levelUp', 'Subida de nivel'], ['shop', 'Tienda: lista'], ['shopOk', 'Tienda: canjeado'], ['shopNo', 'Tienda: no se pudo'], ['clan', 'Clan'], ['clanNo', 'Clan: no se pudo'], ['streak', 'Racha'], ['logro', 'Logro'], ['juegoGana', 'Juego: quién acertó']];
 function renderChat() {
   const c = FX.commands, cmdHost = $('#cmdCard'); autoSave(cmdHost, 'commands', c);
   cmdHost.replaceChildren(head('Comandos listos para usar', guardado()),
@@ -297,14 +298,14 @@ function renderUsersView() {
   const tbody = el('div', { class: 'user-table' });
   const search = el('input', { placeholder: 'Buscar usuario…', value: userQuery.q, oninput: e => { userQuery.q = e.target.value; loadUsers(tbody); } });
   $('#usersCard').replaceChildren(head('👥 Espectadores', search, sel(userQuery, 'sort', [['points', 'Más puntos'], ['coins', 'Más monedas'], ['recent', 'Vistos hace poco']], () => loadUsers(tbody))), tbody);
-  loadUsers(tbody); loadTx();
+  loadUsers(tbody); loadTx(); LT_tops($('#topsCard'));
 }
 async function loadUsers(box) {
   const r = await api('GET', `/api/users?q=${encodeURIComponent(userQuery.q)}&sort=${userQuery.sort}`);
   box.replaceChildren(el('div', { class: 'ut-head' }, el('span', {}, '#'), el('span', {}, 'Usuario'), el('span', {}, 'Nivel'), el('span', {}, FX.currency), el('span', {}, 'Monedas'), el('span', {}, 'Visto'), el('span')),
     ...(r.list.length ? r.list.map((u, i) => el('div', { class: 'ut-row', style: `animation-delay:${Math.min(i, 20) * 15}ms` },
       el('span', { class: 'muted' }, i + 1),
-      el('span', { class: 'who' }, u.avatar ? el('img', { src: u.avatar, loading: 'lazy' }) : el('i'), el('b', {}, u.nick), el('small', { class: 'muted' }, ' @' + u.id),
+      el('span', { class: 'who' }, u.avatar ? el('img', { src: u.avatar, loading: 'lazy' }) : el('i'), el('button', { type: 'button', class: 'ut-nick', title: 'Ver su ficha', onclick: () => LT_ficha(u.id) }, u.nick), el('small', { class: 'muted' }, ' @' + u.id),
         u.subscriber ? el('span', { class: 'badge sub', title: 'Suscriptor' }, '⭐') : null, u.moderator ? el('span', { class: 'badge mod', title: 'Moderador' }, '🛡') : null, u.follower ? el('span', { class: 'badge fol', title: 'Seguidor' }, '💜') : null),
       el('span', {}, 'Nv ' + u.level),
       el('input', { type: 'number', value: u.points, class: 'pts', onchange: safe(async e => { await api('PUT', '/api/users/' + encodeURIComponent(u.id), { points: Number(e.target.value) }); toast('Puntos actualizados', 'ok'); }) }),
@@ -325,10 +326,14 @@ LTX.onView.users = safe(async () => { await loadFX(); renderUsersView(); });
 // =====================================================================
 const TOOLS = [['timer', '⏳ Subathon'], ['likeathon', '❤ Likeatón'], ['wheelgame', '🎰 Ruleta de puntos'], ['drop', '🪂 Lluvia de puntos'], ['match', '🔨 Subasta'], ['battle', '⚔ Batalla'], ['intervals', '⏰ Temporizadores']];
 let toolTab = 'timer';
+// En grupos, para no enseñar más de veinte pestañas juntas.
+const TOOL_G = [['Tiempo y metas', ['timer', 'retos', 'likeathon', 'frenzy', 'bonus', 'wins', 'intervals']], ['Con el chat', ['juegos', 'tienda', 'poll', 'wheelgame', 'drop']], ['Regalos', ['cadenas', 'match', 'battle', 'spinners', 'captcha']], ['Tu comunidad', ['logros', 'clanes', 'bienvenida', 'ranks']], ['Durante el live', ['momentos']]];
 // Pestañas de Herramientas (extras.js añade más).
 const TOOL_FN = { timer: toolTimer, likeathon: toolLikeathon, wheelgame: toolWheel, drop: toolDrop, match: toolMatch, battle: toolBattle, intervals: toolIntervals };
 function renderTools() {
-  $('#toolTabs').replaceChildren(...TOOLS.map(([k, l]) => el('button', { class: k === toolTab ? 'on' : '', onclick: () => { toolTab = k; renderTools(); } }, l)));
+  const g = TOOL_G.find(x => x[1].includes(toolTab)) || TOOL_G[0], ir = k => () => { toolTab = k; renderTools(); paintLive(); };
+  $('#toolTabs').replaceChildren(...TOOL_G.map(x => el('button', { class: x === g ? 'on' : '', onclick: ir(x[1][0]) }, x[0])));
+  $('#toolSub').replaceChildren(...(g[1].length > 1 ? g[1].map(k => el('button', { class: k === toolTab ? 'on' : '', onclick: ir(k) }, sinEmoji(TOOLS.find(t => t[0] === k)[1]))) : []));
   const body = (TOOL_FN[toolTab] || toolTimer)();
   $('#toolBody').replaceChildren(...[body].flat());
 }

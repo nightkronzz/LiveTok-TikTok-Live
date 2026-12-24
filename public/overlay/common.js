@@ -298,6 +298,18 @@ if (LT.preview) {
   // bar: t = carril, f = relleno, x = barras sin texto dentro (al quitarlas desaparecen), team = colores de equipo (el modo simple los respeta);
   // grad = textos con degradado y su color liso; keep = lo que el modo simple no toca; fix[parte] = arreglos al ocultarla; plain = arreglos del modo simple.
   const M = {
+    avisos: { box: '.card', title: '.t', name: '.nm', text: '.x', gift: '.ic', fix: { gift: '.card{grid-template-columns:1fr!important;padding-left:20px!important}' } },
+    carrera: { title: 'h1', sub: '#pie, .libre', av: '.cara img:not(.lti), .cara .lt-initial', name: '.et span', val: '.et b', deco: '.estela, .meta', keep: '.co, .cara, .gana, .gana *' },
+    clanes: { title: 'h1', row: '.r', list: '#list', num: '.n', name: '.nm b', sub: '.nm small, .pie, .empty', val: '.v', bar: { f: '.bf', x: '.bf', team: 1 } },
+    creditos: { title: '.t1', sub: '.t2, h2', name: '.p b', val: '.p small, .res b', av: '.p img:not(.lti), .p .lt-initial', text: '.fin' },
+    espera: { title: '#t', sub: '#s', val: '#r', name: '#red', deco: '.puntos', keep: '.puntos i' },
+    jefe: { box: '.box', title: '#nm', badge: '#nv', val: '#vn, .p b', name: '.p span', av: '.p img:not(.lti), .p .lt-initial', row: '.p', list: '.top', bar: { t: '.vida', f: '.vida .f', x: '.vida', team: 1 }, keep: '.esc, .esc *, .fin, .fin *' },
+    juego: { title: '#ttl', badge: '.prem', text: '.q, .pista, .rango', name: '.op, .gana', sub: '.pie', val: '.let span, .int b', row: '.op', bar: { t: '.reloj', f: '.reloj i', x: '.reloj' }, keep: '.op.si, .op.no, .globo, .globo *, .muneco, .muneco *, .linea, .linea i' },
+    mapa: { title: 'h1', val: '#pc', sub: '.pie span', text: '.fin b, .fin span', bar: { t: '.bar', f: '.bar i', x: '.bar' }, keep: 'canvas, .fin' },
+    mascota: { box: '.ficha', title: '#nm', badge: '#nv', sub: '#et, #ult', val: '.mas', bar: { t: '.bar', f: '.bar i', x: '.bar' }, deco: '.cor, .zzz', keep: '.esc, #bicho, #bicho *' },
+    muro: { title: 'h1', av: '.f', name: '.p b', val: '.p .lt-coin', sub: '.empty' },
+    retos: { title: 'h1', row: '.r', list: '#list', ico: '.r .ic', name: '.r .t', val: '.r .v', sub: '.empty', bar: { t: '.r .bar', f: '.r .bar i', x: '.r .bar' }, fix: { ico: '.r{grid-template-columns:1fr auto!important}' } },
+    tienda: { title: 'h1', row: '.r', list: '#list', num: '.n', ico: '.r > img', name: '.r b', val: '.lt-coin', sub: '.pie', fix: { ico: '.r{grid-template-columns:26px 1fr auto!important}' } },
     alerts: { box: '#alert .card, #wheelTitle, #wheelWin', title: '#aTitle', text: '#aText', val: '#combo', gift: '#alert .hero', deco: '.rays, .orb, .lt-shine', fx: '#fx', bar: { f: '#aBar', x: '#aBar' }, keep: '#wheel, #wheel *, #pointer, #hub, .flashbang, .scare, .scare *, .rim, .bulb', fix: { gift: '#alert .card{padding-top:26px!important}' } },
     battle: { title: '.head span:first-child', val: '.time, .seg, .win', name: '.names span', gift: '.names img', bar: { t: '.track', f: '.seg', team: 1 } },
     bigift: { box: '.tk > .bar', gift: '.tk > .gift', deco: '.burst, .rays, .spark', av: '.bar img:not(.lti), .bar i', name: '.bar b', sub: '.bar small', val: '.x' },

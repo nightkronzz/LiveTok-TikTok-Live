@@ -105,6 +105,12 @@
     <div class="lv-grid" id="livesGrid"></div>
   </section>
 
+  <!-- ============ MIS LIVES ============ -->
+  <section class="view" id="view-historial">
+    <div class="page-head"><div><h1>Mis lives</h1><p class="muted">El resumen de cada directo, comparado con los anteriores y con una imagen lista para compartir.</p></div></div>
+    <div id="hisBody"></div>
+  </section>
+
   <!-- ============ REGLAS ============ -->
   <section class="view" id="view-rules">
     <div class="page-head">
@@ -146,6 +152,13 @@
     </div>
     <div class="seg big" id="gameFilter"></div>
     <div id="presetGrid" class="preset-grid"></div>
+  </section>
+
+  <!-- ============ COMUNIDAD ============ -->
+  <section class="view" id="view-galeria">
+    <div class="page-head"><div><h1>De la comunidad</h1><p class="muted">Presets y diseños hechos por otras personas que usan LiveTok. Míralos, cópialos y dale like a los mejores.</p></div><div class="row"><button class="btn soft" id="cmCodigo">Tengo un código</button><button class="btn primary" id="cmComparte">Compartir lo mío</button></div></div>
+    <div class="cm-filtros"><div class="seg" id="cmTipo"></div><input id="cmQ" type="search" placeholder="Buscar" aria-label="Buscar en la comunidad"><select id="cmJuego" aria-label="Juego" hidden></select><select id="cmOrden" aria-label="Orden"></select></div>
+    <div id="cmLista"></div>
   </section>
 
   <!-- ============ MINECRAFT ============ -->
@@ -282,13 +295,15 @@
     <div class="page-head"><div><h1>Usuarios y puntos</h1><p class="muted" id="usersInfo">Tus espectadores, sus puntos, niveles y movimientos.</p></div></div>
     <div class="grid-2"><div class="card" id="pointsCfgCard"></div><div class="card" id="pointsToolsCard"></div></div>
     <div class="card" id="usersCard"></div>
+    <div class="card" id="topsCard"></div>
     <div class="card" id="txCard"></div>
   </section>
 
   <!-- ============ HERRAMIENTAS ============ -->
   <section class="view" id="view-tools">
-    <div class="page-head"><div><h1>Dinámicas</h1><p class="muted">Juegos y retos para animar el live: subathon, batallas, encuestas, subastas… Elige uno arriba; cada uno te da la URL de su overlay.</p></div></div>
-    <div class="seg big" id="toolTabs"></div>
+    <div class="page-head"><div><h1>Dinámicas</h1><p class="muted">Todo lo que anima el live. Elige un grupo y después lo que quieras usar; cada cosa te da la URL de su overlay.</p></div></div>
+    <div class="seg" id="toolTabs"></div>
+    <div class="chips tool-sub" id="toolSub"></div>
     <div id="toolBody"></div>
   </section>
 
@@ -301,7 +316,7 @@
 
   <!-- ============ OVERLAYS ============ -->
   <section class="view" id="view-overlays">
-    <div class="page-head"><div><h1>Overlays</h1><p class="muted">Son las imágenes que se ven encima de tu live. Copia la URL y en OBS o TikTok LIVE Studio añade una <b>Fuente → Navegador</b> con ella. Solo se copia una vez: lo que cambies con «Editar» se ve al momento.</p></div><button class="btn soft" id="btnOvReload" title="Recarga todos a la vez, sin entrar en cada fuente">Recargar overlays</button></div>
+    <div class="page-head"><div><h1>Overlays</h1><p class="muted">Son las imágenes que se ven encima de tu live. Copia la URL y en OBS o TikTok LIVE Studio añade una <b>Fuente → Navegador</b> con ella. Solo se copia una vez: lo que cambies con «Editar» se ve al momento.</p></div><div class="row"><button class="btn ghost" id="btnDisenos">Diseños de la comunidad</button><button class="btn soft" id="btnOvReload" title="Recarga todos a la vez, sin entrar en cada fuente">Recargar overlays</button></div></div>
     <div class="card ov-orden"><div><b>¿Usas TikTok LIVE Studio?</b><p>Para que LiveTok funcione correctamente, ábrelo antes que TikTok LIVE Studio. Si lo abres después, los overlays pueden quedarse en blanco.</p></div>
       <label class="switch hidden" id="iniBox"><input type="checkbox" id="iniWin"><i></i> Abrir LiveTok al encender el PC</label></div>
     <div class="card ov-orden"><div><b>¿Quieres leer el chat mientras juegas?</b><p>El chat flotante se queda encima de cualquier juego, en tu pantalla, y no se ve en tu live. Desde él puedes silenciar, bloquear y borrar mensajes.</p></div><button class="btn primary" id="btnFlotante">Abrir chat flotante</button></div>
@@ -398,11 +413,12 @@
         <div class="row"><a class="btn soft" href="/api/export" download>⬇ Exportar</a><label class="btn soft">⬆ Importar<input type="file" id="importInput" accept=".json" hidden></label></div>
       </div>
       <div class="card" id="setSocial"></div>
+      <div class="card" id="setDiscord"></div>
     </div>
     <details class="avanzado"><summary><b>Ajustes avanzados</b><small>Usar otro PC, varias pantallas de alertas, Streamer.bot, API de eventos y clave de conexión. Casi nadie los necesita.</small></summary>
     <div class="grid-2">
       <div class="card glow" id="setLan" style="grid-column: 1 / -1"></div>
-      <div class="card" id="setScreens"></div>
+      <div class="card" id="setScreens" style="grid-column: 1 / -1"></div>
       <div class="card" id="setStreamerbot"></div>
       <div class="card" id="setEventApi"></div>
       <div class="card">
@@ -524,6 +540,11 @@
 <script src="/modos.js"></script>
 <script src="/mundo.js"></script>
 <script src="/vivo.js"></script>
+<script src="/qr.js"></script>
+<script src="/publico.js"></script>
+<script src="/historial.js"></script>
+<script src="/comunidad.js"></script>
+<script src="/movil.js"></script>
 <script src="/linea.js"></script>
 <script src="/faq.js"></script>
 <script src="/ayuda.js"></script>

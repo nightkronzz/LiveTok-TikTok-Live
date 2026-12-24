@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.5.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.5.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -27,7 +27,7 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 - [Qué puede hacer](#qué-puede-hacer)
 - [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Requisitos](#requisitos)
 - [Minecraft](#minecraft) · [Roblox](#roblox) · [Otros presets](#otros-presets) · [Overlays](#overlays)
-- [TikTok, Kick y Twitch a la vez](#tiktok-kick-y-twitch-a-la-vez) · [Usarlo desde otro PC](#usarlo-desde-otro-pc)
+- [TikTok, Kick y Twitch a la vez](#tiktok-kick-y-twitch-a-la-vez) · [Presets de la comunidad](#presets-de-la-comunidad) · [Usarlo desde el móvil](#usarlo-desde-el-móvil) · [Usarlo desde otro PC](#usarlo-desde-otro-pc)
 - [Privacidad y seguridad](#privacidad-y-seguridad) · [Preguntas frecuentes](#preguntas-frecuentes)
 - [Compilar desde el código](#compilar-desde-el-código) · [Licencia](#licencia)
 
@@ -44,8 +44,12 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 | **Minecraft** | 35 modos de juego y más de 500 efectos con un solo mod. El servidor se crea desde la app. |
 | **Roblox** | LiveTok Mundo: nueve juegos propios y 38 eventos que lanza tu directo. |
 | **Cualquier juego** | Cada regalo pulsa la tecla o combinación que elijas. |
-| **Comunidad** | Puntos, niveles, ruleta, subasta, batalla por equipos, metas y contadores. |
-| **Conexiones** | OBS, Streamer.bot, Spotify, webhooks y una API de eventos por WebSocket. |
+| **Comunidad** | Puntos, niveles, tienda, logros, rachas, clanes, ruleta, subasta, batalla por equipos, metas y retos. |
+| **Juegos del chat** | Trivia, ahorcado y adivina el número: tu público responde escribiendo y gana puntos. |
+| **Presets de la comunidad** | Copia reglas y diseños de otros streamers, dales like y comparte los tuyos con un código. |
+| **Mis lives** | Cada directo queda guardado, comparado con los anteriores y con una imagen lista para TikTok. |
+| **Desde el móvil** | Escanea un código y maneja tu live desde el móvil mientras juegas. |
+| **Conexiones** | OBS, Discord, Streamer.bot, Spotify, webhooks y una API de eventos por WebSocket. |
 
 Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ventana, para que tu PC dedique la potencia al directo y al juego.
 
@@ -65,8 +69,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.4.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.4.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~43 MB |
+| **[LiveTok-2.5.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.5.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.5.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.5.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~43 MB |
 | **[livetok-mc-2.1.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -163,10 +167,39 @@ El código solo sirve para recibir eventos: si alguien lo ve en tu directo, no p
 - **Rankings:** de Top 1 a Top 20 en podio, lista, barras o rejilla, mejor regalo, mejor combo y últimos eventos.
 - **Metas y barras:** metas, días del extensible, victorias y derrotas, temporizador de subathon, subasta, canciones, redes sociales.
 - **Juegos y cámara:** marcador PK, batalla de regalos, marcos de cámara y dock de eventos para OBS.
+- **Para jugar con tu público:** jefe final que pierde vida con los regalos, mascota que crece, carrera de avatares, mapa por descubrir, guerra de clanes, retos, tienda y juegos del chat.
+- **Pantallas completas:** «Empezamos pronto» con cuenta atrás, «Vuelvo enseguida», «Gracias por venir» y créditos finales con los nombres de quienes apoyaron.
 
-Con **Editar** dejas cualquiera como quieras: solo texto, sin fondo, con borde, otra letra, otras imágenes… Los overlays se ajustan solos para verse enteros.
+Con **Editar** dejas cualquiera como quieras: solo texto, sin fondo, con borde, otra letra, otras imágenes… Los overlays se ajustan solos para verse enteros. En **Diseños de la comunidad** puedes usar el estilo que hizo otra persona.
 
 Los cambios se ven **al momento** en OBS y LIVE Studio: la dirección es siempre la misma, aunque edites el diseño, desconectes el live o reinicies LiveTok. Si usas TikTok LIVE Studio, abre LiveTok antes que LIVE Studio: en *Overlays* puedes hacer que se abra solo al encender el PC.
+
+## Presets de la comunidad
+
+En *Juegos → De la comunidad* están las reglas y los diseños que comparten otras personas. Los más votados salen primero.
+
+- **Míralo antes de copiarlo:** se enseña cada regla y lo que hace. **Usar** lo pone en un perfil nuevo; **Añadir a mi perfil** lo suma al que tienes.
+- **Comparte lo tuyo** desde *Reglas → Compartir*: LiveTok te da un código para mandarlo a quien quieras o lo publica para todos.
+- **Es seguro:** tus contraseñas, webhooks y enlaces nunca se incluyen, y de lo que copias se quita todo lo que pueda salir del juego o del directo.
+
+Ver y copiar no necesita cuenta. Publicar y dar like, sí.
+
+## Dinámicas para tu live
+
+Todo está en *Comunidad → Dinámicas*, en cinco grupos.
+
+| | |
+|---|---|
+| **Juegos del chat** | Trivia, ahorcado y adivina el número, con tus propias preguntas si quieres. |
+| **Tienda de puntos** | Premios con precio que el chat canjea con `!comprar`. |
+| **Retos** | «A las 5.000 monedas canto»: el overlay enseña cuánto falta. |
+| **Reglas en cadena** | Rosa + GG + Perfume en un minuto lanzan algo especial. |
+| **Logros, rachas y clanes** | Medallas, premio por venir varios lives seguidos y equipos con `!clan`. |
+| **Bienvenida** | Saluda a tus mejores donadores cuando entran. |
+| **Guardar el momento** | Con un regalo grande, OBS guarda el video de los últimos segundos. |
+| **Cuando se va la gente** | Te avisa si bajan los espectadores y te propone qué hacer. |
+
+**Pausar todo** (en *En directo*, en el móvil o con una tecla) detiene de golpe acciones, sonidos y voz. Toca el nombre de cualquier persona para ver su ficha: regalos, logros, clan y desde cuándo viene.
 
 ## TikTok, Kick y Twitch a la vez
 
@@ -199,6 +232,12 @@ En *Sonido y chat → Canciones* elige **YouTube, gratis**. Se instala una vez u
 
 Las canciones suenan en una pestaña de YouTube normal, una detrás de otra. Sin YouTube Premium salen sus anuncios. El navegador tiene que estar en el mismo PC que LiveTok.
 
+## Usarlo desde el móvil
+
+En *En directo* pulsa **Usar el móvil**, actívalo y escanea el código con la cámara. Desde ahí pausas, lanzas reglas y juegos, sumas victorias o tiempo y ves las donaciones. No se instala nada. El móvil y el PC tienen que estar en el mismo WiFi.
+
+No enseñes el código en tu live: da acceso a tu LiveTok a quien esté en tu red. Si se vio, pulsa **Cambiar código**.
+
 ## Usarlo desde otro PC
 
 Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desde otro PC**. En el PC del juego descarga el **agente**, un archivo pequeño que pulsa las teclas y lee la voz allí. Todo va protegido con una clave de acceso.
@@ -209,11 +248,11 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - **Sin publicidad.** La línea de arriba solo enseña consejos y avisos del creador; los consejos se pueden ocultar. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales: se preguntan al empezar y al decir que no se borra lo guardado.
 - La **cuenta es opcional**. Si inicias sesión con Google, se guarda una copia de tus ajustes **sin contraseñas ni claves**. Se borra desde la app cuando quieras.
 - **LiveTok nunca ve tus contraseñas.** Para conectar el live basta tu usuario. Si quieres moderar en TikTok, inicias sesión en la página de TikTok y esa sesión se queda en tu PC.
-- Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox, LIVES y avisos), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify, Deezer y Apple (para reconocer las canciones que piden) y tus webhooks. La música de YouTube la abre tu navegador.
+- Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox, LIVES, presets de la comunidad y avisos), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify, Deezer y Apple (para reconocer las canciones que piden) Discord si lo activas y tus webhooks. La música de YouTube la abre tu navegador.
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.4.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.5.0-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).
@@ -299,7 +338,7 @@ LiveTok no está afiliado, patrocinado ni respaldado por TikTok, ByteDance, Kick
 <details>
 <summary><b>English summary</b></summary>
 
-**LiveTok** turns your TikTok, Kick and Twitch streams into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, 60+ OBS overlays, 35 Minecraft game modes (one Fabric mod for Minecraft Java 26.3, server included), nine Roblox games, key presses in any game, text-to-speech, wheels, community points and more. It runs locally on Windows 10/11 and is written in Rust.
+**LiveTok** turns your TikTok, Kick and Twitch streams into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, 60+ OBS overlays, 35 Minecraft game modes (one Fabric mod for Minecraft Java 26.3, server included), nine Roblox games, key presses in any game, text-to-speech, chat games, wheels, community points and presets, a phone remote and more. It runs locally on Windows 10/11 and is written in Rust.
 
 Free and open source under the **GNU AGPL 3.0** with [required attribution](CREDITOS.md): any copy or modified version you share must visibly credit Nightkronz (TikTok @nightkronzz). The TikTok LIVE connection is adapted from TikTok-Live-Connector by zerodytrash and contributors. Build steps are in [CONTRIBUTING.md](CONTRIBUTING.md) (Spanish).
 </details>

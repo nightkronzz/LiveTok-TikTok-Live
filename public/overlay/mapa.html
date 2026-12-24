@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Mapa por descubrir</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; position: relative; width: 660px; margin: 10px; padding: 14px; border-radius: 26px; }
+  .cab { display: flex; align-items: baseline; gap: 12px; margin: 0 4px 10px; } h1 { margin: 0; font-size: 23px; font-weight: 900; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pc { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .marco { position: relative; border-radius: 18px; overflow: hidden; line-height: 0; box-shadow: inset 0 0 0 3px rgba(255,255,255,.2); } canvas { width: 632px; height: 400px; display: block; }
+  .bar { height: 11px; margin: 12px 4px 0; border-radius: 9px; background: rgba(255,255,255,.14); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #f59e0b, #fde68a); transition: width .7s cubic-bezier(.2,1,.3,1); }
+  .pie { display: flex; justify-content: space-between; gap: 12px; margin: 8px 4px 0; font-size: 15px; font-weight: 600; } .pie span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; } .pie span:last-child { flex: 0 0 auto; }
+  .fin { position: absolute; inset: 0; display: none; place-content: center; text-align: center; line-height: 1.15; background: radial-gradient(circle, rgba(10,5,25,.72), rgba(10,5,25,.25)); } .fin.on { display: grid; animation: lt-pop .7s cubic-bezier(.2,1.4,.4,1); } .fin b { font-size: 42px; font-weight: 900; } .fin span { font-size: 20px; font-weight: 700; margin-top: 8px; }
+</style>
+</head>
+<body data-mode="fit" data-w="680" data-h="530">
+<div class="box lt-glass lt-ring lt-scale">
+  <div class="cab"><h1 class="lt-grad" id="title"></h1><span class="pc lt-coin" id="pc"></span></div>
+  <div class="marco"><canvas id="cv" width="1264" height="800"></canvas><div class="fin" id="fin"></div></div>
+  <div class="bar"><i id="barra"></i></div><div class="pie"><span id="ult"></span><span id="falta"></span></div>
+</div>
+<script src="common.js"></script>
+<script>
+// Cada moneda descubre un trozo. Cada mapa es distinto: sale de su número (semilla), así que se ve igual en todas partes.
+const $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d'), W = 1264, H = 800, R = 26, AN = R * Math.sqrt(3), AL = R * 1.5;
+$('title').textContent = LT.param('title', 'DESCUBRE EL MAPA');
+let C = [], orden = [], sem = null, visto = 0, quiere = 0, corre = false;
+const azar = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// Ruido suave: valores al azar en una rejilla, mezclados.
+function ruido(s) {
+  const r = azar(s), g = Array.from({ length: 4096 }, r), en = (x, y) => g[(x & 63) + (y & 63) * 64], f = t => t * t * (3 - 2 * t);
+  const n = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = f(x - i), v = f(y - j); return (en(i, j) * (1 - u) + en(i + 1, j) * u) * (1 - v) + (en(i, j + 1) * (1 - u) + en(i + 1, j + 1) * u) * v; };
+  return (x, y) => n(x, y) * .55 + n(x * 2.1 + 9, y * 2.1 + 5) * .3 + n(x * 4.3 + 3, y * 4.3 + 17) * .15;
+}
+const TIPO = { hondo: '#1d4ed8', agua: '#3b82f6', arena: '#fcd34d', prado: '#4ade80', bosque: '#16a34a', roca: '#94a3b8', nieve: '#f1f5f9' };
+function hace(s) {
+  const alt = ruido(s * 7 + 1), hum = ruido(s * 13 + 5), r = azar(s * 31 + 9); C = [];
+  for (let j = 0; j * AL < H + R; j++) for (let i = 0; i * AN < W + AN; i++) {
+    const x = i * AN + (j % 2 ? AN / 2 : 0), y = j * AL, dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2);
+    const a = alt(x / 190, y / 190) * 1.25 - .06 - (dx * dx * dx * dx + dy * dy * dy * dy) * .5, h = hum(x / 150, y / 150);
+    const t = a < .36 ? 'hondo' : a < .45 ? 'agua' : a < .5 ? 'arena' : a > .84 ? 'nieve' : a > .73 ? 'roca' : h > .52 ? 'bosque' : 'prado';
+    C.push({ x, y, t, l: .92 + r() * .16, k: r(), d: Math.hypot(dx, dy) + r() * .5, ob: '' });
+  }
+  // Se descubre del centro hacia fuera, con algo de desorden.
+  orden = [...C.keys()].sort((a, b) => C[a].d - C[b].d);
+  const pon = (ob, vale, n) => { const l = C.filter(c => !c.ob && vale.includes(c.t) && c.x > 60 && c.x < W - 60 && c.y > 60 && c.y < H - 60); for (let k = 0; k < n && l.length; k++) l.splice(Math.floor(r() * l.length), 1)[0].ob = ob; };
+  pon('cofre', ['arena', 'prado'], 3); pon('torre', ['prado', 'roca'], 2); pon('barco', ['agua', 'hondo'], 3); pon('casa', ['prado'], 5); pon('x', ['arena', 'prado', 'bosque'], 1);
+}
+const sombra = (h, k) => { const n = parseInt(h.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
+function hex(x, y, r) { cx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; cx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } cx.closePath(); }
+function dib(c, e = 1) {
+  const { x, y } = c, r = (R + .8) * e; hex(x, y, r); cx.fillStyle = sombra(TIPO[c.t], c.l); cx.fill();
+  const tri = (a, b, w, h, col) => { cx.fillStyle = col; cx.beginPath(); cx.moveTo(x + a - w, y + b); cx.lineTo(x + a, y + b - h); cx.lineTo(x + a + w, y + b); cx.fill(); };
+  if (e < 1) return;
+  if (c.ob) return objeto(c);
+  if (c.t === 'bosque' && c.k > .25) { tri(-6, 11, 9, 22, '#14532d'); tri(7, 13, 8, 18, '#166534'); }
+  if (c.t === 'prado' && c.k > .86) { cx.fillStyle = '#fff'; for (const [a, b] of [[-7, 2], [6, -5], [3, 8]]) { cx.beginPath(); cx.arc(x + a, y + b, 2.6, 0, 7); cx.fill(); } }
+  if (c.t === 'roca' && c.k > .3) { tri(0, 13, 17, 27, '#475569'); tri(0, -4, 6, 10, '#f8fafc'); }
+  if (c.t === 'nieve' && c.k > .45) { tri(0, 13, 16, 28, '#cbd5e1'); tri(0, -2, 7, 13, '#fff'); }
+  if ((c.t === 'hondo' || c.t === 'agua') && c.k > .72) { cx.strokeStyle = 'rgba(255,255,255,.45)'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(x - 10, y); cx.quadraticCurveTo(x - 5, y - 6, x, y); cx.quadraticCurveTo(x + 5, y + 6, x + 10, y); cx.stroke(); }
+}
+function objeto({ x, y, ob }) {
+  const b = (c, a, d, w, h) => { cx.fillStyle = c; cx.fillRect(x + a, y + d, w, h); };
+  if (ob === 'cofre') { b('#78350f', -14, -4, 28, 16); b('#b45309', -14, -13, 28, 9); b('#fbbf24', -3, -7, 6, 9); }
+  if (ob === 'torre') { b('#64748b', -10, -18, 20, 32); b('#94a3b8', -13, -25, 7, 9); b('#94a3b8', -3, -25, 7, 9); b('#94a3b8', 7, -25, 7, 9); b('#1e293b', -4, 2, 8, 12); cx.fillStyle = '#ef4444'; cx.beginPath(); cx.moveTo(x, y - 44); cx.lineTo(x + 16, y - 37); cx.lineTo(x, y - 30); cx.fill(); b('#334155', -1, -44, 2.5, 20); }
+  if (ob === 'barco') { cx.fillStyle = '#7c2d12'; cx.beginPath(); cx.moveTo(x - 18, y + 4); cx.lineTo(x + 18, y + 4); cx.lineTo(x + 11, y + 15); cx.lineTo(x - 11, y + 15); cx.fill(); b('#451a03', -1, -22, 3, 27); cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(x + 3, y - 21); cx.lineTo(x + 17, y - 1); cx.lineTo(x + 3, y - 1); cx.fill(); }
+  if (ob === 'casa') { b('#fef3c7', -10, -4, 20, 16); cx.fillStyle = '#dc2626'; cx.beginPath(); cx.moveTo(x - 14, y - 3); cx.lineTo(x, y - 17); cx.lineTo(x + 14, y - 3); cx.fill(); b('#78350f', -3, 3, 6, 9); }
+  if (ob === 'x') { cx.strokeStyle = '#dc2626'; cx.lineWidth = 7; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - 11, y - 11); cx.lineTo(x + 11, y + 11); cx.moveTo(x + 11, y - 11); cx.lineTo(x - 11, y + 11); cx.stroke(); }
+}
+function niebla(c) { hex(c.x, c.y, R + .8); cx.fillStyle = sombra('#2a1f4a', .9 + c.k * .35); cx.fill(); if (c.k > .93) { cx.fillStyle = 'rgba(255,255,255,.22)'; cx.font = '900 26px Outfit, sans-serif'; cx.textAlign = 'center'; cx.fillText('?', c.x, c.y + 9); } }
+function entero() { cx.clearRect(0, 0, W, H); const v = new Set(orden.slice(0, visto)); C.forEach((c, i) => v.has(i) ? 0 : niebla(c)); C.forEach((c, i) => v.has(i) && dib(c)); }
+function anda() {
+  if (visto >= quiere) { corre = false; return; } corre = true;
+  const paso = Math.max(1, Math.ceil((quiere - visto) / 30)), l = orden.slice(visto, visto + paso); visto += l.length; let e = .3;
+  const abre = () => { e = Math.min(1, e + .24); l.forEach(i => dib(C[i], e)); if (e < 1) requestAnimationFrame(abre); else { l.forEach(i => dib(C[i])); requestAnimationFrame(anda); } }; abre();
+}
+function pon(m) {
+  const k = m.mapa; if (!k) return; const p = Math.min(1, k.c / Math.max(1, k.pide));
+  if (sem !== k.semilla) { sem = k.semilla; hace(sem); visto = quiere = Math.round(p * C.length); entero(); } else { quiere = Math.round(p * C.length); if (quiere < visto) { visto = quiere; entero(); } else if (!corre) anda(); }
+  $('pc').textContent = Math.floor(p * 100) + ' %'; $('barra').style.width = p * 100 + '%'; $('ult').textContent = k.ultimo ? 'Descubre: ' + k.ultimo.nick : 'Cada moneda descubre un trozo'; $('falta').textContent = p < 1 ? `Mapa ${k.n} · faltan ${LT.fmt(k.pide - k.c)}` : `Mapa ${k.n}`;
+  const f = $('fin'); if (k.cayo) { f.replaceChildren(LT.el('b', 'lt-gold', '¡MAPA COMPLETO!'), LT.el('span', '', 'Pronto sale otro nuevo')); setTimeout(() => f.classList.toggle('on', !!k.cayo && sem === k.semilla), 900); } else f.classList.remove('on');
+}
+if (LT.preview) { let c = 1100, s = 7, n = 1; const d = x => pon({ mapa: { semilla: s, n, c, pide: 3000, ultimo: { nick: 'Valentina' }, ...x } }); d(); if (LT.param('quieto') !== '1') setInterval(() => { if (c >= 3000) { c = 300; s = 1 + Math.random() * 9999 | 0; n++; } else c = Math.min(3000, c + 170); d(c >= 3000 ? { cayo: 1 } : {}); }, 1500); }
+else LT.on(m => { if (m.kind === 'mapa') pon(m); });
+</script>
+</body>
+</html>

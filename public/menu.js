@@ -27,6 +27,7 @@ const ICO = {
   reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
   subir: '<path d="M4 16l5-6 4 4 7-8M15 6h5v5"/>',
   fuera: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  pausa: '<path d="M8 5v14M16 5v14"/>', bajar: '<path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/>', movil: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>', pulgar: '<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM7 11l4-8a2.500 2.500 0 0 1 2.500 2.500V9H19a2 2 0 0 1 2 2.300l-1.200 7A2 2 0 0 1 17.800 20H7"/>',
   jugar: '<path d="M7 4.500v15l12-7.500z"/>', buscar: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', bien: '<path d="M4 12.500l5 5L20 6.500"/>',
   libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7M8 11h5"/>', video: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>', escudo: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>', gorra: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.500 3 3 6 3s6-1.500 6-3v-5M22 9v5"/>',
 };
@@ -38,10 +39,10 @@ const sinEmoji = t => String(t).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]
   // [vista principal, icono, nombre, pestañas]
   const G = [
     ['home', 'inicio', 'Inicio'],
-    ['directo', 'directo', 'En directo'],
+    ['directo', 'directo', 'En directo', [['directo', 'Ahora'], ['historial', 'Mis lives']]],
     ['lives', 'lives', 'LIVES'],
     ['rules', 'acciones', 'Acciones', [['rules', 'Reglas'], ['gifts', 'Regalos']]],
-    ['presets', 'juegos', 'Juegos', [['presets', 'Listos para usar'], ['roblox', 'Roblox'], ['minecraft', 'Minecraft']]],
+    ['presets', 'juegos', 'Juegos', [['presets', 'Listos para usar'], ['galeria', 'De la comunidad'], ['roblox', 'Roblox'], ['minecraft', 'Minecraft']]],
     ['roblox', 'cubo', 'Roblox'], // atajo directo; también es una pestaña de Juegos
     ['overlays', 'overlays', 'Overlays', [['overlays', 'Overlays'], ['community', 'Metas'], ['wheel', 'Ruletas'], ['media', 'Mis archivos']]],
     ['voz', 'sonido', 'Sonido y chat', [['voz', 'Voz del chat'], ['audio', 'Sonidos'], ['chat', 'Comandos'], ['songs', 'Canciones']]],

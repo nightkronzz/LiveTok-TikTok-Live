@@ -112,6 +112,14 @@ pub fn calla(id: &str) {
     c.retain(|f| f.o.de.is_empty() || f.o.de != id);
     TTS_PENDING.fetch_sub(n - c.len(), Ordering::SeqCst);
 }
+/// Pausa: se olvida todo lo que esperaba y se corta lo que suena.
+pub fn calla_todo() {
+    { let mut c = COLA.lock(); let n = c.len(); c.clear(); TTS_PENDING.fetch_sub(n, Ordering::SeqCst); }
+    CORTA.fetch_add(1, Ordering::SeqCst);
+    #[cfg(windows)] std::thread::spawn(|| unsafe { windows_sys::Win32::Media::Audio::PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0); });
+}
+/// Sube con cada pausa: una frase que ya se estaba preparando no llega a sonar.
+static CORTA: AtomicUsize = AtomicUsize::new(0);
 /// ¿Hay algo con preferencia esperando?
 pub fn tts_first_waiting() -> bool { COLA.lock().iter().any(|f| f.o.antes) }
 /// Cuánto más rápido se habla según lo que haya esperando.
@@ -150,8 +158,11 @@ async fn lee_cola() {
     }
 }
 async fn dice(f: Frase) -> anyhow::Result<()> {
+    let corta = CORTA.load(Ordering::SeqCst);
     if let Some(a) = f.audio {
-        match a.await {
+        let a = a.await;
+        if CORTA.load(Ordering::SeqCst) != corta { return Ok(()); }
+        match a {
             Ok(Ok(w)) => return crate::tts::play(w).await,
             // Si esa voz falla, la frase no se pierde: la dice la voz de Windows.
             Ok(Err(e)) => avisa(&format!("🔊 Voz: {e}. Mientras tanto lee la voz de Windows.")),

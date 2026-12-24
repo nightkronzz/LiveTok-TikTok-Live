@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Clanes</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 460px; margin: 10px; padding: 18px; border-radius: 26px; }
+  h1 { margin: 0 0 12px; font-size: 24px; font-weight: 900; text-align: center; letter-spacing: .5px; }
+  #list { display: grid; gap: 9px; }
+  .r { position: relative; display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; height: 54px; padding: 0 16px; border-radius: 15px; background: rgba(255,255,255,.08); overflow: hidden; --c: #a855f7; }
+  .r .bf { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 45%, transparent)); opacity: .75; transition: width .8s cubic-bezier(.2,1,.3,1); }
+  .r > :not(.bf) { position: relative; }
+  .r .n { font-size: 20px; font-weight: 900; text-align: center; } .r .nm { min-width: 0; } .r .nm b { display: block; font-size: 20px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r .nm small { font-size: 13px; opacity: .85; } .r .v { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .r.sube { animation: lt-pop .6s cubic-bezier(.2,1.5,.4,1); }
+  .pie { margin-top: 12px; text-align: center; font-size: 15px; opacity: .85; } .empty { padding: 12px; text-align: center; opacity: .8; }
+</style>
+</head>
+<body data-mode="fit" data-w="480" data-h="430">
+<div class="box lt-glass lt-ring lt-scale"><h1 class="lt-grad" id="title"></h1><div id="list"></div><div class="pie" id="pie"></div></div>
+<script src="common.js"></script>
+<script>
+// ?de=live (puntos de este live) | total (desde siempre) · ?n= cuántos clanes · ?pie=0 quita cómo entrar
+const N = Math.max(1, Math.min(12, Number(LT.param('n', 5)) || 5)), K = LT.param('de', 'live') === 'total' ? 'total' : 'pts', PIE = LT.param('pie', '1') !== '0';
+document.getElementById('title').textContent = LT.param('title', 'GUERRA DE CLANES');
+let antes = [];
+function render(m) {
+  const l = [...(m.clanes || [])].sort((a, b) => b[K] - a[K]).slice(0, N), max = Math.max(1, ...l.map(c => c[K]));
+  document.getElementById('list').replaceChildren(...(l.length ? l.map((c, i) => {
+    const r = LT.el('div', 'r'), f = LT.el('div', 'bf'), nm = LT.el('div', 'nm'); r.style.setProperty('--c', c.color); f.style.width = Math.max(3, c[K] / max * 100) + '%';
+    if (antes.length && antes.indexOf(c.id) > i) r.classList.add('sube');
+    nm.append(LT.el('b', '', c.name), LT.el('small', '', c.n === 1 ? '1 persona' : LT.fmt(c.n) + ' personas')); r.append(f, LT.el('span', 'n', i + 1), nm, LT.el('span', 'v', LT.short(c[K]))); return r;
+  }) : [LT.el('div', 'empty', 'Todavía no hay clanes')]));
+  antes = l.map(c => c.id);
+  document.getElementById('pie').textContent = PIE ? `Escribe ${m.comando || '!clan'} y un nombre para unirte` : '';
+}
+if (LT.preview) { const c = [['Lobos', '#a855f7', 12, 5400], ['Los Búhos', '#22d3ee', 8, 4100], ['Team Pizza', '#f59e0b', 15, 2600], ['Dragones', '#ef4444', 5, 900]].map((x, i) => ({ id: i, name: x[0], color: x[1], n: x[2], pts: x[3], total: x[3] * 9 })); const d = () => render({ clanes: c, comando: '!clan' }); d(); setInterval(() => { c[Math.random() * 4 | 0].pts += 300; d(); }, 1500); }
+else LT.on(m => { if (m.kind === 'clanes') render(m); });
+</script>
+</body>
+</html>

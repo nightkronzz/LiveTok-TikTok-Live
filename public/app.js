@@ -145,7 +145,7 @@ function movePill() {
   $('#navPill').style.height = a.offsetHeight + 'px';
 }
 $('#sideProfile').onclick = () => go('rules');
-window.addEventListener('resize', movePill);
+let pillT; window.addEventListener('resize', () => { movePill(); clearTimeout(pillT); pillT = setTimeout(movePill, 400); }); // otra vez cuando los botones ya tienen su tamaño nuevo
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if ($('#view-' + v) && !$('#view-' + v).classList.contains('active')) go(v); });
 
 // ---------- estado ----------

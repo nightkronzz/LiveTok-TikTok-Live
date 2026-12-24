@@ -46,6 +46,9 @@ fn emite(p: &str) -> bool {
     s["status"] == "conectado" && s["live"] != json!(false)
 }
 
+/// ¿Se está transmitiendo ahora en alguna plataforma?
+pub fn en_vivo() -> bool { PLATAFORMAS.into_iter().any(emite) }
+
 // ---------- ¿es el mismo directo? ----------
 /// `antes` = lo guardado de esa plataforma; `otras` = otra plataforma sigue en este mismo directo.
 fn es_nuevo(antes: &Value, quien: &str, id: Option<&str>, desde: i64, otras: bool) -> bool {
@@ -75,12 +78,28 @@ pub fn directo(p: &str, quien: &str, id: Option<&str>) {
     };
     toca();
     if !nuevo { return; }
-    let mut st = ST.lock();
-    match modo(&st.cfg).as_str() {
-        "nunca" => {}
-        "siempre" => st.metas_del_live(),
-        _ => { let tiempo = META.lock().tiempo.take(); st.directo_nuevo(tiempo); log("Directo nuevo: los tops y contadores empiezan de cero"); }
+    {
+        let mut st = ST.lock();
+        match modo(&st.cfg).as_str() {
+            "nunca" => {}
+            "siempre" => st.metas_del_live(),
+            _ => { let tiempo = META.lock().tiempo.take(); st.directo_nuevo(tiempo); log("Directo nuevo: los tops y contadores empiezan de cero"); }
+        }
+        st.live_empieza();
     }
+    crate::avisos::live();
+}
+
+/// Cada 10 s: mientras hay live se apunta hasta cuándo dura; al dejar de haberlo, su resumen.
+fn vigila(v: &mut (i64, i64)) {
+    let t = now_ms();
+    if en_vivo() {
+        let mut st = ST.lock(); st.live_sigue();
+        if v.0 == 0 { v.1 = t; }
+        v.0 = t;
+        // De vez en cuando se guarda ya, por si se va la luz.
+        if t - v.1 >= 300_000 { v.1 = t; st.historial_guarda(); }
+    } else if v.0 > 0 && t - v.0 > 40_000 && !crate::server::reconecta() { v.0 = 0; ST.lock().live_acaba(); }
 }
 
 /// Kick y Twitch: al empezar a conectar se olvida lo visto; ya conectados, se mira a qué hora empezó el directo.
@@ -123,14 +142,15 @@ fn en_directo() {
 /// Guarda cada 10 s si algo cambió.
 pub fn start() {
     tokio::spawn(async {
+        let mut v = (0, 0);
         loop {
             tokio::time::sleep(Duration::from_secs(10)).await;
-            en_directo();
+            en_directo(); vigila(&mut v);
             if CAMBIOS.swap(false, Ordering::Relaxed) { let _ = tokio::task::spawn_blocking(guarda).await; }
         }
     });
 }
-pub fn cierra() { en_directo(); guarda(); }
+pub fn cierra() { en_directo(); { let mut st = ST.lock(); if en_vivo() { st.live_sigue(); } st.historial_guarda(); } guarda(); }
 
 // ---------- recuperar ----------
 fn lee() -> Option<Value> { serde_json::from_slice::<Value>(&std::fs::read(file()).ok()?).ok().filter(|g| g["stats"].is_object()) }
@@ -175,6 +195,7 @@ impl State {
         if g["subasta"].is_object() { self.mtch = g["subasta"].clone(); sigue(&mut self.mtch, parado); }
         if g["batalla"].is_object() { self.battle = g["batalla"].clone(); sigue(&mut self.battle, parado); }
         let mut extra = json!({ "followers": arr(&g["extra"]["followers"]), "startedAt": g["extra"]["startedAt"] });
+        for k in ["vivoIni", "vivoFin", "base", "momento", "clips", "acabado", "retos", "clanes", "ganadores", "jefe", "carrera", "mapa"] { let x = &g["extra"][k]; if !x.is_null() { extra[k] = x.clone(); } }
         if parado < CORTE { for k in ["poll", "frenzy", "bonus"] { let mut x = g["extra"][k].clone(); if x.is_object() { sigue(&mut x, parado); extra[k] = x; } } }
         self.extra = extra;
         vivo::recupera(&g["vivo"]);
@@ -210,8 +231,7 @@ mod tests {
 
     #[tokio::test]
     async fn sigue_donde_estaba() {
-        let d = std::env::temp_dir().join(format!("lt-sesion-{}", std::process::id()));
-        std::fs::create_dir_all(&d).unwrap(); store::set_paths(d.clone());
+        let d = store::de_prueba();
         let regalo = |id: &str, n: i64| json!({ "type": "gift", "user": { "id": id, "nick": id, "avatar": "" }, "gift": { "id": "5655", "name": "Rose", "coins": 1, "count": n } });
         let coins = |id: &str| n0(&ST.lock().top_gifters[id]["coins"]);
         let olvida = |st: &mut State| { st.stats = json!({}); st.top_gifters.clear(); st.top_likers.clear(); st.timer_remaining = 0.0; st.timer_running = false; st.mtch = json!({}); };

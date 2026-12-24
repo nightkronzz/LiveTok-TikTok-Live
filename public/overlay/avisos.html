@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Avisos de logros y rachas</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .card { box-sizing: border-box; display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 16px; width: 520px; margin: 14px 10px 10px; padding: 14px 20px 14px 14px; border-radius: 26px; opacity: 0; }
+  .card.on { animation: ent .7s cubic-bezier(.2,1.5,.4,1) forwards; } .card.off { animation: sal .45s ease-in forwards; }
+  @keyframes ent { from { opacity: 0; transform: translateX(-60px) scale(.8); } to { opacity: 1; transform: none; } } @keyframes sal { from { opacity: 1; } to { opacity: 0; transform: translateY(-24px) scale(.9); } }
+  .ic { width: 76px; height: 76px; display: grid; place-items: center; border-radius: 22px; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.35), rgba(168,85,247,.35) 60%); animation: lt-float 2.4s ease-in-out infinite; } .ic img { width: 56px; height: 56px; object-fit: contain; }
+  .t { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #fde68a; } .nm { font-size: 26px; font-weight: 900; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; }
+  .x { font-size: 18px; font-weight: 600; opacity: .95; line-height: 1.2; overflow-wrap: anywhere; } .x b { color: #fde68a; } .tx { min-width: 0; }
+</style>
+</head>
+<body data-mode="fit" data-w="540" data-h="134">
+<div class="card lt-glass lt-ring lt-scale" id="card"><div class="ic" id="ic"></div><div class="tx"><div class="t" id="t"></div><div class="nm lt-grad" id="nm"></div><div class="x" id="x"></div></div></div>
+<script src="common.js"></script>
+<script>
+// Logros, rachas de asistencia, compras de la tienda, clanes, cadenas de regalos y momentos guardados.
+// ?quita=logro,racha,compra,clan,cadena,clip  los que no quieres ver · ?seg= segundos de cada uno
+const NO = new Set(LT.param('quita', '').split(',')), SEG = Math.max(2, Number(LT.param('seg', 5)) || 5) * 1000, cola = []; let ocupado = false;
+const $ = id => document.getElementById(id), espera = ms => new Promise(r => setTimeout(r, ms));
+function pide(tipo, icono, titulo, nombre, texto) { if (NO.has(tipo) || cola.length >= 12) return; cola.push([icono, titulo, nombre, texto]); if (!ocupado) sigue(); }
+async function sigue() {
+  ocupado = true;
+  while (cola.length) {
+    const [i, t, n, x] = cola.shift(), c = $('card'); $('ic').replaceChildren(LT.img(`/icons/${encodeURIComponent(i || 'star')}.svg`)); $('t').textContent = t; $('nm').textContent = n || ''; $('x').textContent = x || '';
+    c.classList.remove('off'); void c.offsetWidth; c.classList.add('on'); await espera(SEG); c.classList.replace('on', 'off'); await espera(500);
+  }
+  ocupado = false;
+}
+function mira(m) {
+  const n = m.user?.nick, p = m.puntos > 0 ? ` · +${LT.fmt(m.puntos)}` : '';
+  if (m.kind === 'logro') pide('logro', m.logro.icon, 'Logro conseguido', n, m.logro.name + p);
+  if (m.kind === 'racha') pide('racha', 'fire', 'Racha de asistencia', n, `${m.dias} lives seguidos` + p);
+  if (m.kind === 'compra') pide('compra', m.item.icon, 'Tienda de puntos', n, 'Canjeó ' + m.item.name);
+  if (m.kind === 'clanEntra') pide('clan', 'flag', 'Nuevo en el clan', n, 'Entró en ' + m.clan.name);
+  if (m.kind === 'cadena' && !m.hecha) pide('cadena', 'link', `Cadena ${m.van} de ${m.de}`, m.name, `Falta${m.de - m.van === 1 ? '' : 'n'} ${m.de - m.van} ${m.de - m.van === 1 ? 'regalo' : 'regalos'} para completarla`);
+  if (m.kind === 'clip' && m.aviso) pide('clip', 'camera', 'Momento guardado', m.clip.nick || 'Clip', m.clip.motivo);
+}
+if (LT.preview) { const u = { nick: 'Valentina' }, d = [{ kind: 'logro', user: u, logro: { name: '10 lives seguidos', icon: 'rocket' }, puntos: 50 }, { kind: 'racha', user: { nick: 'Mateo_gg' }, dias: 5, puntos: 50 }, { kind: 'compra', user: u, item: { name: 'Fuegos artificiales', icon: 'fireworks' } }, { kind: 'cadena', name: 'Combo del amor', van: 2, de: 3 }]; let i = 0; const f = () => mira(d[i++ % d.length]); f(); setInterval(f, SEG + 700); }
+else LT.on(mira);
+</script>
+</body>
+</html>

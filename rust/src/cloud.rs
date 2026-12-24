@@ -227,10 +227,10 @@ pub async fn logout() {
 // ---------------------------------------------------------------------
 const SYNC_KEYS: [&str; 6] = ["profiles", "activeProfile", "goals", "wheels", "settings", "features"];
 /// Datos privados o propios de este PC: no suben nunca y, al bajar, se conservan los del PC.
-const LOCAL_ONLY: [&[&str]; 12] = [
+const LOCAL_ONLY: [&[&str]; 13] = [
     &["settings", "flotante"], &["settings", "privacidad"], &["settings", "apiKey"], &["settings", "rcon"], &["settings", "obs", "password"], &["settings", "lan"], &["settings", "agent"],
     &["settings", "server"], &["features", "chatbot", "sessionId"], &["features", "chatbot", "ttTargetIdc"],
-    &["features", "streamerbot", "password"], &["features", "eventApi"],
+    &["features", "streamerbot", "password"], &["features", "eventApi"], &["settings", "discord"],
 ];
 fn secret_key(k: &str) -> bool {
     let k = k.to_lowercase();

@@ -13,6 +13,7 @@ pub fn cero() -> Value { json!({ "likes": 0, "coins": 0, "follows": 0, "shares":
 
 impl State {
     pub fn reset_session(&mut self) {
+        self.historial_guarda();
         self.stats = cero();
         self.session_earned = 0.0;
         self.session();
@@ -33,6 +34,7 @@ impl State {
         broadcast(json!({ "kind": "stats", "stats": stats, "goals": goals, "top": sort(&self.top_gifters, "coins"), "topLikes": sort(&self.top_likers, "likes"), "topPoints": self.top(10) }));
         let s = self.stats.clone();
         self.check_stat_goals(&s);
+        self.retos_mira();
     }
 
     /// ¿El regalo del evento es el elegido (por nombre es/en, id y precio)? Vacío = cualquiera.
@@ -53,8 +55,14 @@ impl State {
         if self.fuera(ev) { return; }
         if self.extras_event(ev) { return; }
         let s = self.cfg["settings"].clone();
-        if t != "viewers" { self.touch(&ev["user"]); }
         let user = &ev["user"]; let uid = js(&user["id"]);
+        if t != "viewers" {
+            // Quien ya estaba antes de existir los logros recibe los que le tocan sin avisar.
+            let de_antes = self.cfg["points"].get(&uid).map_or(false, |u| u.get("logros").is_none());
+            self.touch(user);
+            if de_antes { self.logros_mira(&uid, false); }
+            self.publico_evento(ev);
+        }
         match t.as_str() {
             "gift" => {
                 let total = n0(&ev["gift"]["coins"]) * n0(&ev["gift"]["count"]);
@@ -91,6 +99,9 @@ impl State {
         else { broadcast(json!({ "kind": "event", "event": ev })); }
         crate::eventapi::emit(ev);
         self.push_stats();
+        self.publico_despues(ev);
+        self.escena_evento(ev);
+        if t == "gift" { self.cadena_regalo(ev); self.clip_regalo(ev); }
         let rules = store::active_rules(&self.cfg).clone();
         // Las reglas «comodín» (fallback) solo se disparan si ninguna regla normal coincide con el evento;
         // si coinciden varias comodín, gana la más concreta (la de mayor «monedas mínimas»).
@@ -181,6 +192,8 @@ impl State {
 
     /// Arranca el procesado de la cola si no está en marcha.
     pub fn drain(&mut self) {
+        // En pausa las acciones esperan (con un tope).
+        if self.pausa { self.queue.truncate(crate::retos::ESPERA_MAX); return; }
         if self.running { return; }
         self.running = true;
         tokio::spawn(drain_loop());
@@ -242,7 +255,7 @@ pub fn fill_with(v: &Map<String, Value>, tpl: &str, safe: bool) -> String {
 
 async fn drain_loop() {
     loop {
-        let job = { let mut st = ST.lock(); match st.queue.pop_front() { Some(j) => j, None => { st.running = false; return; } } };
+        let job = { let mut st = ST.lock(); if st.pausa { st.running = false; return; } match st.queue.pop_front() { Some(j) => j, None => { st.running = false; return; } } };
         if let Err(e) = run(&job.action, &job.ev, job.unit).await { log(format!("✖ {}: {e}", if job.rule.is_empty() { "acción" } else { &job.rule })); }
     }
 }
@@ -257,6 +270,7 @@ pub async fn minecraft(cmd: &str) -> anyhow::Result<String> {
 pub async fn run_minecraft(command: &Value, ev: &Value) -> anyhow::Result<()> {
     let cmds: Vec<String> = sd(command, "").split('\n').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
     for c in cmds {
+        crate::retos::aguarda().await;
         let filled = ST.lock().fill(&json!(c), ev, true);
         let out = minecraft(&filled).await?;
         if !out.is_empty() { let re = regex::Regex::new(r"§.").unwrap(); log(format!("⛏ {}", cut(&re.replace_all(&out, ""), 200))); }
@@ -294,7 +308,8 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
         "tts" => {
             if unit > 0 { return Ok(()); }
             let st = ST.lock();
-            let text = st.fill(&json!(so(&a["text"], "{nick} dice {args}")), ev, false);
+            let mut v = st.vars(ev); v.insert("nick".into(), json!(st.nombre_voz(&sd(&user["nick"], ""), &sd(&user["id"], ""))));
+            let text = fill_with(&v, &so(&a["text"], "{nick} dice {args}"), false);
             st.say(&text, if truthy(&a["voice"]) { Some(js(&a["voice"])) } else { None }, None);
         }
         "minecraft" => {
@@ -365,6 +380,9 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
         }
         "frenzy" => { let mut st = ST.lock(); if js(&a["op"]) == "stop" { st.frenzy_end(false); } else { st.frenzy_start(nd(&a["target"], 5000.0), nd(&a["seconds"], 30.0), &a["rule"]); } }
         "bonus" => { let mut st = ST.lock(); if js(&a["op"]) == "stop" { st.bonus_stop(); } else { st.bonus_start(nd(&a["mult"], 2.0), nd(&a["seconds"], 60.0)); } }
+        "clip" => { if unit == 0 { ST.lock().clip(&so(&a["name"], "Regla"), user); } }
+        "juego" => { if unit == 0 { ST.lock().juego_empieza(&so(&a["juego"], "azar"))?; } }
+        "pausa" => { ST.lock().pausa_op(Some(true)); }
         "captcha" => {
             if unit > 0 { return Ok(()); }
             ST.lock().captcha_start(&so(&a["captcha"], "random"), user);

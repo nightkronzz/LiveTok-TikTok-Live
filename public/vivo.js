@@ -95,10 +95,10 @@
   function reloj() { const c = $('#dlClock'); if (c) c.textContent = c.dataset.t ? dur(Date.now() - Number(c.dataset.t)) : '0:00'; }
   setInterval(() => { if ($('#view-directo')?.classList.contains('active')) reloj(); }, 1000);
   // Gráfica de espectadores: una sola serie, sin adornos.
-  function grafica() {
-    const box = $('#dlGraf'); if (!box) return;
-    const pts = L.points || [];
-    if (pts.length < 2) { box.replaceChildren(vacio('La gráfica empieza cuando haya unos minutos de live.')); return; }
+  const grafica = () => { const b = $('#dlGraf'); if (b) pintaGraf(b, L.points || [], 'La gráfica empieza cuando haya unos minutos de live.'); };
+  window.LT_grafica = pintaGraf; window.LT_cara = cara;
+  function pintaGraf(box, pts, nada) {
+    if (pts.length < 2) { box.replaceChildren(vacio(nada)); return; }
     const W = 600, H = 150, m = 8, x0 = pts[0][0], x1 = pts.at(-1)[0], max = Math.max(...pts.map(p => p[1]), 1);
     const X = t => m + (t - x0) / Math.max(1, x1 - x0) * (W - 2 * m), Y = v => H - 18 - v / max * (H - 36);
     const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');

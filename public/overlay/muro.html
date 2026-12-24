@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Muro de donadores</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 760px; margin: 10px; padding: 18px; border-radius: 28px; }
+  h1 { margin: 0 0 14px; font-size: 28px; font-weight: 900; text-align: center; letter-spacing: .5px; }
+  #muro { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 51px; gap: 10px; grid-auto-flow: dense; }
+  .f { position: relative; grid-column: span 1; grid-row: span 1; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, var(--lt-p1), var(--lt-pink)); box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+  .f img, .f .lt-initial { width: 100%; height: 100%; object-fit: cover; border-radius: 0; font-size: 22px; } .f.g1 { grid-column: span 4; grid-row: span 4; border-radius: 24px; box-shadow: 0 0 0 4px #fbbf24, 0 0 34px rgba(251,191,36,.7); } .f.g2 { grid-column: span 3; grid-row: span 3; border-radius: 20px; box-shadow: 0 0 0 3px #cbd5e1; } .f.g3 { grid-column: span 2; grid-row: span 2; border-radius: 17px; }
+  .f.g1 .lt-initial { font-size: 96px; } .f.g2 .lt-initial { font-size: 70px; } .f.g3 .lt-initial { font-size: 44px; }
+  .f .p { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 6px; background: linear-gradient(transparent, rgba(0,0,0,.82)); font-weight: 800; text-align: center; line-height: 1.12; } .f .p b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .g1 .p { font-size: 25px; } .g2 .p { font-size: 18px; } .g3 .p { font-size: 13px; padding: 14px 5px 4px; }
+  .f.nueva { animation: nueva 1.1s cubic-bezier(.2,1.4,.4,1); } @keyframes nueva { 0% { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.18) rotate(3deg); filter: brightness(1.7); } }
+  .empty { grid-column: 1 / -1; grid-row: span 3; display: grid; place-content: center; text-align: center; font-size: 22px; font-weight: 700; opacity: .8; }
+</style>
+</head>
+<body data-mode="fit" data-w="780" data-h="640">
+<div class="box lt-glass lt-ring lt-scale"><h1 class="lt-grad" id="title"></h1><div id="muro"></div></div>
+<script src="common.js"></script>
+<script>
+// Una foto por cada persona que ha donado; quien más dio sale más grande. ?de=live | siempre · ?n= cuántas fotos · ?valor=0 sin monedas
+const N = Math.max(3, Math.min(80, Number(LT.param('n', 30)) || 30)), DE = LT.param('de', 'live') === 'siempre' ? 'siempre' : 'live', VALOR = LT.param('valor', '1') !== '0';
+document.getElementById('title').textContent = LT.param('title', DE === 'live' ? 'GRACIAS A QUIENES APOYAN HOY' : 'MURO DE HONOR');
+let habia = null, clave = '';
+function render(l) {
+  l = (l || []).slice(0, N); const k = JSON.stringify(l.map(u => [u.id, u.avatar, u.coins])); if (k === clave) return; clave = k;
+  document.getElementById('muro').replaceChildren(...(l.length ? l.map((u, i) => {
+    const g = i === 0 ? 1 : i < 3 ? 2 : i < 9 ? 3 : 4, f = LT.el('div', 'f g' + g); f.dataset.de = u.id || ''; f.append(LT.face(u));
+    if (g < 4) { const p = LT.el('div', 'p'); p.append(LT.el('b', '', u.nick)); if (VALOR) p.append(LT.el('span', 'lt-coin', LT.short(u.coins))); f.append(p); }
+    if (habia && !habia.has(u.id)) f.classList.add('nueva'); return f;
+  }) : [LT.el('div', 'empty', 'Aquí saldrá tu foto si envías un regalo')]));
+  habia = new Set(l.map(u => u.id));
+}
+if (LT.preview) { const C = ['Ana', 'Luis', 'Sofi', 'Carlos', 'Vale', 'Mateo', 'Dani', 'Lucía', 'Pau', 'Nico', 'Eva', 'Hugo', 'Iris', 'Leo', 'Mar', 'Noa', 'Oli', 'Rai', 'Sam', 'Teo', 'Uma', 'Xim', 'Yago', 'Zoe']; let l = C.map((n, i) => ({ id: n, nick: n, coins: Math.round(9000 / (i + 1)) })); render(l.slice(0, 18)); let i = 18; setInterval(() => { i = i >= 24 ? 12 : i + 1; render(l.slice(0, i)); }, 1700); }
+else LT.on(m => { if (m.kind === 'muro') render(m[DE]); });
+</script>
+</body>
+</html>

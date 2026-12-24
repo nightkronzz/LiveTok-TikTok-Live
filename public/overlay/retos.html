@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Retos</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 460px; margin: 10px; padding: 18px; border-radius: 26px; }
+  h1 { margin: 0 0 12px; font-size: 24px; font-weight: 900; text-align: center; letter-spacing: .5px; }
+  #list { display: grid; gap: 9px; }
+  .r { position: relative; display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .r .ic { width: 34px; height: 34px; object-fit: contain; }
+  .r .t { min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .r .v { font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .92; }
+  .r .bar { grid-column: 1 / -1; height: 8px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .r .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--lt-p2), var(--lt-pink)); transition: width .7s cubic-bezier(.2,1,.3,1); }
+  .r.listo { background: linear-gradient(100deg, rgba(251,191,36,.34), rgba(236,72,153,.24)); }
+  .r.listo .bar i { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .r.listo.ya { animation: lt-pop .8s cubic-bezier(.2,1.5,.4,1); }
+  .r.hecho { opacity: .62; } .r.hecho .t { text-decoration: line-through; text-decoration-thickness: 2px; }
+  .empty { padding: 14px; text-align: center; opacity: .75; }
+</style>
+</head>
+<body data-mode="fit" data-w="480" data-h="420">
+<div class="box lt-glass lt-ring lt-scale" id="box"><h1 class="lt-grad" id="title"></h1><div id="list"></div></div>
+<script src="common.js"></script>
+<script>
+// Cosas que prometes hacer al llegar a una meta. ?n= cuántos se ven · ?hechos=0 quita los que ya hiciste
+const N = Math.max(1, Math.min(12, Number(LT.param('n', 5)) || 5)), HECHOS = LT.param('hechos', '1') !== '0';
+const ICO = { coins: 'coin', likes: 'heart', follows: 'follow', shares: 'handshake', gifts: 'gift', subs: 'star', chats: 'chat', viewers: 'eyes', points: 'trophy' };
+document.getElementById('title').textContent = LT.param('title', 'RETOS DEL LIVE');
+const listos = new Set(); let primera = true;
+function render(l) {
+  // Primero lo que ya toca hacer, luego lo que está más cerca y al final lo hecho.
+  const orden = r => r.hecho ? 2 : r.listo ? 0 : 1, van = r => Math.min(1, (r.valor || 0) / Math.max(1, r.target));
+  const v = l.filter(r => HECHOS || !r.hecho).sort((a, b) => orden(a) - orden(b) || van(b) - van(a)).slice(0, N);
+  document.getElementById('list').replaceChildren(...(v.length ? v.map(r => {
+    const x = LT.el('div', 'r' + (r.listo ? ' listo' : '') + (r.hecho ? ' hecho' : '')), bar = LT.el('div', 'bar'), f = LT.el('i');
+    if (r.listo && !r.hecho && !primera && !listos.has(r.id)) x.classList.add('ya');
+    if (r.listo) listos.add(r.id); else listos.delete(r.id);
+    f.style.width = (r.listo ? 100 : van(r) * 100) + '%'; bar.append(f);
+    x.append(LT.img(`/icons/${r.hecho ? 'check' : ICO[r.metric] || 'target'}.svg`, 'ic'), LT.el('div', 't', r.text), LT.el('div', 'v', r.hecho ? 'Hecho' : r.listo ? '¡Ahora!' : LT.short(r.valor) + ' / ' + LT.short(r.target)), bar);
+    return x;
+  }) : [LT.el('div', 'empty', 'Aquí saldrán tus retos')]));
+  primera = false;
+}
+if (LT.preview) {
+  let c = 2600; const d = () => render([{ id: 1, text: 'Hago 20 flexiones', metric: 'coins', target: 1000, valor: 1000, listo: true, hecho: true }, { id: 2, text: 'Me pinto la cara', metric: 'coins', target: 3000, valor: c, listo: c >= 3000 }, { id: 3, text: 'Juego con los ojos cerrados', metric: 'likes', target: 50000, valor: 21000 }, { id: 4, text: 'Bailo una canción que elija el chat', metric: 'follows', target: 100, valor: 34 }]);
+  d(); setInterval(() => { c = c >= 3000 ? 2600 : c + 100; if (c === 2600) listos.clear(); d(); }, 1200);
+} else {
+  // Los contadores llegan con cada evento: se redibuja como mucho una vez por segundo.
+  let L = [], espera = 0;
+  LT.on(m => {
+    if (m.kind === 'retos') { L = m.retos || []; render(L); }
+    if (m.kind !== 'stats' || !L.length) return;
+    let cambia = false; for (const r of L) { const v = m.stats[r.metric === 'viewers' ? 'peakViewers' : r.metric || 'coins']; if (v != null && v !== r.valor) { r.valor = v; cambia = true; } }
+    if (cambia && !espera) espera = setTimeout(() => { espera = 0; render(L); }, 900);
+  });
+}
+</script>
+</body>
+</html>

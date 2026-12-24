@@ -38,7 +38,7 @@
   .card .lt-shine { animation: sweep 1.4s ease .3s; }
   @keyframes sweep { to { transform: translateX(120%); } }
   #alert.s-gift { --c: #ec4899; --c2: #f59e0b; } #alert.s-follow { --c: #8b5cf6; --c2: #22d3ee; } #alert.s-share { --c: #22d3ee; --c2: #34d399; }
-  #alert.s-danger { --c: #f97316; --c2: #ef4444; } #alert.s-info { --c: #34d399; --c2: #22d3ee; } #alert.s-default { --c: #a855f7; --c2: #ec4899; }
+  #alert.s-danger { --c: #f97316; --c2: #ef4444; } #alert.s-info { --c: #34d399; --c2: #22d3ee; } #alert.s-default { --c: #a855f7; --c2: #ec4899; } #alert.s-gold { --c: #f59e0b; --c2: #fde68a; }
 
   /* ---------- efectos ---------- */
   .shake { animation: shake .45s linear 3; }
@@ -154,7 +154,15 @@ function particles(effect, amount, image) {
 function play(file, volume = 1) {
   if (!file) return Promise.resolve();
   const a = new Audio(src(file)); a.volume = Math.max(0, Math.min(1, volume));
-  return new Promise(res => { a.onended = a.onerror = res; a.play().catch(res); setTimeout(res, 30000); });
+  return new Promise(res => { const fin = () => { suenan.delete(a); res(); }; suenan.set(a, fin); a.onended = a.onerror = fin; a.play().catch(fin); setTimeout(fin, 30000); });
+}
+// PAUSA GENERAL: corta de golpe lo que suena y lo que se ve; lo que llegue mientras tanto no sale.
+const suenan = new Map(); let pausa = false;
+function calla() {
+  sq.length = 0; q.length = 0; P.length = 0;
+  for (const [a, fin] of [...suenan]) { a.pause(); fin(); }
+  document.querySelectorAll('#media video').forEach(v => v.pause()); document.getElementById('media').classList.remove('show');
+  document.getElementById('wheelBox').classList.remove('show'); if (box.classList.contains('show')) box.classList.replace('show', 'hide');
 }
 const sq = []; let sqBusy = false;
 async function queueSound(m) {
@@ -188,7 +196,7 @@ async function nextAlert() {
   if (combo.textContent) combo.classList.add('go');
   setTimeout(() => { const r = box.querySelector('.card').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 10, 80, a.style === 'gift' ? a.image : ''); }, 250);
   await sleep(dur);
-  box.classList.replace('show', 'hide');
+  if (box.classList.contains('show')) box.classList.replace('show', 'hide');
   await sleep(500);
   box.className = ''; busy = false; nextAlert();
 }
@@ -245,6 +253,8 @@ function spinWheel(m) {
 // ?screen=N: esta capa solo muestra lo que va a su pantalla (1 por defecto).
 const SCREEN = Number(LT.param('screen', 1)) || 1;
 LT.on(m => {
+  if (m.kind === 'pausa') { if (m.on && !pausa) calla(); pausa = !!m.on; }
+  if (pausa) return;
   if (['alert', 'sound', 'effect', 'media', 'wheel'].includes(m.kind) && (Number(m.screen) || 1) !== SCREEN) return;
   if (m.kind === 'alert') { if (q.length < (m.maxQueue || 50)) { q.push(m.alert); nextAlert(); } }
   if (m.kind === 'sound') queueSound(m);

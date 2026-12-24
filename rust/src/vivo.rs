@@ -28,6 +28,9 @@ pub fn recupera(g: &Value) {
     l.since = g["since"].as_i64().unwrap_or_else(now_ms);
 }
 
+/// Cuánta gente ha habido: (cuándo, cuántos), un punto cada 20 s.
+pub fn puntos() -> Vec<(i64, f64)> { LV.lock().points.iter().map(|p| (n0(&p[0]) as i64, n0(&p[1]))).collect() }
+
 pub fn on_event(ev: &Value) {
     let t = js(&ev["type"]);
     let p = so(&ev["platform"], "tiktok");

@@ -9,11 +9,45 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 static DATA: OnceCell<PathBuf> = OnceCell::new();
 pub fn set_paths(data: PathBuf) { let _ = DATA.set(data); }
+/// Carpeta propia para las pruebas: la misma para todas, porque solo se puede elegir una vez.
+#[cfg(test)]
+pub fn de_prueba() -> PathBuf { let d = std::env::temp_dir().join(format!("lt-pruebas-{}", std::process::id())); std::fs::create_dir_all(&d).unwrap(); set_paths(d.clone()); d }
 pub fn data_dir() -> &'static Path { DATA.get().expect("data") }
 fn file() -> PathBuf { data_dir().join("config.json") }
 
 
-pub fn defaults() -> Value {
+/// Ajustes de fábrica de lo que llegó con la 2.5.0 (aparte: todo junto es demasiado para una sola macro).
+fn novedades() -> Value {
+    json!({
+      "settings": { "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false } },
+      "clanes": {}, "dias": { "n": 0, "d": "" }, "mascota": { "xp": 0 },
+      "features": {
+        "pausa": { "key": "", "alSeguir": "sigue" }, "cadenas": [], "retos": [],
+        "clip": { "enabled": false, "minCoins": 1000, "espera": 4, "cooldown": 30, "aviso": true, "key": "" },
+        "animo": { "enabled": true, "baja": 35, "minimo": 20, "espera": 10 },
+        "racha": { "enabled": true, "puntos": 10, "max": 7 },
+        "bienvenida": { "enabled": false, "top": 10, "minCoins": 1000, "alerta": true, "text": "¡Bienvenido de nuevo! Puesto {puesto} de quienes más apoyan", "voz": true, "dice": "¡Bienvenido, {nick}!", "sound": "", "rule": "" },
+        "logros": { "enabled": true, "puntos": 50, "aviso": true, "list": crate::publico::logros_de_serie() },
+        "clanes": { "enabled": false, "libres": true },
+        "tienda": { "enabled": false, "list": crate::publico::tienda_de_serie() },
+        "juegos": { "auto": false, "cada": 20, "premio": 100, "segundos": 60, "hasta": 100, "tipos": ["trivia", "ahorcado", "numero"], "preguntas": [], "palabras": "", "soloMias": false, "rule": "" },
+        "jefe": { "nombre": "Ogro de piedra", "vida": 1000, "sube": 50, "likes": 50, "puntos": 100, "rule": "" },
+        "mascota": { "nombre": "Chispa", "especie": "dragon" },
+        "carrera": { "meta": 500, "monedas": 10, "premio": 100, "rule": "" },
+        "mapa": { "monedas": 3000, "rule": "" },
+        "tts": { "pronuncia": [] },
+        "commands": { "clan": "!clan", "shop": "!tienda", "buy": "!comprar", "streak": "!racha", "clanOn": true, "shopOn": true, "buyOn": true, "streakOn": true },
+        "chatbot": { "templates": {
+          "shop": "@{user} tienda: {items}. Escribe {buy} y el número", "shopOk": "@{user} canjeó {item} por {cost} {currency}", "shopNo": "@{user} no se pudo: {reason}",
+          "clan": "@{user} está en el clan {clan}, con {points} puntos en este live", "clanNo": "@{user} {reason}. Escribe {clanCmd} y un nombre para entrar en uno",
+          "streak": "@{user} llevas {days} lives seguidos, {visits} en total", "logro": "@{user} consiguió el logro «{logro}» (+{amount} {currency})",
+          "juego": "{texto}", "juegoGana": "@{user} acertó: {respuesta}. Gana {amount} {currency}"
+        } }
+      }
+    })
+}
+pub fn defaults() -> Value { merge(de_siempre(), novedades()) }
+fn de_siempre() -> Value {
     json!({
       "settings": {
         "username": "", "apiKey": "", "mcMode": "java",

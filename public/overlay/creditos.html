@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Créditos finales</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden; }
+  #tapa { position: fixed; inset: 0; opacity: 0; transition: opacity 1.2s; background: radial-gradient(120% 90% at 50% 20%, #2a1259, #0b0418 70%); } #tapa.on { opacity: 1; } .sinfondo #tapa { background: none; }
+  #rollo { position: fixed; left: 0; right: 0; top: 0; display: none; justify-items: center; text-align: center; will-change: transform; } #rollo.on { display: grid; }
+  .c { width: 1500px; padding: 0 40px; box-sizing: border-box; display: grid; justify-items: center; gap: 26px; }
+  html.lt-portrait .c { width: 1000px; }
+  .t1 { font-size: 92px; font-weight: 900; line-height: 1.05; } .t2 { font-size: 40px; font-weight: 700; opacity: .92; overflow-wrap: anywhere; }
+  .res { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 10px 0 40px; } .res div { min-width: 190px; padding: 18px 24px; border-radius: 24px; background: rgba(255,255,255,.1); } .res b { display: block; font-size: 46px; font-weight: 900; line-height: 1.1; } .res small { font-size: 22px; opacity: .85; }
+  h2 { margin: 70px 0 8px; font-size: 44px; font-weight: 900; letter-spacing: 1px; }
+  .l { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; width: 100%; } .l.uno { grid-template-columns: 1fr; width: 620px; }
+  .p { display: flex; align-items: center; gap: 18px; min-width: 0; text-align: left; font-size: 38px; font-weight: 700; } .p img, .p .lt-initial { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; font-size: 28px; }
+  .p span { min-width: 0; flex: 1; } .p span b, .p span small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .p span small { font-size: 28px; font-weight: 600; opacity: .85; color: #fde68a; }
+  .red { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 32px; font-weight: 700; } .red div { padding: 12px 26px; border-radius: 99px; background: rgba(255,255,255,.12); }
+  .fin { margin-top: 110px; font-size: 76px; font-weight: 900; }
+</style>
+</head>
+<body data-mode="screen">
+<div id="tapa"></div><div id="rollo" class="lt-scale"></div>
+<script src="common.js"></script>
+<script>
+// Los nombres de quienes estuvieron en el live, como al final de una película.
+// ?cuando=boton (lo lanzas desde LiveTok) | escena (empieza al mostrar la escena en OBS) · ?vel= velocidad · ?fondo=0 sin fondo
+const CUANDO = LT.param('cuando', 'boton'), VEL = { lenta: 70, normal: 110, rapida: 170 }[LT.param('vel', 'normal')] || 110;
+const $ = id => document.getElementById(id); if (LT.param('fondo') === '0') document.body.classList.add('sinfondo');
+let anim = null, turno = 0;
+function monta(d) {
+  const c = LT.el('div', 'c'), s = d.stats || {}, res = LT.el('div', 'res');
+  c.append(LT.el('div', 't1 lt-grad', LT.param('title', '¡GRACIAS POR ESTAR!')), LT.el('div', 't2', d.canal ? '@' + String(d.canal).replace(/^@/, '') : ''));
+  for (const [v, t] of [[d.dura, 'minutos en directo'], [s.coins, 'monedas'], [s.likes, 'likes'], [s.follows, 'seguidores nuevos'], [s.peakViewers, 'viendo a la vez']]) if (v > 0) { const x = LT.el('div'); x.append(LT.el('b', 'lt-gold', LT.short(v)), LT.el('small', '', t)); res.append(x); }
+  c.append(res);
+  for (const x of d.secciones || []) {
+    const l = LT.el('div', 'l' + (x.l.length === 1 ? ' uno' : '')); c.append(LT.el('h2', 'lt-grad', x.t), l);
+    for (const u of x.l) { const p = LT.el('div', 'p'), t = LT.el('span'); t.append(LT.el('b', '', u.nick)); if (u.v) t.append(LT.el('small', '', u.v)); p.append(LT.face(u), t); l.append(p); }
+  }
+  const redes = (d.social || []).filter(r => r.text);
+  if (redes.length) { const r = LT.el('div', 'red'); r.append(...redes.map(x => LT.el('div', '', (x.icon ? x.icon + ' ' : '') + x.text))); c.append(LT.el('h2', 'lt-grad', 'Sígueme también en'), r); }
+  c.append(LT.el('div', 'fin lt-gold', LT.param('final', '¡Hasta el próximo live!')));
+  $('rollo').replaceChildren(c);
+}
+async function rueda(d) {
+  const t = ++turno; anim?.cancel(); monta(d); const r = $('rollo'), z = LT.scale || 1; r.classList.add('on'); r.style.transform = `translateY(${innerHeight / z}px)`; $('tapa').classList.add('on');
+  await new Promise(x => setTimeout(x, 700)); if (t !== turno) return;
+  // El alto real se mide en la pantalla; con zoom, las distancias del transform van en unidades sin escalar.
+  const alto = r.getBoundingClientRect().height / z, vista = innerHeight / z, fin = -(alto - vista / 2 - 60), km = vista - fin;
+  anim = r.animate([{ transform: `translateY(${vista}px)` }, { transform: `translateY(${fin}px)` }], { duration: km / VEL * 1000, fill: 'forwards', easing: 'linear' });
+  try { await anim.finished; } catch { return; }
+  await new Promise(x => setTimeout(x, 6000)); if (t !== turno) return;
+  $('tapa').classList.remove('on'); r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000 }).finished.then(() => { if (t !== turno) return; r.classList.remove('on'); anim?.cancel(); }).catch(() => {});
+}
+const pide = () => fetch('/api/escena/creditos').then(r => r.json()).then(d => { if (d.secciones?.length) rueda(d); }).catch(() => {});
+if (LT.preview) {
+  const d = { canal: 'tu_canal', dura: 134, stats: { coins: 12480, likes: 96300, follows: 87, peakViewers: 412 }, social: [{ text: '@tu_instagram' }], secciones: [{ t: 'Donaron en este live', l: LT.demoUsers.map(u => ({ nick: u.nick, v: LT.fmt(u.coins) + ' monedas' })) }, { t: 'Más likes', l: LT.demoUsers.slice(0, 4).map(u => ({ nick: u.nick, v: LT.fmt(u.likes) + ' likes' })) }, { t: 'Ganaron en los juegos', l: [{ nick: 'Sofi', v: '3×' }] }] };
+  const bucle = async () => { await rueda(d); setTimeout(bucle, 2500); }; bucle();
+} else {
+  LT.on(m => { if (m.kind === 'creditos' && m.lanza) rueda(m); if (m.kind === 'creditos' && m.para) { turno++; anim?.cancel(); $('rollo').classList.remove('on'); $('tapa').classList.remove('on'); } });
+  if (CUANDO === 'escena') { let ya = 0; const ve = () => { if (Date.now() - ya > 3000) { ya = Date.now(); pide(); } }; addEventListener('obsSourceActiveChanged', e => { if (e.detail?.active) ve(); }); ve(); }
+}
+</script>
+</body>
+</html>

@@ -78,7 +78,7 @@ const mode = LT.param('mode', 'session');
 // ?n=1…20 (o ?limit=): cuántos puestos. ?notitle=1 oculta el título. ?empty=0 oculta los puestos vacíos.
 const limit = Math.max(1, Math.min(20, Number(LT.param('n', LT.param('limit', 6))) || 6));
 const HAS_N = LT.param('n') != null || LT.param('limit') != null, SHOW_EMPTY = LT.param('empty', '1') !== '0';
-const cfg = { session: ['💎 Top donadores', 'coins', '💰 '], likes: ['❤ Top likes', 'likes', '❤ '], points: ['🏆 Ranking de puntos', 'points', '⭐ '] }[mode] || ['💎 Top donadores', 'coins', '💰 '];
+const cfg = { session: ['💎 Top donadores', 'coins', '💰 '], likes: ['❤ Top likes', 'likes', '❤ '], points: ['🏆 Ranking de puntos', 'points', '⭐ '], semana: ['Top de la semana', 'coins', '💰 '], mes: ['Top del mes', 'coins', '💰 '], siempre: ['Top de siempre', 'coins', '💰 '] }[mode] || ['💎 Top donadores', 'coins', '💰 '];
 document.getElementById('title').textContent = LT.param('title', cfg[0]);
 if (LT.param('notitle') === '1') document.getElementById('title').style.display = 'none';
 let prev = [];
@@ -160,7 +160,8 @@ if (LT.preview) render(LT.demoUsers.concat([{ nick: 'Dani', coins: 60, likes: 20
 else if (mode === 'points') {
   const load = () => fetch('/api/points').then(r => r.json()).then(render).catch(() => {});
   load(); setInterval(load, 5000);
-} else {
+} else if (['semana', 'mes', 'siempre'].includes(mode)) LT.on(m => { if (m.kind === 'tops') render(m[mode] || []); });
+else {
   // Solo se redibuja si cambió algo del ranking (no con cada like o mensaje).
   let last = '';
   LT.on(m => { if (m.kind !== 'stats') return; const rows = (mode === 'likes' ? m.topLikes : m.top) || []; const k = JSON.stringify(rows.slice(0, limit).map(r => [r.id || r.nick, r[cfg[1]], r.avatar])); if (k === last) return; last = k; render(rows); });

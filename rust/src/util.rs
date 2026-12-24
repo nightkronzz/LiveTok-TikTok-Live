@@ -121,6 +121,44 @@ pub fn to36(mut n: i64) -> String {
     let mut s = vec![]; while n > 0 { s.push(D[(n % 36) as usize]); n /= 36; }
     s.reverse(); String::from_utf8(s).unwrap()
 }
+/// Fecha y hora de este PC: [año, mes, día, hora, minuto].
+pub fn local() -> [i64; 5] {
+    #[cfg(windows)] unsafe {
+        let mut t: windows_sys::Win32::Foundation::SYSTEMTIME = std::mem::zeroed();
+        windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t);
+        return [t.wYear as i64, t.wMonth as i64, t.wDay as i64, t.wHour as i64, t.wMinute as i64];
+    }
+    #[cfg(not(windows))] { let s = now_ms() / 1000; let f = fecha_de(s.div_euclid(86400)); [f.0, f.1, f.2, s.rem_euclid(86400) / 3600, s.rem_euclid(3600) / 60] }
+}
+/// Días desde 1970 de una fecha, y al revés.
+fn dias_de(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y }; let (era, yoe) = (y.div_euclid(400), y.rem_euclid(400));
+    era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1 - 719468
+}
+fn fecha_de(dias: i64) -> (i64, i64, i64) {
+    let z = dias + 719468; let era = z.div_euclid(146097); let doe = z.rem_euclid(146097);
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); let mp = (5 * doy + 2) / 153;
+    let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
+    (yoe + era * 400 + if m <= 2 { 1 } else { 0 }, m, d)
+}
+/// Semana del año (de lunes a domingo): «2026-W52».
+fn semana_de(y: i64, m: i64, d: i64) -> String {
+    let n = dias_de(y, m, d); let jueves = n - (n + 3).rem_euclid(7) + 3;
+    let ano = fecha_de(jueves).0; format!("{ano}-W{:02}", (jueves - dias_de(ano, 1, 1)) / 7 + 1)
+}
+pub fn hoy() -> String { let t = local(); format!("{}-{:02}-{:02}", t[0], t[1], t[2]) }
+pub fn mes() -> String { let t = local(); format!("{}-{:02}", t[0], t[1]) }
+pub fn semana() -> String { let t = local(); semana_de(t[0], t[1], t[2]) }
+#[cfg(test)]
+mod calendario {
+    use super::*;
+    #[test] fn semanas() {
+        for (f, s) in [((2026, 12, 24), "2026-W52"), ((2026, 12, 21), "2026-W52"), ((2026, 12, 20), "2026-W51"), ((2027, 1, 1), "2026-W53"), ((2027, 1, 4), "2027-W01"), ((2024, 12, 30), "2025-W01"), ((2021, 1, 3), "2020-W53")] { assert_eq!(semana_de(f.0, f.1, f.2), s, "{f:?}"); }
+        for d in [-1, 0, 11016, 19782, 20811] { let f = fecha_de(d); assert_eq!(dias_de(f.0, f.1, f.2), d); }
+        assert_eq!(hoy().len(), 10); assert!(hoy().starts_with(&mes()));
+    }
+}
+
 pub fn rand_f() -> f64 { rand::random::<f64>() }
 pub fn rand_idx(n: usize) -> usize { if n == 0 { 0 } else { (rand_f() * n as f64) as usize % n } }
 

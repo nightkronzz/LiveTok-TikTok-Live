@@ -26,17 +26,17 @@ pub fn app_version() -> String { version() }
 static KICK: Lazy<bc::Sender<bool>> = Lazy::new(|| bc::channel(16).0); // true = solo remotos/agentes, false = todos
 
 // ---------- utilidades de respuesta ----------
-type R = Result<Response, Response>;
-fn ok(v: Value) -> R { Ok(Json(if v.is_null() { json!({ "ok": true }) } else { v }).into_response()) }
-fn err(e: impl std::fmt::Display) -> Response { (StatusCode::BAD_REQUEST, Json(json!({ "error": claro(&e.to_string()) }))).into_response() }
+pub type R = Result<Response, Response>;
+pub fn ok(v: Value) -> R { Ok(Json(if v.is_null() { json!({ "ok": true }) } else { v }).into_response()) }
+pub fn err(e: impl std::fmt::Display) -> Response { (StatusCode::BAD_REQUEST, Json(json!({ "error": claro(&e.to_string()) }))).into_response() }
 /// Los fallos de red llegan en inglés y con la dirección interna: se cambian por algo que se entienda.
 fn claro(e: &str) -> String {
     if e.contains("error sending request") || e.contains("operation timed out") || e.contains("dns error") || e.contains("error decoding response") {
         "No se pudo conectar. Revisa tu internet y vuelve a intentarlo.".into()
     } else { e.to_string() }
 }
-fn body(b: &Bytes) -> Value { let b = b.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(b); serde_json::from_slice(b).unwrap_or(Value::Null) } // ignora la marca BOM
-fn q(m: &HashMap<String, String>, k: &str) -> String { m.get(k).cloned().unwrap_or_default() }
+pub fn body(b: &Bytes) -> Value { let b = b.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(b); serde_json::from_slice(b).unwrap_or(Value::Null) } // ignora la marca BOM
+pub fn q(m: &HashMap<String, String>, k: &str) -> String { m.get(k).cloned().unwrap_or_default() }
 
 // ---------- red local ----------
 pub fn is_lan_ip(ip: &str) -> bool {
@@ -196,9 +196,9 @@ async fn client_socket(mut ws: WebSocket, remote: bool, overlay: String) {
         json!({ "kind": "bedrock", "connected": bedrock::connected() }), spread(&json!({ "kind": "songs" }), spotify::songs_state()),
         json!({ "kind": "extras", "extras": ST.lock().extras_view() }), { let st = ST.lock(); json!({ "kind": "timer", "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running }) }, json!({ "kind": "days", "days": ST.lock().cfg["features"]["days"] }), json!({ "kind": "pstatus", "platform": "kick", "status": crate::platforms::status("kick") }),
         json!({ "kind": "pstatus", "platform": "twitch", "status": spread(&crate::platforms::status("twitch"), crate::twitch::auth_view()) })];
-    let battle = ST.lock().battle_view();
+    let mas = { let st = ST.lock(); let mut l = vec![st.battle_view()]; l.extend(crate::escena::primero(&st, &overlay)); l };
     let _open = crate::overlays::opened(&overlay);
-    for m in first.into_iter().chain([battle]) { if ws.send(Message::text(m.to_string())).await.is_err() { return; } }
+    for m in first.into_iter().chain(mas) { if ws.send(Message::text(m.to_string())).await.is_err() { return; } }
     ST.lock().push_stats();
     // Latido: si deja de llegar (el otro PC se durmió, se cayó la red), el overlay lo nota y vuelve a conectar.
     let mut beat = tokio::time::interval(std::time::Duration::from_secs(8));
@@ -247,6 +247,7 @@ async fn agent_socket(mut ws: WebSocket, name: String, ip: String) {
 // Rutas
 // =====================================================================
 macro_rules! h { ($e:expr) => { match (async { $e }).await { Ok(v) => ok(v), Err(e) => Err(err(e)) } } }
+pub(crate) use h;
 
 fn sync_bedrock() { let (mode, p) = { let st = ST.lock(); (js(&st.cfg["settings"]["mcMode"]), nd(&st.cfg["settings"]["bedrockPort"], 19131.0) as u16) }; if mode == "bedrock" { bedrock::listen(p) } else { bedrock::close() } }
 fn sync_event_api() { let (on, p, lan) = { let st = ST.lock(); (truthy(&st.cfg["features"]["eventApi"]["enabled"]), n0(&st.cfg["features"]["eventApi"]["port"]) as u16, truthy(&st.cfg["settings"]["lan"]["enabled"])) }; if on { eventapi::listen(p, lan, port()) } else { eventapi::close() } }
@@ -442,6 +443,7 @@ pub fn router() -> Router {
         .route("/api/lan", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { ok(lan_state(a)) }))
         .route("/api/lan/token", post(lan_token))
         .route("/api/agent.cmd", get(agent_cmd))
+        .merge(crate::rutas::rutas())
         .route("/ws", get(ws_route))
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024));
     let serve_media = tower_http::services::ServeDir::new(media());
@@ -482,7 +484,7 @@ async fn settings(b: Bytes) -> R {
         let mut n = s.clone();
         if let Some(m) = b.as_object() { for (k, v) in m { n[k] = v.clone(); } }
         let sub = |k: &str| spread(&s[k], if b[k].is_object() { b[k].clone() } else { json!({}) });
-        n["rcon"] = sub("rcon"); n["obs"] = sub("obs"); n["server"] = sub("server"); n["mcChat"] = sub("mcChat"); n["agent"] = sub("agent"); n["kick"] = sub("kick"); n["twitch"] = sub("twitch");
+        n["rcon"] = sub("rcon"); n["obs"] = sub("obs"); n["server"] = sub("server"); n["mcChat"] = sub("mcChat"); n["agent"] = sub("agent"); n["kick"] = sub("kick"); n["twitch"] = sub("twitch"); n["discord"] = sub("discord");
         let ip = if b["lan"]["ip"].is_null() { s["lan"]["ip"].clone() } else { let t = js(&b["lan"]["ip"]).trim().to_string(); if is_lan_ip(&t) || t.is_empty() { json!(t) } else { s["lan"]["ip"].clone() } };
         n["lan"] = spread(&s["lan"], json!({ "enabled": if b["lan"]["enabled"].is_null() { s["lan"]["enabled"].clone() } else { b["lan"]["enabled"].clone() }, "ip": ip }));
         st.cfg["settings"] = n;
@@ -883,7 +885,7 @@ async fn spotify_cb(Query(m): Query<HashMap<String, String>>) -> Response {
     }
 }
 /// Las rutas de la cuenta y de actualizaciones solo responden a este mismo PC.
-fn here(a: SocketAddr) -> Result<(), Response> {
+pub fn here(a: SocketAddr) -> Result<(), Response> {
     if a.ip().is_loopback() { Ok(()) } else { Err((StatusCode::FORBIDDEN, Json(json!({ "error": "La cuenta y las actualizaciones solo se pueden usar desde el PC donde está LiveTok" }))).into_response()) }
 }
 fn auth_page(ok: bool, msg: &str) -> Response {
@@ -962,7 +964,7 @@ pub async fn start(p: u16) -> std::io::Result<()> {
     tokio::spawn(async { if let Err(e) = gifts::update_catalog(false).await { log(format!("🎁 No se pudo actualizar el catálogo de regalos (se usa el guardado): {e}")); } });
     sync_bedrock();
     sync_event_api();
-    crate::sesion::abre(); crate::sesion::start();
+    crate::sesion::abre(); crate::sesion::start(); crate::retos::start();
     features::start_ticks();
     spotify::init(p);
     crate::cloud::init(); crate::vivo::start(); crate::presencia::start();

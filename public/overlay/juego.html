@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Juegos del chat</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: 640px; margin: 10px; padding: 18px 20px 20px; border-radius: 28px; opacity: 0; transform: translateY(20px) scale(.96); transition: opacity .4s, transform .5s cubic-bezier(.2,1.4,.4,1); }
+  .box.on { opacity: 1; transform: none; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .head b { font-size: 22px; font-weight: 900; letter-spacing: .5px; flex: 1; }
+  .prem { font-size: 16px; }
+  .reloj { height: 7px; margin: 12px 0 14px; border-radius: 9px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .reloj i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #22d3ee, var(--lt-p2), var(--lt-pink)); transform-origin: left; }
+  .q { font-size: 27px; font-weight: 800; line-height: 1.18; text-align: center; margin: 4px 0 16px; overflow-wrap: anywhere; }
+  .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .op { display: flex; align-items: center; gap: 12px; min-height: 58px; box-sizing: border-box; padding: 8px 14px; border-radius: 16px; background: rgba(255,255,255,.09); font-size: 20px; font-weight: 700; line-height: 1.15; transition: opacity .4s, background .4s; }
+  .op i { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; font-style: normal; font-weight: 900; background: linear-gradient(160deg, var(--lt-p2), var(--lt-p1)); }
+  .op.si { background: linear-gradient(100deg, #16a34a, #22c55e); animation: lt-pop .6s cubic-bezier(.2,1.5,.4,1); } .op.no { opacity: .35; }
+  .pie { margin-top: 14px; text-align: center; font-size: 16px; font-weight: 600; opacity: .85; min-height: 20px; }
+  .gana { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; font-size: 22px; font-weight: 800; animation: lt-pop .6s cubic-bezier(.2,1.5,.4,1); }
+  .gana img, .gana .lt-initial { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+  /* Ahorcado: el muñeco vuela con globos y cada fallo revienta uno */
+  .ah { display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; }
+  .ah svg { width: 190px; height: 220px; overflow: visible; }
+  .globo { transform-box: fill-box; transform-origin: 50% 100%; animation: mece 3s ease-in-out infinite; } @keyframes mece { 50% { transform: rotate(4deg); } }
+  .muneco { animation: flota 3s ease-in-out infinite; } @keyframes flota { 50% { transform: translateY(-5px); } }
+  .muneco.cae { animation: cae 1.1s ease-in forwards; } @keyframes cae { to { transform: translateY(70px) rotate(25deg); } }
+  .pista { font-size: 17px; font-weight: 700; opacity: .85; margin-bottom: 10px; }
+  .let { display: flex; flex-wrap: wrap; gap: 6px; }
+  .let span { width: 34px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.12); border-bottom: 3px solid var(--lt-p2); box-sizing: border-box; font-size: 25px; font-weight: 900; }
+  .let span.sp { background: none; border: 0; width: 16px; } .let span.nueva { animation: lt-pop .5s cubic-bezier(.2,1.5,.4,1); }
+  .usadas { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; font-size: 16px; font-weight: 800; }
+  .usadas b { padding: 1px 8px; border-radius: 8px; background: rgba(239,68,68,.35); } .usadas b.si { background: rgba(34,197,94,.4); }
+  /* Número */
+  .num { text-align: center; } .num .rango { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 54px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+  .num .rango small { font-size: 20px; opacity: .8; }
+  .linea { position: relative; height: 16px; margin: 18px 6px 14px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .linea i { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: linear-gradient(90deg, #22d3ee, var(--lt-p2)); transition: left .6s, right .6s; }
+  .int { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 34px; } .int div { padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .int b { font-size: 17px; margin: 0 4px; } .int .mas b { color: #86efac; } .int .menos b { color: #fca5a5; }
+</style>
+</head>
+<body data-mode="fit" data-w="660" data-h="430">
+<div class="box lt-glass lt-ring lt-scale" id="box">
+  <div class="head"><b class="lt-grad" id="ttl"></b><span class="prem lt-chip"><span class="lt-coin" id="prem"></span></span></div>
+  <div class="reloj"><i id="reloj"></i></div><div id="zona"></div>
+</div>
+<script src="common.js"></script>
+<script>
+// Trivia, ahorcado y adivina el número. Se contesta escribiendo en el chat. Solo se ve mientras hay un juego.
+const $ = id => document.getElementById(id), NOMBRE = { trivia: 'TRIVIA', ahorcado: 'AHORCADO', numero: 'ADIVINA EL NÚMERO' };
+const COLOR = ['#ef4444', '#f59e0b', '#22c55e', '#22d3ee', '#6366f1', '#a855f7', '#ec4899'];
+let J = null, dif = 0, moneda = 'puntos', antes = [];
+const cara = u => LT.face(u);
+function globos(quedan, fin) {
+  const p = [[52, 48], [95, 30], [138, 48], [34, 86], [76, 80], [116, 80], [156, 86]];
+  const g = p.map(([x, y], i) => i < quedan ? `<g class="globo" style="animation-delay:-${i * .4}s"><path d="M${x} ${y + 24} L95 148" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="18" ry="22" fill="${COLOR[i]}"/><ellipse cx="${x - 6}" cy="${y - 8}" rx="5" ry="7" fill="#fff" opacity=".5"/><path d="M${x - 4} ${y + 26} l4 -5 4 5z" fill="${COLOR[i]}"/></g>` : '').join('');
+  const triste = !quedan;
+  return `<svg viewBox="0 0 190 220">${g}<g class="muneco${triste ? ' cae' : ''}"><path d="M95 148 V158" stroke="#fff" stroke-width="3"/><rect x="77" y="184" width="36" height="24" rx="10" fill="#7c3aed"/><path d="M79 190 L64 ${fin && !triste ? 172 : 202} M111 190 L126 ${fin && !triste ? 172 : 202} M88 207 V218 M102 207 V218" stroke="#fcd9b8" stroke-width="7" stroke-linecap="round"/><circle cx="95" cy="171" r="19" fill="#fcd9b8"/><path d="M76 168 a19 19 0 0 1 38 0 q-19 -9 -38 0z" fill="#3b2417"/><circle cx="88" cy="173" r="2.6" fill="#1e1033"/><circle cx="102" cy="173" r="2.6" fill="#1e1033"/><path d="M88 ${triste ? 183 : 180} q7 ${triste ? -6 : 6} 14 0" fill="none" stroke="#1e1033" stroke-width="2.4" stroke-linecap="round"/></g></svg>`;
+}
+function pinta() {
+  const box = $('box'), z = $('zona'), j = J, ahora = Date.now() + dif;
+  if (!j || !j.tipo || (!j.activo && (j.quita || 0) < ahora)) { box.classList.remove('on'); antes = []; return; }
+  box.classList.add('on'); $('ttl').textContent = NOMBRE[j.tipo]; $('prem').textContent = '+' + LT.fmt(j.premio) + ' ' + moneda; $('prem').parentElement.style.display = j.premio > 0 ? '' : 'none';
+  const hijos = []; let pie = '';
+  if (j.tipo === 'trivia') {
+    const ops = LT.el('div', 'ops');
+    ops.append(...j.opciones.map((o, i) => { const d = LT.el('div', 'op' + (j.activo ? '' : i === j.bien ? ' si' : ' no')); d.append(LT.el('i', '', 'ABCD'[i]), LT.el('span', '', o)); return d; }));
+    hijos.push(LT.el('div', 'q', j.pregunta), ops); pie = 'Escribe A, B, C o D en el chat' + (j.respuestas ? ` · ${j.respuestas} ${j.respuestas === 1 ? 'respuesta' : 'respuestas'}` : '');
+  } else if (j.tipo === 'ahorcado') {
+    const d = LT.el('div', 'ah'), iz = LT.el('div'), de = LT.el('div'), let_ = LT.el('div', 'let'), us = LT.el('div', 'usadas');
+    iz.innerHTML = globos(Math.max(0, j.max - j.fallos) && (j.activo || j.ganador ? Math.max(1, j.max - j.fallos) : 0), !j.activo);
+    let_.append(...j.letras.map((l, i) => LT.el('span', (l === ' ' ? 'sp' : '') + (l && l !== antes[i] && l !== ' ' ? ' nueva' : ''), l || ''))); antes = [...j.letras];
+    us.append(...j.usadas.map(l => LT.el('b', j.letras.some(x => x && x.normalize('NFD')[0] === l.normalize('NFD')[0]) ? 'si' : '', l)));
+    de.append(LT.el('div', 'pista', 'Pista: ' + j.pista), let_, us); d.append(iz, de); hijos.push(d); pie = 'Escribe una letra, o la palabra entera si la sabes';
+  } else {
+    const d = LT.el('div', 'num'), r = LT.el('div', 'rango'), l = LT.el('div', 'linea'), f = LT.el('i'), it = LT.el('div', 'int');
+    if (j.activo) r.append(LT.el('small', '', 'Entre'), LT.el('span', '', LT.fmt(j.lo)), LT.el('small', '', 'y'), LT.el('span', '', LT.fmt(j.hi))); else r.append(LT.el('small', '', 'Era el'), LT.el('span', 'lt-gold', LT.fmt(j.respuesta)));
+    const de = j.activo ? j.lo : Number(j.respuesta), a = j.activo ? j.hi : Number(j.respuesta); f.style.left = (de - 1) / j.hasta * 100 + '%'; f.style.right = 100 - Math.max(a / j.hasta * 100, (de - 1) / j.hasta * 100 + 1.5) + '%'; l.append(f);
+    it.append(...(j.intentos || []).slice(0, 4).map(x => { const e = LT.el('div', x.mas ? 'mas' : 'menos'); e.append(x.nick, LT.el('b', '', LT.fmt(x.n)), x.mas ? 'es más alto' : 'es más bajo'); return e; }));
+    d.append(r, l, it); hijos.push(d); pie = 'Escribe un número en el chat' + (j.n ? ` · ${LT.fmt(j.n)} ${j.n === 1 ? 'intento' : 'intentos'}` : '');
+  }
+  if (j.activo) hijos.push(LT.el('div', 'pie', pie));
+  else { const g = LT.el('div', 'gana'); if (j.ganador) g.append(cara(j.ganador), LT.el('span', '', '¡Acertó ' + j.ganador.nick + '!')); else g.append(LT.el('span', '', 'Nadie acertó' + (j.tipo === 'trivia' ? '' : ': era ' + j.respuesta))); hijos.push(g); }
+  z.replaceChildren(...hijos);
+}
+setInterval(() => {
+  if (!J) return; const t = Date.now() + dif;
+  $('reloj').style.transform = `scaleX(${J.activo ? Math.max(0, Math.min(1, (J.fin - t) / (J.segundos * 1000))) : 0})`;
+  if (!J.activo && (J.quita || 0) < t) { J = null; pinta(); }
+}, 200);
+const pon = m => { J = m.juego && m.juego.tipo ? m.juego : null; dif = (m.now || Date.now()) - Date.now(); moneda = m.moneda || moneda; pinta(); };
+if (LT.preview) {
+  const t = () => Date.now(), u = LT.demoUsers[0], base = { activo: true, premio: 100, segundos: 60 };
+  const demos = [
+    () => ({ ...base, tipo: 'trivia', fin: t() + 45000, pregunta: '¿Cuál es el planeta más grande del sistema solar?', opciones: ['Marte', 'Júpiter', 'Saturno', 'Neptuno'], respuestas: 7 }),
+    () => ({ ...base, activo: false, quita: t() + 60000, tipo: 'trivia', pregunta: '¿Cuál es el planeta más grande del sistema solar?', opciones: ['Marte', 'Júpiter', 'Saturno', 'Neptuno'], bien: 1, ganador: u }),
+    () => ({ ...base, tipo: 'ahorcado', fin: t() + 80000, segundos: 120, pista: 'Animal', letras: ['C', '', 'C', '', 'D', 'R', '', 'L', '', ''], usadas: ['C', 'A', 'D', 'R', 'L'], fallos: 2, max: 7 }),
+    () => ({ ...base, tipo: 'numero', fin: t() + 30000, lo: 24, hi: 61, hasta: 100, n: 9, intentos: [{ nick: 'Mateo_gg', n: 23, mas: true }, { nick: 'Sofi', n: 62 }, { nick: 'Lu', n: 15, mas: true }] }),
+  ]; let i = 0; const que = LT.param('juego'); if (que) i = { trivia: 0, ahorcado: 2, numero: 3 }[que] || 0;
+  const d = () => { pon({ juego: demos[i](), moneda: 'puntos' }); if (!que) i = (i + 1) % demos.length; }; d(); setInterval(d, 4500);
+} else LT.on(m => { if (m.kind === 'juego') pon(m); });
+</script>
+</body>
+</html>

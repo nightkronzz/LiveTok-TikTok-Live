@@ -1,5 +1,22 @@
 # Historial de versiones
 
+## 2.5.0 — Presets de la comunidad, juegos del chat y tu live desde el móvil
+
+- **De la comunidad**: mira, copia y dale like a presets de reglas y diseños de overlays de otros streamers. Está en *Juegos*.
+- **Comparte tus reglas con un código**, o publícalas para todos. Tus contraseñas, webhooks y enlaces nunca se incluyen.
+- **Usar el móvil**: escanea un código en *En directo* y maneja tu live desde el móvil, en el mismo WiFi.
+- **Mis lives**: cada directo queda guardado y comparado con los anteriores, con una imagen vertical lista para TikTok.
+- **Pausar todo**: detiene acciones, sonidos y voz con un clic, una tecla o desde el móvil.
+- **Juegos del chat**: trivia, ahorcado y adivina el número, con premio en puntos.
+- **Tienda de puntos, logros, racha de asistencia y clanes** (`!tienda`, `!comprar`, `!racha`, `!clan`).
+- **Top de la semana, del mes y de siempre**, y una **ficha de cada persona**: toca su nombre en el chat.
+- **Retos** al llegar a una meta, **reglas en cadena** con varios regalos y **bienvenida** a tus mejores donadores.
+- **Guardar el momento**: con un regalo grande, OBS guarda el video de los últimos segundos.
+- **Aviso cuando se va la gente**, con una idea que lanzas con un clic, y **aviso en Discord** al empezar live.
+- **La voz aprende nombres**: escribe en su ficha cómo se dice.
+- **12 overlays nuevos**: jefe final, mascota, carrera, mapa, muro de donadores, clanes, retos, tienda, juegos del chat, avisos, créditos finales y pantallas de espera.
+- *Dinámicas* está ordenada en cinco grupos, y en *Ajustes* ya no se salen botones de su tarjeta.
+
 ## 2.4.0 — Chat flotante para moderar mientras juegas
 
 - **Chat flotante**: tu chat y tus regalos en una ventana que se queda encima del juego y no se ve en tu live. Ábrelo en *En directo*.
