@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 2.2.3 — Recargar todos los overlays a la vez
+
+- Botón **Recargar overlays** en la pantalla *Overlays*: recarga todos a la vez, sin entrar en cada fuente de OBS.
+- Con la conexión de OBS activada, también recupera los que se quedaron en blanco. El botón te guía para activarla: solo se hace una vez.
+- Si OBS se abrió antes que LiveTok, los overlays en blanco se recargan solos al abrir LiveTok (con esa misma conexión).
+
 ## 2.2.2 — Actualizar pasa a ser obligatorio
 
 - Cuando sale una versión nueva, LiveTok pide instalarla antes de conectar con TikTok, Kick o Twitch. Tus datos se conservan.

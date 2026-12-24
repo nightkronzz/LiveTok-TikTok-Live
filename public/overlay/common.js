@@ -97,6 +97,7 @@ LT.apply = query => {
       if (m.kind === 'latido') return;
       if (m.kind === 'hola') return hello(m);
       if (m.kind === 'diseno') return design(m.dis);
+      if (m.kind === 'recarga') { if (!LT.preview) reload(); return; }
       // ?only=kick|twitch|tiktok filtra los eventos en todos los overlays.
       if (m.kind === 'event' && LT.platformOk && !LT.platformOk(m.event)) return;
       for (const h of LT.handlers) try { h(m); } catch (x) { console.error(x); }

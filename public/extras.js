@@ -300,4 +300,33 @@ function renderOverlays() {
   let n = 0;
   $('#overlayGrid').replaceChildren(ovWhere(), ovAllBar(), chips, ...G.filter(([k]) => ovCat === 'all' || ovCat === k).flatMap(([, title, items]) => [el('h2', { class: 'ov-group' }, title), ...items.map(it => it.list ? ovVariant(it, base, n++) : overlayCard(sinEmoji(it[0]), it[1], it[2], base, n++))]));
 }
+// Recarga todos los overlays a la vez. Los que OBS dejó en blanco solo se recuperan con la conexión de OBS.
+const ovN = n => n === 1 ? '1 overlay recargado' : n + ' overlays recargados';
+async function ovReload() {
+  const b = $('#btnOvReload'); b.disabled = true;
+  try {
+    const r = await api('POST', '/api/overlays/recarga');
+    if (r.obs) return toast(ovN(r.obs) + ' en OBS', 'ok');
+    if (r.obs === 0) return toast('OBS está conectado, pero no tiene ningún overlay de LiveTok.', 'err');
+    ovObs(r);
+  } finally { b.disabled = false; }
+}
+function ovObs(r) {
+  const o = S.settings.obs || {}, host = el('input', { value: o.host || '127.0.0.1' }), port = el('input', { type: 'number', value: o.port || 4455 }), pass = el('input', { type: 'password', value: o.password || '', autocomplete: 'off' });
+  const d = el('dialog', { class: 'modal small', 'aria-labelledby': 'ovObsT' },
+    el('div', { class: 'modal-head' }, el('h2', { id: 'ovObsT' }, 'Conecta OBS para recargarlos todos')),
+    el('div', { class: 'modal-body' },
+      el('p', {}, (r.abiertos ? ovN(r.abiertos) + ' de los que ya funcionaban. ' : '') + 'Para recuperar los que están en blanco, LiveTok tiene que pedírselo a OBS. Solo se configura una vez.'),
+      r.error ? el('p', { class: 'muro-error' }, r.error) : null,
+      el('ol', {}, el('li', {}, 'En OBS abre Herramientas → Ajustes del servidor WebSocket.'), el('li', {}, 'Marca «Habilitar servidor WebSocket» y pulsa «Mostrar información de conexión».'), el('li', {}, 'Copia la contraseña y pégala aquí.')),
+      el('label', { class: 'field' }, 'Contraseña', pass),
+      el('div', { class: 'row' }, el('label', { class: 'field' }, 'Dirección', host), el('label', { class: 'field' }, 'Puerto', port)),
+      el('p', { class: 'muted small' }, 'Si OBS está en este PC, deja la dirección como está. Después, al abrir LiveTok se recuperan solos.')),
+    el('div', { class: 'modal-foot' }, el('button', { class: 'btn ghost', onclick: () => d.close() }, 'Cancelar'), el('button', { class: 'btn primary', onclick: safe(async () => {
+      const obs = { ...o, enabled: true, host: host.value.trim(), port: Number(port.value), password: pass.value };
+      await api('PUT', '/api/settings', { obs }); S.settings.obs = obs; d.close(); await ovReload();
+    }) }, 'Conectar y recargar')));
+  d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); pass.focus();
+}
+$('#btnOvReload').onclick = safe(ovReload);
 // La tarjeta de cada overlay y su editor están en oveditor.js.

@@ -61,7 +61,51 @@ pub async fn set_source_visible(cfg: &Value, scene: &Value, source: &Value, visi
     } else { truthy(visible) };
     request(cfg, "SetSceneItemEnabled", json!({ "sceneName": scene, "sceneItemId": item, "sceneItemEnabled": vis })).await.map(|_| ())
 }
+/// Overlay de LiveTok al que apunta una fuente de navegador: («top.html», «mode=likes&key=…»).
+fn overlay_de(url: &str, puerto: u16) -> Option<(String, String)> {
+    let (host, ruta) = url.trim().strip_prefix("http://")?.split_once('/')?;
+    if !host.ends_with(&format!(":{puerto}")) { return None; }
+    let (file, query) = ruta.strip_prefix("overlay/")?.split_once('?').unwrap_or((ruta.strip_prefix("overlay/")?, ""));
+    let query = query.split('#').next().unwrap_or("");
+    file.ends_with(".html").then(|| (file.to_string(), query.to_string()))
+}
+/// Recarga en OBS las fuentes de navegador con overlays de LiveTok, como su botón «Actualizar». Es la única forma de
+/// recuperar las que se quedaron en blanco. Con `solo_caidas` no toca las que ya están conectadas. Devuelve cuántas recargó.
+pub async fn recarga(cfg: &Value, solo_caidas: bool) -> anyhow::Result<usize> {
+    let r = request(cfg, "GetInputList", json!({ "inputKind": "browser_source" })).await?;
+    let mut n = 0;
+    for i in arr(&r["inputs"]) {
+        let nombre = &i["inputName"];
+        let Ok(s) = request(cfg, "GetInputSettings", json!({ "inputName": nombre })).await else { continue };
+        if truthy(&s["inputSettings"]["is_local_file"]) { continue; }
+        let Some((file, query)) = overlay_de(&js(&s["inputSettings"]["url"]), crate::server::port()) else { continue };
+        if solo_caidas && crate::overlays::is_open(&crate::overlays::id(&file, &query)) { continue; }
+        if request(cfg, "PressInputPropertiesButton", json!({ "inputName": nombre, "propertyName": "refreshnocache" })).await.is_ok() { n += 1; }
+    }
+    Ok(n)
+}
+/// Al abrir LiveTok: si OBS se abrió antes, recarga solas las fuentes que se quedaron en blanco.
+pub async fn al_abrir() {
+    for espera in [8, 20, 40] {
+        tokio::time::sleep(std::time::Duration::from_secs(espera)).await;
+        let cfg = crate::state::ST.lock().cfg["settings"]["obs"].clone();
+        if !truthy(&cfg["enabled"]) { continue; }
+        if let Ok(n) = recarga(&cfg, true).await { if n > 0 { crate::state::log(format!("OBS: {n} overlays recargados")); } }
+    }
+}
 pub async fn list_scenes(cfg: &Value) -> anyhow::Result<Value> {
     let r = request(cfg, "GetSceneList", json!({})).await?;
     Ok(Value::Array(arr(&r["scenes"]).iter().rev().map(|s| s["sceneName"].clone()).collect()))
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    #[test]
+    fn reconoce_los_overlays() {
+        let si = |u: &str| overlay_de(u, 8787).map(|(f, q)| crate::overlays::id(&f, &q));
+        assert_eq!(si("http://localhost:8787/overlay/chat.html").as_deref(), Some("chat.html"));
+        assert_eq!(si("http://192.168.1.5:8787/overlay/top.html?mode=likes&key=abc").as_deref(), Some("top.html?mode=likes"));
+        for no in ["https://www.youtube.com/", "http://localhost:8787/", "http://localhost:9000/overlay/chat.html", "http://localhost:8787/overlay/common.js", ""] { assert_eq!(si(no), None, "{no}"); }
+    }
 }

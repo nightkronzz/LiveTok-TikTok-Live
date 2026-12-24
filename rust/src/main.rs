@@ -237,6 +237,7 @@ fn main() {
                 .build(app)?;
             hotkeys_changed();
             updates::init(handle.clone());
+            tauri::async_runtime::spawn(obs::al_abrir());
             Ok(())
         })
         .build(tauri::generate_context!())

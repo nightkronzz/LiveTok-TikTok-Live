@@ -253,6 +253,7 @@ pub fn router() -> Router {
         .route("/api/profiles/{id}/activate", post(profile_activate))
         .route("/api/presets/{id}/apply", post(preset_apply))
         .route("/api/presets/{id}/setup", post(preset_setup))
+        .route("/api/overlays/recarga", post(|| async { h!(crate::overlays::recarga().await) }))
         .route("/api/overlays", put(|b: Bytes| async move { h!(crate::overlays::save(&body(&b)).map(|_| Value::Null)) }))
         .route("/api/goals", put(goals))
         .route("/api/wheels", put(wheels))
