@@ -198,7 +198,12 @@ pub async fn rpc(name: &str, body: Value) -> anyhow::Result<Value> {
 /// Igual que `rpc`, pero sirve también sin cuenta (el servidor decide qué deja ver a cada quien).
 pub async fn rpc_open(name: &str, body: Value) -> anyhow::Result<Value> {
     if bridge_ready() { return rpc(name, body).await; }
-    let r = http().post(format!("{SUPABASE_URL}/rest/v1/rpc/{name}")).header("apikey", SUPABASE_ANON).json(&body).timeout(std::time::Duration::from_secs(12)).send().await?;
+    rpc_anon(name, body).await
+}
+/// Sin identificarse aunque haya sesión: para lo que es igual para todos.
+pub async fn rpc_anon(name: &str, body: Value) -> anyhow::Result<Value> {
+    let base = test_relay().unwrap_or_else(|| SUPABASE_URL.to_string());
+    let r = http().post(format!("{base}/rest/v1/rpc/{name}")).header("apikey", SUPABASE_ANON).json(&body).timeout(std::time::Duration::from_secs(12)).send().await?;
     let st = r.status(); let j: Value = r.json().await.unwrap_or(Value::Null);
     if st.as_u16() == 404 { anyhow::bail!("Esta función todavía no está activada en el servidor de LiveTok"); }
     if !st.is_success() { anyhow::bail!("{}", if truthy(&j["message"]) { js(&j["message"]) } else { format!("error {}", st.as_u16()) }); }

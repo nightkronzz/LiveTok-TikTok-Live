@@ -93,6 +93,7 @@ pub async fn install() -> anyhow::Result<()> {
     set(json!({ "state": "installing", "version": u.version }));
     log(format!("⬆ Instalando LiveTok {}…", u.version));
     crate::prepare_exit().await;
+    crate::inicio::tras_actualizar();
     if let Err(e) = u.install(bytes) { set(json!({ "state": "error", "error": format!("No se pudo instalar: {e}") })); anyhow::bail!("{e}"); }
     if let Some(app) = APP.get() { app.restart(); }
     Ok(())

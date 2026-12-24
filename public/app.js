@@ -46,6 +46,12 @@ function overlayBase() {
   return panelLocal && lan.ips?.length ? `http://${lan.ips[0]}:${lan.port}` : location.origin;
 }
 function withKey(url) { return S.lan?.enabled && !obsHere() ? url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(S.lan.token) : url; }
+/** Botones para copiar una URL. La de LIVE Studio lleva un número nuevo cada vez que se copia: al pegarla, LIVE Studio carga el overlay de cero. */
+const copiaUrl = (url, para) => navigator.clipboard.writeText(para === 'studio' ? url + (url.includes('?') ? '&' : '?') + 'r=' + Date.now().toString(36) : url)
+  .then(() => toast(para === 'studio' ? 'URL copiada. Pégala en la fuente de TikTok LIVE Studio' : 'URL copiada. Pégala en la fuente de navegador de OBS', 'ok'));
+const botonesUrl = (url, { obs = true, studio = true } = {}) => [
+  obs ? el('button', { type: 'button', class: 'btn tiny soft', title: 'Para OBS, Streamlabs, Meld o Prism', onclick: () => copiaUrl(url, 'obs') }, 'URL para OBS') : null,
+  studio ? el('button', { type: 'button', class: 'btn tiny soft', title: 'Si un overlay se queda en blanco, copia esta URL otra vez y pégala: siempre carga de cero', onclick: () => copiaUrl(url, 'studio') }, 'URL para LIVE Studio') : null];
 function ask(title, text = '', value = '', { input = true, ok = 'Aceptar' } = {}) {
   const d = $('#promptDialog');
   $('#promptTitle').textContent = title; $('#promptText').textContent = text;

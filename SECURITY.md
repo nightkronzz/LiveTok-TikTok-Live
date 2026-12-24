@@ -9,7 +9,7 @@ Desde la 1.2.0, LiveTok se actualiza solo. Cada actualización va **firmada digi
 
 ## Qué hace el programa
 - Sirve el panel y los overlays solo en tu PC (`localhost:8787`). El acceso desde otros equipos está desactivado por defecto y, si lo activas, pide una clave.
-- Sin anuncios. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales, se preguntan al empezar y al retirarlos se borra lo guardado. Tus datos están en `%APPDATA%\LiveTok\data`.
+- Sin publicidad: solo consejos y avisos del creador. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales, se preguntan al empezar y al retirarlos se borra lo guardado. Tus datos están en `%APPDATA%\LiveTok\data`.
 - **Cuenta opcional:** si inicias sesión con Google, se guarda en tu cuenta una copia de tus ajustes, **sin contraseñas ni claves** (la sesión del bot de TikTok, Euler Stream, OBS, RCON, Streamer.bot, Spotify y la clave de red local nunca salen de tu PC). El inicio de sesión se hace en tu navegador (LiveTok nunca ve tu contraseña), la sesión se guarda cifrada con Windows y, en la nube, cada usuario solo puede acceder a sus propios datos. Puedes borrar tus datos de la nube desde la app.
 - La cuenta, la sincronización y las actualizaciones solo se pueden usar desde el propio PC, nunca desde otro equipo de la red.
 - Nunca pide la contraseña de TikTok ni la de Google.

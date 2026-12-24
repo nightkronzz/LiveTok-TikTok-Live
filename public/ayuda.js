@@ -87,7 +87,7 @@
 
   // ================= APRENDER =================
   const GUIAS = [
-    ['Poner las alertas en OBS', 'overlays', ['Abre Overlays y pulsa «Copiar» en «Alertas».', 'En OBS, en Fuentes, pulsa + y elige Navegador.', 'Pega la URL y pon el ancho y alto que indica la tarjeta (1920 × 1080).', 'Activa «Controlar audio a través de OBS» y pulsa Aceptar.', 'Deja la fuente por encima del juego en la lista.', 'Vuelve a LiveTok y pulsa «Probar»: tiene que verse la alerta.']],
+    ['Poner las alertas en OBS', 'overlays', ['Abre Overlays y pulsa «URL para OBS» en «Alertas».', 'En OBS, en Fuentes, pulsa + y elige Navegador.', 'Pega la URL y pon el ancho y alto que indica la tarjeta (1920 × 1080).', 'Activa «Controlar audio a través de OBS» y pulsa Aceptar.', 'Deja la fuente por encima del juego en la lista.', 'Vuelve a LiveTok y pulsa «Probar»: tiene que verse la alerta.']],
     ['Poner las alertas en TikTok LIVE Studio', 'overlays', ['Copia la URL de «Alertas» en Overlays.', 'En LIVE Studio añade una fuente nueva de tipo enlace o navegador.', 'Pega la URL y ajusta el tamaño a toda la pantalla.', 'Pulsa «Probar» en LiveTok para comprobarlo.']],
     ['Que un regalo haga algo', 'rules', ['Entra en Acciones → Reglas y pulsa «Nueva regla».', 'Elige «Regalo» y busca el que quieras.', 'Añade una acción: alerta, sonido, texto a voz, Minecraft, Roblox, teclas…', 'Guarda y pulsa «Probar».']],
     ['Jugar en Roblox con tu público', 'roblox', ['Inicia sesión en Ajustes → Mi cuenta (solo la primera vez).', 'En Juegos → Roblox elige el juego y copia su código.', 'Abre «LiveTok Mundo» en Roblox y camina hasta el portal de ese juego.', 'Pega el código y pulsa Conectar.', 'En LiveTok añade el preset de ese juego en Listos para usar.', 'Usa los botones «Probar en el juego» para ver que llega.']],
@@ -182,6 +182,7 @@
     ['Roblox', 'Tu código y los eventos que mandas a tu partida, con el nombre de quien los envió.', 'Se borran en cuanto el juego los recibe o a los pocos minutos.'],
     ['LIVES (solo si lo activas)', 'Nombre y enlaces de tus canales, espectadores, hora de inicio y juego.', 'Deja de verse a los 3 minutos de terminar.'],
     ['Uso de la app (solo si lo activas)', 'Un número al azar de tu instalación, nombre de tu canal, versión, preset activo, juego y plataformas conectadas.', '30 días sin abrir LiveTok.'],
+    ['Avisos del creador', 'Nada. LiveTok solo pregunta si hay avisos nuevos.', 'No se guarda nada.'],
     ['Comentarios', 'Lo que escribas en el formulario y tu correo si lo pones. Se envía con Web3Forms.', 'El tiempo necesario para responderte.'],
   ];
   LTX.onView.legal = () => $('#legalBody').replaceChildren(

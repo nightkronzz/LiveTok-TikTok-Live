@@ -329,4 +329,14 @@ function ovObs(r) {
   d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); pass.focus();
 }
 $('#btnOvReload').onclick = safe(ovReload);
+// Abrir LiveTok con Windows, escondido junto al reloj. Solo se puede cambiar desde el PC donde está LiveTok.
+if (panelLocal) {
+  const c = $('#iniWin');
+  api('GET', '/api/inicio').then(r => { c.checked = r.activo; $('#iniBox').classList.remove('hidden'); }).catch(() => {});
+  c.onchange = async () => {
+    const v = c.checked; c.disabled = true;
+    try { await api('PUT', '/api/inicio', { activo: v }); toast(v ? 'LiveTok se abrirá solo al encender el PC, junto al reloj.' : 'LiveTok ya no se abrirá solo.', 'ok'); }
+    catch (e) { c.checked = !v; toast(e.message, 'err'); } finally { c.disabled = false; }
+  };
+}
 // La tarjeta de cada overlay y su editor están en oveditor.js.

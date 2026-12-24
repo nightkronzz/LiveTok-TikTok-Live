@@ -6,7 +6,7 @@
 
 mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcmundo; mod mcserver;
 mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
-mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia;
+mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio;
 
 use once_cell::sync::OnceCell;
 use std::path::PathBuf;
@@ -210,7 +210,8 @@ fn main() {
                     local || u.scheme() == "about" || u.scheme() == "data" || u.scheme() == "blob"
                 })
                 .build()?;
-            let _ = win.show();
+            if !inicio::escondido() { let _ = win.show(); }
+            tauri::async_runtime::spawn(inicio::repasa());
             // Cerrar la ventana la manda a la bandeja para no cortar el live por accidente.
             let w2 = win.clone();
             let h2 = handle.clone();

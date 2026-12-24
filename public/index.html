@@ -28,6 +28,8 @@
   </div>
 </aside>
 
+<div class="linea hidden" id="linea"><b id="lineaTipo">Consejo</b><button type="button" id="lineaTxt"></button><button type="button" id="lineaX">✕</button></div>
+
 <main id="main">
 
   <!-- ============ INICIO ============ -->
@@ -299,6 +301,8 @@
   <!-- ============ OVERLAYS ============ -->
   <section class="view" id="view-overlays">
     <div class="page-head"><div><h1>Overlays</h1><p class="muted">Son las imágenes que se ven encima de tu live. Copia la URL y en OBS o TikTok LIVE Studio añade una <b>Fuente → Navegador</b> con ella. Solo se copia una vez: lo que cambies con «Editar» se ve al momento.</p></div><button class="btn soft" id="btnOvReload" title="Recarga todos a la vez, sin entrar en cada fuente">Recargar overlays</button></div>
+    <div class="card ov-orden"><div><b>¿Usas TikTok LIVE Studio?</b><p>Para que LiveTok funcione correctamente, ábrelo antes que TikTok LIVE Studio. Si lo abres después, los overlays pueden quedarse en blanco.</p></div>
+      <label class="switch hidden" id="iniBox"><input type="checkbox" id="iniWin"><i></i> Abrir LiveTok al encender el PC</label></div>
     <div id="overlayGrid" class="overlay-grid"></div>
   </section>
 
@@ -338,12 +342,14 @@
   <!-- ============ APARIENCIA ============ -->
   <section class="view" id="view-temas">
     <div class="page-head"><div><h1>Apariencia</h1><p class="muted">Cambia los colores de la app. Tus overlays no cambian: se personalizan en Overlays.</p></div></div>
+    <label class="switch" style="margin-bottom:18px"><input type="checkbox" id="verConsejos"><i></i> Mostrar consejos en la línea de arriba</label>
     <div id="temasGrid"></div>
   </section>
 
   <!-- ============ PANEL DEL CREADOR ============ -->
   <section class="view" id="view-panel">
     <div class="page-head"><div><h1>Panel</h1><p class="muted">Quién está usando LiveTok, con qué preset y a qué juega. Solo aparecen quienes aceptaron compartirlo.</p></div></div>
+    <div class="card" id="panelAvisos"></div>
     <div id="panelBody"></div>
   </section>
 
@@ -515,6 +521,7 @@
 <script src="/modos.js"></script>
 <script src="/mundo.js"></script>
 <script src="/vivo.js"></script>
+<script src="/linea.js"></script>
 <script src="/faq.js"></script>
 <script src="/ayuda.js"></script>
 <script>LTI.watch(document.body)</script>

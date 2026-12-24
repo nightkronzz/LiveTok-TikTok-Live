@@ -12,7 +12,7 @@ Las ideas y los errores van en [Issues](https://github.com/nightkronzz/LiveTok-T
 | `recursos/` | Catálogo de regalos, agente para el otro PC y complemento de Bedrock. |
 | `minecraft-mod/` | El mod de Minecraft (Java 25, Fabric). |
 | `roblox/` | LiveTok Mundo (Luau) y sus modelos. |
-| `supabase/` | Las tablas y funciones de la nube: ajustes, Roblox y LIVES. |
+| `supabase/` | Las tablas y funciones de la nube: ajustes, Roblox, LIVES y avisos. |
 | `tools/` | Generadores y script de publicación. |
 
 ## Preparar el PC

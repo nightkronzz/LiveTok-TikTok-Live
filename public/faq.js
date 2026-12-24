@@ -14,6 +14,7 @@ window.LT_FAQ = [
     ['¿Cómo repito el tutorial?', 'En Ayuda → Aprender, pulsa «Hacer el tutorial». Puedes hacerlo todas las veces que quieras y saltarlo cuando quieras.', 'ayuda'],
     ['¿Dónde veo lo que está pasando en mi live?', 'En «En directo»: chat, donaciones, likes, quién entra, espectadores, monedas y tiempo que llevas transmitiendo.', 'directo'],
     ['¿Puedo cambiar los colores de la app?', 'Sí, en Ajustes → Apariencia hay 12 temas: oscuros, espaciales, claros y pasteles.', 'temas'],
+    ['¿Qué es la línea de arriba?', 'Consejos, recomendaciones según lo que tengas puesto y avisos del creador de LiveTok. Las recomendaciones se calculan en tu PC. Con la ✕ ocultas los consejos, y vuelven desde Ajustes → Apariencia.', 'temas'],
     ['¿Dónde se guardan mis cosas?', 'En tu PC, en la carpeta de datos de LiveTok. Si inicias sesión en Ajustes → Mi cuenta también se guarda una copia en tu cuenta.', 'account'],
   ]],
   ['Precio y seguridad', [
@@ -80,8 +81,9 @@ window.LT_FAQ = [
     ['Llegan muchos regalos y se acumulan acciones', 'Es la cola: LiveTok las ejecuta en orden para que no se pisen. Si quieres cortar, en En directo abre el registro y pulsa «Vaciar cola de acciones».', 'directo'],
   ]],
   ['Overlays y OBS', [
-    ['¿Cómo pongo un overlay en OBS?', 'En Overlays pulsa «Copiar» en el que quieras. En OBS: Fuentes → + → Navegador → pega la URL → pon el ancho y alto que te indica LiveTok → Aceptar.', 'overlays'],
-    ['¿Y en TikTok LIVE Studio?', 'Añade una fuente de tipo enlace o navegador y pega la misma URL. Ajusta el tamaño arrastrando las esquinas.', 'overlays'],
+    ['¿Cómo pongo un overlay en OBS?', 'En Overlays pulsa «URL para OBS» en el que quieras. En OBS: Fuentes → + → Navegador → pega la URL → pon el ancho y alto que te indica LiveTok → Aceptar.', 'overlays'],
+    ['¿Y en TikTok LIVE Studio?', 'En Overlays pulsa «URL para LIVE Studio». Allí añade una fuente de tipo enlace o navegador y pégala. Ajusta el tamaño arrastrando las esquinas. Abre LiveTok antes que LIVE Studio.', 'overlays'],
+    ['Los overlays salen en blanco en TikTok LIVE Studio', 'Suele pasar si LIVE Studio se abrió antes que LiveTok. Abre primero LiveTok; en Overlays puedes activar que se abra solo al encender el PC. Si ya estás en directo, no lo cortes: copia otra vez «URL para LIVE Studio» y pégala en la fuente. Cada vez que la copias cambia un poco, así que siempre carga de cero.', 'overlays'],
     ['¿Funciona con Streamlabs, Meld o Prism?', 'Sí, con cualquier programa que tenga fuente de navegador.', 'overlays'],
     ['No se ve el overlay', 'Comprueba que LiveTok esté abierto (si lo cierras, los overlays se apagan), que la URL esté completa y que la fuente esté por encima del juego en la lista de fuentes. Muchos overlays están vacíos hasta que pasa algo: pulsa «Probar».', 'overlays'],
     ['El overlay sale cortado', 'La fuente es más pequeña que el overlay. Pon en OBS el ancho y alto que aparecen en la tarjeta del overlay.', 'overlays'],

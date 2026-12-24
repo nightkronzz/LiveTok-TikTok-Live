@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## 2.2.4 — Avisos, consejos y arranque con Windows
+
+- **Abrir LiveTok al encender el PC**: una casilla en *Overlays*. Se abre solo, escondido junto al reloj. Viene apagada.
+- **Dos botones para copiar cada overlay**: *URL para OBS* y *URL para LIVE Studio*. La de LIVE Studio cambia un poco cada vez que se copia, así que al pegarla el overlay carga de cero aunque se hubiera quedado en blanco.
+- **Aviso para TikTok LIVE Studio**: abre LiveTok antes que LIVE Studio para que los overlays no salgan en blanco.
+- **Línea de consejos** en la parte de arriba: más de 140, con recomendaciones según lo que tengas puesto. También enseña los avisos del creador. Los consejos se pueden ocultar.
+
 ## 2.2.3 — Recargar todos los overlays a la vez
 
 - Botón **Recargar overlays** en la pantalla *Overlays*: recarga todos a la vez, sin entrar en cada fuente de OBS.

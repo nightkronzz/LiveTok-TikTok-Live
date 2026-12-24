@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.3-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.3-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -63,8 +63,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.2.3-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.3-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.2.3-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.3-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~32 MB |
+| **[LiveTok-2.2.4-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.2.4-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~32 MB |
 | **[livetok-mc-2.1.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -164,7 +164,7 @@ El código solo sirve para recibir eventos: si alguien lo ve en tu directo, no p
 
 Con **Editar** dejas cualquiera como quieras: solo texto, sin fondo, con borde, otra letra, otras imágenes… Los overlays se ajustan solos para verse enteros.
 
-Los cambios se ven **al momento** en OBS y LIVE Studio: la dirección es siempre la misma, aunque edites el diseño, desconectes el live o reinicies LiveTok.
+Los cambios se ven **al momento** en OBS y LIVE Studio: la dirección es siempre la misma, aunque edites el diseño, desconectes el live o reinicies LiveTok. Si usas TikTok LIVE Studio, abre LiveTok antes que LIVE Studio: en *Overlays* puedes hacer que se abra solo al encender el PC.
 
 ## TikTok, Kick y Twitch a la vez
 
@@ -183,14 +183,14 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 ## Privacidad y seguridad
 
 - El panel y los overlays funcionan **en tu PC** (`localhost:8787`). Por defecto nadie más puede entrar.
-- **Sin anuncios.** Compartir cómo usas LiveTok y aparecer en LIVES son opcionales: se preguntan al empezar y al decir que no se borra lo guardado.
+- **Sin publicidad.** La línea de arriba solo enseña consejos y avisos del creador; los consejos se pueden ocultar. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales: se preguntan al empezar y al decir que no se borra lo guardado.
 - La **cuenta es opcional**. Si inicias sesión con Google, se guarda una copia de tus ajustes **sin contraseñas ni claves**. Se borra desde la app cuando quieras.
 - **Nunca pide la contraseña de TikTok ni la de Google.**
-- Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox y LIVES), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify y tus webhooks.
+- Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox, LIVES y avisos), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify y tus webhooks.
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.2.3-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.2.4-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).

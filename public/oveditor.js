@@ -181,8 +181,8 @@ function overlayCard(name, desc, path, base, idx, deco) {
   const url = m.url();
   const card = el('div', { class: 'ov', style: `animation-delay:${(idx % 12) * 40}ms` }, prev,
     el('div', { class: 'body' }, el('div', { class: 'row', style: 'justify-content:space-between;margin:0' }, el('h3', {}, name), el('span', { class: 'tag' }, `OBS: ${w} × ${h}`)), el('p', {}, desc),
-      el('div', { class: 'row' }, el('input', { readonly: true, value: url }),
-        el('button', { class: 'btn tiny soft', onclick: () => navigator.clipboard.writeText(url).then(() => toast('URL copiada', 'ok')) }, 'Copiar'),
+      el('input', { class: 'ov-url', readonly: true, value: url, 'aria-label': 'URL del overlay' }),
+      el('div', { class: 'row ov-btns' }, botonesUrl(url, { studio: file !== 'dock.html' }),
         el('button', { class: 'btn tiny ghost', onclick: () => window.open(url, '_blank') }, 'Abrir'),
         el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba', onclick: safe(async () => { await (OV_TEST[file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, 'Probar'),
         el('button', { class: 'btn tiny primary', onclick: open }, 'Editar'))));
@@ -459,20 +459,19 @@ function openOverlayEditor(name, path, onClose) {
   let all = false;
 
   // ---------- ventana ----------
-  const copy = () => navigator.clipboard.writeText(m.url()).then(() => toast('URL copiada. Pégala en la fuente de navegador de OBS o LIVE Studio', 'ok'));
   const bgs = el('div', { class: 'seg oe-bgs' }, [['game', 'Juego'], ['check', 'Cuadros'], ['dark', 'Negro'], ['light', 'Blanco'], ['green', 'Verde']].map(([k, t]) => el('button', { type: 'button', class: ovEdUi.stage === k ? 'on' : '', onclick: e => { ovEdUi.stage = k; stage.className = 'oe-stage bg-' + k; bgs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); } }, t)));
   const root = el('div', { class: 'oe', role: 'dialog', 'aria-label': 'Editor de ' + name },
     el('header', { class: 'oe-top' }, el('button', { class: 'btn tiny ghost', onclick: () => close() }, '← Volver'), el('h2', {}, name), sizeTag, el('span', { class: 'grow' }), undoB, redoB,
       el('button', { class: 'btn tiny ghost', title: 'Quita todos los cambios de este overlay', onclick: safe(async () => { if (!await confirmBox('¿Restablecer este overlay?', 'Se quitan todos sus cambios: diseño, textos y lo que moviste. Puedes deshacerlo.', 'Restablecer')) return; sel = null; pause(false); const g = { ...ovClone(OV_DESIGN_DEFAULT) }; m.o = m.fresh({ d: g }); changed(true); }) }, '⟲ Restablecer'),
       el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba a los overlays abiertos', onclick: safe(async () => { await (OV_TEST[m.file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, '▶ Probar en OBS'),
-      el('button', { class: 'btn tiny primary', onclick: copy }, 'Copiar URL')),
+      botonesUrl(m.url(), { studio: m.file !== 'dock.html' })),
     el('div', { class: 'oe-body' },
       el('aside', { class: 'oe-side' }, el('div', { class: 'oe-search' }, search), side),
       el('section', { class: 'oe-main' },
         el('div', { class: 'oe-bar' }, el('span', { class: 'muted small' }, 'Ver sobre'), bgs, el('span', { class: 'grow' }), pauseB,
           el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: ovEdUi.touch, onchange: e => { ovEdUi.touch = e.target.checked; if (!ovEdUi.touch) { sel = null; pause(false); menu(); } mark(); } }), el('i'), 'Tocar para editar')),
         stage,
-        el('div', { class: 'oe-foot' }, el('p', { class: 'muted small' }, 'Toca cualquier parte del overlay para cambiarla, o arrástrala para moverla. Si ya lo tienes en OBS o LIVE Studio, se actualiza solo: la URL es siempre la misma.'), el('div', { class: 'row', style: 'margin:0' }, urlIn, el('button', { class: 'btn tiny soft', onclick: copy }, 'Copiar'))))));
+        el('div', { class: 'oe-foot' }, el('p', { class: 'muted small' }, 'Toca cualquier parte del overlay para cambiarla, o arrástrala para moverla. Si ya lo tienes en OBS o LIVE Studio, se actualiza solo: la URL es siempre la misma.'), el('div', { class: 'row', style: 'margin:0' }, urlIn)))));
   function keys(e) {
     if (dead || document.querySelector('dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') && e.target.type !== 'range' && e.target.type !== 'checkbox';

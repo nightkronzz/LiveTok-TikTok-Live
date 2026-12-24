@@ -48,7 +48,7 @@ const ovUrl = p => withKey(overlayBase() + '/overlay/' + p);
 function urlBox(path, label = 'Overlay') {
   const url = ovUrl(path);
   return el('div', { class: 'row url-row' }, el('span', { class: 'tag' }, label), el('input', { value: url, readonly: true }),
-    el('button', { class: 'btn tiny soft', onclick: () => navigator.clipboard.writeText(url).then(() => toast('URL copiada', 'ok')) }, 'Copiar'));
+    ...botonesUrl(url));
 }
 const ago = t => { if (!t) return '—'; const s = (Date.now() - t) / 1000; return s < 60 ? 'ahora' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d'; };
 const hms = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };

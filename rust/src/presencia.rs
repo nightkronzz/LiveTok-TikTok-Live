@@ -68,3 +68,20 @@ pub async fn panel() -> anyhow::Result<Value> {
     if !cloud::bridge_ready() { return Ok(json!({ "ok": false })); }
     cloud::rpc("lt_panel", json!({})).await
 }
+
+// Avisos del creador para la línea de arriba. Se guardan 5 minutos para no preguntar de más; la pregunta no lleva ningún dato.
+static AVISOS: once_cell::sync::Lazy<parking_lot::Mutex<Option<(std::time::Instant, Value)>>> = once_cell::sync::Lazy::new(|| parking_lot::Mutex::new(None));
+pub async fn anuncios() -> anyhow::Result<Value> {
+    let guardado = AVISOS.lock().clone();
+    if let Some((t, v)) = guardado { if t.elapsed() < Duration::from_secs(300) { return Ok(v); } }
+    let v = cloud::rpc_anon("lt_anuncios", json!({})).await?;
+    *AVISOS.lock() = Some((std::time::Instant::now(), v.clone()));
+    Ok(v)
+}
+async fn cambia(funcion: &str, datos: Value) -> anyhow::Result<Value> {
+    if cloud::rpc(funcion, datos).await?["ok"] != json!(true) { anyhow::bail!("Solo la cuenta del creador puede cambiar los avisos"); }
+    *AVISOS.lock() = None;
+    anuncios().await
+}
+pub async fn anuncio_pon(b: &Value) -> anyhow::Result<Value> { cambia("lt_anuncio_poner", json!({ "p_texto": js(&b["texto"]).trim(), "p_enlace": js(&b["enlace"]).trim(), "p_dias": n0(&b["dias"]) as i64 })).await }
+pub async fn anuncio_quita(id: i64) -> anyhow::Result<Value> { cambia("lt_anuncio_quitar", json!({ "p_id": id })).await }

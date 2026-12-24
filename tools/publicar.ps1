@@ -15,7 +15,7 @@ $destino = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path
 
 # Que el programa no lleve dentro la ruta de tu carpeta personal.
 $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
-$env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$cargo=cargo"
+$env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$cargo=cargo" + [char]0x1f + "--remap-path-prefix=$raiz=livetok"
 
 $clave = Get-Content (Join-Path $Claves 'password.dpapi') | ConvertTo-SecureString
 $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content (Join-Path $Claves 'livetok-updater.key') -Raw

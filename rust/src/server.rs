@@ -253,6 +253,8 @@ pub fn router() -> Router {
         .route("/api/profiles/{id}/activate", post(profile_activate))
         .route("/api/presets/{id}/apply", post(preset_apply))
         .route("/api/presets/{id}/setup", post(preset_setup))
+        .route("/api/inicio", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(crate::inicio::estado().await) })
+            .put(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; h!(crate::inicio::pon(truthy(&body(&b)["activo"])).await) }))
         .route("/api/overlays/recarga", post(|| async { h!(crate::overlays::recarga().await) }))
         .route("/api/overlays", put(|b: Bytes| async move { h!(crate::overlays::save(&body(&b)).map(|_| Value::Null)) }))
         .route("/api/goals", put(goals))
@@ -271,6 +273,9 @@ pub fn router() -> Router {
         .route("/api/connect-all", post(connect_all))
         .route("/api/live", get(|| async { ok(crate::vivo::view()) }))
         .route("/api/lives", get(|| async { h!(crate::presencia::lives().await) }))
+        .route("/api/anuncios", get(|| async { h!(crate::presencia::anuncios().await) })
+            .post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; h!(crate::presencia::anuncio_pon(&body(&b)).await) }))
+        .route("/api/anuncios/{id}", delete(|ConnectInfo(a): ConnectInfo<SocketAddr>, Path(id): Path<i64>| async move { here(a)?; h!(crate::presencia::anuncio_quita(id).await) }))
         .route("/api/panel", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(crate::presencia::panel().await) }))
         .route("/api/privacidad", post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move {
             here(a)?;

@@ -112,6 +112,17 @@
 .lv-quien { display: flex; align-items: center; gap: 14px; } .lv-quien h2 { font-size: 20px; }
 .lv-red { width: 100%; font: inherit; color: var(--text); display: flex; align-items: center; gap: 16px; padding: 14px; margin-top: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; text-align: left; } .lv-red:hover { border-color: var(--p3); } .lv-red > div { flex: 1; } .lv-red small { display: block; color: var(--muted); }
 
+/* ================= LÍNEA DE AVISOS Y CONSEJOS ================= */
+.linea { position: fixed; top: 40px; left: 228px; right: 0; height: 34px; z-index: 9; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 28px; font-size: 13px; background: color-mix(in srgb, var(--surface) 88%, transparent); border-bottom: 1px solid var(--line); }
+.con-linea main { top: 74px; }
+.linea > b { flex: none; font-size: 11px; font-weight: 700; color: var(--p4); background: color-mix(in srgb, var(--p2) 16%, transparent); padding: 2px 9px; border-radius: 6px; }
+.linea.es-aviso { background: color-mix(in srgb, var(--p2) 22%, var(--surface)); } .linea.es-aviso > b { background: var(--p1); color: #fff; } .linea.es-aviso #lineaTxt { font-weight: 650; }
+.linea button { font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; transition: none; } .linea button:disabled { cursor: default; }
+#lineaTxt { flex: 1; min-width: 0; height: 100%; padding: 0; overflow: hidden; white-space: nowrap; text-align: left; } #lineaTxt span { display: inline-block; } #lineaTxt:not(:disabled):hover { color: var(--p4); }
+#lineaX { flex: none; width: 26px; height: 26px; border-radius: 8px; color: var(--muted); } #lineaX:hover { background: var(--surface3); color: var(--text); }
+.aviso-fila { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); } .aviso-fila > div { flex: 1; min-width: 0; } .aviso-fila b, .aviso-fila small { display: block; overflow-wrap: anywhere; } #avisosLista { margin-top: 12px; }
+.ov .body .ov-url { width: 100%; margin-bottom: 8px; font-size: 12px; } .ov .body .ov-btns { flex-wrap: wrap; gap: 8px; }
+
 /* ================= PANEL ================= */
 .pn-bar { display: grid; grid-template-columns: 170px 1fr 34px; gap: 12px; align-items: center; padding: 6px 0; } .pn-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pn-bar i { height: 10px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--p3), var(--p3)) 0 0 / var(--w) 100% no-repeat; } .pn-bar b { text-align: right; font-variant-numeric: tabular-nums; }
 .pn-tabla > div { display: grid; grid-template-columns: 1.3fr 1.3fr 1.2fr .9fr .6fr .8fr; gap: 14px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); } .pn-tabla span, .pn-tabla b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pn-h { color: var(--muted); font-size: 12px; } .pn-tabla b .dot-mini { margin-right: 8px; background: var(--surface3); } .pn-tabla b .dot-mini.on { background: var(--ok); }
@@ -130,6 +141,7 @@
 
 /* ================= BIENVENIDA Y TUTORIAL ================= */
 .muro .modal-body { padding: 28px 30px; } .muro h2 { margin: 0 0 10px; font-size: 22px; } .muro progress { width: 100%; } .muro-notas { white-space: pre-wrap; max-height: 160px; overflow: auto; background: rgba(0,0,0,.25); padding: 12px; border-radius: 10px; font: inherit; } .muro-error { color: var(--err, #f87171); }
+.ov-orden { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 18px; } .ov-orden > div { flex: 1 1 380px; } .ov-orden p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .bien { width: min(620px, 94vw); } .bien .modal-body { padding: 28px 30px 10px; } .bien h1 { font-size: 27px; } .bien .marca { width: 54px; height: 54px; border-radius: 14px; margin-bottom: 14px; }
 .elige { border-top: 1px solid var(--line); padding: 14px 0; } .elige p { margin: 3px 0 10px; color: var(--muted); font-size: 13px; line-height: 1.5; } .elige .seg button { min-width: 118px; }
 .tuto-hueco { position: fixed; z-index: 200; border-radius: 14px; box-shadow: 0 0 0 9999px color-mix(in srgb, var(--velo) 72%, transparent); outline: 2px solid var(--p3); outline-offset: 3px; transition: all .35s var(--ease); pointer-events: none; }
