@@ -77,6 +77,7 @@ pub fn on_platform_status(p: &str, s: Value) {
     let s = if p == "twitch" { spread(&s, crate::twitch::auth_view()) } else { s };
     broadcast(json!({ "kind": "pstatus", "platform": p, "status": s }));
     let st = js(&s["status"]);
+    match st.as_str() { "conectando" => crate::sesion::espera(p), "conectado" => crate::sesion::conecta(p), _ => {} }
     if ["conectado", "error", "desconectado"].contains(&st.as_str()) {
         let name = if p == "kick" { "Kick" } else { "Twitch" };
         log(format!("{name}: {st}{}{}", if truthy(&s["channel"]) { format!(" ({})", js(&s["channel"])) } else { String::new() }, if truthy(&s["error"]) { format!(" – {}", js(&s["error"])) } else { String::new() }));
@@ -467,7 +468,7 @@ async fn settings(b: Bytes) -> R {
         let ip = if b["lan"]["ip"].is_null() { s["lan"]["ip"].clone() } else { let t = js(&b["lan"]["ip"]).trim().to_string(); if is_lan_ip(&t) || t.is_empty() { json!(t) } else { s["lan"]["ip"].clone() } };
         n["lan"] = spread(&s["lan"], json!({ "enabled": if b["lan"]["enabled"].is_null() { s["lan"]["enabled"].clone() } else { b["lan"]["enabled"].clone() }, "ip": ip }));
         st.cfg["settings"] = n;
-        store::save_now(&st);
+        store::save_now(&st); crate::sesion::toca();
         if b["giftCustom"].is_object() { gifts::set_custom(&st.cfg["settings"]["giftCustom"]); }
         (lan_before, st.cfg["settings"].clone())
     };
@@ -585,7 +586,7 @@ async fn connect(b: Bytes) -> R {
         let u = u.trim().trim_start_matches('@').to_string();
         if u.is_empty() { return Err(err("Escribe tu usuario de TikTok")); }
         st.cfg["settings"]["username"] = json!(u); store::save_now(&st);
-        st.reset_session();
+        if crate::sesion::modo(&st.cfg) == "nunca" { st.reset_session(); }
         (u, js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone())
     };
     { let mut r = RETRY.lock(); r.want = true; r.retries = 0; }
@@ -632,7 +633,7 @@ async fn connect_all(b: Bytes) -> R {
     let want = |p: &str| !v["which"].is_array() || arr(&v["which"]).iter().any(|x| js(x) == p);
     let mut out = json!({});
     if want("tiktok") && !tt.is_empty() {
-        { let mut st = ST.lock(); st.reset_session(); }
+        { let mut st = ST.lock(); if crate::sesion::modo(&st.cfg) == "nunca" { st.reset_session(); } }
         { let mut r = RETRY.lock(); r.want = true; r.retries = 0; }
         let (k, c) = { let st = ST.lock(); (js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone()) };
         out["tiktok"] = match tiktok::connect(&tt, &k, &c).await { Ok(_) => json!("ok"), Err(e) => json!(e.to_string()) };
@@ -942,7 +943,7 @@ pub async fn start(p: u16) -> std::io::Result<()> {
     tokio::spawn(async { if let Err(e) = gifts::update_catalog(false).await { log(format!("🎁 No se pudo actualizar el catálogo de regalos (se usa el guardado): {e}")); } });
     sync_bedrock();
     sync_event_api();
-    { ST.lock().reset_session(); }
+    crate::sesion::abre(); crate::sesion::start();
     features::start_ticks();
     spotify::init(p);
     crate::cloud::init(); crate::vivo::start(); crate::presencia::start();
@@ -954,6 +955,7 @@ pub async fn start(p: u16) -> std::io::Result<()> {
 
 pub async fn shutdown() {
     RETRY.lock().want = false;
+    crate::sesion::cierra();
     nowplaying::stop(); eventapi::close(); streamerbot::close().await;
     tiktok::disconnect(true).await; crate::kick::disconnect(true).await; crate::twitch::disconnect(true).await;
     mcserver::stop().await;

@@ -57,6 +57,8 @@ const CONSEJOS = [
   ['Filtra los regalos por precio para encontrar rápido los baratos.', 'gifts'],
   ['Deja algo divertido en los regalos de 1 moneda: son los que más llegan.', 'gifts'],
   ['Si se acumulan acciones, vacía la cola desde «En directo».', 'directo'],
+  ['Puedes cerrar LiveTok en pleno directo: los tops y contadores siguen al volver.', 'directo'],
+  ['¿Un top de todo el mes? Elige «Se guardan siempre» en «En directo».', 'directo'],
   ['Una acción «Regla» puede lanzar otra regla que ya tengas hecha.', 'rules'],
   ['Una regla puede sumar o quitar puntos a quien la activa.', 'rules'],
 

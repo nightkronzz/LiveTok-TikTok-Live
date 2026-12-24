@@ -19,6 +19,15 @@ static LV: Lazy<Mutex<Live>> = Lazy::new(|| Mutex::new(Live::default()));
 
 pub fn reset() { let mut l = LV.lock(); l.feed.clear(); l.joins.clear(); l.points.clear(); l.since = now_ms(); }
 
+/// Para seguir donde estaba al volver a abrir LiveTok (sesion.rs).
+pub fn guarda() -> Value { let l = LV.lock(); json!({ "feed": l.feed, "joins": l.joins, "points": l.points, "since": l.since }) }
+pub fn recupera(g: &Value) {
+    let lista = |k: &str| arr(&g[k]).iter().cloned().collect::<VecDeque<_>>();
+    let mut l = LV.lock();
+    l.feed = lista("feed"); l.joins = lista("joins"); l.points = lista("points");
+    l.since = g["since"].as_i64().unwrap_or_else(now_ms);
+}
+
 pub fn on_event(ev: &Value) {
     let t = js(&ev["type"]);
     let p = so(&ev["platform"], "tiktok");
@@ -40,6 +49,8 @@ pub fn on_event(ev: &Value) {
 
 /// Dato nuevo de una plataforma: cuándo empezó el directo (ms) y cuánta gente mira.
 pub fn set(p: &str, started: Option<i64>, viewers: Option<f64>) {
+    // Kick y Twitch: la hora de inicio dice si es el mismo directo (en TikTok lo dice la sala).
+    if let (Some(t), true) = (started, p != "tiktok") { crate::sesion::directo(p, &js(&pf::status(p)["channel"]), Some(&t.to_string())); }
     let now = now_ms();
     let changed = {
         let mut l = LV.lock();

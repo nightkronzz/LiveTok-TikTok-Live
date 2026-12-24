@@ -24,8 +24,7 @@ impl State {
     pub fn session(&mut self) {
         self.lastx = json!({});
         self.best = json!({ "gift": null, "streak": null });
-        if truthy(&self.cfg["features"]["counterReset"]) { if let Some(a) = self.cfg["features"]["counters"].as_array_mut() { for c in a { c["value"] = json!(0); } } }
-        if truthy(&self.cfg["features"]["resetSessionGoals"]) { if let Some(a) = self.cfg["features"]["customGoals"].as_array_mut() { for g in a { g["value"] = json!(0); } } }
+        self.metas_del_live();
         if let Some(goals) = self.cfg["goals"].as_array_mut() {
             for g in goals {
                 g["base"] = json!(0);
@@ -34,6 +33,14 @@ impl State {
             }
         }
         store::save();
+    }
+    /// Metas propias y contadores de regalos con «Reiniciar al empezar un live».
+    pub fn metas_del_live(&mut self) {
+        for (si, lista) in [("counterReset", "counters"), ("resetSessionGoals", "customGoals")] {
+            if !truthy(&self.cfg["features"][si]) { continue; }
+            if let Some(a) = self.cfg["features"][lista].as_array_mut() { for g in a { g["value"] = json!(0); if let Some(m) = g.as_object_mut() { m.remove("reached"); } } }
+        }
+        store::save(); self.push_goals();
     }
 
     // ===================== entrada de eventos (antes de las reglas) =====================
@@ -220,6 +227,7 @@ impl State {
         json!({ "values": out, "multiplier": if truthy(&t["multOn"]) { jn(nd(&t["multiplier"], 1.0)) } else { json!(1) }, "bonus": jn(self.bonus_mult()) })
     }
     pub fn push_timer(&self) {
+        crate::sesion::toca();
  broadcast(json!({ "kind": "timer", "remaining": jn(self.timer_remaining.ceil()), "running": self.timer_running })); }
 
     // ===================== relojes =====================
@@ -594,7 +602,8 @@ impl State {
         let mut v: Vec<Value> = self.mtch["bids"].as_object().map(|m| m.values().cloned().collect()).unwrap_or_default();
         v.sort_by(|a, b| n0(&b["coins"]).partial_cmp(&n0(&a["coins"])).unwrap_or(std::cmp::Ordering::Equal)); v.truncate(10); v
     }
-    fn push_match(&self) {
+    pub fn push_match(&self) {
+        crate::sesion::toca();
         let ends = n0(&self.mtch["endsAt"]);
         broadcast(json!({ "kind": "match", "active": self.mtch["active"], "title": self.mtch["title"], "remaining": if ends > 0.0 { jn(((ends - now() as f64) / 1000.0).ceil().max(0.0)) } else { Value::Null }, "top": self.match_top(), "winner": self.mtch["winner"] }));
     }
@@ -645,7 +654,7 @@ impl State {
         self.push_battle();
     }
     pub fn reset_battle(&mut self) { self.battle = json!({ "active": false, "endsAt": 0, "scores": [], "winner": null }); self.push_battle(); }
-    pub fn push_battle(&self) { broadcast(self.battle_view()); }
+    pub fn push_battle(&self) { crate::sesion::toca(); broadcast(self.battle_view()); }
     pub fn battle_view(&self) -> Value {
         let b = &self.f()["battle"];
         let teams: Vec<Value> = arr(&self.f()["battle"]["teams"]).iter().enumerate().map(|(i, t)| json!({ "name": t["name"], "color": t["color"], "gift": t["gift"], "image": crate::gifts::image(&t["gift"], &t["giftCoins"]), "score": jn(n0(&self.battle["scores"][i])) })).collect();

@@ -153,6 +153,7 @@ async function loadState() {
   S = await api('GET', '/api/state');
   $('#appVersion').textContent = 'v' + S.version; $('#aboutVersion').textContent = 'v' + S.version;
   $('#username').value = S.settings.username || '';
+  $('#conservar').value = S.settings.conservar || 'directo';
   setStatus(S.status);
   renderGifts(); renderStats(S.stats); renderProfiles(); renderRules(); renderPresets(); renderSettings();
   renderGoals(); renderWheels(); renderMedia(); renderMc(S.mc); setBedrock(S.bedrock); renderMcMode();
@@ -221,7 +222,9 @@ function addLog(entry) {
 $('#btnConnect').onclick = safe(async () => { setStatus('conectando'); const r = await api('POST', '/api/connect', { username: $('#username').value }); S.settings.username = $('#username').value.replace(/^@/, ''); setStatus('conectado'); toast('¡Conectado al live! 🎉', 'ok'); return r; });
 $('#username').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnConnect').click(); });
 $('#btnDisconnect').onclick = safe(() => api('POST', '/api/disconnect'));
-$('#btnResetSession').onclick = safe(() => api('POST', '/api/session/reset'));
+$('#btnResetSession').onclick = safe(async () => { if ($('#conservar').value !== 'siempre' || await confirmBox('Empezar de cero', 'Los tops y los contadores guardados se ponen a cero.', 'Empezar de cero')) await api('POST', '/api/session/reset'); });
+const AYUDA_GUARDA = { directo: 'Puedes cerrar LiveTok: los tops siguen y se reinician en tu próximo directo.', siempre: 'Los tops siguen de un directo a otro hasta que pulses «Empezar de cero».', nunca: 'Los tops se reinician al cerrar LiveTok o al conectar.' };
+$('#conservar').onchange = safe(async e => { S.settings = await api('PUT', '/api/settings', { conservar: e.target.value }); toast(AYUDA_GUARDA[e.target.value], 'ok'); });
 $('#btnClearQueue').onclick = safe(async () => { const r = await api('POST', '/api/queue/clear'); toast(`Cola vaciada (${r.cleared} acciones)`); });
 $$('[data-step]').forEach(b => b.onclick = () => { const i = $('#simCount'); i.value = Math.max(1, Number(i.value) + Number(b.dataset.step)); });
 const sim = body => api('POST', '/api/simulate', { nick: $('#simNick').value || undefined, ...body });

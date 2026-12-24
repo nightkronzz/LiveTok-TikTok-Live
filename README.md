@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -63,8 +63,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.2.4-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.2.4-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.4-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
+| **[LiveTok-2.2.5-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.2.5-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
 | **[livetok-mc-2.1.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -190,7 +190,7 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.2.4-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.2.5-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).
@@ -221,7 +221,7 @@ En *Mi servidor* pulsa **Pasar mi servidor al mod**. LiveTok guarda una copia de
 
 <details><summary><b>¿Dónde están mis datos?</b></summary>
 
-En `%APPDATA%\LiveTok\data`. En *Ajustes* puedes exportarlos e importarlos.
+En `%APPDATA%\LiveTok\data`. En *Ajustes* puedes exportarlos e importarlos. Los tops y contadores del live también se guardan ahí: puedes cerrar LiveTok y seguir donde estabas.
 </details>
 
 <details><summary><b>Las teclas no funcionan en mi juego</b></summary>

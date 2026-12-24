@@ -8,9 +8,12 @@ use serde_json::{json, Map, Value};
 use std::collections::HashSet;
 use std::time::Duration;
 
+/// Contadores del live a cero.
+pub fn cero() -> Value { json!({ "likes": 0, "coins": 0, "follows": 0, "shares": 0, "gifts": 0, "viewers": 0, "joins": 0, "peakViewers": 0, "subs": 0, "chats": 0, "redeems": 0, "raids": 0 }) }
+
 impl State {
     pub fn reset_session(&mut self) {
-        self.stats = json!({ "likes": 0, "coins": 0, "follows": 0, "shares": 0, "gifts": 0, "viewers": 0, "joins": 0, "peakViewers": 0, "subs": 0, "chats": 0, "redeems": 0, "raids": 0 });
+        self.stats = cero();
         self.session_earned = 0.0;
         self.session();
         self.top_gifters = Map::new(); self.top_likers = Map::new();
@@ -23,6 +26,7 @@ impl State {
     fn stat_add(&mut self, k: &str, x: f64) { self.stats[k] = jn(self.stat(k) + x); }
 
     pub fn push_stats(&mut self) {
+        crate::sesion::toca();
         let sort = |o: &Map<String, Value>, k: &str| { let mut v: Vec<Value> = o.values().cloned().collect(); v.sort_by(|a, b| n0(&b[k]).partial_cmp(&n0(&a[k])).unwrap_or(std::cmp::Ordering::Equal)); v.truncate(10); v };
         let stats = spread(&self.stats, json!({ "points": jn(self.session_earned) }));
         let goals = self.goal_view(None);

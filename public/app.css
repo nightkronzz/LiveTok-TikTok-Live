@@ -356,7 +356,7 @@ input[type=checkbox] { accent-color: var(--p3); }
 
 /* ===== Funciones nuevas (features.js) ===== */
 .sidebar { overflow: hidden; }
-#nav { overflow-y: auto; min-height: 0; flex: 1; margin-bottom: 10px; scrollbar-width: thin; }
+#nav { overflow: hidden auto; min-height: 0; flex: 1; margin-bottom: 10px; scrollbar-width: thin; }
 #nav button { padding: 8px 12px; }
 .url-row { flex-wrap: nowrap; margin-top: 8px; }
 .url-row input { flex: 1; min-width: 0; font-size: 12px; }

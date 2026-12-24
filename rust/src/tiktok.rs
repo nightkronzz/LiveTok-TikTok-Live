@@ -178,6 +178,7 @@ async fn connect_inner(id: u64, user: &str, api_key: &str, mut cookies: Vec<(Str
         })?;
     let (stop_tx, stop_rx) = tokio::sync::mpsc::unbounded_channel::<()>();
     let room_n: i64 = room.parse().unwrap_or(0);
+    crate::sesion::directo("tiktok", user, Some(&room));
     let task = tokio::spawn(ws_loop(id, ws, room_n, stop_rx));
     if let Some(c) = TT.lock().conn.as_mut() { c.task = Some(task); c.ws_tx = Some(stop_tx); }
     Ok(room)

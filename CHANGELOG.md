@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## 2.2.5 — Los tops no se pierden al cerrar
+
+- **Los tops y contadores siguen al cerrar LiveTok**: top de monedas, top de likes, metas, contadores, temporizador, subasta, batalla, listas y gráfica. También al actualizar o si se apaga el PC.
+- **Tú eliges cuánto duran**, en *En directo*: durante el directo (se reinician en el siguiente), siempre (hasta pulsar *Empezar de cero*) o nada, como antes.
+- Si el live se corta y vuelves en menos de 15 minutos, los tops siguen.
+- Las metas propias y los contadores que ya se habían cumplido vuelven a avisar en el siguiente live.
+
 ## 2.2.4 — Avisos, consejos y arranque con Windows
 
 - **Abrir LiveTok al encender el PC**: una casilla en *Overlays*. Se abre solo, escondido junto al reloj. Viene apagada.

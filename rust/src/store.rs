@@ -21,7 +21,7 @@ pub fn defaults() -> Value {
         "bedrockPort": 19131, "minecraftPlayer": "@p",
         "obs": { "enabled": false, "host": "127.0.0.1", "port": 4455, "password": "" },
         "pointsPerCoin": 10, "pointsPerFollow": 50, "pointsPerShare": 20, "pointsPerLikes": 1,
-        "ttsVoice": "", "ttsRate": 0, "ttsChatAll": false, "maxRepeat": 30, "blocked": [],
+        "ttsVoice": "", "ttsRate": 0, "ttsChatAll": false, "maxRepeat": 30, "conservar": "directo", "blocked": [],
         "lan": { "enabled": false, "token": "", "ip": "" },
         "agent": { "keys": "auto", "tts": "local" },
         "mcChat": { "enabled": true, "gifts": true, "follows": true },
