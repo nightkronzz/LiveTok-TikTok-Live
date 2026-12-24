@@ -320,12 +320,17 @@ impl State {
         let w = &self.f()["wins"];
         if truthy(&w["keyWin"]) { out.push((js(&w["keyWin"]), "wins:win".into())); }
         if truthy(&w["keyLose"]) { out.push((js(&w["keyLose"]), "wins:lose".into())); }
+        // Los del chat flotante solo se reservan si se ha usado alguna vez.
+        let c = &self.cfg["settings"]["flotante"];
+        if c["usado"] == json!(true) { for (k, que) in [("keyVer", "ver"), ("keyFantasma", "fantasma")] { if truthy(&c[k]) { out.push((js(&c[k]), format!("flot:{que}"))); } } }
         out
     }
     pub fn hotkey(&mut self, id: &str) {
         let (kind, a) = id.split_once(':').unwrap_or((id, ""));
         if kind == "snd" { if let Some(snd) = arr(&self.f()["sounds"]["list"]).iter().find(|x| js(&x["id"]) == a).cloned() { self.play_sound(&snd); } }
         if kind == "wins" { self.wins_op(a, 1.0); }
+        // Aparte: la ventana necesita leer los ajustes, que ahora están ocupados.
+        if kind == "flot" { let a = a.to_string(); tokio::spawn(async move { crate::flotante::atajo(&a); }); }
         if kind == "timer" { let step = num(&self.f()["timer"]["step"]); self.timer_control(if a == "toggle" { "toggle" } else { "add" }, if a == "plus" { step } else { -step }); }
     }
 
@@ -413,7 +418,7 @@ impl State {
         let line = so(&t["template"], "{nick} dice: {comment}").replace("{nick}", &crate::habla::nombre(&sd(&u["nick"], ""), &id)).replace("{user}", &id).replace("{comment}", &text);
         let voice = match &sp { Some(s) if truthy(&s["voice"]) => Some(js(&s["voice"])), _ => if truthy(&t["randomVoice"]) && !self.voices.is_empty() { Some(self.voices[rand_idx(self.voices.len())].clone()) } else { Some(js(&t["voice"])) } };
         let rate = sp.as_ref().and_then(|s| if s["rate"].is_null() { None } else { Some(num(&s["rate"])) });
-        self.di(&line, voice, rate, false, true);
+        self.di(&line, voice, rate, false, true, &uid);
         self.tts_note(&u, &text, "");
     }
     /// Apunta lo que se leyó o, si no se leyó, por qué: se ve en «Lo último que se leyó».
@@ -449,15 +454,15 @@ impl State {
         if lines.is_empty() { return; }
         let text = thanks_text(lines[rand_idx(lines.len())], &g);
         // Las gracias pasan delante de los comentarios: si no, con el chat lleno llegaban tarde o nunca.
-        self.di(&text, None, None, true, false);
+        self.di(&text, None, None, true, false, "");
         self.tts_note(&g, &text, "");
     }
-    pub fn say(&self, text: &str, voice: Option<String>, rate: Option<f64>) { self.di(text, voice, rate, false, false) }
-    fn di(&self, text: &str, voice: Option<String>, rate: Option<f64>, antes: bool, fluida: bool) {
+    pub fn say(&self, text: &str, voice: Option<String>, rate: Option<f64>) { self.di(text, voice, rate, false, false, "") }
+    fn di(&self, text: &str, voice: Option<String>, rate: Option<f64>, antes: bool, fluida: bool, de: &str) {
         let t = &self.f()["tts"];
         crate::agents::speak_out(text, crate::system::Voice {
             voice: voice.unwrap_or_else(|| sd(&t["voice"], "")), rate: rate.unwrap_or_else(|| num(&t["rate"])),
-            volume: if t["volume"].is_null() { 100.0 } else { num(&t["volume"]) }, pitch: so(&t["pitch"], "medium"), antes, fluida,
+            volume: if t["volume"].is_null() { 100.0 } else { num(&t["volume"]) }, pitch: so(&t["pitch"], "medium"), antes, fluida, de: de.trim_start_matches('@').to_string(),
         }, &so(&self.cfg["settings"]["agent"]["tts"], "local"));
     }
 

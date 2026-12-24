@@ -34,16 +34,16 @@ document.getElementById('filters').append(...TYPES.map(([t, ic]) => {
   l.append(c, ic); return l;
 }));
 const list = document.getElementById('list');
-function add(type, img, nick, text) {
+function add(type, img, nick, text, ev) {
   if (!enabled(type)) return;
   const e = LT.el('div', 'e ' + type);
   if (img) e.append(LT.img(img));
   e.append(LT.el('b', null, nick), LT.el('span', null, text), LT.el('span', 't', new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })));
-  list.prepend(e); while (list.children.length > 200) list.lastChild.remove();
+  if (ev) LT.marca(e, ev); list.prepend(e); while (list.children.length > 200) list.lastChild.remove();
 }
 const TXT = { gift: e => `${e.gift.count}× ${e.gift.name} (${e.gift.coins * e.gift.count} 💰)`, follow: () => 'te sigue', share: () => 'compartió', subscribe: () => 'se suscribió', like: e => `${e.likes} likes`, chat: e => e.comment, join: () => 'entró' };
 LT.on(m => {
-  if (m.kind === 'event' && TXT[m.event.type]) add(m.event.type, m.event.gift?.image, m.event.user.nick, TXT[m.event.type](m.event));
+  if (m.kind === 'event' && TXT[m.event.type]) add(m.event.type, m.event.gift?.image, m.event.user.nick, TXT[m.event.type](m.event), m.event);
   if (m.kind === 'fired') add('fired', '', '⚡ ' + m.name, m.times > 1 ? '×' + m.times : '');
 });
 </script>

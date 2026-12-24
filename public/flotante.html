@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveTok · Chat flotante</title>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("lt_tema")||"morado"}catch(e){}</script>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/vistas.css">
+<style>
+  html, body { background: transparent !important; overflow: hidden; user-select: none; }
+  body { font-size: var(--letra, 14px); }
+  .f { position: fixed; inset: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line2) 80%, transparent);
+    background: color-mix(in srgb, var(--bg) var(--fondo, 82%), transparent); }
+  .claro .f { text-shadow: 0 0 3px var(--bg), 0 1px 2px var(--bg), 0 0 6px var(--bg); } /* con poco fondo, el texto se lee igual */
+  .web .f { border-radius: 0; border: 0; background: var(--bg); }
+
+  /* barra de arriba: también sirve para moverla */
+  .cab { flex: none; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 5px 0 12px; cursor: grab; background: color-mix(in srgb, var(--surface2) 60%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .cab:active { cursor: grabbing; } .web .cab { cursor: default; }
+  .cab .pulse { flex: none; } .cab .pulse.on::after { display: none; }
+  .viendo { display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .viendo span { display: inline-flex; align-items: center; gap: 4px; } .viendo svg { color: var(--muted); } .viendo .apagado { color: var(--muted); font-weight: 500; }
+  .hueco { flex: 1; min-width: 0; }
+  .ib { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+  .ib:hover, .ib.on { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); } .ib.rojo:hover { background: var(--danger); color: #fff; }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .aviso-f { display: none; font-size: 11.5px; color: var(--warn); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+  .fantasma .ib, .fantasma .pest, .fantasma .tam { display: none; } .fantasma .aviso-f { display: block; } .fantasma .cab { cursor: default; }
+
+  .pest { flex: none; display: flex; gap: 2px; padding: 6px 8px 0; }
+  .pest button { flex: 1 1 auto; min-width: 0; padding: 5px 6px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pest button:hover { color: var(--text); } .pest button.on { background: color-mix(in srgb, var(--p2) 26%, transparent); color: var(--fuerte); }
+  .pest b { font-size: 10.5px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff; }
+
+  /* lista */
+  .zona { position: relative; flex: 1; min-height: 0; }
+  .lista { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 10px; }
+  .lista::-webkit-scrollbar { width: 7px; } .lista::-webkit-scrollbar-thumb { border: 0; }
+  .fila { position: relative; display: flex; gap: 8px; padding: 5px 6px; border-radius: 9px; cursor: pointer; animation: entra .18s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(5px); } }
+  .fila:hover, .fila.sel { background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .fila > div { flex: 1; min-width: 0; }
+  .av { width: calc(var(--letra, 14px) * 1.9); height: calc(var(--letra, 14px) * 1.9); border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; font-weight: 700; font-size: .85em; color: #fff; text-shadow: none; background: hsl(var(--h, 260) 45% 42%); }
+  .quien { display: flex; align-items: center; gap: 5px; font-size: .84em; color: var(--muted); min-width: 0; line-height: 1.3; }
+  .quien b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: hsl(var(--h, 260) 70% 76%); } :is([data-tema="claro"], [data-tema="papel"], [data-tema="algodon"], [data-tema="menta"], [data-tema="cielo"]) .quien b { color: hsl(var(--h, 260) 60% 34%); }
+  .quien em { font-style: normal; font-size: .78em; font-weight: 800; padding: 0 4px; border-radius: 4px; background: var(--p1); color: #fff; text-shadow: none; flex: none; } .quien em.mod { background: #0f9f6e; }
+  .quien .pf-badge, .viendo .pf-badge { width: 16px; height: 16px; border-radius: 5px; font-size: 10px; margin: 0; text-shadow: none; } .pf-kick { background: #53fc18; color: #000; } .pf-twitch { background: #9146ff; color: #fff; } .pf-tiktok { background: #fe2c55; color: #fff; }
+  .txt { line-height: 1.32; overflow-wrap: anywhere; user-select: text; }
+  .rapido { position: absolute; right: 4px; top: 3px; display: none; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface3); box-shadow: 0 4px 14px -4px rgba(0,0,0,.6); } .fila:hover .rapido { display: flex; }
+  .rapido .ib { width: 27px; height: 25px; }
+  .act { align-items: center; font-size: .88em; color: var(--muted); padding: 3px 6px; } .act svg { color: var(--p3); } .act.a-like svg { color: var(--danger); } .act.a-share svg { color: var(--cyan); } .act.a-follow svg, .act.a-subscribe svg { color: var(--p4); }
+  .act > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .act b { color: var(--text); font-weight: 600; }
+  .regalo { align-items: center; margin: 3px 0; background: color-mix(in srgb, var(--warn) 11%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 26%, transparent); }
+  .regalo:hover { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+  .regalo img.g { width: calc(var(--letra, 14px) * 2.4); height: calc(var(--letra, 14px) * 2.4); object-fit: contain; flex: none; } .regalo > svg { width: 28px; height: 28px; color: var(--warn); }
+  .regalo strong { flex: none; text-align: right; font-size: 1.12em; line-height: 1; color: var(--warn); font-variant-numeric: tabular-nums; } .regalo strong small { display: block; margin-top: 3px; font-size: .62em; font-weight: 500; color: var(--muted); }
+  .regalo.grande { background: color-mix(in srgb, var(--warn) 24%, transparent); border-color: var(--warn); padding: 9px 8px; } .regalo.grande strong { font-size: 1.45em; }
+  .regalo .rapido { top: 50%; transform: translateY(-50%); }
+  .vacio { padding: 26px 18px; text-align: center; color: var(--muted); font-size: .92em; line-height: 1.5; }
+  .nuevos { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 6px 14px; border: 0; border-radius: 99px; background: var(--p1); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px -6px rgba(0,0,0,.7); }
+  .grupo { padding: 6px 6px 10px; } .grupo h3 { margin: 6px 0 4px; font-size: .84em; color: var(--muted); font-weight: 650; }
+  .perso { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); } .perso div { flex: 1; min-width: 0; } .perso b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .perso small { color: var(--muted); }
+
+  /* hoja de abajo: acciones, ajustes y chats oficiales */
+  .tapa { position: absolute; inset: 0; background: color-mix(in srgb, var(--velo) 45%, transparent); }
+  .hoja { position: absolute; left: 6px; right: 6px; bottom: 6px; max-height: calc(100% - 12px); overflow-y: auto; padding: 14px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--line2); box-shadow: 0 -10px 40px -10px rgba(0,0,0,.7); font-size: 13px; text-shadow: none; animation: sube .18s ease-out; }
+  @keyframes sube { from { transform: translateY(20px); opacity: 0; } }
+  .hoja h2 { margin: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hoja .de { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .hoja .de div { flex: 1; min-width: 0; } .hoja .av { width: 36px; height: 36px; font-size: 15px; }
+  .cita { margin: 0 0 10px; padding: 8px 10px; border-radius: 9px; background: color-mix(in srgb, var(--text) 6%, transparent); max-height: 70px; overflow-y: auto; overflow-wrap: anywhere; line-height: 1.35; }
+  .hoja .btn { font-size: 12.5px; padding: 8px; min-width: 0; white-space: normal; line-height: 1.25; } .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .hoja h3 { margin: 12px 0 6px; font-size: 12px; font-weight: 650; color: var(--muted); } .hoja h3:first-of-type { margin-top: 0; } .hoja p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .hoja .switch { margin: 0; padding: 6px 0; justify-content: space-between; flex-direction: row-reverse; } .desliza { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 4px 0 8px; } .desliza span { display: flex; justify-content: space-between; } .desliza input { width: 100%; height: 18px; margin: 0; padding: 0; border: 0; background: none; appearance: none; cursor: pointer; }
+  .desliza input::-webkit-slider-runnable-track { height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--p2) var(--v, 50%), color-mix(in srgb, var(--text) 20%, transparent) 0); }
+  .desliza input::-webkit-slider-thumb { appearance: none; width: 17px; height: 17px; margin-top: -6px; border-radius: 50%; background: var(--p3); box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+  .ofi { display: flex; align-items: center; gap: 8px; padding: 7px 0; } .ofi b { flex: 1; min-width: 0; }
+  /* arriba, para no tapar los mensajes que van llegando */
+  .aviso { position: absolute; left: 8px; right: 8px; top: 78px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; background: var(--surface3); border: 1px solid var(--line2); font-size: 12.5px; line-height: 1.35; text-shadow: none; box-shadow: 0 8px 26px -8px rgba(0,0,0,.8); animation: sube .18s ease-out; } .aviso div { flex: 1; min-width: 0; } .aviso small { display: block; color: var(--warn); margin-top: 2px; } .aviso.mal { border-color: var(--danger); }
+  .aviso button { flex: none; border: 0; background: none; color: var(--p4); font: inherit; font-weight: 700; cursor: pointer; padding: 4px; }
+  .tam { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; z-index: 6; } .tam::after { content: ''; position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); border-radius: 0 0 3px 0; opacity: .7; } .web .tam { display: none; }
+</style>
+</head>
+<body>
+<div class="f" id="f">
+  <header class="cab" id="cab"></header>
+  <nav class="pest" id="pest"></nav>
+  <div class="zona" id="zona"><div class="lista" id="lista"></div></div>
+  <div class="tam" id="tam" title="Arrastra para cambiar el tamaño"></div>
+</div>
+<script>
+'use strict';
+// LiveTok · Chat flotante. Todo lo que escribe la gente se pinta como texto, nunca como HTML.
+const $ = s => document.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v); }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+const TRAZO = {
+  ojo: '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', escudo: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',
+  atravesar: '<path d="M4 4l7 17 2.500-7.500L21 11z"/><path d="M15 15l5 5" stroke-dasharray="2 3"/>', ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  cerrar: '<path d="M6 6l12 12M18 6L6 18"/>', mas: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>', silenciar: '<path d="M21 12a8 8 0 0 1-11.800 7L3 21l2-6a8 8 0 0 1 9-10.700M4 4l16 16"/>',
+  bloquear: '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>', borrar: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', regalo: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8M7.500 8a2.500 2.500 0 0 1 0-5C11 3 12 8 12 8s1-5 4.500-5a2.500 2.500 0 0 1 0 5"/>',
+  like: '<path d="M12 20s-7.500-4.600-9.300-9.200C1.400 7.300 3.600 4 7 4c2.100 0 3.800 1.200 5 3 1.200-1.800 2.900-3 5-3 3.400 0 5.600 3.300 4.300 6.800C19.500 15.400 12 20 12 20z"/>', follow: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11.500-5.400M19 14v6M16 17h6"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/>', subscribe: '<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>', join: '<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 16l4-4-4-4M14 12H3"/>',
+  raid: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.500a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.300"/>',
+}; TRAZO.redeem = TRAZO.subscribe;
+function ico(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.innerHTML = TRAZO[n] || ''; return s; }
+const fmt = n => Number(n || 0).toLocaleString('es');
+const PF = { tiktok: ['TikTok', 'T', u => `https://www.tiktok.com/@${u}`], kick: ['Kick', 'K', u => `https://kick.com/${u}`], twitch: ['Twitch', 'T', u => `https://www.twitch.tv/${u}`] };
+const pfDe = u => PF[u?.platform] ? u.platform : /^(kick|twitch):/.exec(u?.id || '')?.[1] || 'tiktok';
+const corto = id => String(id || '').replace(/^(kick|twitch):/, '');
+const sello = p => el('span', { class: 'pf-badge pf-' + p, title: PF[p][0] }, PF[p][1]);
+const tono = n => [...String(n)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const llave = new URLSearchParams(location.search).get('key');
+async function api(ruta, cuerpo) {
+  const r = await fetch(ruta, cuerpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'LiveTok no respondió'); return j;
+}
+// Dentro de la ventana de LiveTok se puede mover; en un navegador es una página normal.
+const DENTRO = '__TAURI_INTERNALS__' in window; document.documentElement.classList.toggle('web', !DENTRO);
+const ventana = (op, x = {}) => api('/api/flotante', { op, ...x }).catch(e => avisar(e.message, { mal: true }));
+
+let A = { fondo: 82, letra: 14, ver: {} }, est = {}, mod = { silenciados: [], bloqueados: [], sinVoz: [] }, pf = {}, on = {}, pest = 'todo';
+try { pest = localStorage.getItem('lt_flot_pest') || 'todo'; } catch { }
+if (!['todo', 'chat', 'regalos', 'mod'].includes(pest)) pest = 'todo';
+
+// ---------- avisos ----------
+let quita = null;
+function avisar(texto, { extra = '', mal = false, boton = null } = {}) {
+  clearTimeout(quita); $('.aviso')?.remove();
+  const n = el('div', { class: 'aviso' + (mal ? ' mal' : ''), role: 'status' }, el('div', {}, texto, extra ? el('small', {}, extra) : null), boton ? el('button', { onclick: () => { n.remove(); boton[1](); } }, boton[0]) : null);
+  $('#f').append(n); quita = setTimeout(() => n.remove(), extra ? 9000 : 5000);
+}
+
+// ---------- barra de arriba y pestañas ----------
+function cabecera() {
+  const vivas = Object.keys(PF).filter(p => on[p]), varias = vivas.length > 1;
+  const cuantos = vivas.filter(p => pf[p]?.v != null);
+  const viendo = !vivas.length ? [el('span', { class: 'apagado' }, 'Sin conexión al live')] : !cuantos.length ? [el('span', {}, 'En directo')]
+    : [el('span', { title: 'Personas viendo ahora' }, ico('ojo'), fmt(cuantos.reduce((a, p) => a + pf[p].v, 0))), varias ? cuantos.map(p => el('span', { class: 'apagado' }, sello(p), fmt(pf[p].v))) : null];
+  const b = (i, t, f, c = '') => el('button', { class: 'ib ' + c, title: t, 'aria-label': t, onclick: f }, ico(i));
+  $('#cab').replaceChildren(el('span', { class: 'pulse ' + (vivas.length ? 'on' : '') }), el('div', { class: 'viendo' }, viendo), el('span', { class: 'hueco' }),
+    el('span', { class: 'aviso-f' }, A.keyFantasma ? `${A.keyFantasma} para volver a tocarlo` : 'Para tocarlo, ciérralo y ábrelo otra vez'),
+    b('escudo', 'Chats oficiales de TikTok, Kick y Twitch', oficiales), DENTRO ? b('atravesar', 'Que los clics pasen al juego' + (A.keyFantasma ? ` (${A.keyFantasma})` : ''), () => ventana('fantasma', { on: true })) : null,
+    b('ajustes', 'Ajustes del chat', opciones), DENTRO ? b('cerrar', 'Cerrar', () => ventana('cerrar'), 'rojo') : null);
+  $('#cab').title = '';
+}
+function pestanas() {
+  const n = mod.silenciados.length + mod.bloqueados.length + mod.sinVoz.length;
+  $('#pest').replaceChildren(...[['todo', 'Todo'], ['chat', 'Chat'], ['regalos', 'Regalos'], ['mod', 'Moderados']].map(([k, t]) => el('button', { class: pest === k ? 'on' : '', 'aria-pressed': String(pest === k), onclick: () => { pest = k; try { localStorage.setItem('lt_flot_pest', k); } catch { } pestanas(); pintar(); } }, t, k === 'mod' && n ? [' ', el('b', {}, n)] : null)));
+}
+function aplica() {
+  const s = document.documentElement; s.style.setProperty('--fondo', A.fondo + '%'); s.style.setProperty('--letra', A.letra + 'px'); s.classList.toggle('claro', A.fondo < 45); s.classList.toggle('fantasma', !!est.fantasma);
+}
+
+// ---------- lista ----------
+const lista = $('#lista'); let feed = [], pend = 0, raton = 0;
+const VER = { follow: 'follows', share: 'shares', like: 'likes', join: 'joins' };
+const va = e => pest === 'chat' ? e.type === 'chat' : pest === 'regalos' ? e.type === 'gift' || e.type === 'subscribe' : pest === 'todo' && (['chat', 'gift', 'subscribe', 'raid', 'redeem'].includes(e.type) || A.ver?.[VER[e.type]] === true);
+const DICE = {
+  follow: () => 'te empezó a seguir', share: () => 'compartió tu live', like: e => `dio ${fmt(e.likes)} ${e.likes === 1 ? 'like' : 'likes'}`, join: () => 'entró', raid: e => `llegó con ${fmt(e.viewers)} espectadores`, redeem: e => `canjeó ${e.reward?.title || 'una recompensa'}${e.comment ? ': ' + e.comment : ''}`,
+  subscribe: e => e.gifted ? `regaló ${e.count > 1 ? e.count + ' suscripciones' : 'una suscripción'}` : 'se suscribió' + (e.months > 1 ? ` (${e.months} meses)` : ''),
+};
+function cara(u) {
+  const letra = () => el('span', { class: 'av', style: `--h:${tono(u.nick)}` }, (String(u.nick || '?').replace(/[^\p{L}\p{N}]/gu, '')[0] || '?').toUpperCase());
+  return /^https?:\/\//.test(u.avatar || '') ? el('img', { class: 'av', src: u.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.replaceWith(letra()) }) : letra();
+}
+const quien = e => { const u = e.user || {}, p = pfDe(u); return el('div', { class: 'quien', style: `--h:${tono(u.nick)}` }, p !== 'tiktok' || Object.keys(on).filter(x => on[x]).length > 1 ? sello(p) : null, el('b', {}, u.nick || 'Alguien'), u.owner ? el('em', {}, 'TÚ') : u.moderator ? el('em', { class: 'mod' }, 'MOD') : null, u.subscriber ? el('em', {}, 'SUB') : null); };
+function rapido(e) {
+  if (e.user?.owner || !e.user?.id || e.user.id === 'anonimo') return null;
+  const b = (i, t, f) => el('button', { class: 'ib', title: t, 'aria-label': t, onclick: x => { x.stopPropagation(); f(); } }, ico(i));
+  return el('div', { class: 'rapido' }, e.type === 'chat' ? [b('borrar', 'Borrar este mensaje', () => haz('borrar', e)), b('silenciar', 'Silenciar 5 minutos', () => haz('silenciar', e, { segundos: 300 }))] : null, b('bloquear', 'Bloquear', () => haz('bloquear', e)), b('mas', 'Más opciones', () => menu(e)));
+}
+function fila(e) {
+  let r; const abrir = () => { if (!getSelection().toString()) menu(e); };
+  if (e.type === 'chat') r = el('div', { class: 'fila', onclick: abrir }, cara(e.user), el('div', {}, quien(e), el('div', { class: 'txt' }, e.comment || '')), rapido(e));
+  else if (e.type === 'gift') {
+    const g = e.gift || {}, c = (g.coins || 0) * (g.count || 1), un = g.currency === 'bits' ? 'bits' : g.currency === 'kicks' ? 'Kicks' : c === 1 ? 'moneda' : 'monedas';
+    r = el('div', { class: 'fila regalo' + (c >= 1000 ? ' grande' : ''), onclick: abrir }, g.image ? el('img', { class: 'g', src: g.image, alt: '', referrerpolicy: 'no-referrer', onerror: x => x.target.replaceWith(ico('regalo')) }) : ico('regalo'),
+      el('div', {}, quien(e), el('div', { class: 'txt' }, g.currency ? g.name : `${g.name} × ${fmt(g.count)}`)), el('strong', {}, fmt(c), el('small', {}, un)), rapido(e));
+  } else r = el('div', { class: 'fila act a-' + e.type, onclick: abrir }, ico(e.type), el('div', {}, el('b', {}, e.user?.nick || 'Alguien'), ' ', DICE[e.type]?.(e) || ''), rapido(e));
+  r.ev = e; return r;
+}
+const abajo = () => lista.scrollHeight - lista.scrollTop - lista.clientHeight < 50;
+const alFinal = () => { lista.scrollTop = lista.scrollHeight; pend = 0; $('.nuevos')?.remove(); };
+function pildora() {
+  if (!pend) return $('.nuevos')?.remove();
+  const t = pend === 1 ? '1 nuevo' : `${pend > 99 ? '99+' : pend} nuevos`, n = $('.nuevos');
+  if (n) n.textContent = t; else $('#zona').append(el('button', { class: 'nuevos', onclick: alFinal }, t));
+}
+lista.addEventListener('scroll', () => { if (abajo()) { pend = 0; pildora(); } });
+lista.addEventListener('mousemove', () => { raton = Date.now(); }); lista.addEventListener('mouseleave', () => { raton = 0; });
+// Mientras apuntas a un mensaje la lista no se mueve: así no le das a otro sin querer.
+setInterval(() => { if (raton && Date.now() - raton > 2500) { raton = 0; if (pend && quieto) alFinal(); } }, 500);
+let quieto = false;
+function meter(e) {
+  const ult = feed.at(-1);
+  if (e.type === 'like' && ult?.type === 'like' && ult.user?.id === e.user?.id) { ult.likes += e.likes; const f = lista.lastElementChild; if (f?.ev === ult) { const r = fila(ult); r.style.animation = 'none'; f.replaceWith(r); } return; }
+  feed.push(e); if (feed.length > 500) feed.splice(0, feed.length - 500);
+  if (!va(e)) return;
+  const pegado = abajo(); if (!pend) quieto = pegado;
+  lista.querySelector('.vacio')?.remove(); lista.append(fila(e));
+  if (pegado && !raton) { while (lista.children.length > 300) lista.firstChild.remove(); lista.scrollTop = lista.scrollHeight; } else { pend++; pildora(); }
+}
+function pintar() {
+  pend = 0; pildora();
+  if (pest === 'mod') return moderados();
+  const l = feed.filter(va).slice(-300).map(e => { const r = fila(e); r.style.animation = 'none'; return r; });
+  lista.replaceChildren(...(l.length ? l : [el('div', { class: 'vacio' }, pest === 'regalos' ? 'Aquí se ven los regalos con su valor.' : Object.values(on).some(Boolean) ? 'Aquí aparece el chat en cuanto alguien escriba.' : 'Conecta tu live en LiveTok y el chat aparece aquí.')])); alFinal();
+}
+const falta = h => { if (!h) return 'hasta que lo quites'; const m = Math.ceil((h - Date.now()) / 60000); return m <= 0 ? 'termina ahora' : m < 60 ? `quedan ${m} min` : m < 1440 ? `quedan ${Math.round(m / 60)} h` : `quedan ${Math.round(m / 1440)} días`; };
+function moderados() {
+  const g = (t, l, op, txt, sub) => l.length ? el('div', { class: 'grupo' }, el('h3', {}, t), l.map(x => el('div', { class: 'perso' }, el('div', {}, el('b', {}, x.nick || corto(x.id)), el('small', {}, '@' + corto(x.id) + (sub ? ' · ' + sub(x) : ''))), el('button', { class: 'btn tiny soft', onclick: () => haz(op, { user: { id: x.id, nick: x.nick } }, op === 'voz' ? { on: true } : {}) }, txt)))) : null;
+  const k = [g('Silenciados', mod.silenciados, 'hablar', 'Dejar hablar', x => falta(x.hasta)), g('Bloqueados', mod.bloqueados, 'desbloquear', 'Desbloquear'), g('La voz no los lee', mod.sinVoz, 'voz', 'Volver a leer')].filter(Boolean);
+  lista.replaceChildren(...(k.length ? k : [el('div', { class: 'vacio' }, 'No has silenciado ni bloqueado a nadie. Toca un mensaje para ver las opciones.')]));
+}
+setInterval(() => { mod.silenciados = mod.silenciados.filter(x => !x.hasta || x.hasta > Date.now()); if (pest === 'mod' && !$('.hoja')) moderados(); pestanas(); }, 30000);
+
+// ---------- acciones ----------
+const AL_REVES = { silenciar: 'hablar', bloquear: 'desbloquear' };
+async function haz(op, e, x = {}) {
+  cierraHoja();
+  try {
+    const r = await api('/api/moderar', { op, user: e.user, mid: e.mid, ...x }); ponMod(r.moderados);
+    const vuelta = op === 'voz' ? (x.on ? null : ['voz', { on: true }]) : AL_REVES[op] ? [AL_REVES[op], {}] : null;
+    avisar(r.texto, { extra: r.aviso, boton: vuelta ? ['Deshacer', () => haz(vuelta[0], e, vuelta[1])] : null });
+  } catch (m) { avisar(m.message, { mal: true }); }
+}
+function ponMod(m) { if (!m) return; mod = m; pestanas(); if (pest === 'mod') moderados(); }
+const cierraHoja = () => { $('.tapa')?.remove(); $('.hoja')?.remove(); lista.querySelector('.sel')?.classList.remove('sel'); };
+function hoja(...k) { cierraHoja(); $('.aviso')?.remove(); $('#f').append(el('div', { class: 'tapa', onclick: cierraHoja }), el('div', { class: 'hoja', role: 'dialog' }, ...k)); }
+const cruz = () => el('button', { class: 'ib', 'aria-label': 'Cerrar', onclick: cierraHoja }, ico('cerrar'));
+const botonOficial = (p, texto) => el('button', { class: 'btn soft', onclick: () => { cierraHoja(); ventana('oficial', { p, navegador: !DENTRO }); } }, texto);
+function menu(e) {
+  const u = e.user || {}; if (!u.id || u.id === 'anonimo') return;
+  const id = String(u.id).toLowerCase(), p = pfDe(u), nom = PF[p][0], esta = l => l.some(x => x.id === id);
+  const b = (c, t, f) => el('button', { class: 'btn ' + c, onclick: f }, t);
+  const calla = esta(mod.silenciados), bloq = esta(mod.bloqueados), sinVoz = esta(mod.sinVoz);
+  hoja(el('div', { class: 'de' }, cara(u), el('div', {}, el('h2', {}, u.nick || corto(u.id)), el('span', { class: 'muted small' }, `@${corto(u.id)} · ${nom}`)), cruz()),
+    e.type === 'chat' ? el('div', { class: 'cita' }, e.comment || '') : null,
+    u.owner ? el('p', {}, 'Este es tu propio canal.') : [
+      calla ? b('soft', 'Dejar que vuelva a hablar', () => haz('hablar', e)) : [el('h3', {}, 'Silenciar: no se ve ni se lee lo que escribe'), el('div', { class: 'tres' }, b('soft', '5 min', () => haz('silenciar', e, { segundos: 300 })), b('soft', '1 hora', () => haz('silenciar', e, { segundos: 3600 })), b('soft', 'Siempre', () => haz('silenciar', e, { segundos: 0 })))],
+      el('div', { class: 'dos' }, bloq ? b('soft', 'Desbloquear', () => haz('desbloquear', e)) : b('danger', [ico('bloquear'), 'Bloquear'], () => haz('bloquear', e)), e.type === 'chat' ? b('ghost', [ico('borrar'), 'Borrar mensaje'], () => haz('borrar', e)) : null,
+        b('ghost', sinVoz ? 'Que la voz lo lea' : 'Que la voz no lo lea', () => haz('voz', e, { on: sinVoz })), b('ghost', 'Ver su perfil', () => { cierraHoja(); const url = PF[p][2](encodeURIComponent(corto(u.id))); DENTRO ? api('/api/open', { url }).catch(x => avisar(x.message, { mal: true })) : open(url, '_blank', 'noopener'); })),
+      p === 'twitch' && mod.twitch === 'si' ? null : [el('h3', {}, `¿Y en ${nom}?`), el('p', {}, p === 'twitch' ? (mod.twitch === 'permiso' ? 'Desvincula tu cuenta de Twitch en Inicio y vuelve a vincularla: lo que hagas aquí valdrá también allí.' : 'Vincula tu cuenta de Twitch en Inicio y lo que hagas aquí valdrá también allí.') : `Lo de arriba vale en LiveTok: chat, voz, overlays y reglas. Para que tampoco escriba en ${nom}, hazlo también en su chat oficial.`), botonOficial(p, p === 'tiktok' && !est.sesion ? 'Iniciar sesión en TikTok (solo una vez)' : `Abrir el chat oficial de ${nom}`)]]);
+}
+function oficiales() {
+  const c = est.oficiales || {}, k = Object.keys(PF).filter(p => c[p] || p === 'tiktok');
+  hoja(el('div', { class: 'de' }, el('div', {}, el('h2', {}, 'Chats oficiales')), cruz()), el('p', {}, 'Es el chat de la propia plataforma, también encima del juego. Inicia sesión una sola vez: lo que hagas ahí vale en su app.'),
+    k.map(p => [el('div', { class: 'ofi' }, sello(p), el('b', {}, PF[p][0]), DENTRO ? botonOficial(p, p === 'tiktok' && !est.sesion ? 'Iniciar sesión' : 'Abrir') : null, el('button', { class: 'btn ghost', onclick: () => { cierraHoja(); ventana('oficial', { p, navegador: true }); } }, 'En el navegador')),
+      DENTRO ? el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: A.oficial?.[p] === true, onchange: e => { A.oficial = { ...A.oficial, [p]: e.target.checked }; ventana('ajustes', { ajustes: { oficial: { [p]: e.target.checked } } }); } }), el('i'), 'Que aparezca solo al empezar mi live') : null]));
+}
+let espera = null; const guardar = x => { clearTimeout(espera); espera = setTimeout(() => ventana('ajustes', { ajustes: x }), 250); };
+function opciones() {
+  const d = (k, t, min, max, u) => { const v = el('b', {}, A[k] + u), lleno = () => `--v:${(A[k] - min) / (max - min) * 100}%`; return el('label', { class: 'desliza' }, el('span', {}, t, v), el('input', { type: 'range', min, max, value: A[k], style: lleno(), oninput: e => { A[k] = Number(e.target.value); e.target.style.cssText = lleno(); v.textContent = A[k] + u; aplica(); guardar({ fondo: A.fondo, letra: A.letra }); } })); };
+  const s = (t, v, f) => el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: v, onchange: e => f(e.target.checked) }), el('i'), t);
+  const ver = (k, t) => s(t, A.ver?.[k] === true, v => { A.ver = { ...A.ver, [k]: v }; ventana('ajustes', { ajustes: { ver: { [k]: v } } }); pintar(); });
+  hoja(el('div', { class: 'de' }, el('div', {}, el('h2', {}, 'Ajustes del chat')), cruz()), DENTRO ? d('fondo', 'Fondo', 0, 100, ' %') : null, d('letra', 'Tamaño del texto', 11, 26, ''),
+    DENTRO ? s('No se ve en mi live', A.privado !== false, v => { A.privado = v; ventana('ajustes', { ajustes: { privado: v } }); }) : null, el('h3', {}, 'En «Todo» también quiero ver'), ver('follows', 'Seguidores nuevos'), ver('shares', 'Quién comparte'), ver('likes', 'Likes'), ver('joins', 'Quién entra'),
+    DENTRO && (A.keyVer || A.keyFantasma) ? el('p', { style: 'margin:10px 0 0' }, A.keyVer ? `${A.keyVer} lo esconde o lo enseña. ` : '', A.keyFantasma ? `${A.keyFantasma} deja pasar los clics al juego.` : '') : null);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') cierraHoja(); });
+document.addEventListener('contextmenu', e => { const f = e.target.closest?.('.fila'); e.preventDefault(); if (f?.ev && !est.fantasma) menu(f.ev); });
+if (DENTRO) {
+  $('#cab').addEventListener('mousedown', e => { if (e.button === 0 && !e.target.closest('button')) ventana('mover'); });
+  $('#tam').addEventListener('mousedown', e => { if (e.button === 0) { e.preventDefault(); ventana('medir'); } });
+}
+
+// ---------- conexión ----------
+let cola = null, ya = [];
+const clave = e => e.mid || JSON.stringify([e.type, e.user?.id, e.gift?.name, e.gift?.count, e.likes]);
+function llega(e) { if (cola) return cola.push(e); const i = ya.indexOf(clave(e)); if (i >= 0) return ya.splice(i, 1); meter(e); }
+async function cargar() {
+  const ini = Date.now(), antes = cola = [];
+  try {
+    const [v, m, f, p] = await Promise.all([api('/api/live'), api('/api/moderar'), api('/api/flotante'), api('/api/platforms')]);
+    mod = m; est = f; A = { ...A, ...f.ajustes }; pf = v.pf || {}; for (const k in PF) on[k] = p[k]?.status === 'conectado';
+    feed = [...v.feed, ...v.joins].sort((a, b) => a.t - b.t).slice(-500); ya = feed.filter(e => e.t >= ini - 150).map(clave);
+  } catch (e) { avisar(e.message, { mal: true }); }
+  cola = null; aplica(); cabecera(); pestanas(); pintar(); antes.forEach(llega); setTimeout(() => { ya = []; }, 1500);
+}
+function conecta() {
+  let ws, fin = false, visto = Date.now();
+  const cae = () => { if (fin) return; fin = true; clearInterval(reloj); try { ws.close(); } catch { } setTimeout(conecta, 1500); };
+  const reloj = setInterval(() => { if (Date.now() - visto > 25000) cae(); }, 5000);
+  ws = new WebSocket(`ws://${location.host}/ws${llave ? '?key=' + encodeURIComponent(llave) : ''}`);
+  ws.onopen = cargar; ws.onclose = cae;
+  ws.onmessage = x => {
+    visto = Date.now(); const m = JSON.parse(x.data);
+    if (m.kind === 'event' && !['viewers', 'pk'].includes(m.event?.type)) llega({ ...m.event, t: Date.now() });
+    else if (m.kind === 'live') { pf = m.live?.pf || {}; cabecera(); }
+    else if (m.kind === 'status') { on.tiktok = m.status === 'conectado'; cabecera(); }
+    else if (m.kind === 'pstatus') { on[m.platform] = m.status?.status === 'conectado'; cabecera(); }
+    else if (m.kind === 'moderados') ponMod(m);
+    else if (m.kind === 'flotante') { est = m; if (!$('.hoja')) A = { ...A, ...m.ajustes }; aplica(); cabecera(); if (m.fantasma) cierraHoja(); }
+    else if (m.kind === 'borra') { const va2 = e => e.type === 'chat' && ((m.mid && e.mid === m.mid) || (m.id && String(e.user?.id).toLowerCase() === m.id)); feed = feed.filter(e => !va2(e)); for (const r of [...lista.children]) if (r.ev && va2(r.ev)) r.remove(); }
+    else if (m.kind === 'stats' && feed.length && !m.stats?.chats && !m.stats?.gifts && !m.stats?.likes && !m.stats?.follows && !m.stats?.joins) { if (!cola) cargar(); }
+  };
+}
+aplica(); cabecera(); pestanas(); conecta();
+</script>
+</body>
+</html>

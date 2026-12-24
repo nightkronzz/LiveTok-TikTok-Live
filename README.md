@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.1-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.1-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -38,6 +38,7 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 | **Reglas** | Cada regalo, like, seguidor, compartido, suscripción o comando del chat dispara las acciones que quieras, con esperas, límites por persona y coste en puntos. |
 | **Regalos** | Catálogo completo de TikTok (más de 850, con imagen y precio) que se actualiza solo. |
 | **Overlays** | Más de 60 para OBS y TikTok LIVE Studio, todos editables: textos, colores, letra, imágenes, animaciones y formato 16:9 o 9:16. |
+| **Chat flotante** | Tu chat y tus regalos encima de cualquier juego, sin que se vea en el live. Silencia, bloquea y borra mensajes con un clic. |
 | **Voz y chat** | Lee el chat en voz alta y eliges a quién se lee en cada plataforma. Bot de respuestas, comandos y sonidos. |
 | **Canciones** | Tu público pide música con `!cancion`, aunque la escriba mal. Suena en YouTube, gratis, o en Spotify Premium. |
 | **Minecraft** | 35 modos de juego y más de 500 efectos con un solo mod. El servidor se crea desde la app. |
@@ -64,8 +65,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.3.1-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.1-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.3.1-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.1-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
+| **[LiveTok-2.4.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.4.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
 | **[livetok-mc-2.1.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -171,11 +172,22 @@ Los cambios se ven **al momento** en OBS y LIVE Studio: la dirección es siempre
 
 | | Sin iniciar sesión | Con tu cuenta vinculada |
 |---|---|---|
-| **TikTok** | Regalos, likes, seguidores, compartidos, subs, chat, PK | Bot en el chat (opcional) |
-| **Kick** | Chat, Kicks, subs, subs regaladas, host y recompensas del canal | — |
-| **Twitch** | Chat, bits, subs, subs regaladas y raids | Puntos del canal, seguidores y bot en el chat |
+| **TikTok** | Regalos, likes, seguidores, compartidos, subs, chat, PK | Silenciar y bloquear desde su chat oficial, y bot en el chat (opcional) |
+| **Kick** | Chat, Kicks, subs, subs regaladas, host y recompensas del canal | Silenciar y bloquear desde su chat oficial |
+| **Twitch** | Chat, bits, subs, subs regaladas y raids | Puntos del canal, seguidores, bot en el chat y silenciar, bloquear o borrar desde el chat flotante |
 
 Las tres usan las mismas reglas, puntos y overlays. Los bits y los Kicks cuentan como monedas, y en cada regla eliges si vale para todas o solo para una.
+
+## Chat flotante para moderar
+
+En *En directo* pulsa **Abrir chat flotante**. Es una ventana que se queda encima del juego, no le quita el teclado y no sale en tu live.
+
+- **Toca un mensaje** para silenciar (5 minutos, 1 hora o siempre), bloquear, borrarlo o que la voz no lo lea. Vale para el chat, la voz, los overlays y las reglas de LiveTok, y todo se puede deshacer.
+- **Para que valga también en TikTok**, pulsa *Iniciar sesión en TikTok*. Se hace una sola vez, en la página de TikTok. Desde entonces su chat oficial aparece solo cuando empiezas live. Kick funciona igual.
+- **En Twitch** basta con vincular tu cuenta en *Inicio*.
+- `Ctrl+Alt+C` lo esconde y `Ctrl+Alt+X` deja pasar los clics al juego. Se pueden cambiar.
+
+Funciona con juegos en ventana o en «ventana sin bordes». En pantalla completa exclusiva, Windows no deja poner nada delante.
 
 ## Canciones con YouTube, sin Premium
 
@@ -196,12 +208,12 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - El panel y los overlays funcionan **en tu PC** (`localhost:8787`). Por defecto nadie más puede entrar.
 - **Sin publicidad.** La línea de arriba solo enseña consejos y avisos del creador; los consejos se pueden ocultar. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales: se preguntan al empezar y al decir que no se borra lo guardado.
 - La **cuenta es opcional**. Si inicias sesión con Google, se guarda una copia de tus ajustes **sin contraseñas ni claves**. Se borra desde la app cuando quieras.
-- **Nunca pide la contraseña de TikTok ni la de Google.**
+- **LiveTok nunca ve tus contraseñas.** Para conectar el live basta tu usuario. Si quieres moderar en TikTok, inicias sesión en la página de TikTok y esa sesión se queda en tu PC.
 - Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox, LIVES y avisos), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify, Deezer y Apple (para reconocer las canciones que piden) y tus webhooks. La música de YouTube la abre tu navegador.
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.3.1-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.4.0-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).

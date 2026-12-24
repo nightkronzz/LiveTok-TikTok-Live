@@ -50,11 +50,11 @@ pub struct State {
     pub extra: Value,           // encuesta, sprint de likes, bonus, PK, últimos seguidores… (extras.rs)
 }
 
-pub static ST: Lazy<Mutex<State>> = Lazy::new(|| {
-    let cfg = crate::store::load_config();
+pub static ST: Lazy<Mutex<State>> = Lazy::new(|| Mutex::new(nuevo(crate::store::load_config())));
+pub fn nuevo(cfg: Value) -> State {
     let start = n0(&cfg["features"]["timer"]["start"]);
     let title = cfg["features"]["match"]["title"].clone();
-    Mutex::new(State {
+    State {
         cfg,
         stats: json!({}), top_gifters: Map::new(), top_likers: Map::new(),
         cooldowns: HashMap::new(), user_cooldowns: HashMap::new(), once_users: HashMap::new(), like_acc: HashMap::new(),
@@ -66,8 +66,8 @@ pub static ST: Lazy<Mutex<State>> = Lazy::new(|| {
         spin_cd: HashMap::new(), tts_cd: HashMap::new(), chat_minute: HashMap::new(),
         bot_sent: vec![], bot_log: vec![], tts_log: vec![], last_interval: HashMap::new(),
         followers: 0.0, voices: vec![], last_auto_drop: 0, live: false, extra: json!({}),
-    })
-});
+    }
+}
 
 // ---------- difusión al panel y a los overlays ----------
 pub static BUS: Lazy<broadcast::Sender<Arc<str>>> = Lazy::new(|| broadcast::channel(4096).0);

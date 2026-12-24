@@ -84,6 +84,7 @@
     <div class="page-head"><div><h1>En directo</h1><p class="muted">Todo lo que pasa en tu live, en tiempo real.</p></div><div class="row wrap"><label class="dl-guarda">Tops y contadores <select id="conservar"><option value="directo">Se guardan durante el directo</option><option value="siempre">Se guardan siempre</option><option value="nunca">Se reinician al cerrar</option></select></label><button class="btn ghost" id="btnResetSession">Empezar de cero</button></div></div>
     <div class="card dl-head" id="dlHead"><div class="dl-reloj"><b id="dlClock">0:00</b><span id="dlClockLabel">Sin conexión</span></div><div class="dl-pfs" id="dlPf"></div></div>
     <div class="stats" id="stats"></div>
+    <div class="card flo" id="floCard"></div>
     <div class="card dl-entran"><h2>Van entrando</h2><div class="dl-joins" id="dlJoins"></div></div>
     <div class="dl-cols">
       <div class="card"><div class="card-head"><h2>Chat</h2></div><div class="dl-list" id="dlChat"></div></div>
@@ -303,6 +304,7 @@
     <div class="page-head"><div><h1>Overlays</h1><p class="muted">Son las imágenes que se ven encima de tu live. Copia la URL y en OBS o TikTok LIVE Studio añade una <b>Fuente → Navegador</b> con ella. Solo se copia una vez: lo que cambies con «Editar» se ve al momento.</p></div><button class="btn soft" id="btnOvReload" title="Recarga todos a la vez, sin entrar en cada fuente">Recargar overlays</button></div>
     <div class="card ov-orden"><div><b>¿Usas TikTok LIVE Studio?</b><p>Para que LiveTok funcione correctamente, ábrelo antes que TikTok LIVE Studio. Si lo abres después, los overlays pueden quedarse en blanco.</p></div>
       <label class="switch hidden" id="iniBox"><input type="checkbox" id="iniWin"><i></i> Abrir LiveTok al encender el PC</label></div>
+    <div class="card ov-orden"><div><b>¿Quieres leer el chat mientras juegas?</b><p>El chat flotante se queda encima de cualquier juego, en tu pantalla, y no se ve en tu live. Desde él puedes silenciar, bloquear y borrar mensajes.</p></div><button class="btn primary" id="btnFlotante">Abrir chat flotante</button></div>
     <div id="overlayGrid" class="overlay-grid"></div>
   </section>
 
@@ -385,9 +387,10 @@
       </div>
       <div class="card">
         <h2>Moderación</h2>
-        <p class="muted small">Los usuarios bloqueados no disparan reglas, no suman puntos y no aparecen en los overlays.</p>
+        <p class="muted small">Los usuarios bloqueados no disparan reglas, no suman puntos y no aparecen en los overlays. A los silenciados solo se les quita lo que escriben. Mientras estás en directo es más cómodo desde el <a href="#directo">chat flotante</a>.</p>
         <div class="row"><input id="blockInput" placeholder="@usuario"><button class="btn soft" id="btnBlock">Bloquear</button></div>
         <div class="row wrap" id="blockedList"></div>
+        <div class="row wrap" id="mutedList"></div>
       </div>
       <div class="card">
         <h2>Copia de seguridad</h2>

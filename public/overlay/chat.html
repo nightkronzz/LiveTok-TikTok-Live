@@ -41,7 +41,7 @@ if (LT.param('avatars') === '0') R.classList.add('noav');
 R.classList.add('ts-' + LT.param('text', 'm'));
 const list = document.getElementById('list');
 let topList = [];
-function add(user, text, cls, x) {
+function add(user, text, cls, x, ev) {
   const m = LT.el('div', 'msg' + (PANEL ? '' : ' lt-glass') + (cls ? ' ' + cls : ''));
   m.append(LT.face(user));
   const body = LT.el('div'); const n = LT.el('b'); n.append(LT.pf(user), user.nick);
@@ -52,7 +52,7 @@ function add(user, text, cls, x) {
     if (user.subscriber) n.append(LT.el('span', 'bd sub', 'SUB'));
   }
   const t = LT.el('span', 't', text); if (x) t.dataset.x = x;
-  body.append(n, t); m.append(body); list.append(m);
+  body.append(n, t); m.append(body); list.append(m); if (ev) LT.marca(m, ev);
   while (list.children.length > MAX) list.firstChild.remove();
   if (FADE > 0) setTimeout(() => { m.classList.add('out'); setTimeout(() => m.remove(), 500); }, FADE * 1000);
 }
@@ -65,7 +65,7 @@ if (LT.preview) {
   if (m.kind !== 'event') return;
   const e = m.event;
   if (!LT.platformOk(e)) return;
-  if (e.type === 'chat') add(e.user, e.comment);
+  if (e.type === 'chat') add(e.user, e.comment, '', '', e);
   if (GIFTS && e.type === 'redeem') add(e.user, `canjeó «${e.reward.title || 'recompensa'}» 🎟`, 'gift', e.comment || '');
   if (GIFTS && e.type === 'gift') add(e.user, e.gift.currency ? `envió ${LT.fmt(e.gift.coins)} ${e.gift.currency === 'bits' ? 'bits' : 'Kicks'} 💎` : `envió ${e.gift.name} 🎁`, 'gift', e.gift.currency ? '' : '×' + e.gift.count);
 });

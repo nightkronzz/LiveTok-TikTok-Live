@@ -62,7 +62,7 @@ if (LT.preview) {
   const users = LT.demoUsers.map(u => ({ ...u, avatar: '' }));
   users.forEach((u, i) => { add({ type: ['gift', 'follow', 'share', 'like', 'subscribe'][i], user: u, gift: { name: 'Rosa', coins: 1, count: 5, image: LT.demoGift.image }, likes: 40 }); add({ type: 'chat', user: u, comment: ['hola!!', 'qué buen directo', 'GG', 'jajaja', 'te quiero 💜'][i] }); });
   draw({ stats: { viewers: 312, follows: 24, coins: 14535, likes: 48300, shares: 12, chats: 480 }, extras: { startedAt: Date.now() - 2713000 }, top: LT.demoUsers });
-} else { LT.live((s, m) => { if (m.kind === 'event') add(m.event); if (m.kind === 'event' || m.kind === 'stats') draw(s); }); setInterval(() => stats(LT.state), 1000); }
+} else { LT.live((s, m) => { if (m.kind === 'borra') { const n = CHAT.length; CHAT.splice(0, n, ...CHAT.filter(e => !((m.mid && e.mid === m.mid) || (m.id && String(e.user.id).toLowerCase() === m.id)))); if (CHAT.length !== n) draw(s); } if (m.kind === 'event') add(m.event); if (m.kind === 'event' || m.kind === 'stats') draw(s); }); setInterval(() => stats(LT.state), 1000); }
 </script>
 </body>
 </html>

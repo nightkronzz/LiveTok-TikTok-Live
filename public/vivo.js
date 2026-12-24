@@ -53,7 +53,7 @@
     const [id, max] = LISTA[k], box = $('#' + id); if (!box) return;
     box.querySelector('.empty')?.remove();
     if (e.type === 'like' && ultLike?.id === e.user?.id && ultLike.row === box.firstChild) { ultLike.ev.likes += e.likes; const r = fila(ultLike.ev); r.style.animation = 'none'; box.replaceChild(r, ultLike.row); ultLike.row = r; return; }
-    const r = fila(e); if (lento) r.style.animation = 'none';
+    const r = fila(e); r.ev = e; if (lento) r.style.animation = 'none';
     // El chat crece hacia abajo como en una app de mensajes; si subiste a leer, no te mueve.
     if (k === 'chat') { const abajo = box.scrollHeight - box.scrollTop - box.clientHeight < 60; box.append(r); while (box.children.length > max) box.firstChild.remove(); if (abajo || lento) box.scrollTop = box.scrollHeight; }
     else { box.prepend(r); while (box.children.length > max) box.lastChild.remove(); }
@@ -118,11 +118,42 @@
   LTX.onState.push(async () => { await estado().catch(() => {}); L = await api('GET', '/api/live').catch(() => L); cards(S.stats); cabecera(); });
   LTX.onMsg.push(m => {
     if (m.kind === 'event') llega({ ...m.event, t: Date.now() });
+    if (m.kind === 'borra') $$('#dlChat .dl-msg').forEach(r => { if (r.ev && ((m.mid && r.ev.mid === m.mid) || (m.id && String(r.ev.user?.id).toLowerCase() === m.id))) r.remove(); });
     if (m.kind === 'live') { L = { ...L, ...m.live }; cards(S.stats); cabecera(); if ($('#view-directo').classList.contains('active')) grafica(); }
     if (m.kind === 'status') { on.tiktok = m.status === 'conectado'; cabecera(); }
     if (m.kind === 'pstatus') { on[m.platform] = m.status?.status === 'conectado'; cabecera(); }
     if (m.kind === 'stats' && !m.stats?.chats && !m.stats?.gifts && !m.stats?.likes && $('#view-directo').classList.contains('active') && $('#dlChat .dl-msg')) cargar().catch(() => {});
   });
+
+  // ============ CHAT FLOTANTE ============
+  let FLO = null;
+  const flotante = safe(async (op, x = {}) => { FLO = await api('POST', '/api/flotante', { op, ...x }); });
+  function tarjeta() {
+    const c = $('#floCard'), b2 = $('#btnFlotante'), si = !!FLO?.abierto, abrir = () => flotante(si ? 'cerrar' : 'abrir'); if (!c || !FLO) return;
+    b2.textContent = si ? 'Cerrar chat flotante' : 'Abrir chat flotante'; b2.onclick = abrir;
+    if (!panelLocal) return c.replaceChildren(el('div', { class: 'flo-top' }, el('div', {}, el('h2', {}, 'Chat para moderar'), el('p', { class: 'muted' }, 'Ábrelo en una ventana aparte para silenciar, bloquear y borrar mensajes desde este equipo.')), el('a', { class: 'btn primary', href: withKey(location.origin + '/flotante.html'), target: '_blank' }, 'Abrir chat')));
+    const a = FLO.ajustes, pon = x => flotante('ajustes', { ajustes: x }), abierta = c.querySelector('details')?.open;
+    const tecla = (k, t) => { const o = { [k]: a[k] || '' }, i = hotkeyInput(o, k); i.addEventListener('change', () => pon({ [k]: o[k] })); return el('label', { class: 'field' }, t, i); };
+    const solo = (p, t) => el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: a.oficial?.[p] === true, onchange: e => pon({ oficial: { [p]: e.target.checked } }) }), el('i'), t);
+    const oficial = (p, nom, ...k) => el('div', { class: 'flo-ofi' }, el('div', { class: 'flo-top' }, el('div', {}, el('b', {}, `Chat oficial de ${nom}`), p === 'tiktok' && FLO.sesion ? el('span', { class: 'tag' }, 'Sesión iniciada') : null, k[0]), k[1]), k[2]);
+    const abrirOfi = (p, t, cl = 'soft') => el('button', { class: 'btn ' + cl, onclick: () => flotante('oficial', { p }) }, t);
+    const chats = [oficial('tiktok', 'TikTok', el('p', { class: 'muted' }, FLO.sesion ? 'Lo que silencies o bloquees ahí vale en TikTok.' : 'Inicia sesión una sola vez y, cuando empieces live, tu chat aparece solo con las opciones de moderar de TikTok.'),
+      FLO.sesion ? el('div', { class: 'row' }, el('button', { class: 'btn ghost', onclick: () => flotante('salir') }, 'Cerrar sesión'), abrirOfi('tiktok', 'Abrir')) : abrirOfi('tiktok', 'Iniciar sesión en TikTok', 'primary'),
+      FLO.sesion ? solo('tiktok', 'Que aparezca solo al empezar mi live') : el('p', { class: 'muted small' }, 'Lo más rápido es «Usar código QR» y escanearlo con la app de TikTok. La contraseña la escribes en la página de TikTok: LiveTok no la ve, y la sesión se queda en este PC.')),
+      ...[['kick', 'Kick'], ['twitch', 'Twitch']].filter(([p]) => FLO.oficiales?.[p]).map(([p, n]) => oficial(p, n, null, abrirOfi(p, 'Abrir'), solo(p, 'Que aparezca solo al conectar')))];
+    c.replaceChildren(...[el('div', { class: 'flo-top' }, el('div', {}, el('h2', {}, 'Chat flotante'), el('p', { class: 'muted' }, 'Tu chat y tus regalos encima de todo, también del juego. Toca un mensaje para silenciar, bloquear o borrar. No se ve en tu live.')), el('button', { class: 'btn ' + (si ? 'soft' : 'primary'), onclick: abrir }, si ? 'Cerrar' : 'Abrir chat flotante')),
+      FLO.fantasma ? el('p', { class: 'flo-aviso' }, 'Ahora los clics lo atraviesan. ', el('button', { class: 'btn tiny soft', onclick: () => flotante('fantasma', { on: false }) }, 'Volver a tocarlo')) : null,
+      ...chats,
+      el('details', { open: abierta || null }, el('summary', {}, 'Opciones y atajos'),
+        el('div', { class: 'row wrap' }, tecla('keyVer', 'Enseñar o esconder'), tecla('keyFantasma', 'Dejar pasar los clics al juego')),
+        el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: a.auto === true, onchange: e => pon({ auto: e.target.checked }) }), el('i'), 'Abrir el chat flotante solo al empezar mi live'),
+        el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: a.privado !== false, onchange: e => pon({ privado: e.target.checked }) }), el('i'), 'Que no se vea en mi live ni en las capturas'),
+        el('p', { class: 'muted small' }, 'Si no lo ves encima de un juego, pon ese juego en «ventana sin bordes»: en pantalla completa exclusiva Windows no deja poner nada delante. El fondo, el tamaño del texto y qué se muestra se cambian en el propio chat, con el botón de ajustes.'))].filter(Boolean));
+  }
+  const mirarFlo = async () => { FLO = await api('GET', '/api/flotante'); tarjeta(); };
+  LTX.onState.push(() => mirarFlo().catch(() => {}));
+  LTX.onMsg.push(m => { if (m.kind === 'sesionTiktok') toast('Sesión de TikTok iniciada. Tu chat aparecerá solo cuando empieces live.', 'ok'); });
+  LTX.onMsg.push(m => { if (m.kind === 'flotante') { FLO = m; if (!document.activeElement?.classList.contains('hotkey')) tarjeta(); } });
 
   // ============ LIVES ============
   let vivos = null, falla = '', tmr = null;

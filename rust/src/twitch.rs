@@ -17,7 +17,7 @@ use tokio_tungstenite::tungstenite::Message;
 const P: &str = "twitch";
 /// Client ID público de la aplicación de LiveTok en Twitch (se puede cambiar en Ajustes → Twitch).
 pub const DEFAULT_CLIENT_ID: &str = "";
-const SCOPES: &str = "chat:read chat:edit channel:read:redemptions moderator:read:followers bits:read channel:read:subscriptions";
+const SCOPES: &str = "chat:read chat:edit channel:read:redemptions moderator:read:followers bits:read channel:read:subscriptions moderator:manage:banned_users moderator:manage:chat_messages";
 
 struct T { seq: u64, tasks: Vec<tokio::task::JoinHandle<()>>, irc_tx: Option<tokio::sync::mpsc::UnboundedSender<String>>, channel: String,
            auth: Value, pending: Value, login_seq: u64, eventsub_redeems: bool }
@@ -33,9 +33,9 @@ pub fn client_id() -> String {
     if c.trim().is_empty() { DEFAULT_CLIENT_ID.to_string() } else { c.trim().to_string() }
 }
 pub fn auth_view() -> Value {
-    let has = !client_id().is_empty();
+    let (has, modera) = (!client_id().is_empty(), modera());
     let t = TW.lock();
-    json!({ "account": if truthy(&t.auth["login"]) { t.auth["login"].clone() } else { Value::Null }, "pending": t.pending.clone(), "hasClientId": has })
+    json!({ "modera": modera, "account": if truthy(&t.auth["login"]) { t.auth["login"].clone() } else { Value::Null }, "pending": t.pending.clone(), "hasClientId": has })
 }
 fn push_auth() { let s = pf::status(P); crate::server::on_platform_status(P, s); }
 
@@ -189,6 +189,9 @@ async fn irc_session(id: u64, ch: &str, tok: &Option<(String, Value)>) -> anyhow
                         "PING" => { w.send(Message::text(format!("PONG :{}", m.trailing))).await?; }
                         "NOTICE" if m.trailing.contains("authentication failed") || m.trailing.contains("Improperly formatted auth") => anyhow::bail!("Twitch rechazó la cuenta vinculada; vuelve a vincularla"),
                         "RECONNECT" => anyhow::bail!("Twitch pidió reconectar"),
+                        // Alguien moderó desde Twitch: lo borrado se quita también de LiveTok.
+                        "CLEARMSG" => crate::moderar::borra(m.tags.get("target-msg-id").map(|s| s.as_str()).unwrap_or(""), ""),
+                        "CLEARCHAT" if !m.trailing.is_empty() => crate::moderar::borra("", &format!("{P}:{}", m.trailing.to_lowercase())),
                         "ROOMSTATE" | "366" if !joined => {
                             joined = true;
                             if authed { TW.lock().irc_tx = Some(tx.clone()); }
@@ -262,6 +265,66 @@ pub async fn follows(u: &Value) -> anyhow::Result<bool> {
     Ok(!arr(&r.json::<Value>().await?["data"]).is_empty())
 }
 
+// ---------- moderar (con la cuenta vinculada: la del canal o la de un moderador) ----------
+/// «si», «permiso» (la cuenta se vinculó antes de que se pidiera el permiso) o «no» (sin cuenta).
+pub fn modera() -> &'static str {
+    let t = TW.lock();
+    if !truthy(&t.auth["access_token"]) { return "no"; }
+    let tiene = |s: &str| arr(&t.auth["scopes"]).iter().any(|x| js(x) == s);
+    if tiene("moderator:manage:banned_users") && tiene("moderator:manage:chat_messages") { "si" } else { "permiso" }
+}
+/// En las pruebas se puede usar un Twitch de mentira en este PC.
+fn api(ruta: &str) -> String {
+    let base = if cfg!(feature = "prueba") { std::env::var("LIVETOK_TWITCH").ok() } else { None };
+    format!("{}/{ruta}", base.unwrap_or_else(|| "https://api.twitch.tv/helix".into()))
+}
+async fn helix(metodo: reqwest::Method, ruta: &str, q: &[(&str, &str)], cuerpo: Option<Value>) -> anyhow::Result<Value> {
+    let mut a = TW.lock().auth.clone();
+    for intento in 0..2 {
+        let mut r = http().request(metodo.clone(), api(ruta)).query(q).header("Client-Id", so(&a["client_id"], &client_id())).bearer_auth(js(&a["access_token"])).timeout(Duration::from_secs(12));
+        if let Some(c) = &cuerpo { r = r.json(c); }
+        let r = r.send().await.map_err(|_| anyhow::anyhow!("no hay conexión con Twitch"))?;
+        let n = r.status().as_u16(); let v: Value = r.json().await.unwrap_or(Value::Null);
+        if n == 401 && intento == 0 { match token().await { Some((_, nueva)) => { a = nueva; continue; } None => anyhow::bail!("vuelve a vincular tu cuenta") } }
+        if n < 300 { return Ok(v); }
+        let m = js(&v["message"]).to_lowercase();
+        // Ya estaba hecho: no es un fallo.
+        if m.contains("already banned") || m.contains("is not banned") || (n == 404 && ruta == "moderation/chat") { return Ok(Value::Null); }
+        if m.contains("may not be banned") || m.contains("cannot be banned") { anyhow::bail!("Twitch no deja sancionar a esa persona"); }
+        if n == 401 || n == 403 { anyhow::bail!("tu cuenta no es moderadora de ese canal"); }
+        anyhow::bail!("{}", so(&v["message"], &format!("respondió {n}")));
+    }
+    anyhow::bail!("vuelve a vincular tu cuenta")
+}
+async fn numero(login: &str) -> anyhow::Result<String> {
+    let v = helix(reqwest::Method::GET, "users", &[("login", login)], None).await?;
+    let id = so(&v["data"][0]["id"], ""); if id.is_empty() { anyhow::bail!("no se encontró a «{login}»"); } Ok(id)
+}
+/// (número del canal, número de quien modera)
+async fn canal_y_yo() -> anyhow::Result<(String, String)> {
+    let (a, ch) = { let t = TW.lock(); (t.auth.clone(), t.channel.clone()) }; let yo = js(&a["user_id"]);
+    Ok((if ch.is_empty() || js(&a["login"]).to_lowercase() == ch { yo.clone() } else { numero(&ch).await? }, yo))
+}
+async fn uid_de(u: &Value) -> anyhow::Result<String> {
+    if truthy(&u["uid"]) { return Ok(js(&u["uid"])); }
+    numero(js(&u["id"]).trim_start_matches("twitch:")).await
+}
+/// Silencia unos segundos o, sin tiempo, expulsa del chat hasta que se le perdone.
+pub async fn sanciona(u: &Value, segundos: Option<u64>) -> anyhow::Result<()> {
+    let ((canal, yo), quien) = (canal_y_yo().await?, uid_de(u).await?);
+    let mut d = json!({ "user_id": quien }); if let Some(s) = segundos { d["duration"] = json!(s); }
+    helix(reqwest::Method::POST, "moderation/bans", &[("broadcaster_id", &canal), ("moderator_id", &yo)], Some(json!({ "data": d }))).await.map(|_| ())
+}
+pub async fn perdona(u: &Value) -> anyhow::Result<()> {
+    let ((canal, yo), quien) = (canal_y_yo().await?, uid_de(u).await?);
+    helix(reqwest::Method::DELETE, "moderation/bans", &[("broadcaster_id", &canal), ("moderator_id", &yo), ("user_id", &quien)], None).await.map(|_| ())
+}
+pub async fn borra(mid: &str) -> anyhow::Result<()> {
+    if mid.starts_with("lt") { anyhow::bail!("ese mensaje no venía de Twitch"); }
+    let (canal, yo) = canal_y_yo().await?;
+    helix(reqwest::Method::DELETE, "moderation/chat", &[("broadcaster_id", &canal), ("moderator_id", &yo), ("message_id", mid)], None).await.map(|_| ())
+}
+
 /// Traduce una línea de IRC al evento de LiveTok (función pura).
 pub fn normalize(m: &Irc, eventsub_redeems: bool) -> Option<Value> {
     match m.cmd.as_str() {
@@ -279,7 +342,7 @@ pub fn normalize(m: &Irc, eventsub_redeems: bool) -> Option<Value> {
                 if eventsub_redeems { return None; }
                 return Some(json!({ "type": "redeem", "user": u, "reward": { "id": rid, "title": "", "cost": 0, "input": text }, "comment": text }));
             }
-            Some(json!({ "type": "chat", "user": u, "comment": text }))
+            Some(json!({ "type": "chat", "user": u, "comment": text, "mid": m.tags.get("id").cloned().unwrap_or_default() }))
         }
         "USERNOTICE" => {
             let id = m.tags.get("msg-id").map(|s| s.as_str()).unwrap_or("");
@@ -390,6 +453,7 @@ mod tests {
         let t3 = normalize(&parse("@badges=subscriber/3006;login=leo;user-id=77 :leo!leo@leo.tmi.twitch.tv PRIVMSG #canal :hola"), false).unwrap();
         assert_eq!(t3["user"]["subTier"], 3); assert_eq!(t3["user"]["uid"], "77");
         let c = normalize(&parse("@display-name=Luis :luis!luis@luis.tmi.twitch.tv PRIVMSG #canal :!tnt"), false).unwrap();
+        assert_eq!(normalize(&parse("@id=b34ccfc7-4977;login=ana :ana!ana@x PRIVMSG #canal :hola"), false).unwrap()["mid"], "b34ccfc7-4977");
         assert_eq!(c["type"], "chat"); assert_eq!(c["comment"], "!tnt"); assert_eq!(c["user"]["nick"], "Luis");
         let s = normalize(&parse("@msg-id=submysterygift;login=vale;display-name=Vale;msg-param-mass-gift-count=5 :tmi.twitch.tv USERNOTICE #canal"), false).unwrap();
         assert_eq!(s["type"], "subscribe"); assert_eq!(s["count"], 5.0);

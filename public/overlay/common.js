@@ -100,6 +100,8 @@ LT.apply = query => {
       if (m.kind === 'recarga') { if (!LT.preview) reload(); return; }
       // ?only=kick|twitch|tiktok filtra los eventos en todos los overlays.
       if (m.kind === 'event' && LT.platformOk && !LT.platformOk(m.event)) return;
+      // Mensaje borrado o persona silenciada: fuera también de lo que ya está en pantalla.
+      if (m.kind === 'borra') document.querySelectorAll('[data-de]').forEach(x => { if ((m.mid && x.dataset.mid === m.mid) || (m.id && x.dataset.de === m.id)) x.remove(); });
       for (const h of LT.handlers) try { h(m); } catch (x) { console.error(x); }
     };
     ws.onclose = end;
@@ -616,6 +618,8 @@ LT.pf = function (u) {
 };
 /** ?only=kick|twitch|tiktok: el overlay solo muestra eventos de esa plataforma. */
 LT.platformOk = function (e) { const o = LT.param('only', ''); return !o || ((e && e.platform) || 'tiktok') === o; };
+/** Marca la fila de un mensaje para poder quitarla si se modera. */
+LT.marca = function (fila, e) { if (e.type === 'chat') { fila.dataset.mid = e.mid || ''; fila.dataset.de = String(e.user?.id || '').toLowerCase(); } return fila; };
 LT.face = function (u, cls) {
   u = u || {};
   if (u.avatar) { const i = LT.img(u.avatar, cls); i.referrerPolicy = 'no-referrer'; i.onerror = () => i.replaceWith(LT.face({ nick: u.nick }, cls)); return i; }

@@ -33,7 +33,7 @@ const list = document.getElementById('list');
 const TXT = { follow: ['💜', 'te sigue'], share: ['🔁', 'compartió el live'], subscribe: ['⭐', 'se suscribió'], join: ['👋', 'entró al live'], like: ['❤', ''] };
 function add(e) {
   if (e.type === 'chat' && !CHAT) return; if (e.type === 'like' && !LIKES) return; if (e.type === 'viewers') return;
-  const row = LT.el('div', 'e lt-glass ' + e.type);
+  const row = LT.marca(LT.el('div', 'e lt-glass ' + e.type), e);
   const av = e.user.avatar ? Object.assign(LT.img(e.user.avatar), { className: 'av' }) : LT.el('div', 'av', (e.user.nick || '?').slice(0, 1).toUpperCase());
   const tx = LT.el('div', 'tx'); tx.append(LT.el('b', null, e.user.nick));
   row.append(av, tx);

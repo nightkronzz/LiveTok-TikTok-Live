@@ -207,7 +207,7 @@ pub fn normalize(event: &str, d: &Value) -> Option<Value> {
             u["subscriber"] = json!(badges.iter().any(|b| b == "subscriber" || b == "founder" || b == "og"));
             u["moderator"] = json!(badges.iter().any(|b| b == "moderator" || b == "broadcaster"));
             for (b, k) in [("vip", "vip"), ("og", "og"), ("founder", "founder"), ("sub_gifter", "gifter"), ("broadcaster", "owner")] { if badges.iter().any(|x| x == b) { u[k] = json!(true); } }
-            Some(json!({ "type": "chat", "user": u, "comment": clean(&js(&d["content"])) }))
+            Some(json!({ "type": "chat", "user": u, "comment": clean(&js(&d["content"])), "mid": so(&d["id"], "") }))
         }
         "SubscriptionEvent" => Some(json!({ "type": "subscribe", "user": pf::user(P, &js(&d["username"]), &js(&d["username"]), ""), "months": jn(n0(&d["months"]).max(1.0)), "count": 1 })),
         "GiftedSubscriptionsEvent" => {
@@ -243,6 +243,9 @@ fn on_event(event: &str, raw: &Value) {
     let ev = event.rsplit('\\').next().unwrap_or(event);
     match ev {
         "StreamerIsLive" => { pf::set_live(P, true); log("Kick: el canal empezó el directo"); return; }
+        // Alguien moderó desde Kick: lo borrado se quita también de LiveTok.
+        "MessageDeletedEvent" => { crate::moderar::borra(&so(&d["message"]["id"], ""), ""); return; }
+        "UserBannedEvent" => { let u = so(&d["user"]["username"], ""); if !u.is_empty() { crate::moderar::borra("", &js(&pf::user(P, &u, &u, "")["id"])); } return; }
         "StopStreamBroadcast" => { pf::set_live(P, false); log("Kick: el directo terminó"); return; }
         _ => {}
     }

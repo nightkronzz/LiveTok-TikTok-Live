@@ -461,14 +461,14 @@ function openOverlayEditor(name, path, onClose) {
   // ---------- ventana ----------
   const bgs = el('div', { class: 'seg oe-bgs' }, [['game', 'Juego'], ['check', 'Cuadros'], ['dark', 'Negro'], ['light', 'Blanco'], ['green', 'Verde']].map(([k, t]) => el('button', { type: 'button', class: ovEdUi.stage === k ? 'on' : '', onclick: e => { ovEdUi.stage = k; stage.className = 'oe-stage bg-' + k; bgs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); } }, t)));
   const root = el('div', { class: 'oe', role: 'dialog', 'aria-label': 'Editor de ' + name },
-    el('header', { class: 'oe-top' }, el('button', { class: 'btn tiny ghost', onclick: () => close() }, '← Volver'), el('h2', {}, name), sizeTag, el('span', { class: 'grow' }), undoB, redoB,
+    el('header', { class: 'oe-top' }, el('button', { class: 'btn tiny ghost', onclick: () => close() }, '← Volver'), el('h2', { title: name }, name), sizeTag, el('div', { class: 'oe-acc' }, undoB, redoB,
       el('button', { class: 'btn tiny ghost', title: 'Quita todos los cambios de este overlay', onclick: safe(async () => { if (!await confirmBox('¿Restablecer este overlay?', 'Se quitan todos sus cambios: diseño, textos y lo que moviste. Puedes deshacerlo.', 'Restablecer')) return; sel = null; pause(false); const g = { ...ovClone(OV_DESIGN_DEFAULT) }; m.o = m.fresh({ d: g }); changed(true); }) }, '⟲ Restablecer'),
       el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba a los overlays abiertos', onclick: safe(async () => { await (OV_TEST[m.file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, '▶ Probar en OBS'),
-      botonesUrl(m.url(), { studio: m.file !== 'dock.html' })),
+      botonesUrl(m.url(), { studio: m.file !== 'dock.html' }))),
     el('div', { class: 'oe-body' },
       el('aside', { class: 'oe-side' }, el('div', { class: 'oe-search' }, search), side),
       el('section', { class: 'oe-main' },
-        el('div', { class: 'oe-bar' }, el('span', { class: 'muted small' }, 'Ver sobre'), bgs, el('span', { class: 'grow' }), pauseB,
+        el('div', { class: 'oe-bar' }, el('span', { class: 'muted small oe-ver' }, 'Ver sobre'), bgs, el('span', { class: 'grow' }), pauseB,
           el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: ovEdUi.touch, onchange: e => { ovEdUi.touch = e.target.checked; if (!ovEdUi.touch) { sel = null; pause(false); menu(); } mark(); } }), el('i'), 'Tocar para editar')),
         stage,
         el('div', { class: 'oe-foot' }, el('p', { class: 'muted small' }, 'Toca cualquier parte del overlay para cambiarla, o arrástrala para moverla. Si ya lo tienes en OBS o LIVE Studio, se actualiza solo: la URL es siempre la misma.'), el('div', { class: 'row', style: 'margin:0' }, urlIn)))));

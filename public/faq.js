@@ -20,7 +20,7 @@ window.LT_FAQ = [
   ['Precio y seguridad', [
     ['¿Cuánto cuesta LiveTok?', 'Nada. Todas las funciones son gratis, sin versión de pago, sin prueba de tiempo limitado y sin marcas de agua.'],
     ['¿LiveTok se queda con parte de mis regalos o monedas?', 'No. LiveTok solo lee los eventos de tu live. El dinero va de tu público a la plataforma y de la plataforma a ti.'],
-    ['¿Me pide la contraseña de TikTok?', 'No, nunca. Solo necesita tu nombre de usuario. Si alguna página te pide la contraseña de TikTok en nombre de LiveTok, es falsa.'],
+    ['¿Me pide la contraseña de TikTok?', 'Para conectar tu live, no: solo necesita tu nombre de usuario. Si quieres moderar en TikTok, inicias sesión en la propia página de TikTok (En directo → Chat flotante) y LiveTok no ve lo que escribes.'],
     ['¿Me pueden cerrar la cuenta por usarlo?', 'LiveTok lee la información pública de tu directo y no actúa por ti en TikTok. Aun así usa una conexión no oficial y nadie puede garantizar lo que decida cada plataforma. Lo único con riesgo añadido es activar que el bot escriba en el chat, y viene apagado.'],
     ['Windows dice que protegió mi PC, ¿es un virus?', 'Es el aviso normal de Windows para programas de creadores independientes que no pagan un certificado. Pulsa «Más información» → «Ejecutar de todas formas». Descárgalo siempre desde la página oficial en GitHub; allí también está el análisis del archivo.'],
     ['¿Cómo sé que una actualización es auténtica?', 'Cada actualización va firmada y LiveTok comprueba la firma antes de instalarla. Si el archivo fue modificado, la rechaza.', 'account'],
@@ -46,7 +46,12 @@ window.LT_FAQ = [
   ]],
   ['En directo y LIVES', [
     ['¿Qué veo en «En directo»?', 'El tiempo que llevas en vivo, cuántos te ven en cada plataforma, likes, monedas, regalos, seguidores nuevos, mensajes, compartidos y entradas; y debajo el chat, las donaciones y la actividad en tiempo real.', 'directo'],
-    ['¿Por qué el tiempo dice «desde que conectaste»?', 'Cuando la plataforma dice a qué hora empezó el live se muestra ese tiempo. Si no lo dice, se cuenta desde que conectaste LiveTok.', 'directo'],
+    ['¿Cómo veo el chat encima del juego?', 'Con el chat flotante: ábrelo en En directo, en Overlays o desde el icono de LiveTok junto al reloj. Se queda encima de cualquier programa, lo mueves desde la barra de arriba y no se ve en tu live. Con Ctrl+Alt+C lo escondes y con Ctrl+Alt+X los clics pasan al juego.', 'directo'],
+  ['El chat flotante no se ve encima de mi juego', 'Ese juego está en pantalla completa exclusiva y Windows no deja poner nada delante. En los ajustes de video del juego elige «ventana sin bordes» o «pantalla completa en ventana».', 'directo'],
+  ['¿Cómo silencio o bloqueo a alguien?', 'En el chat flotante, toca su mensaje. Silenciar quita lo que escribe durante 5 minutos, 1 hora o siempre; bloquear quita todo, también sus regalos. En la pestaña «Moderados» lo deshaces cuando quieras.', 'directo'],
+  ['Si bloqueo a alguien en LiveTok, ¿queda bloqueado en TikTok?', 'No: TikTok solo lo permite desde su propio chat. En En directo pulsa «Iniciar sesión en TikTok» (una sola vez): desde entonces su chat oficial aparece solo encima del juego cuando empiezas live, y lo que silencies o bloquees ahí vale en TikTok. Con Kick es igual. En Twitch, si vinculas tu cuenta, lo que hagas en LiveTok vale también allí.', 'directo'],
+  ['¿Es seguro iniciar sesión en TikTok desde LiveTok?', 'Sí. Se abre la página de inicio de sesión de TikTok y escribes ahí tus datos, o escaneas el código QR con la app. LiveTok no ve tu contraseña y la sesión se queda en tu PC: no se copia en la nube. Puedes cerrarla cuando quieras en En directo.', 'directo'],
+  ['¿Por qué el tiempo dice «desde que conectaste»?', 'Cuando la plataforma dice a qué hora empezó el live se muestra ese tiempo. Si no lo dice, se cuenta desde que conectaste LiveTok.', 'directo'],
     ['No veo cuántos espectadores tengo en Twitch', 'Twitch solo da ese número si vinculas tu cuenta. Se hace en Ajustes, en la tarjeta Twitch, con un Client ID gratuito.', 'settings'],
     ['¿Qué hace «Empezar de cero»?', 'Pone a cero los contadores del live actual: likes, monedas, top de donadores, gráfica y listas. No borra tus reglas ni los puntos de tus espectadores.', 'directo'],
     ['No aparecen todas las personas que entran', 'TikTok agrupa o se salta avisos de entrada cuando hay mucha gente. Es normal ver menos de las que hay.', 'directo'],

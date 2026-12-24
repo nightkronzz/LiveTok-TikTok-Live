@@ -47,6 +47,14 @@ pub fn on_event(ev: &Value) {
     if l.feed.len() > MAX_FEED { l.feed.pop_front(); }
 }
 
+/// Quita un mensaje o todos los de una persona (moderar.rs).
+pub fn borra(mid: &str, id: &str) {
+    LV.lock().feed.retain(|e| e["type"] != "chat" || !((!mid.is_empty() && js(&e["mid"]) == mid) || (!id.is_empty() && js(&e["user"]["id"]).to_lowercase() == id)));
+    crate::sesion::toca();
+}
+/// Quién tiene ese número de usuario, según lo último que escribió.
+pub fn id_de(uid: &str) -> String { LV.lock().feed.iter().rev().find(|e| js(&e["user"]["uid"]) == uid).map(|e| js(&e["user"]["id"]).to_lowercase()).unwrap_or_default() }
+
 /// Dato nuevo de una plataforma: cuándo empezó el directo (ms) y cuánta gente mira.
 pub fn set(p: &str, started: Option<i64>, viewers: Option<f64>) {
     // Kick y Twitch: la hora de inicio dice si es el mismo directo (en TikTok lo dice la sala).
@@ -125,5 +133,11 @@ mod tests {
         assert_eq!(v["feed"].as_array().unwrap().len(), 2);
         assert_eq!(v["feed"][0]["likes"], 30);
         assert_eq!(v["joins"].as_array().unwrap().len(), MAX_JOINS);
+        // Borrar mensajes no toca lo demás.
+        let m = |mid: &str, id: &str| on_event(&json!({ "type": "chat", "user": { "id": id, "uid": "77" }, "comment": "x", "mid": mid }));
+        m("a", "Leo"); m("b", "Leo"); m("c", "Sol"); borra("a", "");
+        assert_eq!(view()["feed"].as_array().unwrap().iter().filter_map(|e| e["mid"].as_str()).collect::<Vec<_>>(), ["b", "c"]);
+        assert_eq!(id_de("77"), "sol"); assert_eq!(id_de("1"), "");
+        borra("", "leo"); borra("", "ana"); let v = view(); let f = v["feed"].as_array().unwrap(); assert_eq!(f.len(), 2); assert_eq!(f[0]["type"], "like"); assert_eq!(f[1]["mid"], "c");
     }
 }

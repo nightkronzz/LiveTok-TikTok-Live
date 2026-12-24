@@ -14,7 +14,10 @@ Desde la 1.2.0, LiveTok se actualiza solo. Cada actualización va **firmada digi
 - La cuenta, la sincronización y las actualizaciones solo se pueden usar desde el propio PC, nunca desde otro equipo de la red.
 - **Extensión de YouTube (opcional):** solo funciona en `youtube.com` y solo habla con el LiveTok de tu propio PC. Abre la canción, la pone, la pausa y avisa cuando acaba. No lee tu cuenta ni tu historial, no se salta anuncios y no envía nada a internet. LiveTok solo acepta esa extensión y solo desde el mismo PC.
 - Para reconocer una canción se envía su nombre a los buscadores públicos de Deezer y Apple, sin decir quién la pidió.
-- Nunca pide la contraseña de TikTok ni la de Google.
+- **Chat oficial de TikTok, Kick y Twitch (opcional):** se abre la página de la plataforma en una ventana aparte, sin ningún permiso sobre LiveTok ni sobre tu PC. Inicias sesión ahí, y la sesión se queda en tu PC: no se copia en la nube ni se envía a nadie. LiveTok solo mira si hay una sesión de TikTok iniciada, para saber qué botón enseñar, y no lee lo que haces en esa ventana. Se cierra desde *En directo → Cerrar sesión*.
+- **Moderar en Twitch (opcional):** al vincular tu cuenta se piden permisos para silenciar, bloquear y borrar mensajes. Solo se usan cuando tú lo pulsas.
+- El chat flotante solo se abre y se mueve desde el propio PC.
+- LiveTok nunca ve tu contraseña de TikTok ni la de Google.
 
 ## Avisar de un problema de seguridad
 Si encuentras una vulnerabilidad, **no abras un issue público**: escribe desde la app, en *Ajustes → Mi cuenta → Comentarios*, y deja un correo si quieres respuesta. Gracias por ayudar a mantener LiveTok seguro.

@@ -85,6 +85,8 @@ pub struct Voice {
     pub antes: bool,
     /// Se acelera un poco si se acumulan mensajes, para llegar a leerlos todos.
     pub fluida: bool,
+    /// De quién es el mensaje (para no leerlo si se le silencia mientras espera).
+    pub de: String,
 }
 type Audio = tokio::task::JoinHandle<anyhow::Result<Vec<u8>>>;
 struct Frase { text: String, o: Voice, audio: Option<Audio> }
@@ -104,6 +106,12 @@ static ABIERTA: AtomicBool = AtomicBool::new(false);
 static TTS_PENDING: AtomicUsize = AtomicUsize::new(0);
 /// Lo que falta por leer, contando lo que suena ahora.
 pub fn tts_queue_length() -> usize { TTS_PENDING.load(Ordering::SeqCst) }
+/// Quita de la cola lo que quedaba por leer de una persona.
+pub fn calla(id: &str) {
+    let mut c = COLA.lock(); let n = c.len();
+    c.retain(|f| f.o.de.is_empty() || f.o.de != id);
+    TTS_PENDING.fetch_sub(n - c.len(), Ordering::SeqCst);
+}
 /// ¿Hay algo con preferencia esperando?
 pub fn tts_first_waiting() -> bool { COLA.lock().iter().any(|f| f.o.antes) }
 /// Cuánto más rápido se habla según lo que haya esperando.

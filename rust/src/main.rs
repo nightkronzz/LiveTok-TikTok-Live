@@ -6,7 +6,7 @@
 
 mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcmundo; mod mcserver;
 mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
-mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio; mod sesion; mod habla; mod canciones; mod youtube;
+mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio; mod sesion; mod habla; mod canciones; mod youtube; mod moderar; mod flotante;
 
 use once_cell::sync::OnceCell;
 use std::path::PathBuf;
@@ -23,10 +23,11 @@ static APP: OnceCell<AppHandle> = OnceCell::new();
 static QUITTING: AtomicBool = AtomicBool::new(false);
 
 /// Botones de ventana (minimizar, maximizar, cerrar) en el hueco que la barra de título ya reserva a la derecha,
-/// arrastre desde la barra y enlaces externos en el navegador del sistema. 
+/// arrastre desde la barra y enlaces externos en el navegador del sistema. «--wc» es lo que ocupan: lo usan las pantallas completas para no quedar debajo.
 const CHROME_JS: &str = r#"
 (function () {
   if (window.__ltChrome || !/^87[89]7$/.test(location.port)) return; window.__ltChrome = 1;
+  var dentro = window.top !== window; // vista previa de un overlay: ahí no van los botones de la ventana
   var inv = function (c, a) { try { return window.__TAURI_INTERNALS__.invoke(c, a || {}); } catch (e) {} };
   var W = function (op) { return inv('plugin:window|' + op, { label: 'main' }); };
   var css = '.lt-wc{position:fixed;top:0;right:0;height:40px;display:flex;z-index:2147483000}' +
@@ -39,6 +40,7 @@ const CHROME_JS: &str = r#"
   };
   function add() {
     if (document.querySelector('.lt-wc')) return;
+    document.documentElement.style.setProperty('--wc', '138px');
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     var d = document.createElement('div'); d.className = 'lt-wc';
     d.innerHTML = '<button title="Minimizar">' + ico.min + '</button><button title="Maximizar">' + ico.max + '</button><button class="x" title="Cerrar">' + ico.x + '</button>';
@@ -46,10 +48,10 @@ const CHROME_JS: &str = r#"
     b[0].onclick = function () { W('minimize'); }; b[1].onclick = function () { W('toggle_maximize'); }; b[2].onclick = function () { W('close'); };
     document.body.appendChild(d);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+  if (dentro) {} else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
   document.addEventListener('mousedown', function (e) {
-    if (e.button !== 0 || !e.target.closest) return;
-    if (!e.target.closest('.titlebar') || e.target.closest('button,a,input,select,textarea,label,[contenteditable],.lt-wc')) return;
+    if (dentro || e.button !== 0 || !e.target.closest) return;
+    if (!e.target.closest('.titlebar,.oe-top') || e.target.closest('button,a,input,select,textarea,label,[contenteditable],.lt-wc')) return;
     if (e.detail === 2) W('toggle_maximize'); else W('start_dragging');
   });
   var ext = function (u) {
@@ -66,7 +68,8 @@ const CHROME_JS: &str = r#"
 "#;
 
 #[tauri::command]
-fn open_external(url: String) {
+fn open_external(window: tauri::WebviewWindow, url: String) {
+    if window.label() != "main" { return; }
     if url.starts_with("http://") || url.starts_with("https://") { let _ = tauri_plugin_opener::open_url(url, None::<&str>); }
 }
 
@@ -84,7 +87,7 @@ fn accelerator(acc: &str) -> String {
     }).collect::<Vec<_>>().join("+")
 }
 
-/// Atajos de teclado globales (sonidos rápidos y temporizador), funcionan aunque la ventana no tenga el foco.
+/// Atajos de teclado globales (sonidos rápidos, temporizador y chat flotante), funcionan aunque la ventana no tenga el foco.
 pub fn hotkeys_changed() {
     let Some(app) = APP.get() else { return };
     let gs = app.global_shortcut();
@@ -224,12 +227,15 @@ fn main() {
                 }
             });
             let open = MenuItem::with_id(app, "open", "Abrir LiveTok", true, None::<&str>)?;
+            tauri::async_runtime::spawn(async { tokio::time::sleep(std::time::Duration::from_secs(4)).await; flotante::mira_sesion(false); });
+            let chat = MenuItem::with_id(app, "flotante", "Chat flotante: abrir o cerrar", true, None::<&str>)?;
             let alerts = MenuItem::with_id(app, "alerts", "Abrir overlay de alertas en el navegador", true, None::<&str>)?;
             let exit = MenuItem::with_id(app, "quit", "Salir", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&open, &alerts, &PredefinedMenuItem::separator(app)?, &exit])?;
+            let menu = Menu::with_items(app, &[&open, &chat, &alerts, &PredefinedMenuItem::separator(app)?, &exit])?;
             TrayIconBuilder::with_id("tray").tooltip("LiveTok").icon(app.default_window_icon().cloned().unwrap()).menu(&menu).show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
                     "open" => show_main(app),
+                    "flotante" => flotante::alterna(),
                     "alerts" => { let _ = tauri_plugin_opener::open_url(format!("http://localhost:{PORT}/overlay/alerts.html"), None::<&str>); }
                     "quit" => quit(app),
                     _ => {}

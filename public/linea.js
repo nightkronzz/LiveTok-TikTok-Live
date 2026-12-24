@@ -29,7 +29,7 @@ const CONSEJOS = [
 
   // ---------- empezar ----------
   ['No hace falta estar en directo para probar: usa el Simulador.', 'home'],
-  ['LiveTok nunca pide tu contraseña de TikTok. Solo necesita tu usuario.', 'faq'],
+  ['Para conectar tu live solo hace falta tu usuario, sin contraseña.', 'faq'],
   ['Espera medio minuto después de empezar tu live antes de conectar.', 'home'],
   ['Un perfil es un conjunto de reglas. Ten uno por juego.', 'rules'],
   ['Repite el tutorial cuando quieras en Ayuda.', 'ayuda'],
@@ -90,6 +90,11 @@ const CONSEJOS = [
   ['¿Sonidos dobles? Tienes el overlay de alertas puesto dos veces.', 'overlays'],
   ['Las 8 pantallas sirven para que cada alerta salga en un sitio distinto.', 'settings'],
   ['El marcador PK sigue solo tus batallas de TikTok.', 'overlays'],
+
+  ['Inicia sesión en TikTok una vez y su chat aparece solo al empezar tu live.', 'directo'],
+  ['El chat flotante se queda encima de cualquier juego y no se ve en tu live.', 'directo'],
+  ['En el chat flotante, toca un mensaje para silenciar, bloquear o borrar.', 'directo'],
+  ['Con Ctrl+Alt+X los clics atraviesan el chat flotante y llegan al juego.', 'directo'],
 
   // ---------- sonido, voz y chat ----------
   ['Busca sonidos en internet sin salir de la app y añádelos con un clic.', 'audio'],

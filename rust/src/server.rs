@@ -67,7 +67,9 @@ static RETRY: Lazy<Mutex<Retry>> = Lazy::new(|| Mutex::new(Retry { want: false, 
 pub fn on_tiktok_event(mut ev: Value) {
     if !truthy(&ev["platform"]) { ev["platform"] = json!("tiktok"); if ev["user"].is_object() { ev["user"]["platform"] = json!("tiktok"); } }
     if js(&ev["type"]) == "gift" && ev["gift"].is_object() { gifts::apply_custom(&mut ev["gift"]); }
-    let blocked = { let mut st = ST.lock(); st.handle(&ev); st.is_blocked(&ev["user"]) };
+    // Cada mensaje lleva un número para poder borrarlo (el de la plataforma, si lo da).
+    if js(&ev["type"]) == "chat" && !truthy(&ev["mid"]) { static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0); ev["mid"] = json!(format!("lt{}_{}", to36(now_ms()), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed))); }
+    let blocked = { let mut st = ST.lock(); st.handle(&ev); st.fuera(&ev) };
     if !blocked { crate::vivo::on_event(&ev); }
     mc_relay(&ev);
     if !blocked { tokio::spawn(song_commands(ev)); }
@@ -78,6 +80,10 @@ pub fn on_platform_status(p: &str, s: Value) {
     broadcast(json!({ "kind": "pstatus", "platform": p, "status": s }));
     let st = js(&s["status"]);
     match st.as_str() { "conectando" => crate::sesion::espera(p), "conectado" => crate::sesion::conecta(p), _ => {} }
+    // Al volver de un corte no se abre otra vez el chat que se haya cerrado.
+    static SEGUIDAS: Mutex<Vec<String>> = Mutex::new(vec![]);
+    let nueva = { let mut c = SEGUIDAS.lock(); match st.as_str() { "conectado" if !c.iter().any(|x| x == p) => { c.push(p.into()); true } "desconectado" => { c.retain(|x| x != p); false } _ => false } };
+    if nueva { crate::flotante::al_conectar(p); }
     if ["conectado", "error", "desconectado"].contains(&st.as_str()) {
         let name = if p == "kick" { "Kick" } else { "Twitch" };
         log(format!("{name}: {st}{}{}", if truthy(&s["channel"]) { format!(" ({})", js(&s["channel"])) } else { String::new() }, if truthy(&s["error"]) { format!(" – {}", js(&s["error"])) } else { String::new() }));
@@ -91,7 +97,7 @@ pub fn on_tiktok_status(s: Value) {
     log(format!("TikTok: {st}{}{}", if truthy(&s["error"]) { format!(" – {}", js(&s["error"])) } else { String::new() }, if truthy(&s["roomId"]) { format!(" (sala {})", js(&s["roomId"])) } else { String::new() }));
     ST.lock().live = st == "conectado";
     let mut r = RETRY.lock();
-    if st == "conectado" { r.retries = 0; }
+    if st == "conectado" { if r.retries == 0 { tokio::spawn(async { crate::flotante::al_conectar("tiktok") }); } r.retries = 0; }
     // Reconexión automática si se corta mientras el usuario quería estar conectado.
     if r.want && st == "desconectado" && r.timer.is_none() && r.retries < 20 {
         r.retries += 1;
@@ -116,7 +122,7 @@ fn mc_clean(s: &Value) -> String {
     t.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 fn mc_relay(ev: &Value) {
-    let (o, blocked, bedrock_mode) = { let st = ST.lock(); (st.cfg["settings"]["mcChat"].clone(), st.is_blocked(&ev["user"]), js(&st.cfg["settings"]["mcMode"]) == "bedrock") };
+    let (o, blocked, bedrock_mode) = { let st = ST.lock(); (st.cfg["settings"]["mcChat"].clone(), st.fuera(ev), js(&st.cfg["settings"]["mcMode"]) == "bedrock") };
     if !truthy(&o["enabled"]) || blocked || now_ms() < MCQ.lock().pause_until { return; }
     if bedrock_mode && !bedrock::connected() { return; }
     let who_v = if truthy(&ev["user"]["nick"]) { ev["user"]["nick"].clone() } else if truthy(&ev["user"]["id"]) { ev["user"]["id"].clone() } else { json!("?") };
@@ -273,6 +279,12 @@ pub fn router() -> Router {
         .route("/api/twitch/login", post(|| async { h!(crate::twitch::login_start().await) }))
         .route("/api/twitch/logout", post(|| async { crate::twitch::logout(); ok(Value::Null) }))
         .route("/api/connect-all", post(connect_all))
+        .route("/api/moderar", get(|| async { ok(crate::moderar::vista()) }).post(|b: Bytes| async move { h!(crate::moderar::haz(&body(&b)).await) }))
+        // La ventana del chat flotante solo se maneja desde el PC en el que está.
+        .route("/api/flotante", get(|| async { ok(crate::flotante::estado()) }).post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move {
+            if !a.ip().is_loopback() { return Err(err("El chat flotante se abre desde el PC donde está LiveTok")); }
+            h!(crate::flotante::op(&body(&b)))
+        }))
         .route("/api/live", get(|| async { ok(crate::vivo::view()) }))
         .route("/api/lives", get(|| async { h!(crate::presencia::lives().await) }))
         .route("/api/anuncios", get(|| async { h!(crate::presencia::anuncios().await) })

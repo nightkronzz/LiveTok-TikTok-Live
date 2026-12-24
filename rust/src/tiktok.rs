@@ -251,11 +251,12 @@ fn img(i: &Option<pb::ImageModel>) -> String { i.as_ref().and_then(|x| x.url_lis
 fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
     let Some(u) = u else { return json!({ "id": "anonimo", "nick": "Anónimo", "avatar": "" }) };
     let numeric = if !u.id_str.is_empty() { u.id_str.clone() } else if u.id != 0 { u.id.to_string() } else { String::new() };
-    let handle = u.display_id.clone();
+    let handle = u.display_id.clone(); let uid = numeric.clone();
     let id = if !handle.is_empty() { handle.clone() } else if !numeric.is_empty() { numeric } else { "anonimo".into() };
     let nick = if !u.nickname.is_empty() { u.nickname.clone() } else if !handle.is_empty() { handle } else { "Anónimo".into() };
     let avatar = [&u.avatar_thumb, &u.avatar_medium, &u.avatar_large].iter().map(|x| img(x)).find(|s| !s.is_empty()).unwrap_or_default();
     let mut out = json!({ "id": id, "nick": nick, "avatar": avatar });
+    if !uid.is_empty() { out["uid"] = json!(uid); }
     // Insignias: solo si TikTok las manda (si no, se deja lo que haya en la base de datos).
     if let Some(i) = ident {
         out["follower"] = json!(i.is_follower_of_anchor); out["subscriber"] = json!(i.is_subscriber_of_anchor); out["moderator"] = json!(i.is_moderator_of_anchor);
@@ -282,7 +283,7 @@ fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
     out
 }
 
-enum Out { Event(Value), Combo(Value), Ended, Skip }
+enum Out { Event(Value), Combo(Value), Borra(Vec<String>, Vec<String>), Ended, Skip }
 
 /// Devuelve true si el directo terminó.
 fn dispatch(m: &pb::BaseProtoMessage) -> bool {
@@ -290,6 +291,7 @@ fn dispatch(m: &pb::BaseProtoMessage) -> bool {
     match normalize(m, &gifts) {
         Out::Event(ev) => { crate::server::on_tiktok_event(ev); false }
         Out::Combo(ev) => { let mut st = crate::state::ST.lock(); if !st.is_blocked(&ev["user"]) { st.battle_gift(&ev, false); } false }
+        Out::Borra(mensajes, personas) => { for m in &mensajes { crate::moderar::borra(m, ""); } for u in &personas { crate::moderar::borra_uid(u); } false }
         Out::Ended => { set_status("live terminado", json!({})); true }
         Out::Skip => false,
     }
@@ -320,10 +322,11 @@ fn normalize(m: &pb::BaseProtoMessage, room_gifts: &[Value]) -> Out {
             if key.contains("follow") { let mut u = norm_user(&d.user, &None); u["follower"] = json!(true); json!({ "type": "follow", "user": u }) }
             else if key.contains("share") { json!({ "type": "share", "user": norm_user(&d.user, &None) }) } else { return Out::Skip } }
         "WebcastChatMessage" => match pb::WebcastChatMessage::decode(p) {
-            Ok(d) => json!({ "type": "chat", "user": norm_user(&d.user, &d.user_identity), "comment": d.content }),
+            Ok(d) => { let mut e = json!({ "type": "chat", "user": norm_user(&d.user, &d.user_identity), "comment": d.content }); if let Some(n) = d.common.as_ref().map(|c| c.msg_id).filter(|n| *n != 0) { e["mid"] = json!(n.to_string()); } e }
             Err(_) => { let d = dec!(pb::ChatSuelto); let u = pb::UserSuelto::decode(d.user.as_slice()).unwrap_or_default(); let t = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
                 json!({ "type": "chat", "user": norm_user(&Some(pb::User { nickname: t(&u.nickname), display_id: t(&u.display_id), ..Default::default() }), &None), "comment": t(&d.content) }) }
         },
+        "WebcastImDeleteMessage" => { let d = dec!(pb::WebcastImDeleteMessage); return Out::Borra(d.delete_msg_ids.iter().map(|x| x.to_string()).collect(), d.delete_user_ids.iter().map(|x| x.to_string()).collect()) }
         "WebcastMemberMessage" => { let d = dec!(pb::WebcastMemberMessage); json!({ "type": "join", "user": norm_user(&d.user, &None) }) }
         "WebcastRoomUserSeqMessage" => { let d = dec!(pb::WebcastRoomUserSeqMessage); json!({ "type": "viewers", "user": norm_user(&None, &None), "viewers": d.total }) }
         "WebcastSubNotifyMessage" => { let d = dec!(pb::WebcastSubNotifyMessage); json!({ "type": "subscribe", "user": norm_user(&d.user, &None) }) }
@@ -375,6 +378,9 @@ mod tests {
     #[test]
     fn resto() {
         let c = ev(normalize(&msg("WebcastChatMessage", pb::WebcastChatMessage { user: user(), content: "!girar hola".into(), user_identity: Some(pb::UserIdentity { is_moderator_of_anchor: true, ..Default::default() }), ..Default::default() }.encode_to_vec()), &[]));
+        let n = ev(normalize(&msg("WebcastChatMessage", pb::WebcastChatMessage { common: Some(pb::CommonMessageData { msg_id: 7123456789012345678, ..Default::default() }), user: user(), content: "x".into(), ..Default::default() }.encode_to_vec()), &[]));
+        assert_eq!(n["mid"], "7123456789012345678"); assert_eq!(n["user"]["uid"], "7000000000000000001"); assert!(c.get("mid").is_none());
+        assert!(matches!(normalize(&msg("WebcastImDeleteMessage", pb::WebcastImDeleteMessage { delete_msg_ids: vec![5, 6], delete_user_ids: vec![9], ..Default::default() }.encode_to_vec()), &[]), Out::Borra(m, u) if m == ["5", "6"] && u == ["9"]));
         assert_eq!(c["comment"], "!girar hola"); assert_eq!(c["user"]["moderator"], true); assert_eq!(c["user"]["follower"], false);
         // Club de fans nivel 3 (insignia), sigue y le siguen; una insignia ilegible no estropea el mensaje.
         let mut fan = user().unwrap();

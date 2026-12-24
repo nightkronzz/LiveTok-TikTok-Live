@@ -710,7 +710,17 @@ function renderSettings() {
   $('#obsEnabled').checked = s.obs.enabled; $('#obsHost').value = s.obs.host; $('#obsPort').value = s.obs.port; $('#obsPassword').value = s.obs.password;
   renderBlocked();
 }
+let MODERA = null; // silenciados y demás, para enseñarlos junto a los bloqueados
+const moderar = safe(async b => { const r = await api('POST', '/api/moderar', b); toast(r.texto + (r.aviso ? '. ' + r.aviso : ''), 'ok'); });
+LTX.onView.settings = safe(async () => { MODERA = await api('GET', '/api/moderar'); renderBlocked(); });
+LTX.onMsg.push(m => {
+  if (m.kind !== 'moderados') return;
+  // Se puede moderar desde el chat flotante: lo que hay en pantalla tiene que ser lo último, o al guardar se perdería.
+  MODERA = m; S.settings.blocked = m.blocked; if (typeof FX === 'object' && FX?.tts) { FX.tts.special = m.special; if ($('#view-voz').classList.contains('active')) LTX.onView.voz?.(); }
+  renderBlocked();
+});
 function renderBlocked() {
+  $('#mutedList').replaceChildren(...(MODERA?.silenciados || []).map(x => el('span', { class: 'block-chip mudo' }, (x.nick || x.id) + (x.hasta ? ' · hasta las ' + new Date(x.hasta).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : ' · silenciado'), el('button', { 'aria-label': 'Dejar hablar a ' + (x.nick || x.id), onclick: () => moderar({ op: 'hablar', user: { id: x.id, nick: x.nick } }) }, '✕'))));
   $('#blockedList').replaceChildren(...(S.settings.blocked || []).map(u => el('span', { class: 'block-chip' }, '@' + u, el('button', { onclick: safe(async () => { S.settings = await api('PUT', '/api/settings', { blocked: S.settings.blocked.filter(x => x !== u) }); renderBlocked(); }) }, '✕'))));
 }
 $('#btnBlock').onclick = safe(async () => {

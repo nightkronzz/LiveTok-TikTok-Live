@@ -50,7 +50,7 @@ impl State {
     // ---------- entrada de eventos ----------
     pub fn handle(&mut self, ev: &Value) {
         let t = js(&ev["type"]);
-        if t != "viewers" && self.is_blocked(&ev["user"]) { return; }
+        if self.fuera(ev) { return; }
         if self.extras_event(ev) { return; }
         let s = self.cfg["settings"].clone();
         if t != "viewers" { self.touch(&ev["user"]); }

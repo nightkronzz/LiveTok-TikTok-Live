@@ -74,7 +74,7 @@
   function paintTwitch(s) {
     const box = $('#pfTwAcc'); if (!box) return;
     const kids = [];
-    if (s.account) kids.push(el('span', {}, '✅ Cuenta vinculada: ', el('b', {}, s.account), ' · puntos del canal, follows y bot en el chat'), el('button', { class: 'btn ghost sm', onclick: safe(() => api('POST', '/api/twitch/logout')) }, 'Desvincular'));
+    if (s.account) kids.push(el('span', {}, '✅ Cuenta vinculada: ', el('b', {}, s.account), ' · puntos del canal, follows y bot en el chat' + (s.modera === 'si' ? ' · puedes moderar desde el chat flotante' : '')), s.modera === 'permiso' ? el('span', { class: 'muted small' }, 'Para silenciar y bloquear en Twitch desde el chat flotante, desvincula la cuenta y vuelve a vincularla.') : null, el('button', { class: 'btn ghost sm', onclick: safe(() => api('POST', '/api/twitch/logout')) }, 'Desvincular'));
     else if (s.pending) kids.push(el('span', {}, '🔑 Abre ', el('a', { href: s.pending.uri, target: '_blank' }, s.pending.uri), ' y escribe el código ', el('b', { class: 'pf-code' }, s.pending.code)),
       el('button', { class: 'btn ghost sm', onclick: () => { navigator.clipboard?.writeText(s.pending.code); toast('Código copiado'); } }, 'Copiar código'));
     else kids.push(el('span', { class: 'muted' }, s.hasClientId ? 'Sin cuenta: llegan chat, bits, subs y raids. Vincula tu cuenta para puntos del canal, follows y que el bot escriba.' : 'Sin cuenta: llegan chat, bits, subs y raids. Para puntos del canal y follows añade el Client ID en Ajustes → Twitch.'),
