@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 2.2.1 — Crédito obligatorio al autor
+
+- Toda copia o versión modificada que se comparta tiene que mostrar a la vista **Creado por Nightkronz · TikTok @nightkronzz**, decir que está modificada y usar otro nombre y otro logo. Las condiciones están en [CREDITOS.md](CREDITOS.md).
+- El crédito se ve en el menú lateral de la app, en *Apoyar LiveTok*, en la ficha del mod y en los comandos `/lt ayuda` y `/lt version`.
+- El mod de Minecraft pasa a la versión 2.1.1: actualízalo en el servidor y en tu Minecraft.
+
 ## 2.2.0 — Ataques estelares con cinemática en Minecraft
 
 **Minecraft: ataques estelares**
