@@ -2,7 +2,7 @@
  "name": "TntBox",
  "game": "Minecraft · Modos",
  "icon": "⛏",
- "description": "Un mundo entero de TNT hasta donde alcanza la vista. El chat manda criaturas que te golpean, creepers, ghasts y bombas con aviso: todo se puede esquivar, pero lo que explota abre agujeros al vacío.",
+ "description": "Un mundo entero de TNT hasta donde alcanza la vista. Si explota una sola, explota el mundo entero y la ronda vuelve a empezar sola. Esquiva y acaba con lo que manda el chat antes de que reviente.",
  "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
  "tags": [
   "minijuego",

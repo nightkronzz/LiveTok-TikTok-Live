@@ -41,8 +41,8 @@ function M(id, n, d, o) {
   });
 }
 
-M('caja', 'BedrockBox', 'Una caja de bedrock y tú en creativo: pon el bloque que quieras y cada fila se convierte en su mineral (hierro, oro, diamante y más arriba esmeralda y netherite). Llénala entera mientras el chat la revienta.', {
-  ic: 'box', c: ['#5ef2ff', '#3b82ff'], amb: 'bosque', bio: 'JUNGLE', obj: 'Llena la caja de abajo arriba', gana: '¡CAJA LLENA!', cuenta: 'que no la rompan…',
+M('caja', 'BedrockBox', 'Una caja de bedrock y tú en creativo: pon el bloque que quieras y cada fila se convierte en su mineral (hierro, oro, diamante y más arriba esmeralda y netherite). Ganas al completar la última capa, aunque quede algún hueco debajo, mientras el chat la revienta.', {
+  ic: 'box', c: ['#5ef2ff', '#3b82ff'], amb: 'bosque', bio: 'JUNGLE', obj: 'Completa la última capa de la caja', gana: '¡CAJA LLENA!', cuenta: 'que no la rompan…',
   op: { ancho: [11, 3, 41, 'Ancho de la caja'], alto: [9, 1, 60, 'Alto de la caja'], pincel: [1, 1, 9, 'Bloques que pones de una vez (ancho)'] },
   ef: ['bloques:10:Bloques de regalo:a', 'llenar:1:Llenar filas:a', 'pincel:10:Pincel gigante:a', 'vaciar:1:Vaciar filas:x', 'reventar:1:Vaciar la caja entera:x', 'crecer:1:Caja más alta:x', 'encoger:1:Caja más baja:a'],
   re: ['tnt:1', 'bloques:20', 'tnt:3', 'tntfalsa:3', 'tntpasos:6', 'llenar:1', 'tnt:10', 'vaciar:1', 'megatnt:1', 'bola:4', 'garra:3', 'zeus:1', 'agujero:6', 'megacreeper:1', 'llenar:5', 'nuke:1', 'reventar:1'] });
@@ -65,8 +65,8 @@ M('caos', 'Caos', 'Tu mundo normal, pero cada pocos segundos una ruleta saca un 
   ef: ['desastre:1:Desastre ahora mismo:x', 'prisa:20:Ruleta más rápida:x', 'calma:20:Parar la ruleta:a', 'doble:3:Desastres dobles:x', 'subirnivel:1:Subir de nivel:x', 'bajarnivel:1:Bajar de nivel:a', 'criaturas:5:Criaturas al azar:x'],
   re: ['criaturas:2', 'desastre:1', 'prisa:15', 'calma:15', 'criaturas:6', 'desastre:2', 'doble:2', 'subirnivel:1', 'prisa:40', 'desastre:3', 'bajarnivel:1', 'criaturas:15', 'calma:40', 'doble:5', 'desastre:5', 'subirnivel:3', 'desastre:10'] });
 
-M('tntbox', 'TntBox', 'Un mundo entero de TNT hasta donde alcanza la vista. El chat manda criaturas que te golpean, creepers, ghasts y bombas con aviso: todo se puede esquivar, pero lo que explota abre agujeros al vacío.', {
-  ic: 'bomb', c: ['#ff5a2e', '#ffd23f'], amb: 'ninguno', bio: 'BADLANDS', hora: 12300, obj: 'Esquiva todo y no caigas al vacío', gana: '¡SIGUES EN PIE!', pierde: '¡BOOM!', cuenta: '¡aguanta!',
+M('tntbox', 'TntBox', 'Un mundo entero de TNT hasta donde alcanza la vista. Si explota una sola, explota el mundo entero y la ronda vuelve a empezar sola. Esquiva y acaba con lo que manda el chat antes de que reviente.', {
+  ic: 'bomb', c: ['#ff5a2e', '#ffd23f'], amb: 'ninguno', bio: 'BADLANDS', hora: 12300, obj: 'Que no explote ni una TNT', gana: '¡SIGUES EN PIE!', pierde: '¡BOOM!', cuenta: '¡aguanta!',
   op: { tiempo: [0, 0, 60, 'Segundos finales (0 = gana al cumplir el tiempo)'], minutos: [5, 0, 120, 'Minutos que debes aguantar (0 = sin final)'], vidas: [3, 0, 50, 'Vidas: pierdes una al caer al vacío (0 = infinitas)'], capas: [12, 2, 40, 'Capas de TNT del suelo'], auto: [0, 0, 120, 'Peligro al azar cada… segundos (0 = solo los regalos)'] },
   ef: ['zombis:3:Zombis que empujan:x', 'bebes:3:Zombis bebé:x', 'vindicadores:2:Vindicadores:x', 'bestia:1:Bestia que embiste:x', 'arqueros:2:Arqueros de fuego:x', 'creepers:2:Creepers:x', 'cargado:1:Creeper cargado:x', 'ghasts:1:Ghast:x', 'megaghast:1:Ghast gigante:x', 'blazes:2:Blazes:x', 'breezes:1:Breeze que te lanza:x', 'fantasmas:3:Fantasmas:x', 'murcielagos:3:Murciélagos bomba:x', 'bombas:5:Bombas con aviso:x', 'meteoritos:3:Meteoritos:x', 'rayos:4:Rayos con aviso:x', 'mecha:1:Mecha encendida:x', 'reaccion:1:Reacción en cadena:x', 'anillo:1:Anillo de explosiones:x', 'hundir:1:El suelo se hunde:x', 'reparar:4:Reparar tu zona:a', 'isla:12:Isla de obsidiana:a', 'volar:8:Volar:a', 'limpiar:1:Eliminar criaturas:a'],
   re: ['zombis:1', 'bombas:3', 'bebes:3', 'creepers:1', 'rayos:4', 'reparar:4', 'ghasts:1', 'mecha:1', 'murcielagos:4', 'isla:15', 'cargado:1', 'bestia:1', 'anillo:1', 'reaccion:1', 'megaghast:1', 'megameteorito:1', 'nuke:1'] });

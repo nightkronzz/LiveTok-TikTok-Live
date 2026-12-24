@@ -351,7 +351,7 @@ public final class Motor implements Listener {
         if (estado != E.JUGANDO) return; estado = E.PERDIDO; derrotas++; cuenta = -1; extra = 0;
         pl.getLogger().info("[LiveTok] LOSE " + modo.d.id + " " + derrotas); Red.ronda(false);
         for (Player p : jugs()) { titulo(p, "<gradient:#ff6b6b:#a30000><bold>" + txt("pierde") + "</bold></gradient>", "<gray>" + est("derrotas " + derrotas), 0, 45, 12); U.sonP(p, "entity.wither.death", .5, 1.4); U.sonP(p, "block.anvil.land", .5, .6); p.setHealth(20); p.setFireTicks(0); }
-        luego(50, this::reinicia);
+        luego(modo.pausaPerder(), this::reinicia);
     }
     /** Quita una vida; true si se acabaron (y la ronda se pierde). */
     boolean pierdeVida(String motivo) {
@@ -445,7 +445,7 @@ public final class Motor implements Listener {
         Red.bola(l, r, r > 4 ? 26 : 16, tipo.equals("falsa") ? "#ffffff" : "#ff8a2e"); if (r > 2) Red.onda(l, r * 1.7, 12, "#ffd9a8"); for (Player p : l.getWorld().getPlayers()) { double q = p.getLocation().distance(l), f = r * .22 * (1 - q / (r * 5 + 6)); if (f > .05) Red.sacude(p, Math.min(2.2, f), (int) (6 + r * 2)); }
         U.par(l, r > 4 ? "explosion_emitter" : "explosion", r > 4 ? 2 : 4, .6, 0); U.par(l, "large_smoke", (int) (10 + r * 5), r * .3, .03); U.son(l, "entity.generic.explode", 1.6, U.r(.8, 1.1));
         if (tipo.equals("falsa")) { U.par(l, "firework", 40, .3, .2); U.son(l, "entity.firework_rocket.twinkle", 1, 1); return; }
-        if (modo != null) modo.impacto(l, r, by);
+        if (modo != null) modo.revienta(l, r, by);
     }
 
     // ------------------------------------------------------------------ eventos

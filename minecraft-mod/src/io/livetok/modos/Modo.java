@@ -46,6 +46,10 @@ abstract class Modo {
     void salvado(Player p) {}
     /** Explosión de una criatura del modo; true si el modo ya se encargó. */
     boolean explosion(Entity e, Location l) { return false; }
+    /** Una explosión de verdad (no un golpe ni un pisotón). */
+    void revienta(Location c, double r, String by) { impacto(c, r, by); }
+    /** Ticks entre perder y volver a empezar. */
+    int pausaPerder() { return 50; }
     static boolean enemigo(Entity e) { return e != null && e.h instanceof net.minecraft.world.entity.monster.Enemy; }
     void medidas() {}
     abstract void construir();

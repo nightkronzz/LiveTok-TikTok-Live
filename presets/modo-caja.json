@@ -2,7 +2,7 @@
  "name": "BedrockBox",
  "game": "Minecraft · Modos",
  "icon": "⛏",
- "description": "Una caja de bedrock y tú en creativo: pon el bloque que quieras y cada fila se convierte en su mineral (hierro, oro, diamante y más arriba esmeralda y netherite). Llénala entera mientras el chat la revienta.",
+ "description": "Una caja de bedrock y tú en creativo: pon el bloque que quieras y cada fila se convierte en su mineral (hierro, oro, diamante y más arriba esmeralda y netherite). Ganas al completar la última capa, aunque quede algún hueco debajo, mientras el chat la revienta.",
  "requirements": "Minecraft Java 26.3 con el servidor de LiveTok.",
  "tags": [
   "minijuego",

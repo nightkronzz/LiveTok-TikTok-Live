@@ -2,6 +2,7 @@ package io.livetok.modos;
 
 import io.livetok.mod.*;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,7 +33,7 @@ final class Modos5 {
     private Modos5() {}
 
     // ====================================================================== BEDROCKBOX
-    /** Caja de bedrock en creativo: pongas lo que pongas, cada fila se convierte en su mineral (de abajo arriba: hierro, oro, diamante, esmeralda y netherite). */
+    /** Caja de bedrock en creativo: pongas lo que pongas, cada fila se convierte en su mineral (de abajo arriba: hierro, oro, diamante, esmeralda y netherite). Se gana con la última capa completa: los huecos de más abajo no cuentan. */
     static final class Caja extends Modo {
         static final String[] MIN = { "iron_block", "gold_block", "diamond_block", "emerald_block", "netherite_block" }, NOM = { "hierro", "oro", "diamante", "esmeralda", "netherite" }, COL = { "#e8e8e8", "#ffd84d", "#5ef2ff", "#4dff8a", "#b08a8a" };
         int a, h, p0, p1, llenos, total, pincel; int[] fila = new int[0]; boolean[] hecha = new boolean[0]; int tapa;
@@ -72,15 +73,17 @@ final class Modos5 {
         }
         @Override void tick() {
             if (t % Math.max(4, total / 2500) == 0) cuenta(true); if (pincel > 0) pincel--;
-            if (t % 5 == 0) rotulo("n", loc(c(), h + 4.5, c()), m.cuenta >= 0 ? "<#ff5a5a><bold>" + (m.num + 1) + "</bold>" : m.grad("<bold>" + (total == 0 ? 0 : (int) (llenos * 100L / total)) + "%</bold>"), Math.min(9, 4 + a * .15));
+            if (t % 5 == 0) rotulo("n", loc(c(), h + 4.5, c()), m.cuenta >= 0 ? "<#ff5a5a><bold>" + (m.num + 1) + "</bold>" : m.grad("<bold>" + (listo() ? 100 : total == 0 ? 0 : (int) (llenos * 100L / total)) + "%</bold>"), Math.min(9, 4 + a * .15));
             for (Player p : m.jugs()) { Location l = p.getLocation(); double x = l.getX() - X, z = l.getZ() - Z, y = l.getY() - Y; if (x < p0 - .3 || x > p1 + 1.3 || z < p0 - .3 || z > p1 + 1.3 || y < -1 || y > h + 22) { l.setX(X + U.lim(x, p0 + .5, p1 + .5)); l.setZ(Z + U.lim(z, p0 + .5, p1 + .5)); l.setY(Y + U.lim(y, 0, h + 20)); if (y < 0) l = inicio(); m.lleva(p, l); } }
             if (t % 40 == 0) for (Entity e : w.getEntities()) if (e.getType().name().equals("ITEM")) e.remove();
         }
         @Override int limite() { return Y - 6; }
-        @Override boolean listo() { return total > 0 && llenos >= total; }
-        @Override double progreso() { return (double) llenos / Math.max(1, total); }
+        /** Solo importa la última capa: da igual si más abajo queda algún hueco. */
+        @Override boolean listo() { return total > 0 && fila[h - 1] >= a * a; }
+        @Override double progreso() { return listo() ? 1 : (double) llenos / Math.max(1, total); }
         @Override String estado() { return llenos + "<gray>/" + total; }
-        int va() { for (int y = 0; y < h; y++) if (fila[y] < a * a) return y; return h - 1; }
+        /** Fila por la que vas: la que sigue a la más alta que tienes completa. */
+        int va() { for (int y = h - 1; y >= 0; y--) if (fila[y] >= a * a) return Math.min(y + 1, h - 1); return 0; }
         @Override void lineas(List<String> l) { int y = va(); l.add(m.dato("caja", a + "×" + a + "×" + h)); l.add(m.dato("fila", (y + 1) + "<gray>/" + h + " <" + COL[nivel(y)] + ">" + m.est(NOM[nivel(y)]))); l.add(m.dato("bloques", llenos + "<gray>/" + total)); }
         @Override boolean pone(Player p, Block b) { return en(b); }
         @Override void puesto(Player p, Block b) {
@@ -161,10 +164,10 @@ final class Modos5 {
     }
 
     // ====================================================================== TNTBOX
-    /** Un mundo entero de TNT. El chat manda criaturas y explosiones que abren agujeros: hay que esquivarlas y no caer al vacío. */
+    /** Un mundo entero de TNT: si explota una sola, explota todo y la ronda vuelve a empezar sola. */
     static final class TntBox extends Modo {
         static final int PASO = 704; static int zona = (int) (System.currentTimeMillis() / 1000 % 5000);
-        int capas, estallada, sigX; final List<Chunk> prox = new ArrayList<>(); final Map<Block, BlockData> isla = new LinkedHashMap<>(); final Map<java.util.UUID, Integer> salto = new HashMap<>();
+        int capas, estallada, sigX; boolean detonado; final List<Chunk> prox = new ArrayList<>(); final Map<Block, BlockData> isla = new LinkedHashMap<>(); final Map<java.util.UUID, Integer> salto = new HashMap<>();
         static int nueva() { zona = (zona + 1) % 9000; return 320 + zona * PASO; }
         @Override World mundo() { return Bukkit.getWorld("livetok:tntbox"); }
         @Override boolean conPaisaje() { return false; }
@@ -172,7 +175,8 @@ final class Modos5 {
         @Override String textoObra() { return "cargando"; }
         @Override void medidas() { capas = op("capas"); Mundos.tntCapas = capas; X = nueva(); Y = Mundos.TNT_ALTO + 1; Z = 0; ax = az = 14; }
         @Override void construir() {}
-        @Override int limite() { return Y - capas - 12; }
+        @Override int limite() { return detonado ? Y - 400 : Y - capas - 12; }
+        @Override int pausaPerder() { return detonado ? 70 : 50; }
         @Override Location inicio() { return sitio(loc(.5, 0, .5)); }
         boolean tnt(int x, int y, int z) { return w.getBlockAt(x, y, z).getType() == Material.TNT; }
         /** El suelo entero más cercano a un punto, para reaparecer sin caer en un agujero. */
@@ -183,10 +187,10 @@ final class Modos5 {
         @Override void equipar(Player p) {
             rellena(p, 0, U.it("netherite_sword", 1, m.grad("<bold>Fuera de aquí</bold>"), "KNOCKBACK:2", "SHARPNESS/DAMAGE_ALL:5")); rellena(p, 1, U.it("bow", 1, m.grad("<bold>Arco sin fin</bold>"), "INFINITY/ARROW_INFINITE:1", "POWER/ARROW_DAMAGE:4", "PUNCH/ARROW_KNOCKBACK:1")); rellena(p, 2, U.it("feather", 1, m.grad("<bold>Impulso</bold>") + " <gray>(clic derecho)")); rellena(p, 9, U.it("arrow", 1)); U.atr(p, "STEP_HEIGHT", 1.1);
         }
-        @Override void empezar() { estallada = 0; salto.clear(); isla.clear(); sigX = 0; m.luego(100, this::precarga); for (Player p : m.jugs()) m.burbuja.put(p.getUniqueId(), m.tick + 60); }
+        @Override void empezar() { detonado = false; estallada = 0; salto.clear(); isla.clear(); sigX = 0; m.luego(40, this::precarga); for (Player p : m.jugs()) m.burbuja.put(p.getUniqueId(), m.tick + 60); }
         /** La zona de la siguiente ronda se prepara mientras juegas, así volver a empezar es inmediato. */
         void precarga() { sigX = nueva(); int k = carga(); for (int i = -k; i <= k; i++) for (int j = -k; j <= k; j++) w.getChunkAtAsync((sigX >> 4) + i, j).whenComplete((c, e) -> { if (c != null && m.modo == this) { c.fija(); trozos.add(c); prox.add(c); } }); }
-        @Override void reiniciar() { super.reiniciar(); isla.clear(); for (Chunk c : new ArrayList<>(trozos)) if (!prox.contains(c)) { c.suelta(); trozos.remove(c); } prox.clear(); X = sigX == 0 ? nueva() : sigX; }
+        @Override void reiniciar() { super.reiniciar(); detonado = false; isla.clear(); for (Chunk c : new ArrayList<>(trozos)) if (!prox.contains(c)) { c.suelta(); trozos.remove(c); } prox.clear(); X = sigX == 0 ? nueva() : sigX; }
         int seg() { return Math.max(0, op("minutos") * 60 - t / 20); }
         @Override boolean listo() { return op("minutos") > 0 && seg() <= 0; }
         @Override double progreso() { return op("minutos") > 0 ? 1 - seg() / (op("minutos") * 60.0) : 1; }
@@ -205,15 +209,38 @@ final class Modos5 {
         Location lado(double a, double b) { Player p = m.jug(); Location c = p == null ? inicio() : p.getLocation(); for (int i = 0; i < 24; i++) { double g = U.r(0, 6.283), r = U.r(a, b); Location l = c.clone().add(Math.cos(g) * r, 0, Math.sin(g) * r); if (tnt(l.getBlockX(), Y - 1, l.getBlockZ())) { l.setY(Y); return l; } } return sitio(c); }
         // ---------- explosiones ----------
         static final int VUELO = 36;
-        /** Abre un cráter irregular; parte de la TNT salta encendida y sigue explotando, cada vez más floja, hasta apagarse. */
+        /** Abre un cráter irregular. Un golpe pequeño solo rompe el suelo; si es fuerte enciende la TNT, y con una que explote se va el mundo entero. */
         @Override int impacto(Location c, double r, String by) {
             int q = (int) Math.ceil(r) + 1, n = 0; List<Location> rotos = new ArrayList<>(); double s = U.r(0, 99);
             for (int x = -q; x <= q; x++) for (int z = -q; z <= q; z++) { double g = r * (.8 + .35 * U.ruido(s + x * .55, s + z * .55)); for (int y = Math.max(-q, Y - capas - c.getBlockY()); y <= q; y++) { if (x * x + y * y * 1.3 + z * z > g * g) continue; Block b = w.getBlockAt(c.getBlockX() + x, c.getBlockY() + y, c.getBlockZ() + z); if (b.getType() != Material.TNT) continue; b.setBlockData(U.AIRE, false); n++; if (rotos.size() < 400) rotos.add(b.getLocation().add(.5, .5, .5)); } }
             estallada += n; if (n > 0) { for (int i = 0; i < Math.min(8, n / 6 + 1); i++) m.escombro(rotos.get(U.R.nextInt(rotos.size())), U.b("tnt"), c); if (r >= 2.2) for (int i = 0, k = Math.min((int) (r * 1.2), VUELO - m.tnts.size()); i < k; i++) { Location l = rotos.get(U.R.nextInt(rotos.size())); l.setY(Math.max(l.getY(), c.getY())); Vector v = U.plano(l.toVector().subtract(c.toVector())).multiply(U.r(.12, .34)).setY(U.r(.35, .75)); TNTPrimed t = m.tnt(l, "", U.ri(20, 48), r * .6, ""); t.setVelocity(v); } }
-            empujar(c, r + 2.6, .5 + r * .1, by); return n;
+            empujar(c, r + 2.6, .5 + r * .1, by); if (n > 0 && r >= 2.2) detona(c); return n;
+        }
+        @Override void revienta(Location c, double r, String by) { if (impacto(c, r, by) > 0) detona(c); }
+        static final int CERCA = 40, LEJOS = 88; static List<int[]> orden;
+        /** Columnas de alrededor, de la más cercana a la más lejana y con el borde irregular. */
+        static List<int[]> orden() {
+            if (orden != null) return orden; List<int[]> l = new ArrayList<>(); for (int x = -CERCA; x <= CERCA; x++) for (int z = -CERCA; z <= CERCA; z++) { double q = Math.sqrt(x * x + z * z); if (q <= CERCA) l.add(new int[] { x, z, (int) (100 * (q + 5 * U.ruido(x * .3, z * .3))) }); }
+            l.sort(Comparator.comparingInt(q -> q[2])); return orden = l;
+        }
+        /** Ha explotado una TNT: la explosión se extiende por todo el mundo, lanza a los jugadores por los aires y la ronda se reinicia. */
+        void detona(Location c) {
+            if (detonado || m.estado != Motor.E.JUGANDO) return; detonado = true; m.perder(); int cx = c.getBlockX(), cz = c.getBlockZ(); Location f = new Location(w, cx + .5, Y + .2, cz + .5); List<int[]> l = orden(), g = new ArrayList<>(); int[] i = { 0, 0 };
+            // Cerca se deshace columna a columna; a lo lejos, por trozos enteros, para no cargar el juego.
+            for (int x = (cx - LEJOS) >> 4; x <= (cx + LEJOS) >> 4; x++) for (int z = (cz - LEJOS) >> 4; z <= (cz + LEJOS) >> 4; z++) { double a = Math.abs(x * 16 + 8 - cx), b = Math.abs(z * 16 + 8 - cz); if (Math.hypot(a + 8, b + 8) > CERCA) g.add(new int[] { x, z, (int) (100 * Math.max(CERCA, Math.hypot(a, b))) }); }
+            g.sort(Comparator.comparingInt(q -> q[2]));
+            for (Player p : m.jugs()) { m.vuelo.remove(p.getUniqueId()); p.setFlying(false); U.vel(p, U.plano(p.getLocation().toVector().subtract(f.toVector())).multiply(.45).setY(1.9)); Red.sacude(p, 2, 60); Red.destello(p, "#ffb060", .7, 14); U.sonP(p, "entity.generic.explode", 2, .5); }
+            Red.esfera(f, 30, 24, "#ffd9a0"); Red.onda(f, LEJOS, 62, "#ff8a2e"); U.par(f, "explosion_emitter", 4, 2, 0);
+            m.cada(1, 66, k -> {
+                double q = 4 + k * .25 + k * k * .0165; long fin = System.nanoTime() + 14000000L; while (i[0] < l.size() && l.get(i[0])[2] <= q * 100) { int[] o = l.get(i[0]++); estallada += w.columna(cx + o[0], cz + o[1], Y - capas, Y + 2); if ((i[0] & 31) == 0 && System.nanoTime() > fin) break; }
+                for (int n = 0; n < 6 && i[1] < g.size() && g.get(i[1])[2] <= q * 100; n++) { int[] o = g.get(i[1]++); estallada += w.arrasa(o[0], o[1], Y - capas, Y + 2); }
+                if (k % 2 != 0) return true; Player j = m.jug(); double hacia = j == null ? 0 : Math.atan2(j.getLocation().getZ() - f.getZ(), j.getLocation().getX() - f.getX());
+                for (int n = 0; n < 5; n++) { double s = n < 3 ? hacia + U.r(-.9, .9) : U.r(0, 6.283); Location a = f.clone().add(Math.cos(s) * q, U.r(-2, 1), Math.sin(s) * q); U.par(a, n < 2 ? "explosion_emitter" : "explosion", 1, .5, 0); U.par(a, "large_smoke", 6, 1.2, .05); if (n < 2) m.escombro(a, U.b("tnt"), f); if (n == 0 && k % 6 == 0) Red.bola(a, 5, 16, "#ff8a2e"); }
+                if (k % 4 == 0) for (Player p : m.jugs()) U.sonP(p, "entity.generic.explode", 1.4f, (float) U.r(.55, .95)); return true;
+            });
         }
         @Override boolean explosion(Entity e, Location l) {
-            String q = e == null ? "" : e.getType().name(); double r = q.equals("CREEPER") ? e instanceof Creeper c && c.isPowered() ? 6.5 : 3.8 : q.equals("FIREBALL") ? mega > m.tick ? 5 : 3 : q.equals("TNT") ? 3 : 2.4; m.boom(l, r, "", ""); if (r > 4) m.fx.onda(l, r); return true;
+            String q = e == null ? "" : e.getType().name(); if (q.endsWith("WIND_CHARGE")) { empujar(l, 4, 1, ""); U.par(l, "gust", 2, .3, 0); return true; } double r = q.equals("CREEPER") ? e instanceof Creeper c && c.isPowered() ? 6.5 : 3.8 : q.equals("FIREBALL") ? mega > m.tick ? 5 : 3 : q.equals("TNT") ? 3 : 2.4; m.boom(l, r, "", ""); if (r > 4) m.fx.onda(l, r); return true;
         }
         int mega;
         /** Las flechas encendidas y las bolas de fuego pequeñas prenden el bloque que tocan. */
@@ -222,7 +249,7 @@ final class Modos5 {
             Player p = e.getPlayer(); if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK || p.getInventory().getItemInMainHand().getType() != Material.matchMaterial("feather")) return; if (salto.getOrDefault(p.getUniqueId(), 0) > t) return;
             salto.put(p.getUniqueId(), t + 60); Vector v = p.getLocation().getDirection().setY(0); U.vel(p, (v.lengthSquared() < .01 ? new Vector(0, 0, 1) : v.normalize()).multiply(1.35).setY(.55)); p.setCooldown(Material.matchMaterial("feather"), 60); U.par(p.getLocation(), "gust", 1, 0, 0); U.par(p.getLocation(), "cloud", 24, .3, .12); U.sonP(p, "entity.breeze.jump", 1, 1.2);
         }
-        @Override void tick() { if (op("auto") > 0 && t > 60 && t % (op("auto") * 20) == 0) m.lanza(U.uno("zombis", "bombas", "creepers", "ghasts", "meteoritos", "mecha", "arqueros", "rayos", "murcielagos", "hundir"), U.lim(1 + t / 2400, 1, 5), ""); }
+        @Override void tick() { if (op("auto") > 0 && t > 60 && t % (op("auto") * 20) == 0) m.lanza(U.uno("zombis", "bebes", "creepers", "ghasts", "vindicadores", "arqueros", "murcielagos", "hundir"), U.lim(1 + t / 2400, 1, 5), ""); }
         @Override void segundo() { for (Entity e : new ArrayList<>(m.ents)) if (e instanceof LivingEntity && !(e instanceof Player)) { if (e.getLocation().getY() < limite()) e.remove(); else if (t % 60 == 0) objetivo((LivingEntity) e, m.jug()); } }
         void grupo(String tipo, int n, double a, double b, String by, java.util.function.Consumer<LivingEntity> f) { for (int i = 0; i < n; i++) { int q = i; m.luego(1 + i * 4, () -> { if (vivos() > 60) return; LivingEntity x = mob(tipo, lado(a, b), q == 0 ? by : ""); if (x == null) return; U.atr(x, "FOLLOW_RANGE", 80); U.atr(x, "STEP_HEIGHT", 1.1); if (f != null) f.accept(x); objetivo(x, m.jug()); }); } }
         @Override boolean efecto(String e, int n, String by) {

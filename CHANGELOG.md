@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## 2.6.1 — BedrockBox y TntBox como los juegas
+
+- **BedrockBox**: ganas al completar la última capa. Da igual si más abajo queda algún bloque suelto.
+- **TntBox**: si explota una sola TNT, explota el mundo entero, sales volando y la ronda vuelve a empezar sola.
+- En TntBox, el viento del breeze te empuja pero ya no hace explotar la TNT, y el peligro al azar solo manda cosas que puedes esquivar.
+- **Mod 2.2.1**: actualízalo en tu Minecraft y en el servidor. El servidor de LiveTok se actualiza solo.
+
 ## 2.6.0 — Minecraft en cualquier servidor y con tus amigos
 
 - **Juega en otro servidor**: uno alquilado, el de un amigo o tu propio mundo de un jugador. En *Minecraft → Mi servidor* elige **En otro servidor o en mi mundo**.

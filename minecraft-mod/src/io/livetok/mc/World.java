@@ -29,6 +29,17 @@ public final class World {
         for (int i = 0; i < c.getSectionsCount(); i++) { if (c.getSection(i).hasOnlyAir()) continue; int b = c.getSectionYFromSectionIndex(i) << 4; n += 4096; for (int y = Math.max(b, y0); y <= Math.min(b + 15, y1); y++) for (int x = Math.max(cx << 4, x0); x <= Math.min((cx << 4) + 15, x1); x++) for (int z = Math.max(cz << 4, z0); z <= Math.min((cz << 4) + 15, z1); z++) if (!c.getBlockState(p.set(x, y, z)).isAir()) h.setBlock(p, aire, 2 | 16 | 32); }
         return n;
     }
+    /** Vacía de golpe una columna de un mundo que ya no se va a usar: escribe directo en el trozo, sin recalcular luz ni vecinos. Devuelve cuántos bloques quitó; lo que no está cargado se salta. */
+    public int columna(int x, int z, int y0, int y1) {
+        var c = h.getChunkSource().getChunkNow(x >> 4, z >> 4); if (c == null) return 0; int n = 0; var p = new BlockPos.MutableBlockPos(); var aire = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int y = y1; y >= y0; y--) { var s = c.getSection(c.getSectionIndex(y)); if (s.hasOnlyAir() || s.getBlockState(x & 15, y & 15, z & 15).isAir()) continue; s.setBlockState(x & 15, y & 15, z & 15, aire, false); h.getChunkSource().blockChanged(p.set(x, y, z)); n++; } return n;
+    }
+    /** Igual, pero un trozo entero: se vacía y se vuelve a mandar a quien lo ve, mucho más ligero para el juego que ir bloque a bloque. */
+    public int arrasa(int cx, int cz, int y0, int y1) {
+        var c = h.getChunkSource().getChunkNow(cx, cz); if (c == null) return 0; int n = 0; var aire = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int i = c.getSectionIndex(y0); i <= c.getSectionIndex(y1); i++) { var s = c.getSection(i); if (s.hasOnlyAir()) continue; int b = c.getSectionYFromSectionIndex(i) << 4; for (int y = Math.max(b, y0); y <= Math.min(b + 15, y1); y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) if (!s.getBlockState(x, y & 15, z).isAir()) { s.setBlockState(x, y & 15, z, aire, false); n++; } }
+        if (n > 0) { var q = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(c, h.getLightEngine(), null, null); for (ServerPlayer p : h.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(cx, cz), false)) p.connection.send(q); } return n;
+    }
     public Chunk getChunkAt(int x, int z) { return new Chunk(this, x, z); }
     public Chunk getChunkAt(Location l) { return new Chunk(this, l.getBlockX() >> 4, l.getBlockZ() >> 4); }
     public CompletableFuture<Chunk> getChunkAtAsync(int x, int z) { Chunk c = new Chunk(this, x, z); return h.getChunkSource().addTicketAndLoadWithRadius(Chunk.PASE, new net.minecraft.world.level.ChunkPos(x, z), 0).thenApplyAsync(q -> c, Bukkit.S); }
