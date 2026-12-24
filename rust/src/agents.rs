@@ -39,5 +39,5 @@ pub async fn keys(combo: &str, hold_ms: &Value) -> anyhow::Result<()> {
 pub fn speak_out(text: &str, o: Voice, mode: &str) {
     // Las voces nuevas solo se generan aquí; el agente del otro PC usa las de Windows.
     if !route_mode(mode) || o.voice.contains(':') || o.voice.contains('#') { return system::speak(text, o); }
-    let _ = send(json!({ "op": "speak", "text": cut(text, 300), "voice": o.voice, "rate": jn(if o.rate.is_nan() { 0.0 } else { o.rate }), "volume": jn(o.volume), "pitch": if o.pitch.is_empty() { "medium".into() } else { o.pitch } }));
+    let _ = send(json!({ "op": "speak", "text": cut(&crate::habla::llano(text), 300), "voice": o.voice, "rate": jn(if o.rate.is_nan() { 0.0 } else { o.rate }), "volume": jn(o.volume), "pitch": if o.pitch.is_empty() { "medium".into() } else { o.pitch } }));
 }

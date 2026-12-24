@@ -2,6 +2,7 @@
 //! - Desde el propio PC (127.0.0.1 / ::1): siempre permitido.
 //! - Desde otro equipo: solo con el modo red activo, IP privada y la clave (?key=… la primera vez; luego cookie).
 //! - Siempre: Host = localhost, una IP de este PC o su nombre en la red (evita DNS rebinding) y Origin del mismo sitio (evita CSRF).
+//!   La extensión de YouTube es la única excepción: desde este PC puede abrir su conexión (/ws?role=musica) y nada más.
 use crate::util::*;
 use axum::http::{HeaderMap, Uri};
 use serde_json::Value;
@@ -57,7 +58,8 @@ pub fn check(h: &HeaderMap, uri: &Uri, remote_ip: IpAddr, port: u16, lan: &Value
     if !host_ok { return deny("host"); }
     if let Some(origin) = h.get("origin").and_then(|v| v.to_str().ok()) {
         let o = origin.trim_start_matches("https://").trim_start_matches("http://").to_lowercase();
-        if origin != "null" && o != host { return deny("origin"); }
+        let musica = local && origin == crate::youtube::ORIGEN && uri.path() == "/ws" && query_param(uri, "role") == "musica";
+        if origin != "null" && o != host && !musica { return deny("origin"); }
     }
     if local { return Access { ok: true, remote: false, key_from_query: false, reason: "" }; }
     if !enabled { return deny("lan-off"); }
@@ -74,6 +76,14 @@ pub fn check(h: &HeaderMap, uri: &Uri, remote_ip: IpAddr, port: u16, lan: &Value
 #[cfg(test)]
 mod pruebas {
     use super::*;
+    #[test]
+    fn la_extension_solo_entra_a_lo_suyo() {
+        let ve = |origen: &str, ruta: &str, ip: &str| { let mut h = HeaderMap::new(); h.insert("host", "127.0.0.1:8787".parse().unwrap()); h.insert("origin", origen.parse().unwrap()); check(&h, &ruta.parse().unwrap(), ip.parse().unwrap(), 8787, &serde_json::json!({ "enabled": true, "token": "abc" })).ok };
+        let ext = crate::youtube::ORIGEN;
+        assert!(ve(ext, "/ws?role=musica", "127.0.0.1"));
+        assert!(!ve(ext, "/ws", "127.0.0.1")); assert!(!ve(ext, "/api/features", "127.0.0.1")); assert!(!ve(ext, "/ws?role=musica&key=abc", "192.168.1.50"));
+        assert!(!ve("https://www.youtube.com", "/ws?role=musica", "127.0.0.1")); assert!(!ve("chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "/ws?role=musica", "127.0.0.1"));
+    }
     #[test]
     fn el_mod_se_descarga_sin_clave_y_lo_demas_no() {
         let Some(ip) = lan_ips().first().cloned() else { return }; let mut h = HeaderMap::new(); h.insert("host", format!("{ip}:8787").parse().unwrap());

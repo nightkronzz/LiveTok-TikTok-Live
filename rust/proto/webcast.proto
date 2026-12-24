@@ -144,6 +144,10 @@ message WebcastChatMessage {
   UserIdentity user_identity = 18;
 }
 
+// Lo justo de un comentario, por si a alguien le llega un dato que no encaja con lo de arriba: así no se pierde lo que escribe.
+message ChatSuelto { bytes user = 2; bytes content = 3; }
+message UserSuelto { bytes nickname = 3; bytes display_id = 38; }
+
 message WebcastMemberMessage {
   CommonMessageData common = 1;
   User user = 2;

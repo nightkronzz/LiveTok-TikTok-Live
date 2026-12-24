@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 2.3.0 — La voz lee a todos y música de YouTube gratis
+
+- **La voz ya no se salta mensajes.** Cuando el chat iba rápido, los que no cabían en la cola se perdían. Ahora esperan su turno (hasta 40, se puede cambiar) y, si se acumulan, habla más rápido.
+- **Lee nombres con letras raras** y mensajes que solo traen emojis. Si una voz de TikTok falla, la frase la lee la voz de Windows.
+- **Dice por qué no leyó algo**, en *Voz del chat → Lo último que se leyó*.
+- **`!cancion` entiende faltas y nombres sin artista.** Compara lo que escribieron con canciones reales y elige la más parecida y conocida.
+- **Música con YouTube, sin Premium**, con una extensión para Chrome, Brave, Edge u Opera. Los pasos están en *Sonido y chat → Canciones*.
+- Pausa, siguiente y quitar canciones de la cola desde el panel. Quien pidió una canción y los moderadores siempre pueden saltarla.
+- Con «Permitir canciones explícitas» apagado, avisa a quien la pide en vez de poner otra canción distinta.
+
 ## 2.2.5 — Los tops no se pierden al cerrar
 
 - **Los tops y contadores siguen al cerrar LiveTok**: top de monedas, top de likes, metas, contadores, temporizador, subasta, batalla, listas y gráfica. También al actualizar o si se apaga el PC.

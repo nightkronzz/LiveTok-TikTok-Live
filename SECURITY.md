@@ -12,6 +12,8 @@ Desde la 1.2.0, LiveTok se actualiza solo. Cada actualización va **firmada digi
 - Sin publicidad: solo consejos y avisos del creador. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales, se preguntan al empezar y al retirarlos se borra lo guardado. Tus datos están en `%APPDATA%\LiveTok\data`.
 - **Cuenta opcional:** si inicias sesión con Google, se guarda en tu cuenta una copia de tus ajustes, **sin contraseñas ni claves** (la sesión del bot de TikTok, Euler Stream, OBS, RCON, Streamer.bot, Spotify y la clave de red local nunca salen de tu PC). El inicio de sesión se hace en tu navegador (LiveTok nunca ve tu contraseña), la sesión se guarda cifrada con Windows y, en la nube, cada usuario solo puede acceder a sus propios datos. Puedes borrar tus datos de la nube desde la app.
 - La cuenta, la sincronización y las actualizaciones solo se pueden usar desde el propio PC, nunca desde otro equipo de la red.
+- **Extensión de YouTube (opcional):** solo funciona en `youtube.com` y solo habla con el LiveTok de tu propio PC. Abre la canción, la pone, la pausa y avisa cuando acaba. No lee tu cuenta ni tu historial, no se salta anuncios y no envía nada a internet. LiveTok solo acepta esa extensión y solo desde el mismo PC.
+- Para reconocer una canción se envía su nombre a los buscadores públicos de Deezer y Apple, sin decir quién la pidió.
 - Nunca pide la contraseña de TikTok ni la de Google.
 
 ## Avisar de un problema de seguridad

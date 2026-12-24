@@ -368,26 +368,30 @@ impl State {
     fn chat_tts(&mut self, ev: &Value) {
         let t = self.f()["tts"].clone();
         if !truthy(&t["enabled"]) { return; }
-        let mut text = js(&ev["comment"]).trim().to_string();
+        let dicho = js(&ev["comment"]); let mut text = dicho.trim().to_string();
         let u = ev["user"].clone(); let uid = js(&u["id"]).to_lowercase();
         let sp = arr(&t["special"]).iter().find(|x| truthy(&x["user"]) && js(&x["user"]).to_lowercase().trim_start_matches('@') == uid).cloned();
-        if let Some(sp) = &sp { if sp["allowed"] == json!(false) { return; } }
+        if let Some(sp) = &sp { if sp["allowed"] == json!(false) { return self.tts_note(&u, &dicho, "lo silenciaste en «Personas concretas»"); } }
         match js(&t["mode"]).as_str() {
             "dot" => { if !text.starts_with('.') { return; } text = text[1..].to_string(); }
             "slash" => { if !text.starts_with('/') { return; } text = text[1..].to_string(); }
             "command" => { let c = js(&t["command"]).to_lowercase(); if !text.to_lowercase().starts_with(&format!("{c} ")) { return; } text = text.chars().skip(c.chars().count() + 1).collect(); }
-            _ => if truthy(&t["filterCommands"]) && text.starts_with('!') { return; },
+            _ => if truthy(&t["filterCommands"]) && text.starts_with('!') && text.chars().nth(1).map_or(false, char::is_alphanumeric) { return self.tts_note(&u, &dicho, "es un comando"); },
         }
-        if truthy(&t["filterMentions"]) { text = regex::Regex::new(r"@\S+").unwrap().replace_all(&text, "").to_string(); }
+        if truthy(&t["filterMentions"]) {
+            static A: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Lazy::new(|| regex::Regex::new(r"@\S+").unwrap());
+            let sin = A.replace_all(&text, "").to_string();
+            // Si solo menciona a alguien, se dice a quién en vez de callarse.
+            text = if sin.trim().is_empty() { text.replace('@', "") } else { sin };
+        }
         if truthy(&t["filterSpam"]) { text = squash_repeats(&text); text = squash_words(&text); }
-        let text = cut(text.trim(), nd(&t["maxLength"], 150.0).max(10.0) as usize);
-        if text.is_empty() { return; }
+        let text = match crate::habla::frase(&text, t["emojis"] != json!(false)) { Ok(x) => cut(&x, nd(&t["maxLength"], 150.0).max(10.0) as usize), Err(why) => return self.tts_note(&u, &dicho, why) };
         if sp.is_none() {
             // «who» es un filtro extra (nivel, top o lista); quién habla se elige por plataforma.
-            if !self.allowed(&u, &js(&t["who"]), &t) { return; }
+            if !self.allowed(&u, &js(&t["who"]), &t) { return self.tts_note(&u, &dicho, "no cumple la condición de «Límites y filtros»"); }
             match self.tts_who(&u, &t) {
                 Some(true) => {}
-                Some(false) => return,
+                Some(false) => return self.tts_note(&u, &dicho, "no está en «A quién se lee»"),
                 None => {
                     let mut ev = ev.clone();
                     tokio::spawn(async move { let f = crate::platforms::follower_ask(&ev["user"]).await; ev["user"]["follower"] = json!(f); ST.lock().chat_tts(&ev); });
@@ -396,15 +400,20 @@ impl State {
             }
         }
         let cd = n0(&t["userCooldown"]) * 1000.0; let id = js(&u["id"]);
-        if cd > 0.0 && ((now() - self.tts_cd.get(&id).copied().unwrap_or(0)) as f64) < cd { return; }
-        if crate::system::tts_queue_length() as f64 >= nd(&t["maxQueue"], 5.0) { return; }
-        if num(&t["cost"]) > 0.0 && !self.charge(&u, num(&t["cost"]), "texto a voz") { return; }
+        if cd > 0.0 && ((now() - self.tts_cd.get(&id).copied().unwrap_or(0)) as f64) < cd { return self.tts_note(&u, &dicho, "escribió antes de su espera"); }
+        if crate::system::tts_queue_length() as f64 >= nd(&t["cola"], 40.0) { return self.tts_note(&u, &dicho, "había demasiados mensajes esperando"); }
+        if num(&t["cost"]) > 0.0 && !self.charge(&u, num(&t["cost"]), "texto a voz") { return self.tts_note(&u, &dicho, "no le alcanzan los puntos"); }
         self.tts_cd.insert(id.clone(), now());
-        let line = so(&t["template"], "{nick} dice: {comment}").replace("{nick}", &js(&u["nick"])).replace("{user}", &id).replace("{comment}", &text);
+        let line = so(&t["template"], "{nick} dice: {comment}").replace("{nick}", &crate::habla::nombre(&sd(&u["nick"], ""), &id)).replace("{user}", &id).replace("{comment}", &text);
         let voice = match &sp { Some(s) if truthy(&s["voice"]) => Some(js(&s["voice"])), _ => if truthy(&t["randomVoice"]) && !self.voices.is_empty() { Some(self.voices[rand_idx(self.voices.len())].clone()) } else { Some(js(&t["voice"])) } };
         let rate = sp.as_ref().and_then(|s| if s["rate"].is_null() { None } else { Some(num(&s["rate"])) });
-        self.say(&line, voice, rate);
-        let entry = json!({ "t": now(), "user": u["nick"], "text": text });
+        self.di(&line, voice, rate, false, true);
+        self.tts_note(&u, &text, "");
+    }
+    /// Apunta lo que se leyó o, si no se leyó, por qué: se ve en «Lo último que se leyó».
+    fn tts_note(&mut self, u: &Value, text: &str, why: &str) {
+        let mut entry = json!({ "t": now(), "user": u["nick"], "text": cut(text, 200) });
+        if !why.is_empty() { entry["no"] = json!(why); }
         self.tts_log.push(entry.clone()); if self.tts_log.len() > 100 { self.tts_log.remove(0); }
         broadcast(json!({ "kind": "ttslog", "entry": entry }));
     }
@@ -427,22 +436,22 @@ impl State {
         if self.thanks.len() > 20 { if let Some(i) = (0..self.thanks.len()).min_by(|a, b| n0(&self.thanks[*a]["coins"]).total_cmp(&n0(&self.thanks[*b]["coins"]))) { self.thanks.remove(i); } }
     }
     fn say_thanks(&mut self) {
-        if self.thanks.is_empty() || crate::system::tts_queue_length() > 1 { return; }
+        if self.thanks.is_empty() || crate::system::tts_first_waiting() { return; }
         let g = self.thanks.remove(0); let c = self.f()["tts"]["thanks"].clone();
         if !truthy(&c["on"]) { self.thanks.clear(); return; }
         let text = js(&c["text"]); let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
         if lines.is_empty() { return; }
         let text = thanks_text(lines[rand_idx(lines.len())], &g);
-        self.say(&text, None, None);
-        let entry = json!({ "t": now(), "user": g["nick"], "text": text });
-        self.tts_log.push(entry.clone()); if self.tts_log.len() > 100 { self.tts_log.remove(0); }
-        broadcast(json!({ "kind": "ttslog", "entry": entry }));
+        // Las gracias pasan delante de los comentarios: si no, con el chat lleno llegaban tarde o nunca.
+        self.di(&text, None, None, true, false);
+        self.tts_note(&g, &text, "");
     }
-    pub fn say(&self, text: &str, voice: Option<String>, rate: Option<f64>) {
+    pub fn say(&self, text: &str, voice: Option<String>, rate: Option<f64>) { self.di(text, voice, rate, false, false) }
+    fn di(&self, text: &str, voice: Option<String>, rate: Option<f64>, antes: bool, fluida: bool) {
         let t = &self.f()["tts"];
         crate::agents::speak_out(text, crate::system::Voice {
             voice: voice.unwrap_or_else(|| sd(&t["voice"], "")), rate: rate.unwrap_or_else(|| num(&t["rate"])),
-            volume: if t["volume"].is_null() { 100.0 } else { num(&t["volume"]) }, pitch: so(&t["pitch"], "medium"),
+            volume: if t["volume"].is_null() { 100.0 } else { num(&t["volume"]) }, pitch: so(&t["pitch"], "medium"), antes, fluida,
         }, &so(&self.cfg["settings"]["agent"]["tts"], "local"));
     }
 
@@ -681,10 +690,7 @@ impl State {
 /// Rellena la frase de agradecimiento: {nick}, {gift}, {count}, {coins} y {regalo} («Rosa», «5 Rosas»).
 fn thanks_text(line: &str, g: &Value) -> String {
     let (gift, n) = (js(&g["gift"]), n0(&g["count"]));
-    // El nombre se lee sin emojis ni adornos.
-    let nick: String = js(&g["nick"]).chars().map(|c| if c.is_alphanumeric() || " .'-".contains(c) { c } else { ' ' }).collect();
-    let nick = nick.split_whitespace().collect::<Vec<_>>().join(" ");
-    let nick = if nick.chars().any(char::is_alphanumeric) { nick } else { js(&g["uid"]).rsplit(':').next().unwrap_or("").replace(['_', '.'], " ") };
+    let nick = crate::habla::nombre(&js(&g["nick"]), &js(&g["uid"]));
     let plural = n > 1.0 && !gift.contains(' ') && gift.ends_with(['a', 'e', 'i', 'o', 'u']);
     let what = if n > 1.0 { format!("{} {gift}{}", js(&g["count"]), if plural { "s" } else { "" }) } else { gift.clone() };
     line.replace("{regalo}", &what).replace("{gift}", &gift).replace("{count}", &js(&g["count"])).replace("{coins}", &js(&g["coins"])).replace("{nick}", &nick)

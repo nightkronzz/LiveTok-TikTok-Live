@@ -143,7 +143,7 @@ fn mc_relay(ev: &Value) {
 }
 // Comandos de canciones (Spotify).
 async fn song_commands(ev: Value) {
-    if js(&ev["type"]) != "chat" || !spotify::connected() { return; }
+    if js(&ev["type"]) != "chat" { return; }
     let c = ST.lock().cfg["features"]["commands"].clone();
     let comment = js(&ev["comment"]);
     let mut it = comment.split_whitespace();
@@ -151,7 +151,7 @@ async fn song_commands(ev: Value) {
     let is = |n: &str| truthy(&c[n]) && k == js(&c[n]).to_lowercase();
     let u = &ev["user"];
     let result: Option<String> = if is("songPlay") { spotify::play(u, &rest).await.unwrap_or_else(|e| Some(e.to_string())) }
-        else if is("songRevoke") { Some(spotify::revoke(u)) }
+        else if is("songRevoke") { spotify::revoke_chat(u) }
         else if is("songSkip") { spotify::skip(u).await.unwrap_or_else(|e| Some(e.to_string())) } else { None };
     if let Some(r) = result { ST.lock().bot("song", json!({ "result": r }), u); }
 }
@@ -172,6 +172,7 @@ async fn guard(ConnectInfo(addr): ConnectInfo<SocketAddr>, req: Request, next: N
 }
 
 async fn ws_route(up: WebSocketUpgrade, ConnectInfo(addr): ConnectInfo<SocketAddr>, uri: Uri, headers: HeaderMap) -> Response {
+    if access::query_param(&uri, "role") == "musica" { return if addr.ip().is_loopback() { up.max_message_size(16 * 1024).on_upgrade(crate::youtube::conexion) } else { StatusCode::FORBIDDEN.into_response() }; }
     let agent = access::query_param(&uri, "role") == "agent";
     let lan = ST.lock().cfg["settings"]["lan"].clone();
     let remote = access::check(&headers, &uri, addr.ip(), port(), &lan).remote;
@@ -421,6 +422,11 @@ pub fn router() -> Router {
         .route("/api/update/install", post(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(crate::updates::install().await.map(|_| Value::Null)) }))
         .route("/api/spotify/logout", post(|| async { spotify::logout(); ok(Value::Null) }))
         .route("/api/spotify/test", post(|b: Bytes| async move { let q = so(&body(&b)["q"], ""); h!(spotify::play(&json!({ "id": "streamer", "nick": "Streamer" }), &q).await.map(|r| json!({ "result": r }))) }))
+        // Música: la extensión de YouTube y los botones del panel.
+        .route("/api/musica/extension", post(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(crate::youtube::escribe().map(|d| { let _ = std::process::Command::new("explorer.exe").arg("/select,").arg(&d).spawn(); json!({ "carpeta": d.to_string_lossy() }) })) }))
+        .route("/api/musica/salta", post(|| async { h!(spotify::salta().await.map(|_| Value::Null)) }))
+        .route("/api/musica/pausa", post(|b: Bytes| async move { h!(spotify::pausa(truthy(&body(&b)["on"])).await.map(|_| Value::Null)) }))
+        .route("/api/musica/quita", post(|b: Bytes| async move { spotify::quita(&js(&body(&b)["id"])); ok(Value::Null) }))
         .route("/api/lan", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { ok(lan_state(a)) }))
         .route("/api/lan/token", post(lan_token))
         .route("/api/agent.cmd", get(agent_cmd))
@@ -688,14 +694,14 @@ async fn test_action(b: Bytes) -> R {
 async fn tts(b: Bytes) -> R {
     let v = body(&b);
     let (voice, rate) = { let st = ST.lock(); (sd(&st.cfg["settings"]["ttsVoice"], ""), n0(&st.cfg["settings"]["ttsRate"])) };
-    system::speak(&so(&v["text"], "Prueba de voz de LiveTok"), system::Voice { voice, rate, volume: 100.0, pitch: "medium".into() });
+    system::speak(&so(&v["text"], "Prueba de voz de LiveTok"), system::Voice { voice, rate, volume: 100.0, pitch: "medium".into(), ..Default::default() });
     ok(Value::Null)
 }
 async fn tts_test(b: Bytes) -> R {
     let t = body(&b);
     let (cfg, mode) = { let st = ST.lock(); (st.cfg["features"]["tts"].clone(), so(&st.cfg["settings"]["agent"]["tts"], "local")) };
     let pick = |k: &str| if t[k].is_null() { cfg[k].clone() } else { t[k].clone() };
-    agents::speak_out(&cut(&so(&t["text"], "Hola, así suena esta voz"), 200), system::Voice { voice: sd(&pick("voice"), ""), rate: num(&pick("rate")), volume: if cfg["volume"].is_null() { 100.0 } else { num(&cfg["volume"]) }, pitch: so(&pick("pitch"), "medium") }, &mode);
+    agents::speak_out(&cut(&so(&t["text"], "Hola, así suena esta voz"), 200), system::Voice { voice: sd(&pick("voice"), ""), rate: num(&pick("rate")), volume: if cfg["volume"].is_null() { 100.0 } else { num(&cfg["volume"]) }, pitch: so(&pick("pitch"), "medium"), ..Default::default() }, &mode);
     ok(Value::Null)
 }
 async fn chatbot_test(b: Bytes) -> R {
@@ -853,6 +859,7 @@ async fn features_put(b: Bytes) -> R {
         (st.cfg["features"].clone(), st.cfg["features"]["spotify"]["windowsSource"] != json!(false))
     };
     sync_event_api(); streamerbot::close().await;
+    if v["spotify"].is_object() { crate::youtube::avanza(); spotify::push(); }
     if windows { nowplaying::start(spotify::push) } else { nowplaying::stop() }
     crate::hotkeys_changed();
     ok(out)

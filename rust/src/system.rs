@@ -1,50 +1,163 @@
 //! Acciones del sistema en Windows: voz (TTS) y teclas.
-//! El texto del chat NUNCA se pega en el comando: viaja en variables de entorno.
+//! El texto del chat NUNCA se pega en un comando: viaja codificado por la entrada del lector.
 use crate::util::*;
 use once_cell::sync::Lazy;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use parking_lot::Mutex;
+use serde_json::{json, Value};
+use std::collections::VecDeque;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::Duration;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
+use tokio::process::{Child, ChildStdin, ChildStdout};
+use tokio::sync::Notify;
 
-const TTS_SCRIPT: &str = r#"
+/// Lector de las voces de Windows: se queda abierto y va diciendo lo que se le pide, una petición por línea.
+/// Abrir un PowerShell por frase tardaba cerca de un segundo, y la cola se llenaba en cuanto el chat se animaba.
+const LECTOR: &str = r#"
 Add-Type -AssemblyName System.Speech
 $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-if ($env:LT_VOICE) { try { $s.SelectVoice($env:LT_VOICE) } catch {} }
-$s.Rate = [int]$env:LT_RATE
-$s.Volume = [int]$env:LT_VOL
-$t = [System.Security.SecurityElement]::Escape($env:LT_TEXT)
-$lang = $s.Voice.Culture.Name
-$s.SpeakSsml("<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$lang'><prosody pitch='$($env:LT_PITCH)'>$t</prosody></speak>")"#;
+$def = $s.Voice.Name
+while ($null -ne ($l = [Console]::In.ReadLine())) {
+  if (-not $l) { continue }
+  try {
+    $m = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($l)) | ConvertFrom-Json
+    $v = if ($m.voice) { [string]$m.voice } else { $def }
+    if ($s.Voice.Name -ne $v) { try { $s.SelectVoice($v) } catch { $s.SelectVoice($def) } }
+    $s.Rate = [int]$m.rate
+    $s.Volume = [int]$m.volume
+    if ($m.out) { $s.SetOutputToWaveFile([string]$m.out) } else { $s.SetOutputToDefaultAudioDevice() }
+    $t = [Security.SecurityElement]::Escape([string]$m.text)
+    try { $s.SpeakSsml("<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$($s.Voice.Culture.Name)'><prosody pitch='$($m.pitch)'>$t</prosody></speak>") } catch { $s.Speak([string]$m.text) }
+    if ($m.out) { $s.SetOutputToNull() }
+    [Console]::Out.WriteLine('OK')
+  } catch { [Console]::Out.WriteLine('NO ' + ($_.Exception.Message -replace '\s+', ' ')) }
+}"#;
+
+struct Lector { _hijo: Child, entra: ChildStdin, sale: Lines<BufReader<ChildStdout>> }
+impl Lector {
+    fn abre() -> anyhow::Result<Lector> {
+        use std::process::Stdio;
+        let mut h = powershell().args(["-NoProfile", "-NonInteractive", "-Command", LECTOR]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true).spawn()?;
+        let (Some(entra), Some(sale)) = (h.stdin.take(), h.stdout.take()) else { anyhow::bail!("no se pudo abrir la voz de Windows") };
+        Ok(Lector { _hijo: h, entra, sale: BufReader::new(sale).lines() })
+    }
+    /// Err = el lector se cerró. Ok(Some(…)) = la voz no pudo con ese texto.
+    async fn pide(&mut self, m: &str) -> anyhow::Result<Option<String>> {
+        self.entra.write_all(m.as_bytes()).await?; self.entra.flush().await?;
+        loop {
+            let Some(l) = self.sale.next_line().await? else { anyhow::bail!("se cerró") };
+            if l == "OK" { return Ok(None); }
+            if let Some(e) = l.strip_prefix("NO ") { return Ok(Some(e.to_string())); }
+        }
+    }
+}
+type Sitio = Lazy<tokio::sync::Mutex<Option<Lector>>>;
+// Uno prepara los audios; el otro habla directamente si eso falla.
+static HABLA: Sitio = Lazy::new(|| tokio::sync::Mutex::new(None));
+static GRABA: Sitio = Lazy::new(|| tokio::sync::Mutex::new(None));
 
 const PITCHES: [&str; 5] = ["x-low", "low", "medium", "high", "x-high"];
-static TTS_LOCK: Lazy<tokio::sync::Mutex<()>> = Lazy::new(|| tokio::sync::Mutex::new(()));
-static TTS_PENDING: AtomicUsize = AtomicUsize::new(0);
-pub fn tts_queue_length() -> usize { TTS_PENDING.load(Ordering::SeqCst) }
+/// Dice un texto con una voz de Windows (o lo guarda en out) y espera a que termine.
+pub async fn windows_voice(text: &str, voice: &str, rate: f64, pitch: &str, volume: f64, out: Option<&Path>) -> anyhow::Result<()> {
+    use base64::Engine;
+    let ent = |x: f64, d: f64, lo: f64, hi: f64| clampf(if x.is_nan() { d } else { x }, lo, hi).trunc() as i64;
+    let m = json!({ "text": text, "voice": voice, "rate": ent(rate, 0.0, -10.0, 10.0), "volume": ent(volume, 100.0, 0.0, 100.0), "pitch": if PITCHES.contains(&pitch) { pitch } else { "medium" }, "out": out.map(|p| p.to_string_lossy()) });
+    let linea = base64::engine::general_purpose::STANDARD.encode(m.to_string()) + "\n";
+    let mut g = if out.is_some() { &GRABA } else { &HABLA }.lock().await;
+    for otra in [false, true] {
+        if g.is_none() { *g = Some(Lector::abre()?); }
+        let Some(l) = g.as_mut() else { break };
+        match tokio::time::timeout(Duration::from_secs(90), l.pide(&linea)).await {
+            Ok(Ok(None)) => return Ok(()),
+            Ok(Ok(Some(e))) => anyhow::bail!("{e}"),
+            Ok(Err(e)) => { *g = None; if otra { anyhow::bail!("la voz de Windows {e}"); } }
+            Err(_) => { *g = None; anyhow::bail!("la voz de Windows no respondió"); }
+        }
+    }
+    Ok(())
+}
 
-pub struct Voice { pub voice: String, pub rate: f64, pub volume: f64, pub pitch: String }
+#[derive(Default)]
+pub struct Voice {
+    pub voice: String, pub rate: f64, pub volume: f64, pub pitch: String,
+    /// Pasa delante de lo que está esperando (gracias por un regalo).
+    pub antes: bool,
+    /// Se acelera un poco si se acumulan mensajes, para llegar a leerlos todos.
+    pub fluida: bool,
+}
+type Audio = tokio::task::JoinHandle<anyhow::Result<Vec<u8>>>;
+struct Frase { text: String, o: Voice, audio: Option<Audio> }
+impl Frase {
+    /// Empieza a preparar el audio si aún no se había hecho. La velocidad depende de lo que haya esperando.
+    fn prepara(&mut self) {
+        static A_LA_VEZ: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+        if self.audio.is_some() { return; }
+        let rate = if self.o.rate.is_nan() { 0.0 } else { self.o.rate } + if self.o.fluida { prisa(tts_queue_length()) } else { 0.0 };
+        let (t, v, p, vol) = (self.text.clone(), self.o.voice.clone(), self.o.pitch.clone(), self.o.volume);
+        self.audio = Some(tokio::spawn(async move { let _g = A_LA_VEZ.acquire().await; crate::tts::render(&t, &v, rate, &p, vol).await }));
+    }
+}
+static COLA: Lazy<Mutex<VecDeque<Frase>>> = Lazy::new(|| Mutex::new(VecDeque::new()));
+static AVISO: Notify = Notify::const_new();
+static ABIERTA: AtomicBool = AtomicBool::new(false);
+static TTS_PENDING: AtomicUsize = AtomicUsize::new(0);
+/// Lo que falta por leer, contando lo que suena ahora.
+pub fn tts_queue_length() -> usize { TTS_PENDING.load(Ordering::SeqCst) }
+/// ¿Hay algo con preferencia esperando?
+pub fn tts_first_waiting() -> bool { COLA.lock().iter().any(|f| f.o.antes) }
+/// Cuánto más rápido se habla según lo que haya esperando.
+fn prisa(n: usize) -> f64 { match n { 0..=3 => 0.0, 4..=6 => 1.0, 7..=10 => 2.0, 11..=17 => 3.0, _ => 4.0 } }
 
 /// Lee un texto (en cola para que no se pisen las voces). Vuelve enseguida.
 pub fn speak(text: &str, o: Voice) {
-    let re = regex::Regex::new(r"https?://\S+").unwrap();
-    let clean = cut(&re.replace_all(text, ""), 300);
-    if clean.trim().is_empty() { return; }
+    static ENLACE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"https?://\S+").unwrap());
+    let clean = cut(&crate::habla::llano(&ENLACE.replace_all(text, "")), 300);
+    if !clean.chars().any(char::is_alphanumeric) { return; }
     TTS_PENDING.fetch_add(1, Ordering::SeqCst);
-    tokio::spawn(async move {
-        let _g = TTS_LOCK.lock().await;
-        let pitch = if PITCHES.contains(&o.pitch.as_str()) { o.pitch } else { "medium".into() };
-        // Voces nuevas (neuronales, TikTok, efectos de personaje): se genera el audio y se reproduce aquí.
-        if o.voice.contains(':') || o.voice.contains('#') {
-            match crate::tts::render(&clean, &o.voice, o.rate, &pitch, o.volume).await {
-                Ok(w) => { let _ = crate::tts::play(w).await; }
-                Err(e) => crate::state::log(format!("🔊 Voz: {e}")),
-            }
-        } else {
-            let _ = powershell().args(["-NoProfile", "-NonInteractive", "-Command", TTS_SCRIPT])
-                .env("LT_TEXT", &clean).env("LT_VOICE", &o.voice)
-                .env("LT_RATE", fmt_num(clampf(if o.rate.is_nan() { 0.0 } else { o.rate }, -10.0, 10.0).trunc()))
-                .env("LT_VOL", fmt_num(clampf(if o.volume.is_nan() { 100.0 } else { o.volume }, 0.0, 100.0).trunc()))
-                .env("LT_PITCH", pitch).kill_on_drop(true).output().await;
-        }
+    let mut f = Frase { text: clean, o, audio: None };
+    // Las voces que llegan por internet se piden ya.
+    if f.o.voice.contains(':') { f.prepara(); }
+    {
+        let mut c = COLA.lock();
+        let i = if f.o.antes { c.iter().take_while(|f| f.o.antes).count() } else { c.len() };
+        c.insert(i, f);
+    }
+    if !ABIERTA.swap(true, Ordering::SeqCst) { tokio::spawn(lee_cola()); }
+    AVISO.notify_one();
+}
+async fn lee_cola() {
+    loop {
+        let f = COLA.lock().pop_front();
+        let Some(mut f) = f else {
+            // Diez minutos sin hablar: se cierran los lectores para no gastar memoria.
+            if tokio::time::timeout(Duration::from_secs(600), AVISO.notified()).await.is_err() { *HABLA.lock().await = None; *GRABA.lock().await = None; AVISO.notified().await; }
+            continue;
+        };
+        f.prepara();
+        // Mientras suena esta se prepara la siguiente: así no hay huecos entre frases.
+        if let Some(sig) = COLA.lock().front_mut() { sig.prepara(); }
+        if let Err(e) = dice(f).await { avisa(&format!("🔊 Voz: {e}")); }
         TTS_PENDING.fetch_sub(1, Ordering::SeqCst);
-    });
+    }
+}
+async fn dice(f: Frase) -> anyhow::Result<()> {
+    if let Some(a) = f.audio {
+        match a.await {
+            Ok(Ok(w)) => return crate::tts::play(w).await,
+            // Si esa voz falla, la frase no se pierde: la dice la voz de Windows.
+            Ok(Err(e)) => avisa(&format!("🔊 Voz: {e}. Mientras tanto lee la voz de Windows.")),
+            Err(_) => {}
+        }
+    }
+    let voz = f.o.voice.split('#').next().filter(|v| !v.contains(':')).unwrap_or("");
+    windows_voice(&f.text, voz, f.o.rate, &f.o.pitch, f.o.volume, None).await
+}
+/// Como mucho un aviso por minuto: con el chat lleno, el registro no se inunda.
+fn avisa(t: &str) {
+    static ULT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+    let n = now_ms(); if n - ULT.load(Ordering::SeqCst) < 60_000 { return; }
+    ULT.store(n, Ordering::SeqCst); crate::state::log(t.to_string());
 }
 
 pub async fn list_voices() -> Vec<String> {
@@ -92,8 +205,33 @@ pub async fn press_codes(codes: Vec<u8>, hold_ms: u64) -> anyhow::Result<()> {
     }).await?;
     Ok(())
 }
-pub fn hold(hold_ms: &serde_json::Value) -> u64 { clampf(nd(hold_ms, 80.0), 10.0, 10000.0) as u64 }
-pub async fn press_keys(combo: &str, hold_ms: &serde_json::Value) -> anyhow::Result<()> {
+pub fn hold(hold_ms: &Value) -> u64 { clampf(nd(hold_ms, 80.0), 10.0, 10000.0) as u64 }
+pub async fn press_keys(combo: &str, hold_ms: &Value) -> anyhow::Result<()> {
     let codes = parse_keys(combo)?;
     press_codes(codes, hold(hold_ms)).await
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    /// Sin sonido (volumen 0): cargo test --features prueba -- --ignored system --nocapture
+    #[tokio::test(flavor = "multi_thread")]
+    #[ignore]
+    async fn la_cola_se_lee_entera() {
+        let t = std::time::Instant::now();
+        for i in 0..12 { speak(&format!("Usuario {i} dice: hola"), Voice { volume: 0.0, fluida: true, ..Default::default() }); }
+        speak("gracias", Voice { volume: 0.0, antes: true, ..Default::default() });
+        assert_eq!(tts_queue_length(), 13);
+        while tts_queue_length() > 0 { tokio::time::sleep(Duration::from_millis(50)).await; assert!(t.elapsed().as_secs() < 60); }
+        println!("13 frases en {:.1} s", t.elapsed().as_secs_f64());
+        // Caracteres que antes dejaban la frase muda, y una voz que no existe.
+        for x in ["<b>Ana & Luis</b> \"dice\": 5 > 3", "ñandú ¿qué? 日本語 مرحبا", "a\u{1}b\u{ffff}c"] {
+            let out = std::env::temp_dir().join("livetok-prueba-voz.wav");
+            windows_voice(&crate::habla::llano(x), "No existe", 0.0, "medium", 100.0, Some(&out)).await.unwrap();
+            let n = std::fs::metadata(&out).unwrap().len(); println!("{n} bytes · {x:?}"); assert!(n > 5000); let _ = std::fs::remove_file(&out);
+        }
+        // Una voz que falla no se lleva la frase: la lee la de Windows.
+        let t = std::time::Instant::now(); speak("prueba", Voice { voice: "nada:x#eco".into(), volume: 0.0, ..Default::default() });
+        while tts_queue_length() > 0 { tokio::time::sleep(Duration::from_millis(50)).await; } println!("voz con efecto: {:.1} s", t.elapsed().as_secs_f64());
+    }
 }

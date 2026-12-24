@@ -1,6 +1,6 @@
 [package]
 name = "livetok"
-version = "2.2.5"
+version = "2.3.0"
 description = "TikTok LIVE interactivo: regalos a acciones, overlays, juegos y servidor de Minecraft"
 authors = ["Nightkronz"]
 edition = "2021"
@@ -48,6 +48,7 @@ rust-embed = "8"
 bytes = "1"
 http = "1"
 icu_collator = "1.5"
+icu_normalizer = "1.5"
 icu_locid = "1.5"
 windows-sys = { version = "0.59", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_Media_Audio", "Win32_Storage_FileSystem"] }
 

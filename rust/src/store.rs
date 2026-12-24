@@ -54,7 +54,7 @@ pub fn defaults() -> Value {
             "twitch": { "on": true, "who": ["all"], "subTier": 1 }
           },
           "mode": "all", "command": "!tts", "cost": 0,
-          "special": [], "userCooldown": 0, "maxQueue": 5, "maxLength": 150, "filterSpam": true, "filterMentions": true, "filterCommands": true,
+          "special": [], "userCooldown": 0, "cola": 40, "emojis": true, "maxLength": 150, "filterSpam": true, "filterMentions": true, "filterCommands": true,
           "template": "{nick} dice: {comment}",
           "thanks": { "on": false, "minCoins": 1, "text": "¡Muchas gracias {nick} por tu regalo, {regalo}!\n¡{nick}, gracias por {regalo}!\n¡Mil gracias por el apoyo, {nick}!" }
         },
@@ -112,7 +112,7 @@ pub fn defaults() -> Value {
           { "label": "TNT", "icon": "💣", "rarity": "rare", "rule": "" }, { "label": "Rayo", "icon": "⚡", "rarity": "rare", "rule": "" },
           { "label": "Warden", "icon": "👹", "rarity": "epic", "rule": "" }, { "label": "Diamantes", "icon": "💎", "rarity": "legendary", "rule": "" }
         ] } ],
-        "spotify": { "clientId": "", "windowsSource": true, "playOn": true, "playCost": 0, "skipOn": true, "skipCost": 0, "skipRequested": false, "explicit": false, "maxQueue": 20, "maxPerUser": 3, "who": "all", "alwaysShow": true }
+        "spotify": { "source": "", "maxMinutes": 8, "links": false, "seguir": false, "clientId": "", "windowsSource": true, "playOn": true, "playCost": 0, "skipOn": true, "skipCost": 0, "skipRequested": false, "explicit": false, "maxQueue": 20, "maxPerUser": 3, "who": "all", "alwaysShow": true }
       }
     })
 }
@@ -139,6 +139,8 @@ fn read_preset(id: &str) -> anyhow::Result<Value> {
 
 /// Hasta la 1.9.0 «quién» valía para todas las plataformas: seguidores, suscriptores y moderadores pasan a cada una.
 pub fn tts_by_platform(t: &mut Value) {
+    // Hasta la 2.2.5 solo podían esperar 5 mensajes y los demás se perdían; se respeta a quien lo hubiera cambiado.
+    if let Some(n) = t.as_object_mut().and_then(|m| m.remove("maxQueue")) { if num(&n) > 0.0 && num(&n) != 5.0 { t["cola"] = n; } }
     let w = js(&t["who"]);
     if !["followers", "subscribers", "moderators"].contains(&w.as_str()) { return; }
     for p in ["tiktok", "kick", "twitch"] { t["platforms"][p]["who"] = json!([w]); }

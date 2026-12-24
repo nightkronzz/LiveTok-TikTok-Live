@@ -669,3 +669,8 @@ body.oe-on { overflow: hidden; }
 .modo-efs { display: flex; flex-wrap: wrap; gap: 7px; } .modo-ef { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--line2); background: var(--surface2); } .modo-ef button { border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; padding: 8px 11px; cursor: pointer; } .modo-ef button:hover { background: color-mix(in srgb, var(--p3) 22%, transparent); } .modo-ef .mas { border-left: 1px solid var(--line2); color: var(--muted); font-weight: 800; padding: 8px 10px; } .modo-ef.ayuda { border-color: color-mix(in srgb, #37d67a 45%, transparent); } .modo-ef.fiesta { border-color: color-mix(in srgb, #ffd34d 45%, transparent); }
 .preset-modos .tira { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: -18px -18px 14px; } .preset-modos .tira img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; } .preset-modos .tira img:first-child { border-top-left-radius: 17px; } .preset-modos .tira img:last-child { border-top-right-radius: 17px; }
 @media (max-width: 960px) { .modo-ficha { grid-template-columns: 1fr; } .modo-izq { position: static; } .modo-tx { grid-template-columns: 1fr; } .modo-op { grid-template-columns: 1fr 86px; } .modo-op input[type=range] { display: none; } .modo-busca input { width: 100%; } }
+/* Mensajes que la voz no leyó, con su motivo */
+.no-leido { opacity: .62; } .no-leido em { color: var(--warn); font-style: normal; }
+#songsQueueCard .card-head .row { margin: 0; gap: 8px; }
+#spotifyCard .seg { margin-bottom: 14px; }
+#spotifyCard .steps code { overflow-wrap: anywhere; }

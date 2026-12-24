@@ -319,8 +319,11 @@ fn normalize(m: &pb::BaseProtoMessage, room_gifts: &[Value]) -> Out {
             let key = d.common.as_ref().and_then(|c| c.display_text.as_ref()).map(|t| t.key.clone()).unwrap_or_default();
             if key.contains("follow") { let mut u = norm_user(&d.user, &None); u["follower"] = json!(true); json!({ "type": "follow", "user": u }) }
             else if key.contains("share") { json!({ "type": "share", "user": norm_user(&d.user, &None) }) } else { return Out::Skip } }
-        "WebcastChatMessage" => { let d = dec!(pb::WebcastChatMessage);
-            json!({ "type": "chat", "user": norm_user(&d.user, &d.user_identity), "comment": d.content }) }
+        "WebcastChatMessage" => match pb::WebcastChatMessage::decode(p) {
+            Ok(d) => json!({ "type": "chat", "user": norm_user(&d.user, &d.user_identity), "comment": d.content }),
+            Err(_) => { let d = dec!(pb::ChatSuelto); let u = pb::UserSuelto::decode(d.user.as_slice()).unwrap_or_default(); let t = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+                json!({ "type": "chat", "user": norm_user(&Some(pb::User { nickname: t(&u.nickname), display_id: t(&u.display_id), ..Default::default() }), &None), "comment": t(&d.content) }) }
+        },
         "WebcastMemberMessage" => { let d = dec!(pb::WebcastMemberMessage); json!({ "type": "join", "user": norm_user(&d.user, &None) }) }
         "WebcastRoomUserSeqMessage" => { let d = dec!(pb::WebcastRoomUserSeqMessage); json!({ "type": "viewers", "user": norm_user(&None, &None), "viewers": d.total }) }
         "WebcastSubNotifyMessage" => { let d = dec!(pb::WebcastSubNotifyMessage); json!({ "type": "subscribe", "user": norm_user(&d.user, &None) }) }

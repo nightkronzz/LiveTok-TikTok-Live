@@ -176,13 +176,13 @@ function renderVoz() {
         fld('Frase que dice', inp(t, 'template'), 'Puedes usar {nick}, {user} y {comment}'),
         row(sw(t, 'randomVoice', 'Una voz distinta cada vez (Windows)'), tkSwitch)),
       mas('voz-limites', 'Límites y filtros', 'esperas, spam y coste',
-        row(fld('Espera por persona (s)', inp(t, 'userCooldown', { type: 'number', min: 0 })), fld('Máximo de letras', inp(t, 'maxLength', { type: 'number', min: 10 })), fld('Máximo en espera', inp(t, 'maxQueue', { type: 'number', min: 1 })), fld('Coste en ' + FX.currency, inp(t, 'cost', { type: 'number', min: 0 }), '0 = gratis')),
-        row(sw(t, 'filterSpam', 'Quitar letras repetidas'), sw(t, 'filterMentions', 'Quitar @menciones'), sw(t, 'filterCommands', 'No leer los !comandos')),
+        row(fld('Espera por persona (s)', inp(t, 'userCooldown', { type: 'number', min: 0 })), fld('Máximo de letras', inp(t, 'maxLength', { type: 'number', min: 10 })), fld('Mensajes que pueden esperar', inp(t, 'cola', { type: 'number', min: 1 }), 'Si se acumulan, habla más rápido'), fld('Coste en ' + FX.currency, inp(t, 'cost', { type: 'number', min: 0 }), '0 = gratis')),
+        row(sw(t, 'filterSpam', 'Quitar letras repetidas'), sw(t, 'filterMentions', 'Quitar @menciones'), sw(t, 'filterCommands', 'No leer los !comandos'), sw(t, 'emojis', 'Leer los mensajes que solo traen emojis')),
         row(fld('Además, solo a', sel(t, 'who', [['all', 'Sin otra condición'], ['level', 'Quien tenga cierto nivel de puntos'], ['top', 'Quienes más han donado'], ['list', 'Una lista de usuarios']], drawWho)), extra)),
       mas('voz-personas', 'Personas concretas', 'su propia voz, o que no se les lea', sp),
-      mas('voz-log', 'Lo último que se leyó', '', el('div', { class: 'feed mono corto', id: 'ttsLog' }, ...(FXS.ttsLog || []).slice().reverse().map(ttsLine)))));
+      mas('voz-log', 'Lo último que se leyó', 'y por qué no se leyó algo', el('div', { class: 'feed mono corto', id: 'ttsLog' }, ...(FXS.ttsLog || []).slice().reverse().map(ttsLine)))));
 }
-const ttsLine = e => el('div', {}, el('span', { class: 'time' }, new Date(e.t).toLocaleTimeString()), el('b', {}, e.user + ': '), el('span', {}, e.text));
+const ttsLine = e => el('div', { class: e.no ? 'no-leido' : '' }, el('span', { class: 'time' }, new Date(e.t).toLocaleTimeString()), el('b', {}, e.user + ': '), el('span', {}, e.text), e.no ? el('em', {}, ' · No se leyó: ' + e.no) : null);
 // Buscar las voces de Windows puede tardar unos segundos: la pantalla se ve ya y la lista de voces se completa después.
 LTX.onView.voz = safe(async () => {
   await loadFX(); if (ALLV) return renderVoz(); renderVoz();
@@ -428,46 +428,78 @@ function toolIntervals() {
 LTX.onView.tools = safe(async () => { await loadFX(); renderTools(); paintLive(); });
 
 // =====================================================================
-// CANCIONES (Spotify)
+// CANCIONES (YouTube o Spotify)
 // =====================================================================
-function renderSongs() {
-  const sp = FX.spotify, st = FXS.spotify || {};
-  const redirect = st.redirect || `http://127.0.0.1:${location.port}/spotify/callback`;
-  const test = { q: '' };
-  $('#spotifyCard').replaceChildren(head('🎵 Conectar Spotify', el('span', { class: 'state-badge ' + (st.connected ? 'running' : '') }, st.connected ? '✔ Conectado' : 'Sin conectar')),
+const EXT_PAG = 'chrome://extensions';
+const copiar = (t, dicho) => navigator.clipboard.writeText(t).then(() => toast(dicho || 'Copiado'));
+let extCarpeta = '';
+function pasosYoutube(st) {
+  if (st.extension) return el('div', {},
+    el('p', {}, 'Las canciones suenan en una pestaña de YouTube de tu navegador, que se abre sola con la primera. Déjala abierta: puedes seguir usando las demás.'),
+    el('p', { class: 'muted small' }, 'El volumen se cambia en esa pestaña. Sin YouTube Premium pueden salir anuncios entre canciones.'));
+  const ruta = el('div', {}, ...(extCarpeta ? [el('code', {}, extCarpeta), ' ', el('button', { type: 'button', class: 'btn tiny soft', onclick: () => copiar(extCarpeta) }, 'Copiar')] : []));
+  return el('div', {},
+    el('p', {}, 'No hace falta Premium ni cuenta. Se instala una vez una pequeña extensión en Chrome, Brave, Edge u Opera:'),
     el('ol', { class: 'steps' },
+      el('li', {}, el('button', { type: 'button', class: 'btn primary', onclick: safe(async () => { extCarpeta = (await api('POST', '/api/musica/extension')).carpeta; ruta.replaceChildren(el('code', {}, extCarpeta), ' ', el('button', { type: 'button', class: 'btn tiny soft', onclick: () => copiar(extCarpeta) }, 'Copiar')); }) }, 'Guardar la extensión'), ruta),
+      el('li', {}, 'En tu navegador abre ', el('code', {}, EXT_PAG), ' ', el('button', { type: 'button', class: 'btn tiny soft', onclick: () => copiar(EXT_PAG, 'Copiado: pégalo en la barra de direcciones') }, 'Copiar'), ' y enciende «Modo de desarrollador».'),
+      el('li', {}, 'Pulsa «Cargar descomprimida» (o «Cargar extensión sin empaquetar») . En la ventana que sale, pega la ruta del paso 1 en la barra de arriba y acepta.'),
+      el('li', {}, 'Listo: esta tarjeta cambiará a «Conectada» sola.')),
+    el('p', { class: 'muted small' }, 'El navegador tiene que estar en este mismo PC.'));
+}
+function pasosSpotify(sp, st) {
+  const redirect = st.redirect || `http://127.0.0.1:${location.port}/spotify/callback`;
+  return el('div', {}, el('ol', { class: 'steps' },
       el('li', {}, 'Entra en ', el('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank' }, 'developer.spotify.com/dashboard'), ' y crea una app (gratis). Marca «Web API».'),
-      el('li', {}, 'En «Redirect URIs» añade: ', el('code', {}, redirect), ' ', el('button', { class: 'btn tiny soft', onclick: () => navigator.clipboard.writeText(redirect).then(() => toast('Copiado')) }, 'Copiar')),
+      el('li', {}, 'En «Redirect URIs» añade: ', el('code', {}, redirect), ' ', el('button', { type: 'button', class: 'btn tiny soft', onclick: () => copiar(redirect) }, 'Copiar')),
       el('li', {}, 'Copia el «Client ID» de la app y pégalo aquí:'),
-      el('li', {}, 'Pulsa «Conectar» e inicia sesión. Para la cola hace falta Spotify Premium y tener Spotify abierto reproduciendo.')),
+      el('li', {}, 'Pulsa «Conectar» e inicia sesión. Hace falta Spotify Premium y tener Spotify abierto reproduciendo.')),
     row(fld('Client ID', inp(sp, 'clientId', { cls: 'grow' })), el('button', { class: 'btn primary', onclick: safe(async () => {
       sp.clientId = String(sp.clientId || '').trim(); await saveFX('spotify');
       const r = await api('POST', '/api/spotify/connect');
       const box = $('#spotifyWait'); box.classList.remove('hidden');
-      box.replaceChildren(el('b', {}, '🌐 Se abrió Spotify en tu navegador.'), ' Inicia sesión y pulsa «Aceptar»; esta tarjeta cambiará a «Conectado» sola. ',
+      box.replaceChildren(el('b', {}, 'Se abrió Spotify en tu navegador.'), ' Inicia sesión y pulsa «Aceptar»; esta tarjeta cambiará a «Conectado» sola. ',
         el('span', { class: 'muted small' }, 'Si no se abrió, '), el('a', { href: r.url, target: '_blank' }, 'abre este enlace'), ' ',
-        el('button', { class: 'btn tiny ghost', onclick: () => navigator.clipboard.writeText(r.url).then(() => toast('Enlace copiado: pégalo en tu navegador')) }, 'Copiar enlace'));
+        el('button', { class: 'btn tiny ghost', onclick: () => copiar(r.url, 'Enlace copiado: pégalo en tu navegador') }, 'Copiar enlace'));
     }) }, st.connected ? 'Volver a conectar' : 'Conectar'),
       st.connected ? el('button', { class: 'btn ghost', onclick: safe(async () => { await api('POST', '/api/spotify/logout'); LTX.onView.songs(); }) }, 'Desconectar') : null),
-    el('div', { class: 'sp-wait hidden', id: 'spotifyWait' }),
-    st.connected ? row(inp(test, 'q', { ph: 'Probar: nombre de canción', cls: 'grow' }), el('button', { class: 'btn soft', onclick: safe(async () => { const r = await api('POST', '/api/spotify/test', { q: test.q }); toast(r.result || 'Sin resultado'); }) }, 'Añadir a la cola')) : null);
-  $('#songsCfgCard').replaceChildren(head('Ajustes', saveBtn('spotify')),
-    sw(sp, 'windowsSource', 'Mostrar en el overlay lo que suene en cualquier reproductor del PC (Spotify, YouTube, Apple Music, VLC…), aunque no conectes Spotify'),
-    el('p', { class: 'muted small' }, `Comandos: ${FX.commands.songPlay} [canción - artista] · ${FX.commands.songRevoke} · ${FX.commands.songSkip} (cámbialos en Comandos).`),
-    row(sw(sp, 'playOn', 'Permitir pedir'), fld('Coste', inp(sp, 'playCost', { type: 'number', min: 0 }))),
-    row(sw(sp, 'skipOn', 'Permitir saltar'), fld('Coste', inp(sp, 'skipCost', { type: 'number', min: 0 })), sw(sp, 'skipRequested', 'Se pueden saltar las pedidas')),
-    row(sw(sp, 'explicit', 'Permitir contenido explícito'), sw(sp, 'alwaysShow', 'Overlay siempre visible')),
+    el('div', { class: 'sp-wait hidden', id: 'spotifyWait' }));
+}
+function renderSongs() {
+  const sp = FX.spotify, st = FXS.spotify || {}, yt = !!st.youtube, bien = yt ? st.extension : st.connected, test = { q: '' };
+  const usa = safe(async s => { sp.source = s; await api('PUT', '/api/features', { spotify: sp }); await LTX.onView.songs(); });
+  const pide = safe(async () => { if (!test.q.trim()) return; const r = await api('POST', '/api/spotify/test', { q: test.q }); toast(r.result || 'Sin resultado'); });
+  const campo = inp(test, 'q', { ph: 'Prueba: nombre de una canción', cls: 'grow' }); campo.addEventListener('keydown', e => { if (e.key === 'Enter') pide(); });
+  $('#spotifyCard').replaceChildren(head('Dónde suena', el('span', { class: 'state-badge ' + (bien ? 'running' : '') }, bien ? (yt ? 'Conectada' : 'Conectado') : 'Sin conectar')),
+    el('div', { class: 'seg' }, [[true, 'YouTube, gratis'], [false, 'Spotify Premium']].map(([v, n]) => el('button', { type: 'button', class: yt === v ? 'on' : '', 'aria-pressed': String(yt === v), onclick: () => usa(v ? 'youtube' : 'spotify') }, n))),
+    yt ? pasosYoutube(st) : pasosSpotify(sp, st),
+    bien ? row(campo, el('button', { type: 'button', class: 'btn soft', onclick: pide }, 'Añadir a la cola')) : null);
+  const host = $('#songsCfgCard'); autoSave(host, 'spotify', sp);
+  host.replaceChildren(head('Ajustes', guardado()),
+    el('p', { class: 'muted small' }, `En el chat: ${FX.commands.songPlay} y el nombre de la canción · ${FX.commands.songRevoke} quita la suya · ${FX.commands.songSkip} pasa a la siguiente (se cambian en Comandos). No hace falta escribirlo perfecto ni poner el artista.`),
+    row(sw(sp, 'playOn', 'Permitir pedir'), fld('Coste en ' + FX.currency, inp(sp, 'playCost', { type: 'number', min: 0 }), '0 = gratis')),
+    row(sw(sp, 'skipOn', 'Permitir saltar'), fld('Coste en ' + FX.currency, inp(sp, 'skipCost', { type: 'number', min: 0 })), sw(sp, 'skipRequested', 'También las que pidió otra persona')),
+    row(sw(sp, 'explicit', 'Permitir canciones explícitas'), yt ? sw(sp, 'links', 'Permitir enlaces de YouTube') : null),
+    yt ? row(fld('Duración máxima (minutos)', inp(sp, 'maxMinutes', { type: 'number', min: 1 })), sw(sp, 'seguir', 'Que YouTube siga con otras parecidas cuando nadie pida')) : null,
     row(fld('Máx. en cola', inp(sp, 'maxQueue', { type: 'number', min: 1 })), fld('Máx. por usuario', inp(sp, 'maxPerUser', { type: 'number', min: 1 })), fld('Quién puede', sel(sp, 'who', [['all', 'Todos'], ['subscribers', 'Suscriptores'], ['moderators', 'Moderadores']]))),
+    el('h3', { class: 'mt' }, 'Overlay'),
+    sw(sp, 'windowsSource', 'Mostrar también lo que suene en cualquier reproductor del PC, aunque nadie lo haya pedido'),
+    sw(sp, 'alwaysShow', 'Overlay siempre visible'),
     urlBox('songs.html'));
   paintSongs(st);
 }
 function paintSongs(st) {
   if (!$('#songsQueueCard') || !st) return;
-  const line = r => el('div', { class: 'song' }, r.image ? el('img', { src: r.image }) : el('i'), el('div', {}, el('b', {}, r.name), el('small', { class: 'muted' }, r.artist + (r.nick ? ' · pedida por ' + r.nick : ''))), r.status ? el('span', { class: 'tag' }, r.status) : null);
-  $('#songsQueueCard').replaceChildren(head('Sonando y en cola'),
-    st.current ? el('div', { class: 'now' }, '▶ ', line({ ...st.current, nick: st.current.by })) : el('p', { class: 'muted' }, 'Nada sonando'),
-    el('h3', { class: 'mt' }, 'Cola de peticiones'), ...(st.queue?.length ? st.queue.map(line) : [el('p', { class: 'muted small' }, 'Vacía')]),
-    el('h3', { class: 'mt' }, 'Historial'), ...(st.history || []).slice(0, 15).map(line));
+  const quien = r => [r.artist, r.nick ? 'pedida por ' + r.nick : ''].filter(Boolean).join(' · ');
+  const line = (r, ...mas) => el('div', { class: 'song' }, r.image ? el('img', { src: r.image, alt: '' }) : el('i'), el('div', {}, el('b', {}, r.name), el('small', { class: 'muted' }, quien(r))), ...mas);
+  const c = st.current, nuestro = c && (st.youtube ? c.source === 'youtube' : c.source !== 'windows'), bien = st.youtube ? st.extension : st.connected;
+  const boton = (t, f) => el('button', { type: 'button', class: 'btn tiny soft', onclick: safe(f) }, t);
+  const botones = !bien ? [] : nuestro ? [st.youtube ? boton(c.playing === false ? 'Seguir' : 'Pausa', () => api('POST', '/api/musica/pausa', { on: c.playing !== false })) : null, boton('Siguiente', () => api('POST', '/api/musica/salta'))] : st.youtube && st.queue?.length ? [boton('Seguir con la cola', () => api('POST', '/api/musica/pausa', { on: false }))] : [];
+  $('#songsQueueCard').replaceChildren(head('Sonando y en cola', ...botones),
+    st.aviso ? el('p', { class: 'tt-box' }, st.aviso) : '',
+    c ? el('div', { class: 'now' }, line({ ...c, nick: c.by })) : el('p', { class: 'muted' }, 'Nada sonando'),
+    el('h3', { class: 'mt' }, 'Cola de peticiones'), ...(st.queue?.length ? st.queue.map(r => line(r, el('button', { type: 'button', class: 'btn tiny ghost', 'aria-label': 'Quitar ' + r.name, onclick: safe(() => api('POST', '/api/musica/quita', { id: r.id })) }, '✕'))) : [el('p', { class: 'muted small' }, 'Vacía')]),
+    el('h3', { class: 'mt' }, 'Historial'), ...(st.history || []).filter(r => r.status !== 'cola').slice(0, 15).map(r => line(r, el('span', { class: 'tag' }, r.status === 'revocada' ? 'quitada' : r.status === 'fallida' ? 'no se pudo poner' : r.status))));
 }
 LTX.onView.songs = safe(async () => { await loadFX(); renderSongs(); });
 
@@ -634,7 +666,10 @@ LTX.onMsg.push(m => {
     case 'battle': FXS.battle = m; paintLive(); break;
     case 'ttslog': $('#ttsLog')?.prepend(ttsLine(m.entry)); break;
     case 'botlog': $('#botLog')?.prepend(botLine(m.entry)); break;
-    case 'songs': if (FXS) { const was = FXS.spotify?.connected; FXS.spotify = m; if (was !== undefined && was !== m.connected && $('#spotifyCard')?.isConnected && FX) { renderSongs(); if (m.connected) toast('🎵 Spotify conectado', 'ok'); } else paintSongs(m); } break;
+    case 'songs': if (FXS) {
+      const a = FXS.spotify || {}, cambia = a.connected !== undefined && (a.connected !== m.connected || a.extension !== m.extension || a.youtube !== m.youtube); FXS.spotify = m;
+      if (cambia && $('#spotifyCard')?.isConnected && FX) { renderSongs(); if (m.connected && !a.connected) toast('Spotify conectado', 'ok'); if (m.extension && !a.extension) toast('Extensión de YouTube conectada', 'ok'); } else paintSongs(m);
+    } break;
     case 'goals': for (const g of m.goals) $$(`[data-goal="${CSS.escape(g.id)}"]`).forEach(n => { n.textContent = fmt(g.value); }); break;
     case 'stats': if ($('#likeTop')) $('#likeTop').replaceChildren(...(m.topLikes || []).map((t, i) => el('div', {}, el('span', { class: 'n' }, i + 1), el('span', { class: 'name' }, t.nick), el('span', { class: 'v' }, '❤ ' + fmt(t.likes))))); break;
   }

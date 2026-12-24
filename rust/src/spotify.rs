@@ -1,5 +1,6 @@
-//! Peticiones de canciones con Spotify (OAuth PKCE, sin secreto de cliente).
-//! Redirect URI: http://127.0.0.1:8787/spotify/callback · Para la cola Spotify exige Premium.
+//! Canciones que pide el chat: la cola, los límites y Spotify (OAuth PKCE, sin secreto de cliente).
+//! Suenan en Spotify (exige Premium; Redirect URI: http://127.0.0.1:8787/spotify/callback) o en YouTube (youtube.rs).
+use crate::canciones::{self, Cancion};
 use crate::state::{broadcast, log, ST};
 use crate::store;
 use crate::util::*;
@@ -17,10 +18,15 @@ fn auth() -> Value { ST.lock().cfg["spotifyAuth"].clone() }
 fn set_auth(v: Value) { let mut st = ST.lock(); st.cfg["spotifyAuth"] = v; store::save_now(&st); }
 fn redirect() -> String { format!("http://127.0.0.1:{}/spotify/callback", S.lock().port) }
 pub fn connected() -> bool { truthy(&auth()["refresh"]) }
+/// ¿Suenan en YouTube? Sin elegir, solo se usa Spotify si ya estaba conectado.
+pub fn youtube() -> bool { match js(&conf()["source"]).as_str() { "youtube" => true, "spotify" => false, _ => !connected() } }
+fn activo() -> bool { if youtube() { crate::youtube::disponible() } else { connected() } }
+pub fn peticiones<T>(f: impl FnOnce(&mut Vec<Value>, &mut Value) -> T) -> T { let mut s = S.lock(); let s = &mut *s; f(&mut s.requests, &mut s.current) }
 
 pub fn init(port: u16) {
     S.lock().port = port;
-    tokio::spawn(async { loop { tokio::time::sleep(std::time::Duration::from_secs(5)).await; let _ = poll().await; } });
+    crate::youtube::al_dia();
+    tokio::spawn(async { loop { tokio::time::sleep(std::time::Duration::from_secs(5)).await; crate::youtube::vigila(); let _ = poll().await; } });
 }
 
 pub fn login_url() -> anyhow::Result<String> {
@@ -81,32 +87,96 @@ pub fn logout() { set_auth(Value::Null); S.lock().current = Value::Null; push();
 
 fn can_use(u: &Value) -> bool { let c = conf(); js(&c["who"]) == "all" || ST.lock().allowed(u, &js(&c["who"]), &Value::Null) }
 
+/// Una canción de Spotify que encaje con lo pedido.
+async fn en_spotify(pedidos: &[String], explicitas: bool) -> anyhow::Result<Result<Cancion, String>> {
+    let busca = |q: String| async move {
+        let r = call(reqwest::Method::GET, "/search", &[("q", &q), ("type", "track"), ("limit", "10")]).await?;
+        anyhow::Ok(arr(&r["tracks"]["items"]).iter().enumerate().map(|(i, t)| Cancion {
+            title: js(&t["name"]), artist: arr(&t["artists"]).iter().map(|a| js(&a["name"])).collect::<Vec<_>>().join(", "), image: arr(&t["album"]["images"]).last().map(|i| js(&i["url"])).unwrap_or_default(),
+            uri: js(&t["uri"]), secs: n0(&t["duration_ms"]) / 1000.0, pop: if t["popularity"].is_null() { 0.6 - 0.04 * i as f64 } else { n0(&t["popularity"]) / 100.0 }, explicit: truthy(&t["explicit"]),
+        }).collect::<Vec<_>>())
+    };
+    // Primero se averigua cuál es (los otros buscadores aguantan mejor lo mal escrito) y luego se busca esa en Spotify.
+    let (cual, _) = canciones::busca(pedidos).await;
+    let mut listas = vec![];
+    if let Some(c) = &cual { listas.push(busca(format!("{} {}", canciones::nucleo(&c.title), c.artist)).await?); }
+    let exacta = cual.as_ref().and_then(|c| listas[0].iter().find(|x| canciones::misma(x, c) && x.title.eq_ignore_ascii_case(&c.title)).or_else(|| listas[0].iter().find(|x| canciones::misma(x, c))).cloned());
+    let elegida = match exacta {
+        Some(c) => Some(c),
+        None => { for q in pedidos { listas.push(busca(q.clone()).await?); } canciones::mejor(pedidos, &listas, 0.55) }
+    };
+    Ok(match elegida { Some(c) => canciones::permitida(c, &listas, explicitas), None => Err("no la encontré; escribe también el artista".into()) })
+}
+/// Una canción para YouTube: (canción, lo que se busca allí, video si mandaron un enlace, si va tal cual la escribieron).
+async fn en_youtube(query: &str, c: &Value, yo: bool) -> Result<(Cancion, String, String, bool), String> {
+    static ENLACE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"(?:youtu\.be/|[?&]v=|/shorts/|/live/)([A-Za-z0-9_-]{11})(?:$|[?&#/\s])").unwrap());
+    if query.contains("://") || query.contains("youtu.be/") {
+        if !yo && !truthy(&c["links"]) { return Err("escribe el nombre de la canción, sin enlaces".into()); }
+        let Some(v) = ENLACE.captures(query).map(|m| m[1].to_string()) else { return Err("ese enlace no es de un video de YouTube".into()) };
+        return Ok((Cancion { title: "Video de YouTube".into(), ..Default::default() }, String::new(), v, true));
+    }
+    let pedidos = canciones::pedidos(query);
+    let Some(tal) = pedidos.last().cloned() else { return Err("escribe el nombre de la canción".into()) };
+    let (cual, listas) = canciones::busca(&pedidos).await;
+    match cual {
+        Some(x) => { let x = canciones::permitida(x, &listas, truthy(&c["explicit"]))?; let q = format!("{} {}", canciones::nucleo(&x.title), x.artist); Ok((x, q, String::new(), false)) }
+        // No está clara: que la busque YouTube, que también corrige lo mal escrito.
+        None => Ok((Cancion { title: tal.clone(), ..Default::default() }, tal, String::new(), true)),
+    }
+}
 pub async fn play(u: &Value, query: &str) -> anyhow::Result<Option<String>> {
-    let c = conf();
-    if !truthy(&c["playOn"]) || !connected() || !can_use(u) { return Ok(None); }
-    if query.is_empty() { return Ok(Some("escribe el nombre de la canción".into())); }
+    let c = conf(); let yo = js(&u["id"]) == "streamer"; let yt = youtube(); let hora = now_ms();
+    if !activo() { if yo { anyhow::bail!(if yt { "Abre el navegador con la extensión de LiveTok" } else { "Conecta primero Spotify" }); } return Ok(None); }
+    if !yo && (!truthy(&c["playOn"]) || !can_use(u)) { return Ok(None); }
+    if query.trim().is_empty() { return Ok(Some("escribe el nombre de la canción".into())); }
     {
         let s = S.lock();
         let queued: Vec<&Value> = s.requests.iter().filter(|r| r["status"] == "cola").collect();
         if queued.len() as f64 >= nd(&c["maxQueue"], 20.0) { return Ok(Some("la cola está llena".into())); }
         if queued.iter().filter(|r| r["user"] == u["id"]).count() as f64 >= nd(&c["maxPerUser"], 3.0) { return Ok(Some("ya tienes muchas canciones en cola".into())); }
     }
-    let res = call(reqwest::Method::GET, "/search", &[("q", query), ("type", "track"), ("limit", "5")]).await?;
-    let Some(t) = arr(&res["tracks"]["items"]).iter().find(|x| truthy(&c["explicit"]) || !truthy(&x["explicit"])).cloned() else { return Ok(Some("no encontré esa canción".into())) };
-    if n0(&c["playCost"]) > 0.0 {
+    let (t, q, video, cruda) = if yt {
+        match en_youtube(query, &c, yo).await { Ok(x) => x, Err(m) => return Ok(Some(m)) }
+    } else {
+        let pedidos = canciones::pedidos(query);
+        if pedidos.is_empty() { return Ok(Some("escribe el nombre de la canción".into())); }
+        match en_spotify(&pedidos, truthy(&c["explicit"])).await? { Ok(x) => (x, String::new(), String::new(), false), Err(m) => return Ok(Some(m)) }
+    };
+    let uri = if yt { format!("yt:{}", if video.is_empty() { q.to_lowercase() } else { video.clone() }) } else { t.uri.clone() };
+    if S.lock().requests.iter().any(|r| r["uri"] == uri && (r["status"] == "cola" || r["status"] == "sonando")) { return Ok(Some(format!("{} ya está en la cola", t.title))); }
+    let cost = if yo { 0.0 } else { n0(&c["playCost"]) };
+    if cost > 0.0 {
         let mut st = ST.lock();
-        if !st.charge(u, n0(&c["playCost"]), "canción") { let cur = js(&st.cfg["features"]["currency"]); return Ok(Some(format!("necesitas {} {cur}", js(&c["playCost"])))); }
+        if !st.charge(u, cost, "canción") { let cur = js(&st.cfg["features"]["currency"]); return Ok(Some(format!("necesitas {} {cur}", js(&c["playCost"])))); }
     }
-    call(reqwest::Method::POST, "/me/player/queue", &[("uri", &js(&t["uri"]))]).await?;
-    let artist = arr(&t["artists"]).iter().map(|a| js(&a["name"])).collect::<Vec<_>>().join(", ");
-    let image = arr(&t["album"]["images"]).last().map(|i| i["url"].clone()).unwrap_or(json!(""));
-    let req = json!({ "id": uuid(), "user": u["id"], "nick": u["nick"], "uri": t["uri"], "name": t["name"], "artist": artist, "image": image, "status": "cola", "t": now_ms() });
-    { let mut s = S.lock(); s.requests.push(req.clone()); if s.requests.len() > 200 { s.requests.remove(0); } }
-    log(format!("🎵 {} pidió {} – {}", js(&u["nick"]), js(&req["name"]), artist));
+    if !yt {
+        if let Err(e) = call(reqwest::Method::POST, "/me/player/queue", &[("uri", &uri)]).await {
+            if cost > 0.0 { ST.lock().add_points(u, cost, "canción devuelta", 0.0, 0.0, false); }
+            return Err(e);
+        }
+    }
+    let req = json!({ "id": uuid(), "user": u["id"], "nick": u["nick"], "uri": uri, "q": q, "video": video, "cruda": cruda, "title": t.title, "name": t.title, "artist": t.artist, "image": t.image, "secs": jn(t.secs), "cost": jn(cost), "status": "cola", "t": hora });
+    {
+        // Buscar unas tarda más que otras: se respeta el orden en que las pidieron.
+        let mut s = S.lock(); let i = s.requests.iter().position(|r| r["status"] == "cola" && n0(&r["t"]) > hora as f64).unwrap_or(s.requests.len());
+        s.requests.insert(i, req); if s.requests.len() > 200 { s.requests.remove(0); }
+    }
+    let nombre = if t.artist.is_empty() { t.title } else { format!("{} – {}", t.title, t.artist) };
+    log(format!("🎵 {} pidió {nombre}", js(&u["nick"])));
+    if yt { crate::youtube::reanuda(); }
     push();
-    Ok(Some(format!("añadida: {} – {}", js(&req["name"]), artist)))
+    Ok(Some(format!("añadida: {nombre}")))
 }
-pub fn revoke(u: &Value) -> String {
+/// Desde el panel: quita una de la cola.
+pub fn quita(id: &str) { if let Some(r) = S.lock().requests.iter_mut().find(|x| x["id"] == id && x["status"] == "cola") { r["status"] = json!("revocada"); } push(); }
+/// Desde el panel: pasa a la siguiente sin coste.
+pub async fn salta() -> anyhow::Result<()> { if youtube() { crate::youtube::salta(); } else { call(reqwest::Method::POST, "/me/player/next", &[]).await?; } Ok(()) }
+pub async fn pausa(on: bool) -> anyhow::Result<()> {
+    if youtube() { crate::youtube::pausa(on); } else { call(reqwest::Method::PUT, if on { "/me/player/pause" } else { "/me/player/play" }, &[]).await?; }
+    Ok(())
+}
+pub fn revoke_chat(u: &Value) -> Option<String> { activo().then(|| revoke(u)) }
+fn revoke(u: &Value) -> String {
     let mut s = S.lock();
     let Some(r) = s.requests.iter_mut().rev().find(|x| x["user"] == u["id"] && x["status"] == "cola") else { return "no tienes canciones en cola".into() };
     r["status"] = json!("revocada");
@@ -115,18 +185,21 @@ pub fn revoke(u: &Value) -> String {
 }
 pub async fn skip(u: &Value) -> anyhow::Result<Option<String>> {
     let c = conf();
-    if !truthy(&c["skipOn"]) || !connected() || !can_use(u) { return Ok(None); }
-    if !truthy(&c["skipRequested"]) && S.lock().requests.iter().any(|r| r["status"] == "sonando") { return Ok(Some("no se pueden saltar canciones pedidas".into())); }
+    if !truthy(&c["skipOn"]) || !activo() || !can_use(u) { return Ok(None); }
+    if youtube() && !S.lock().requests.iter().any(|r| r["status"] == "sonando") { return Ok(Some("no hay ninguna canción sonando".into())); }
+    // Quien pidió la canción y los moderadores siempre pueden saltarla.
+    let ajena = S.lock().requests.iter().any(|r| r["status"] == "sonando" && r["user"] != u["id"]);
+    if ajena && !truthy(&c["skipRequested"]) && !ST.lock().allowed(u, "moderators", &Value::Null) { return Ok(Some("solo la puede saltar quien la pidió".into())); }
     if n0(&c["skipCost"]) > 0.0 {
         let mut st = ST.lock();
         if !st.charge(u, n0(&c["skipCost"]), "saltar canción") { let cur = js(&st.cfg["features"]["currency"]); return Ok(Some(format!("necesitas {} {cur}", js(&c["skipCost"])))); }
     }
-    call(reqwest::Method::POST, "/me/player/next", &[]).await?;
+    salta().await?;
     Ok(Some("canción saltada".into()))
 }
 
 async fn poll() -> anyhow::Result<()> {
-    if !connected() { return Ok(()); }
+    if youtube() || !connected() { return Ok(()); }
     let p = call(reqwest::Method::GET, "/me/player/currently-playing", &[]).await.unwrap_or(Value::Null);
     let item = p["item"].clone();
     let uri = item["uri"].clone();
@@ -151,9 +224,10 @@ async fn poll() -> anyhow::Result<()> {
 }
 
 pub fn state() -> Value {
+    let yt = youtube();
     let s = S.lock();
     let n = s.requests.len();
-    json!({ "connected": connected(), "redirect": format!("http://127.0.0.1:{}/spotify/callback", s.port), "current": s.current,
+    json!({ "connected": connected(), "youtube": yt, "extension": crate::youtube::conectada(), "aviso": if yt { crate::youtube::aviso() } else { "" }, "redirect": format!("http://127.0.0.1:{}/spotify/callback", s.port), "current": s.current,
         "queue": s.requests.iter().filter(|r| r["status"] == "cola").cloned().collect::<Vec<_>>(),
         "history": s.requests[n.saturating_sub(50)..].iter().rev().cloned().collect::<Vec<_>>() })
 }

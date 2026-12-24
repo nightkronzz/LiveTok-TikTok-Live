@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-19%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -39,6 +39,7 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 | **Regalos** | Catálogo completo de TikTok (más de 850, con imagen y precio) que se actualiza solo. |
 | **Overlays** | Más de 60 para OBS y TikTok LIVE Studio, todos editables: textos, colores, letra, imágenes, animaciones y formato 16:9 o 9:16. |
 | **Voz y chat** | Lee el chat en voz alta y eliges a quién se lee en cada plataforma. Bot de respuestas, comandos y sonidos. |
+| **Canciones** | Tu público pide música con `!cancion`, aunque la escriba mal. Suena en YouTube, gratis, o en Spotify Premium. |
 | **Minecraft** | 35 modos de juego y más de 500 efectos con un solo mod. El servidor se crea desde la app. |
 | **Roblox** | LiveTok Mundo: nueve juegos propios y 38 eventos que lanza tu directo. |
 | **Cualquier juego** | Cada regalo pulsa la tecla o combinación que elijas. |
@@ -63,8 +64,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.2.5-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.2.5-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.2.5-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
+| **[LiveTok-2.3.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
+| **[LiveTok-2.3.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.3.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
 | **[livetok-mc-2.1.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -176,6 +177,16 @@ Los cambios se ven **al momento** en OBS y LIVE Studio: la dirección es siempre
 
 Las tres usan las mismas reglas, puntos y overlays. Los bits y los Kicks cuentan como monedas, y en cada regla eliges si vale para todas o solo para una.
 
+## Canciones con YouTube, sin Premium
+
+En *Sonido y chat → Canciones* elige **YouTube, gratis**. Se instala una vez una pequeña extensión en Chrome, Brave, Edge u Opera:
+
+1. Pulsa **Guardar la extensión** y copia la ruta que aparece.
+2. En el navegador abre `chrome://extensions` y enciende **Modo de desarrollador**.
+3. Pulsa **Cargar descomprimida**, pega la ruta en la barra de arriba y acepta.
+
+Las canciones suenan en una pestaña de YouTube normal, una detrás de otra. Sin YouTube Premium salen sus anuncios. El navegador tiene que estar en el mismo PC que LiveTok.
+
 ## Usarlo desde otro PC
 
 Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desde otro PC**. En el PC del juego descarga el **agente**, un archivo pequeño que pulsa las teclas y lee la voz allí. Todo va protegido con una clave de acceso.
@@ -186,11 +197,11 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - **Sin publicidad.** La línea de arriba solo enseña consejos y avisos del creador; los consejos se pueden ocultar. Compartir cómo usas LiveTok y aparecer en LIVES son opcionales: se preguntan al empezar y al decir que no se borra lo guardado.
 - La **cuenta es opcional**. Si inicias sesión con Google, se guarda una copia de tus ajustes **sin contraseñas ni claves**. Se borra desde la app cuando quieras.
 - **Nunca pide la contraseña de TikTok ni la de Google.**
-- Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox, LIVES y avisos), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify y tus webhooks.
+- Solo se conecta a internet para lo que usas: TikTok (con el servicio de firmas Euler Stream), Kick, Twitch, GitHub (actualizaciones), Supabase y Google (cuenta, Roblox, LIVES y avisos), Web3Forms (comentarios), MyInstants (sonidos), Mojang, Fabric, Adoptium y Modrinth (Minecraft), Spotify, Deezer y Apple (para reconocer las canciones que piden) y tus webhooks. La música de YouTube la abre tu navegador.
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.2.5-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.3.0-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).

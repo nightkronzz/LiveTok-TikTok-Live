@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "LiveTok · Música de YouTube",
+  "description": "Pone en YouTube las canciones que pide tu chat. Creado por Nightkronz · TikTok @nightkronzz",
+  "version": "1.0.0",
+  "author": "Nightkronz",
+  "homepage_url": "https://www.tiktok.com/@nightkronzz",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5FE8MPTBmmWEf4Lrc9gjtLzIUFcBmngfStfjwH/VRfh0I6n+DqqbMqAPLLHT2LrR8v0zM+5w6zz1eqhgXCd2XoAr2yE+AaP55appvXhxj4tEw5OsJcJ24DF1PRJ6pVibR4oKWInPZivGk5hHD2DKW+vWPWGx07wfnZljK8XviYhC/6qStBgS2YlF2EI9cmcuExLE/AuaSjpjKCF/jK2+Pn51V2D+SyBhHwmD7LO5xKr6L5hxoaxw+AYasSn9FkbW46tBVi3UnQQnigk+Y6+w6r7hQz99aiFvSwiVyQm24T5tmCLUNWOgJ6ROu9cTNv7rurPfz6RUmrHPQDjxoEgs4wIDAQAB",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://www.youtube.com/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "fondo.js" },
+  "content_scripts": [{ "matches": ["https://www.youtube.com/*"], "js": ["elige.js", "yt.js"], "run_at": "document_idle" }],
+  "action": { "default_popup": "popup.html", "default_icon": "icono.png", "default_title": "LiveTok · Música" },
+  "icons": { "128": "icono.png" }
+}

@@ -254,7 +254,7 @@ function ovGroups() {
       ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma tiempo: «Follow = +10 s», «1 Rosa = +5 s»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
       ['🪂 Lluvia de puntos', 'Premios en pantalla para el chat.', 'drop.html'],
       ['🔨 Subasta', 'Ranking de pujas con regalos. Aparece al abrir la subasta en Herramientas.', 'match.html'],
-      ['🎵 Canciones', 'Lo que suena y la cola de Spotify.', 'songs.html'],
+      ['🎵 Canciones', 'Lo que suena y las canciones pedidas.', 'songs.html'],
       ['📣 Redes sociales', 'Tus redes rotando.', 'social.html']]],
     ['games', 'Juegos y batallas', [
       ['🆚 Marcador PK', 'Batalla PK de TikTok automática (puntos, tiempo y mejores donantes) o tu batalla de regalos.', 'pk.html'],

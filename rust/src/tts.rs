@@ -5,6 +5,7 @@
 use crate::state::ST;
 use crate::util::*;
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
 // ---------------------------------------------------------------- catálogo
@@ -35,30 +36,28 @@ async fn tiktok_synth(text: &str, voice: &str) -> anyhow::Result<Vec<u8>> {
     let enabled = truthy(&ST.lock().cfg["features"]["tts"]["tiktokVoices"]);
     use base64::Engine as _;
     // Servicio público gratuito de voces de TikTok. Solo si lo activas (el texto se envía a ese servicio).
-    if !enabled { anyhow::bail!("Activa «Voces de TikTok» en Sonidos y voz para usar esta voz"); }
-    let r = http().post("https://tiktok-tts.weilnet.workers.dev/api/generation").header("User-Agent", concat!("LiveTok/", env!("CARGO_PKG_VERSION"))).json(&json!({ "text": text, "voice": voice })).timeout(Duration::from_secs(20)).send().await?;
-    let j: Value = r.json().await.unwrap_or(Value::Null);
+    if !enabled { anyhow::bail!("Activa «Usar voces de TikTok» en Voz del chat para usar esta voz"); }
+    // Si el servicio está caído no se espera por él en cada frase: se vuelve a probar al minuto.
+    if now_ms() < CAIDO.load(Ordering::SeqCst) { anyhow::bail!("el servicio de voces de TikTok no responde"); }
+    let r = pide_tiktok(&text, voice).await;
+    if r.is_err() { CAIDO.store(now_ms() + 60_000, Ordering::SeqCst); }
+    let j = r?;
     if !truthy(&j["success"]) { anyhow::bail!("el servicio de voces de TikTok respondió: {}", so(&j["error"], "error")); }
     Ok(base64::engine::general_purpose::STANDARD.decode(js(&j["data"]))?)
 }
+static CAIDO: AtomicI64 = AtomicI64::new(0);
+async fn pide_tiktok(text: &str, voice: &str) -> anyhow::Result<Value> {
+    let r = http().post("https://tiktok-tts.weilnet.workers.dev/api/generation").header("User-Agent", concat!("LiveTok/", env!("CARGO_PKG_VERSION"))).json(&json!({ "text": text, "voice": voice })).timeout(Duration::from_secs(10)).send().await.map_err(|_| anyhow::anyhow!("el servicio de voces de TikTok no responde"))?;
+    if r.status().is_server_error() || r.status().as_u16() == 429 { anyhow::bail!("el servicio de voces de TikTok no responde ({})", r.status().as_u16()); }
+    Ok(r.json().await.unwrap_or(Value::Null))
+}
 
 // ---------------------------------------------------------------- voces de Windows → WAV
-const SAPI_WAV: &str = r#"
-Add-Type -AssemblyName System.Speech
-$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-if ($env:LT_VOICE) { try { $s.SelectVoice($env:LT_VOICE) } catch {} }
-$s.Rate = [int]$env:LT_RATE
-$s.SetOutputToWaveFile($env:LT_OUT)
-$t = [System.Security.SecurityElement]::Escape($env:LT_TEXT)
-$lang = $s.Voice.Culture.Name
-$s.SpeakSsml("<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$lang'><prosody pitch='$($env:LT_PITCH)'>$t</prosody></speak>")
-$s.Dispose()"#;
 async fn sapi_synth(text: &str, voice: &str, rate: f64, pitch: &str) -> anyhow::Result<Vec<u8>> {
     let out = std::env::temp_dir().join(format!("livetok-tts-{}.wav", rand_idx(1_000_000_000)));
-    let _ = powershell().args(["-NoProfile", "-NonInteractive", "-Command", SAPI_WAV])
-        .env("LT_TEXT", text).env("LT_VOICE", voice).env("LT_OUT", &out)
-        .env("LT_RATE", fmt_num(clampf(if rate.is_nan() { 0.0 } else { rate }, -10.0, 10.0).trunc())).env("LT_PITCH", pitch)
-        .kill_on_drop(true).output().await?;
+    let r = crate::system::windows_voice(text, voice, rate, pitch, 100.0, Some(&out)).await;
+    if r.is_err() { let _ = std::fs::remove_file(&out); }
+    r?;
     let b = std::fs::read(&out).map_err(|_| anyhow::anyhow!("Windows no generó la voz"))?;
     let _ = std::fs::remove_file(&out);
     Ok(b)
@@ -161,6 +160,13 @@ fn effect(x: Vec<f32>, rate: u32, fx: &str) -> Vec<f32> {
     }
     y
 }
+/// Quita el silencio de los extremos: las voces de Windows dejan más de medio segundo al final de cada frase.
+fn recorta(x: Vec<f32>, rate: u32) -> Vec<f32> {
+    let u = x.iter().fold(0.0f32, |m, s| m.max(s.abs())) * 0.012;
+    let (Some(a), Some(b)) = (x.iter().position(|s| s.abs() > u), x.iter().rposition(|s| s.abs() > u)) else { return x };
+    let ms = |n: usize| rate as usize * n / 1000;
+    x[a.saturating_sub(ms(30))..(b + ms(160)).min(x.len())].to_vec()
+}
 fn wav16(x: &[f32], rate: u32, vol: f32) -> Vec<u8> {
     let peak = x.iter().fold(0.0f32, |m, s| m.max(s.abs())).max(1e-6);
     let g = vol / peak.max(1.0); // sin saturar
@@ -180,7 +186,7 @@ pub async fn render(text: &str, voice_full: &str, rate: f64, pitch: &str, volume
     let raw = if let Some(v) = voice.strip_prefix("tiktok:") { tiktok_synth(text, v).await? }
         else { sapi_synth(text, voice, rate, pitch).await? };
     let (s, r) = decode(&raw)?;
-    let s = effect(s, r, fx);
+    let s = recorta(effect(s, r, fx), r);
     Ok(wav16(&s, r, (clampf(if volume.is_nan() { 100.0 } else { volume }, 0.0, 100.0) / 100.0) as f32))
 }
 
@@ -243,5 +249,7 @@ mod tests {
         let w = wav16(&s, 24000, 1.0); let (d, r) = decode(&w).unwrap();
         assert_eq!(r, 24000); assert_eq!(d.len(), s.len());
         assert_eq!(effect(s.clone(), 24000, "ardilla").len(), (24000.0 / 1.55) as usize);
+        let mut m = vec![0.0; 24000]; m.extend(&s); m.extend(vec![0.0; 24000]);
+        let n = recorta(m, 24000).len(); assert!(n >= 24000 && n < 30000, "{n}"); assert_eq!(recorta(vec![0.0; 10], 24000).len(), 10);
     }
 }
