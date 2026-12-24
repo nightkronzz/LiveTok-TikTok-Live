@@ -52,6 +52,7 @@
 
   // ---------------- Actualizaciones ----------------
   function renderUpdate() {
+    obligatoria();
     const box = $('#updCard'); if (!box) return;
     const u = UPD;
     $('#navUpdDot') && ($('#navUpdDot').className = 'dot-mini ' + (u && u.state === 'available' ? 'wait' : ''));
@@ -78,6 +79,35 @@
     parts.push(el('p', { class: 'muted small' }, '🔒 Cada actualización va firmada digitalmente por Nightkronz. LiveTok comprueba la firma antes de instalar y rechaza cualquier archivo que haya sido modificado.'));
     put(box, ...parts);
   }
+
+  // ---------------- Actualización obligatoria ----------------
+  // Tapa el panel hasta actualizar. Si hay un directo en marcha, espera a que termine.
+  let muro = null;
+  addEventListener('keydown', e => { if (muro && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  function obligatoria() {
+    const u = UPD, toca = local && u && u.obligatoria && !u.enVivo;
+    if (!toca) { if (muro) { const m = muro; muro = null; m.close(); m.remove(); } return; }
+    if (!muro) {
+      const d = muro = el('dialog', { class: 'modal small muro', 'aria-labelledby': 'muroTit', closedby: 'none' });
+      d.addEventListener('cancel', e => e.preventDefault());
+      d.addEventListener('close', () => { if (muro === d) d.showModal(); });
+      document.body.append(d); d.showModal();
+    }
+    const cuerpo = [el('h2', { id: 'muroTit' }, 'Actualiza LiveTok para continuar'), el('p', {}, `Tienes la versión ${u.current} y ya está disponible la ${u.obligatoria}. Tus reglas, perfiles, sonidos y overlays se conservan.`)];
+    const bajar = t => el('a', { class: 'btn primary', href: u.releases, target: '_blank' }, t);
+    if (u.notes) cuerpo.push(el('pre', { class: 'small muro-notas' }, u.notes));
+    if (u.portable) cuerpo.push(el('p', { class: 'muted small' }, 'La versión portable se actualiza descargándola de nuevo: cierra esta y abre la nueva.'), row(bajar('Descargar la nueva versión')));
+    else if (u.state === 'downloading') cuerpo.push(el('p', {}, `Descargando… ${u.pct || 0}%`), el('progress', { max: 100, value: u.pct || 0 }));
+    else if (u.state === 'installing') cuerpo.push(el('p', {}, 'Instalando… LiveTok se cerrará y volverá a abrirse solo.'));
+    else {
+      if (u.state === 'error') cuerpo.push(el('p', { class: 'muro-error' }, u.error));
+      cuerpo.push(row(btn('primary', u.state === 'error' ? 'Reintentar' : 'Actualizar ahora', async () => { await api('POST', '/api/update/install'); }), u.state === 'error' ? el('a', { class: 'btn soft', href: u.releases, target: '_blank' }, 'Descargar a mano') : null));
+      cuerpo.push(el('p', { class: 'muted small' }, 'LiveTok se cerrará, se instalará y volverá a abrirse solo. Si tienes el servidor de Minecraft encendido, se guarda y se detiene.'));
+    }
+    put(muro, el('div', { class: 'modal-body' }, ...cuerpo));
+  }
+  let mira = 0;
+  const revisa = () => { if (!local) return; clearTimeout(mira); mira = setTimeout(() => api('GET', '/api/update').then(u => { UPD = u; renderUpdate(); }).catch(() => {}), 300); };
 
   // ---------------- Comentarios (Web3Forms, gratis) ----------------
   const FB_KEY = 'lt_fb_sent';
@@ -131,9 +161,10 @@
     if (m.kind === 'account') { ACC = m.account; renderAccount(); }
     else if (m.kind === 'update') {
       UPD = m.update; renderUpdate();
-      if (UPD.state === 'available' && warned !== UPD.version) { warned = UPD.version; toast(`⬆ Hay una nueva versión de LiveTok (${UPD.version}). Ve a Ajustes → Mi cuenta para actualizar.`, 'ok'); }
+      if (UPD.state === 'available' && UPD.enVivo && warned !== UPD.version) { warned = UPD.version; toast(`⬆ Hay una nueva versión de LiveTok (${UPD.version}). Se instalará cuando termines el directo.`, 'ok'); }
     } else if (m.kind === 'reload') location.reload();
+    else if ((m.kind === 'status' || m.kind === 'pstatus') && UPD && UPD.obligatoria) revisa();
   });
   // Al abrir: avisa si ya hay una actualización pendiente.
-  if (local) api('GET', '/api/update').then(u => { UPD = u; renderUpdate(); if (u.state === 'available') { warned = u.version; toast(`⬆ Hay una nueva versión de LiveTok (${u.version}). Ve a Ajustes → Mi cuenta para actualizar.`, 'ok'); } }).catch(() => {});
+  revisa();
 })();

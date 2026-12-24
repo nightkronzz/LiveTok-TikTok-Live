@@ -82,6 +82,8 @@ pub fn on_platform_status(p: &str, s: Value) {
         log(format!("{name}: {st}{}{}", if truthy(&s["channel"]) { format!(" ({})", js(&s["channel"])) } else { String::new() }, if truthy(&s["error"]) { format!(" – {}", js(&s["error"])) } else { String::new() }));
     }
 }
+/// Se cortó el directo de TikTok y va a volver a conectar solo.
+pub fn reconecta() -> bool { RETRY.lock().timer.is_some() }
 pub fn on_tiktok_status(s: Value) {
     broadcast(spread(&json!({ "kind": "status" }), s.clone()));
     let st = js(&s["status"]);
@@ -569,6 +571,7 @@ async fn import(b: Bytes) -> R {
     store::save_now(&st); ok(json!({ "profiles": profile_list(&st.cfg) }))
 }
 async fn connect(b: Bytes) -> R {
+    crate::updates::al_dia().map_err(err)?;
     let v = body(&b);
     let (username, key, chat) = {
         let mut st = ST.lock();
@@ -593,6 +596,7 @@ fn save_channel(p: &str, v: &Value) -> Result<String, Response> {
     Ok(c)
 }
 async fn kick_connect(b: Bytes) -> R {
+    crate::updates::al_dia().map_err(err)?;
     let v = body(&b);
     // Datos pegados por el usuario desde su navegador (si Kick bloquea la consulta de la app).
     if truthy(&v["pasted"]) {
@@ -613,9 +617,10 @@ async fn kick_connect(b: Bytes) -> R {
     if known.is_none() { let mut st = ST.lock(); let k = &mut st.cfg["settings"]["kick"]; k["channelId"] = r["channelId"].clone(); k["chatroomId"] = r["chatroomId"].clone(); k["idsFor"] = json!(slug); store::save_now(&st); }
     ok(r)
 }
-async fn twitch_connect(b: Bytes) -> R { let c = save_channel("twitch", &body(&b))?; h!(crate::twitch::connect(&c).await) }
+async fn twitch_connect(b: Bytes) -> R { crate::updates::al_dia().map_err(err)?; let c = save_channel("twitch", &body(&b))?; h!(crate::twitch::connect(&c).await) }
 /// Conecta a la vez todas las plataformas que tengan canal guardado (o las marcadas en «which»).
 async fn connect_all(b: Bytes) -> R {
+    crate::updates::al_dia().map_err(err)?;
     let v = body(&b);
     let (tt, kk, tw) = { let st = ST.lock(); let s = &st.cfg["settings"]; (so(&s["username"], ""), so(&s["kick"]["channel"], ""), so(&s["twitch"]["channel"], "")) };
     let want = |p: &str| !v["which"].is_array() || arr(&v["which"]).iter().any(|x| js(x) == p);

@@ -129,6 +129,7 @@
 .legal { max-width: 76ch; line-height: 1.7; } .legal h1 { margin-top: 8px; } .legal h2 { font-size: 17px; margin: 28px 0 6px; } .legal hr { border: 0; border-top: 1px solid var(--line); margin: 44px 0 30px; } .legal table { border-collapse: collapse; width: 100%; margin: 10px 0; } .legal td, .legal th { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); }
 
 /* ================= BIENVENIDA Y TUTORIAL ================= */
+.muro .modal-body { padding: 28px 30px; } .muro h2 { margin: 0 0 10px; font-size: 22px; } .muro progress { width: 100%; } .muro-notas { white-space: pre-wrap; max-height: 160px; overflow: auto; background: rgba(0,0,0,.25); padding: 12px; border-radius: 10px; font: inherit; } .muro-error { color: var(--err, #f87171); }
 .bien { width: min(620px, 94vw); } .bien .modal-body { padding: 28px 30px 10px; } .bien h1 { font-size: 27px; } .bien .marca { width: 54px; height: 54px; border-radius: 14px; margin-bottom: 14px; }
 .elige { border-top: 1px solid var(--line); padding: 14px 0; } .elige p { margin: 3px 0 10px; color: var(--muted); font-size: 13px; line-height: 1.5; } .elige .seg button { min-width: 118px; }
 .tuto-hueco { position: fixed; z-index: 200; border-radius: 14px; box-shadow: 0 0 0 9999px color-mix(in srgb, var(--velo) 72%, transparent); outline: 2px solid var(--p3); outline-offset: 3px; transition: all .35s var(--ease); pointer-events: none; }

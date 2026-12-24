@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 2.2.2 — Actualizar pasa a ser obligatorio
+
+- Cuando sale una versión nueva, LiveTok pide instalarla antes de conectar con TikTok, Kick o Twitch. Tus datos se conservan.
+- Si estás en directo no se corta nada: el aviso espera a que termines.
+- Busca versiones nuevas al abrir y cada hora. Sin internet, la app sigue abriendo.
+
 ## 2.2.1 — Crédito obligatorio al autor
 
 - Toda copia o versión modificada que se comparta tiene que mostrar a la vista **Creado por Nightkronz · TikTok @nightkronzz**, decir que está modificada y usar otro nombre y otro logo. Las condiciones están en [CREDITOS.md](CREDITOS.md).

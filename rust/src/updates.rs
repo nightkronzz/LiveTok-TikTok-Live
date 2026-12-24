@@ -5,6 +5,9 @@
 //! rechaza cualquier archivo cuya firma no coincida: aunque alguien tomara el control del repositorio o
 //! cambiara la descarga, no podría colar un instalador modificado. Además solo se descarga por HTTPS y nunca
 //! se instala una versión más antigua que la actual.
+//!
+//! Actualizar es obligatorio: con una versión nueva publicada no se puede conectar a un directo hasta instalarla.
+//! Un directo ya empezado no se corta, y sin internet la app sigue funcionando.
 use crate::state::{broadcast, log};
 use once_cell::sync::{Lazy, OnceCell};
 use parking_lot::Mutex;
@@ -27,16 +30,30 @@ pub fn status() -> Value {
     v["current"] = json!(crate::server::app_version());
     v["portable"] = json!(portable());
     v["releases"] = json!(RELEASES);
+    v["obligatoria"] = PENDING.lock().as_ref().map_or(Value::Null, |u| json!(u.version));
+    v["enVivo"] = json!(en_vivo());
     v
+}
+/// ¿Hay algún directo conectado o conectándose?
+fn en_vivo() -> bool {
+    if crate::server::reconecta() { return true; }
+    let p = crate::platforms::all_status();
+    ["tiktok", "kick", "twitch"].iter().any(|k| matches!(p[*k]["status"].as_str(), Some("conectado") | Some("conectando") | Some("reconectando")))
+}
+/// Error si falta instalar una versión nueva. Con un directo en marcha se deja terminar.
+pub fn al_dia() -> Result<(), String> {
+    let Some(v) = PENDING.lock().as_ref().map(|u| u.version.clone()) else { return Ok(()) };
+    if en_vivo() { return Ok(()); }
+    Err(format!("Actualiza LiveTok a la versión {v} para conectar."))
 }
 fn set(v: Value) { *INFO.lock() = v; broadcast(json!({ "kind": "update", "update": status() })); }
 
 pub fn init(app: AppHandle) {
     let _ = APP.set(app);
-    // Primera comprobación al poco de arrancar y luego cada 6 horas.
+    // Primera comprobación al poco de arrancar y luego cada hora.
     tauri::async_runtime::spawn(async {
-        tokio::time::sleep(std::time::Duration::from_secs(10)).await;
-        loop { let _ = check().await; tokio::time::sleep(std::time::Duration::from_secs(6 * 3600)).await; }
+        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        loop { let _ = check().await; tokio::time::sleep(std::time::Duration::from_secs(3600)).await; }
     });
 }
 
@@ -52,7 +69,7 @@ pub async fn check() -> anyhow::Result<Value> {
             *PENDING.lock() = Some(u);
             set(v);
         }
-        Ok(None) => set(json!({ "state": "latest", "checked": crate::util::now_ms() })),
+        Ok(None) => { *PENDING.lock() = None; set(json!({ "state": "latest", "checked": crate::util::now_ms() })) }
         Err(e) => { eprintln!("updater: {e}"); set(json!({ "state": "error", "error": "No se pudo comprobar ahora (¿sin internet?). Se volverá a intentar más tarde." })); }
     }
     Ok(status())

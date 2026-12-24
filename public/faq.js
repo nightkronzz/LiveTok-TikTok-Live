@@ -204,6 +204,7 @@ window.LT_FAQ = [
     ['¿Se guardan mis imágenes y sonidos en la nube?', 'No, solo los ajustes. Copia tú la carpeta de archivos si cambias de PC.', 'media'],
     ['¿Cómo actualizo LiveTok?', 'Cuando haya una versión nueva verás un aviso. Ve a Ajustes → Mi cuenta y pulsa «Actualizar ahora»: se instala y se vuelve a abrir solo.', 'account'],
     ['¿Pierdo mis reglas al actualizar?', 'No. Los ajustes se conservan.', 'account'],
+    ['¿Es obligatorio actualizar?', 'Sí. Cuando sale una versión nueva, LiveTok te pide instalarla antes de conectar. Si estás en directo, espera a que termines. Tus datos se conservan.', 'account'],
     ['¿Qué diferencia hay entre el instalador y la versión portable?', 'El instalador se actualiza solo. La portable no necesita instalación, pero hay que descargarla de nuevo en cada versión.', 'account'],
     ['¿Cómo borro mi cuenta y mis datos?', 'En Ajustes → Mi cuenta → «Borrar mis datos». Se borra lo que haya en la nube; lo de tu PC se queda.', 'account'],
     ['¿Cómo desinstalo LiveTok?', 'Desde Windows: Configuración → Aplicaciones → LiveTok → Desinstalar.'],
