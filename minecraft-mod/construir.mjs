@@ -116,6 +116,7 @@ fs.mkdirSync(path.join(paquete, 'META-INF/jars'), { recursive: true });
 fs.copyFileSync(fabricApi, path.join(paquete, 'META-INF/jars/fabric-api.jar'));
 const licencia = path.join(AQUI, '..', 'LICENSE');
 if (fs.existsSync(licencia)) fs.copyFileSync(licencia, path.join(paquete, 'LICENSE_livetok'));
+fs.copyFileSync(path.join(AQUI, '..', 'CREDITOS.md'), path.join(paquete, 'CREDITOS_livetok.md'));
 const dist = path.join(AQUI, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 const jar = path.join(dist, `livetok-mc-${VERSION}.jar`);

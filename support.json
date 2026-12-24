@@ -2,6 +2,7 @@
   "title": "Apoya LiveTok",
   "text": "LiveTok es gratis y lo seguirá siendo. Si te ayuda en tus directos, puedes apoyar su desarrollo con lo que quieras. ¡Gracias! 💜",
   "links": [
+    { "label": "TikTok @nightkronzz", "url": "https://www.tiktok.com/@nightkronzz", "note": "Sígueme y menciónalo en tus directos: es gratis y ayuda mucho", "icon": "@" },
     { "label": "Ko-fi", "url": "https://ko-fi.com/nightkronz", "note": "Un café o lo que quieras, con PayPal o tarjeta", "icon": "☕" },
     { "label": "GitHub Sponsors", "url": "https://github.com/sponsors/nightkronzz", "note": "Apoyo mensual o único, sin comisión", "icon": "💜" }
   ]

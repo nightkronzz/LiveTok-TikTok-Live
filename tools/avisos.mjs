@@ -34,7 +34,7 @@ for (const id of [...keep].sort()) {
     texts.get(h).crates.push(label);
   }
 }
-let md = `# Avisos de terceros · Third-party notices\n\nLiveTok © 2026 Nightkronz se publica con la licencia GNU AGPL 3.0 (ver LICENSE). Incluye estos componentes de otras personas, cada uno con su licencia.\n\n`;
+let md = `# Avisos de terceros · Third-party notices\n\nLiveTok © 2026 Nightkronz se publica con la licencia GNU AGPL 3.0 (ver LICENSE) y los créditos obligatorios de CREDITOS.md. Incluye estos componentes de otras personas, cada uno con su licencia.\n\n`;
 md += `## TikTok-Live-Connector\n© zerodytrash y colaboradores · https://github.com/zerodytrash/TikTok-Live-Connector · AGPL-3.0 con permisos adicionales.\n\nLa conexión con TikTok LIVE (\`rust/src/tiktok.rs\`) está adaptada de la versión 2.6: se pasó de TypeScript a Rust en 2026 y se cambió para LiveTok. Los números de campo de \`rust/proto/webcast.proto\` salen de tiktok-live-proto, del mismo proyecto y con la misma licencia. El texto de la AGPL está en LICENSE.\n\n`;
 md += `## Fabric API\n© FabricMC · https://github.com/FabricMC/fabric · Apache License 2.0. Va sin cambios dentro del mod de Minecraft, con su licencia.\n\n`;
 md += `## Fuente Outfit\nOutfit © The Outfit Project Authors. SIL Open Font License 1.1: el texto está en public/fonts/OFL-Outfit.txt.\n\n`;

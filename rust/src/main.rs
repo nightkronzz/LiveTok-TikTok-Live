@@ -1,4 +1,4 @@
-// LiveTok · © 2026 Nightkronz · Licencia AGPL-3.0
+// LiveTok · © 2026 Nightkronz (TikTok @nightkronzz) · Licencia AGPL-3.0 con créditos obligatorios: ver CREDITOS.md
 // App de escritorio (Tauri + Rust). El panel y los overlays son páginas HTML que sirve
 // el servidor local (http://localhost:8787).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

@@ -63,7 +63,7 @@ public final class Comandos {
             case "clearbox": return m.efecto(new Args((m.actual().equals("arenero") ? "quitarfila 20" : "vaciar 20").split(" "), 0), by, ps);
             case "event": case "suceso": { String e = SUCESOS.get(a.s(0, "").toLowerCase(Locale.ROOT)); if (e == null) e = a.rest(0); return m.efecto(new Args(e.split(" "), 0), by, ps); }
             case "limpiar": case "limpia": return limpiaViejo(yo != null ? yo : ps.isEmpty() ? null : ps.get(0), lim(a.n(0, 24), 4, 64));
-            case "version": return "LiveTok " + LiveTok.version() + " · mod · Minecraft " + Bukkit.S.getServerVersion();
+            case "version": return "LiveTok " + LiveTok.version() + " · mod · Minecraft " + Bukkit.S.getServerVersion() + " · " + CREDITO;
             case "info": { com.google.gson.JsonObject o = new com.google.gson.JsonObject(); o.addProperty("mod", LiveTok.version()); o.addProperty("mc", Bukkit.S.getServerVersion()); com.google.gson.JsonArray j = new com.google.gson.JsonArray(); for (Player p : Bukkit.getOnlinePlayers()) { com.google.gson.JsonObject x = new com.google.gson.JsonObject(); x.addProperty("n", p.getName()); x.addProperty("mod", Red.version(p) == null ? "" : Red.version(p)); j.add(x); } o.add("jugadores", j); return o.toString(); }
             case "objetivo": case "target": LiveTok.YO.cfg.addProperty("objetivo", a.s(0, "@a")); LiveTok.YO.guarda(); return "Objetivo: " + a.s(0, "@a");
             case "tnt": return m.efecto(new Args(new String[] { "tnt", "" + lim(a.n(0, 1), 1, 100) }, 0), by, ps);
@@ -98,8 +98,10 @@ public final class Comandos {
         List<String> nums = new ArrayList<>(); String acc = "start"; for (String s : a.pos) { if (s.matches("\\d+")) nums.add(s); else if (s.matches("\\d+[xX]\\d+")) nums.addAll(List.of(s.split("[xX]"))); else if (esVerbo(s)) acc = s.equals("build") ? "start" : s; else throw new IllegalArgumentException("No entiendo «" + s + "». Ejemplo: /lt " + id + " iniciar"); }
         String[] k = m.medidas(id); for (int i = 0; i < nums.size() && i < k.length; i++) a.opt.putIfAbsent(k[i], nums.get(i)); Args b = new Args(new String[] { id, acc }, 0); b.opt.putAll(a.opt); return m.comando(b, ps);
     }
+    /** Crédito obligatorio: ver CREDITOS.md. */
+    static final String CREDITO = "Creado por Nightkronz · TikTok @nightkronzz";
     static void ayuda(Player p) {
-        if (p == null) return; p.sendMessage(P + "§lLiveTok " + LiveTok.version());
+        if (p == null) return; p.sendMessage(P + "§lLiveTok " + LiveTok.version()); p.sendMessage(" §d" + CREDITO);
         for (String s : new String[] { "§f/lt bedrockbox 11 9 §7caja de bedrock de 11 de ancho y 9 de alto", "§f/lt tntbox iniciar §7un mundo entero de TNT", "§f/lt supervivencia §7tu mundo de siempre, con el chat en contra", "§f/lt caos §7un desastre al azar cada pocos segundos", "§f/lt lista §7todos los modos · §f/lt <modo> iniciar", "§f/lt parar §7termina y borra todo · §f/lt reiniciar", "§f/lt e <efecto> [cantidad] §7prueba un regalo", "§f/lt control §7el mando de los ataques estelares · §f/lt cine off §7sin cinemáticas", "§f/lt limpiar §7borra restos de arenas antiguas cerca de ti" }) p.sendMessage(" " + s);
     }
     /** Borra arenas que dejó el plugin antiguo: la que guardó en su configuración y los suelos cuadrados que se quedaron flotando cerca. */

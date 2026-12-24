@@ -1,6 +1,6 @@
 # Avisos de terceros · Third-party notices
 
-LiveTok © 2026 Nightkronz se publica con la licencia GNU AGPL 3.0 (ver LICENSE). Incluye estos componentes de otras personas, cada uno con su licencia.
+LiveTok © 2026 Nightkronz se publica con la licencia GNU AGPL 3.0 (ver LICENSE) y los créditos obligatorios de CREDITOS.md. Incluye estos componentes de otras personas, cada uno con su licencia.
 
 ## TikTok-Live-Connector
 © zerodytrash y colaboradores · https://github.com/zerodytrash/TikTok-Live-Connector · AGPL-3.0 con permisos adicionales.

@@ -231,7 +231,7 @@ El juego tiene que estar en primer plano. Si se ejecuta como administrador, Live
 
 <details><summary><b>¿Puedo modificar LiveTok o publicar mi propia versión?</b></summary>
 
-Sí, con la misma licencia. Ver [Licencia](#licencia).
+Sí, con la misma licencia y con el crédito **Creado por Nightkronz · TikTok [@nightkronzz](https://www.tiktok.com/@nightkronzz)** a la vista. Tiene que llevar otro nombre y otro logo. Las condiciones están en [CREDITOS.md](CREDITOS.md).
 </details>
 
 ## Compilar desde el código
@@ -260,11 +260,14 @@ Cómo está organizado el proyecto, cómo pasar las pruebas y cómo proponer cam
 
 ## Apoya LiveTok
 
-Si te ayuda en tus directos, puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/nightkronz) o en [GitHub Sponsors](https://github.com/sponsors/nightkronzz). Las ideas y los errores van en [Issues](https://github.com/nightkronzz/LiveTok-TikTok-Live/issues) o desde la app, en *Ajustes → Mi cuenta → Comentarios*.
+Si te ayuda en tus directos, sígueme y menciona a [@nightkronzz](https://www.tiktok.com/@nightkronzz) en TikTok. También puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/nightkronz) o en [GitHub Sponsors](https://github.com/sponsors/nightkronzz). Las ideas y los errores van en [Issues](https://github.com/nightkronzz/LiveTok-TikTok-Live/issues) o desde la app, en *Ajustes → Mi cuenta → Comentarios*.
 
 ## Licencia
 
-© 2026 Nightkronz. LiveTok es software libre con licencia **[GNU AGPL 3.0](LICENSE)**: puedes usarlo, estudiarlo, modificarlo y compartirlo. Si publicas una versión tuya, tiene que llevar la misma licencia, ofrecer su código y conservar los créditos. El mod de Minecraft lleva además un [permiso para combinarlo con Minecraft y otros mods](minecraft-mod/PERMISO-ADICIONAL.md).
+© 2026 Nightkronz. LiveTok es software libre con licencia **[GNU AGPL 3.0](LICENSE)**: puedes usarlo, estudiarlo, modificarlo y compartirlo. Si publicas una versión tuya, tiene que llevar la misma licencia, ofrecer su código y cumplir los [créditos obligatorios](CREDITOS.md). El mod de Minecraft lleva además un [permiso para combinarlo con Minecraft y otros mods](minecraft-mod/PERMISO-ADICIONAL.md).
+
+> [!IMPORTANT]
+> Toda copia o versión modificada que se comparta tiene que mostrar en su pantalla principal **Creado por Nightkronz · TikTok [@nightkronzz](https://www.tiktok.com/@nightkronzz)**. No se puede quitar, tapar ni cambiar por otra cuenta, ni usar el nombre o el logo de LiveTok para otra versión. Quien no lo cumpla pierde el permiso para compartirla.
 
 La conexión con TikTok LIVE está adaptada de [TikTok-Live-Connector](https://github.com/zerodytrash/TikTok-Live-Connector), de zerodytrash y colaboradores, también con licencia AGPL-3.0. El resto de componentes de terceros y sus licencias: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
@@ -275,12 +278,12 @@ LiveTok no está afiliado, patrocinado ni respaldado por TikTok, ByteDance, Kick
 
 **LiveTok** turns your TikTok, Kick and Twitch streams into an interactive show: gifts, likes, follows and chat commands trigger animated alerts, 60+ OBS overlays, 35 Minecraft game modes (one Fabric mod for Minecraft Java 26.3, server included), nine Roblox games, key presses in any game, text-to-speech, wheels, community points and more. It runs locally on Windows 10/11 and is written in Rust.
 
-Free and open source under the **GNU AGPL 3.0**. The TikTok LIVE connection is adapted from TikTok-Live-Connector by zerodytrash and contributors. Build steps are in [CONTRIBUTING.md](CONTRIBUTING.md) (Spanish).
+Free and open source under the **GNU AGPL 3.0** with [required attribution](CREDITOS.md): any copy or modified version you share must visibly credit Nightkronz (TikTok @nightkronzz). The TikTok LIVE connection is adapted from TikTok-Live-Connector by zerodytrash and contributors. Build steps are in [CONTRIBUTING.md](CONTRIBUTING.md) (Spanish).
 </details>
 
 <div align="center">
 <br>
 <img src="assets/logo.png" width="64" alt="LiveTok">
 
-<sub>Hecho por <b>Nightkronz</b></sub>
+<sub>Creado por <b>Nightkronz</b> · TikTok <a href="https://www.tiktok.com/@nightkronzz">@nightkronzz</a></sub>
 </div>

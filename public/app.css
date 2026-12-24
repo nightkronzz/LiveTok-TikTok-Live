@@ -443,6 +443,7 @@ details summary { cursor: pointer; }
 .hidden { display: none !important; }
 
 /* Derechos de autor */
+.side-autor { display: block; margin-top: 8px; text-align: center; font-size: 12px; line-height: 1.45; color: var(--muted); text-decoration: none; } .side-autor b { display: block; color: var(--text); } .side-autor:hover b { text-decoration: underline; }
 .side-copy { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; text-align: center; font-size: 11px; letter-spacing: .02em; color: var(--muted, var(--muted)); opacity: .75; user-select: none; text-decoration: none; }
 .side-copy:hover { opacity: 1; text-decoration: underline; }
 

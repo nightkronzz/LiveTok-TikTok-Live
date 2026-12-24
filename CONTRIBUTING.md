@@ -65,7 +65,7 @@ No los edites a mano: cambia su origen y vuelve a crearlos.
 
 ## Tu propia versión
 
-La licencia te deja publicarla. Cambia antes estas cosas, que son de la versión oficial:
+La licencia te deja publicarla si cumples los [créditos obligatorios](CREDITOS.md): **Creado por Nightkronz · TikTok @nightkronzz** tiene que seguir a la vista en la pantalla principal, y tu versión tiene que decir que está modificada. Cambia antes estas cosas, que son de la versión oficial:
 
 - El nombre, el icono y `identifier` en `rust/tauri.conf.json`, y ahí mismo la dirección y la clave pública de las actualizaciones.
 - El proyecto de Supabase y la clave de Web3Forms en `rust/src/cloud.rs`, y los de `roblox/src/ServerScriptService/Puente.luau`. Las tablas están en `supabase/`.
@@ -77,4 +77,4 @@ La licencia te deja publicarla. Cambia antes estas cosas, que son de la versión
 3. Nada de música, logotipos, personajes ni archivos de otros sin permiso para usarlos aquí.
 4. Ninguna clave, contraseña ni dato personal.
 
-Tu aportación se publica con la misma licencia del proyecto, [AGPL-3.0](LICENSE).
+Tu aportación se publica con la misma licencia del proyecto, [AGPL-3.0](LICENSE), con sus [créditos obligatorios](CREDITOS.md).
