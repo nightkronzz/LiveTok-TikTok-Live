@@ -66,7 +66,7 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 | Descarga | Para quién | Tamaño |
 |---|---|---|
 | **[LiveTok-2.4.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~19 MB |
-| **[LiveTok-2.4.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~39 MB |
+| **[LiveTok-2.4.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.4.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~43 MB |
 | **[livetok-mc-2.1.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.1.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -182,7 +182,7 @@ Las tres usan las mismas reglas, puntos y overlays. Los bits y los Kicks cuentan
 
 En *En directo* pulsa **Abrir chat flotante**. Es una ventana que se queda encima del juego, no le quita el teclado y no sale en tu live.
 
-- **Toca un mensaje** para silenciar (5 minutos, 1 hora o siempre), bloquear, borrarlo o que la voz no lo lea. Vale para el chat, la voz, los overlays y las reglas de LiveTok, y todo se puede deshacer.
+- **Toca un mensaje** para silenciar (5 minutos, 1 hora o siempre), bloquear, borrarlo o que la voz no lo lea. Vale para el chat, la voz, los overlays y las reglas de LiveTok. Silenciar y bloquear se pueden deshacer.
 - **Para que valga también en TikTok**, pulsa *Iniciar sesión en TikTok*. Se hace una sola vez, en la página de TikTok. Desde entonces su chat oficial aparece solo cuando empiezas live. Kick funciona igual.
 - **En Twitch** basta con vincular tu cuenta en *Inicio*.
 - `Ctrl+Alt+C` lo esconde y `Ctrl+Alt+X` deja pasar los clics al juego. Se pueden cambiar.

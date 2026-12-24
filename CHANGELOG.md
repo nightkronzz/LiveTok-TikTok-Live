@@ -3,7 +3,7 @@
 ## 2.4.0 — Chat flotante para moderar mientras juegas
 
 - **Chat flotante**: tu chat y tus regalos en una ventana que se queda encima del juego y no se ve en tu live. Ábrelo en *En directo*.
-- **Silencia, bloquea o borra** tocando un mensaje. Vale para el chat, la voz, los overlays y las reglas, y todo se puede deshacer.
+- **Silencia, bloquea o borra** tocando un mensaje. Vale para el chat, la voz, los overlays y las reglas. Silenciar y bloquear se pueden deshacer.
 - **Inicia sesión en TikTok una sola vez** y su chat oficial aparece solo cuando empiezas live. Lo que silencies o bloquees ahí vale en TikTok. Kick funciona igual.
 - **En Twitch**, con tu cuenta vinculada, silenciar, bloquear y borrar desde el chat flotante vale también allí. Si ya la tenías vinculada, desvincúlala y vuelve a vincularla para dar el permiso.
 - Si borras un mensaje o silencias a alguien, lo que escribió desaparece también de los overlays.
