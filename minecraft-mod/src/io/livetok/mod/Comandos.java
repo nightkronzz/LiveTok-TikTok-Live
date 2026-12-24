@@ -101,8 +101,8 @@ public final class Comandos {
     /** Crédito obligatorio: ver CREDITOS.md. */
     static final String CREDITO = "Creado por Nightkronz · TikTok @nightkronzz";
     static void ayuda(Player p) {
-        if (p == null) return; p.sendMessage(P + "§lLiveTok " + LiveTok.version()); p.sendMessage(" §d" + CREDITO);
-        for (String s : new String[] { "§f/lt bedrockbox 11 9 §7caja de bedrock de 11 de ancho y 9 de alto", "§f/lt tntbox iniciar §7un mundo entero de TNT", "§f/lt supervivencia §7tu mundo de siempre, con el chat en contra", "§f/lt caos §7un desastre al azar cada pocos segundos", "§f/lt lista §7todos los modos · §f/lt <modo> iniciar", "§f/lt parar §7termina y borra todo · §f/lt reiniciar", "§f/lt e <efecto> [cantidad] §7prueba un regalo", "§f/lt control §7el mando de los ataques estelares · §f/lt cine off §7sin cinemáticas", "§f/lt limpiar §7borra restos de arenas antiguas cerca de ti" }) p.sendMessage(" " + s);
+        if (p == null) return; p.sendMessage(P + "§lLiveTok " + LiveTok.version());
+        for (String s : new String[] { "§f/lt bedrockbox 11 9 §7caja de bedrock de 11 de ancho y 9 de alto", "§f/lt tntbox iniciar §7un mundo entero de TNT", "§f/lt supervivencia §7tu mundo de siempre, con el chat en contra", "§f/lt caos §7un desastre al azar cada pocos segundos", "§f/lt lista §7todos los modos · §f/lt <modo> iniciar", "§f/lt parar §7termina y borra todo · §f/lt reiniciar", "§f/lt e <efecto> [cantidad] §7prueba un regalo", "§f/lt control §7el mando de los ataques estelares · §f/lt cine off §7sin cinemáticas", "§f/lt limpiar §7borra restos de arenas antiguas cerca de ti" }) p.sendMessage(" " + s); p.sendMessage(" §d" + CREDITO);
     }
     /** Borra arenas que dejó el plugin antiguo: la que guardó en su configuración y los suelos cuadrados que se quedaron flotando cerca. */
     static String limpiaViejo(Player p, int r) {
