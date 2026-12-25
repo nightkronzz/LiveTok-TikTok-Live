@@ -158,6 +158,9 @@ const CONSEJOS = [
   ['Pon varias ruletas, cada una con su regalo.', 'wheel'],
   ['Cuenta tus victorias con Alt + = y tus derrotas con Alt + −.', 'home'],
 
+  // ---------- Chicas contra chicos ----------
+  ['En «Chicas contra chicos» tu chat se empuja la pantalla. Se abre con un botón.', 'duelo'],
+  ['«Chicas contra chicos» también tiene formato vertical, para lives desde TikTok.', 'duelo'],
   // ---------- Roblox ----------
   ['«LiveTok Mundo» en Roblox tiene nueve juegos, todos gratis.', 'roblox'],
   ['Cada juego de Roblox tiene su propio código. Solo lo pones una vez.', 'roblox'],
@@ -179,6 +182,7 @@ const CONSEJOS = [
   ['También funciona con Bedrock: PC, consola y móvil.', 'minecraft'],
   ['Escribe tu nombre de Minecraft con sus mayúsculas exactas.', 'minecraft'],
   ['LiveTok también funciona en tu servidor alquilado y en tu mundo de un jugador.', 'minecraft'],
+  ['Enseña en tu live la IP de tu servidor, para Java y Bedrock, con el overlay «IP del servidor».', 'overlays'],
   ['Con amigos en el servidor, elige a quién le caen los regalos.', 'minecraft'],
 
   // ---------- otros juegos ----------

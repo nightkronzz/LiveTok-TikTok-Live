@@ -35,6 +35,9 @@ fn novedades() -> Value {
         "mascota": { "nombre": "Chispa", "especie": "dragon" },
         "carrera": { "meta": 500, "monedas": 10, "premio": 100, "rule": "" },
         "mapa": { "monedas": 3000, "rule": "" },
+        "duelo": { "formato": "h", "likes": true, "sonido": true, "volumen": 60, "equipos": [
+          { "name": "CHICAS", "gift": "Rose", "super": "Rosa", "superCoins": 10, "palabras": "g, chicas, chica, girl" },
+          { "name": "CHICOS", "gift": "TikTok", "super": "Tiny Diny", "palabras": "b, chicos, chico, boy" } ] },
         "tts": { "pronuncia": [] },
         "commands": { "clan": "!clan", "shop": "!tienda", "buy": "!comprar", "streak": "!racha", "clanOn": true, "shopOn": true, "buyOn": true, "streakOn": true },
         "chatbot": { "templates": {

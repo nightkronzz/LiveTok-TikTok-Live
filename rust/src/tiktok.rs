@@ -341,7 +341,7 @@ fn dispatch(m: &pb::BaseProtoMessage) -> bool {
     match normalize(m, &gifts) {
         Out::Event(ev) => { crate::server::on_tiktok_event(ev); false }
         Out::Extra(x) => { crate::server::on_chat_extra(x); false }
-        Out::Combo(ev) => { let mut st = crate::state::ST.lock(); if !st.is_blocked(&ev["user"]) { st.battle_gift(&ev, false); } false }
+        Out::Combo(ev) => { let mut st = crate::state::ST.lock(); if !st.is_blocked(&ev["user"]) { st.battle_gift(&ev, false); st.duelo_evento(&ev, false); } false }
         Out::Borra(mensajes, personas) => { for m in &mensajes { crate::moderar::borra(m, ""); } for u in &personas { crate::moderar::borra_uid(u); } false }
         Out::Ended => { set_status("live terminado", json!({})); true }
         Out::Skip => false,

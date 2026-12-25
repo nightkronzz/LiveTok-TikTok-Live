@@ -299,6 +299,7 @@ pub fn router() -> Router {
             if !a.ip().is_loopback() { return Err(err("El chat flotante se abre desde el PC donde está LiveTok")); }
             h!(crate::flotante::op(&body(&b)))
         }))
+        .route("/api/duelo", get(|| async { ok(crate::duelo::estado()) }).post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; h!(crate::duelo::op(&body(&b))) }))
         .route("/api/live", get(|| async { ok(crate::vivo::view()) }))
         .route("/api/lives", get(|| async { h!(crate::presencia::lives().await) }))
         .route("/api/anuncios", get(|| async { h!(crate::presencia::anuncios().await) })
@@ -901,6 +902,7 @@ async fn features_put(b: Bytes) -> R {
         crate::store::tts_by_platform(&mut st.cfg["features"]["tts"]);
         st.push_goals(); st.push_timer(); push_timer_values(&st);
         if v["battle"].is_object() { st.push_battle(); }
+        if v["duelo"].is_object() { st.duelo_push(); }
         if v["days"].is_object() { broadcast(json!({ "kind": "days", "days": st.cfg["features"]["days"] })); }
         (st.cfg["features"].clone(), st.cfg["features"]["spotify"]["windowsSource"] != json!(false))
     };

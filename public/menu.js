@@ -42,7 +42,7 @@ const sinEmoji = t => String(t).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]
     ['directo', 'directo', 'En directo', [['directo', 'Ahora'], ['historial', 'Mis lives']]],
     ['lives', 'lives', 'LIVES'],
     ['rules', 'acciones', 'Acciones', [['rules', 'Reglas'], ['gifts', 'Regalos']]],
-    ['presets', 'juegos', 'Juegos', [['presets', 'Listos para usar'], ['galeria', 'De la comunidad'], ['roblox', 'Roblox'], ['minecraft', 'Minecraft']]],
+    ['presets', 'juegos', 'Juegos', [['presets', 'Listos para usar'], ['galeria', 'De la comunidad'], ['duelo', 'Chicas contra chicos'], ['roblox', 'Roblox'], ['minecraft', 'Minecraft']]],
     ['roblox', 'cubo', 'Roblox'], // atajo directo; también es una pestaña de Juegos
     ['overlays', 'overlays', 'Overlays', [['overlays', 'Overlays'], ['community', 'Metas'], ['wheel', 'Ruletas'], ['media', 'Mis archivos']]],
     ['voz', 'sonido', 'Sonido y chat', [['voz', 'Voz del chat'], ['audio', 'Sonidos'], ['chat', 'Comandos'], ['songs', 'Canciones']]],

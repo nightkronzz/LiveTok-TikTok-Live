@@ -184,7 +184,7 @@ function overlayCard(name, desc, path, base, idx, deco) {
       el('input', { class: 'ov-url', readonly: true, value: url, 'aria-label': 'URL del overlay' }),
       el('div', { class: 'row ov-btns' }, botonesUrl(url, { studio: file !== 'dock.html' }),
         el('button', { class: 'btn tiny ghost', onclick: () => window.open(url, '_blank') }, 'Abrir'),
-        el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba', onclick: safe(async () => { await (OV_TEST[file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, 'Probar'),
+        OV_TEST[file] === null ? null : el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba', onclick: safe(async () => { await (OV_TEST[file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, 'Probar'),
         el('button', { class: 'btn tiny primary', onclick: open }, 'Editar'))));
   new ResizeObserver(fitPrev).observe(prev);
   frame.src = m.src(); fitPrev(); deco?.(card);
@@ -463,7 +463,7 @@ function openOverlayEditor(name, path, onClose) {
   const root = el('div', { class: 'oe', role: 'dialog', 'aria-label': 'Editor de ' + name },
     el('header', { class: 'oe-top' }, el('button', { class: 'btn tiny ghost', onclick: () => close() }, '← Volver'), el('h2', { title: name }, name), sizeTag, el('div', { class: 'oe-acc' }, undoB, redoB,
       el('button', { class: 'btn tiny ghost', title: 'Quita todos los cambios de este overlay', onclick: safe(async () => { if (!await confirmBox('¿Restablecer este overlay?', 'Se quitan todos sus cambios: diseño, textos y lo que moviste. Puedes deshacerlo.', 'Restablecer')) return; sel = null; pause(false); const g = { ...ovClone(OV_DESIGN_DEFAULT) }; m.o = m.fresh({ d: g }); changed(true); }) }, '⟲ Restablecer'),
-      el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba a los overlays abiertos', onclick: safe(async () => { await (OV_TEST[m.file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, '▶ Probar en OBS'),
+      OV_TEST[m.file] === null ? null : el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba a los overlays abiertos', onclick: safe(async () => { await (OV_TEST[m.file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, '▶ Probar en OBS'),
       botonesUrl(m.url(), { studio: m.file !== 'dock.html' }))),
     el('div', { class: 'oe-body' },
       el('aside', { class: 'oe-side' }, el('div', { class: 'oe-search' }, search), side),

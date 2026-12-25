@@ -222,3 +222,12 @@
 .cm-centro { justify-content: center; margin-top: 18px; } .cm-des { display: flex; align-items: center; gap: 12px; }
 .movil-qr:has(.qr) { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: center; } .movil-qr .qr svg { width: 100%; display: block; border-radius: 12px; } .movil-qr ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.7; } .movil-qr > div > p { margin: 0 0 14px; }
 @media (max-width: 640px) { .movil-qr:has(.qr), .his-crea, .cm-marca { grid-template-columns: 1fr; } }
+
+/* Chicas contra chicos */
+.dl-prev { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0e0a18; } .dl-prev.v { aspect-ratio: 9 / 16; width: auto; height: min(440px, 56vh); margin: 0 auto; } .dl-prev iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; color-scheme: normal; }
+.dl-abierto { display: grid; gap: 6px; padding: 26px 22px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); } .dl-abierto b { font-size: 18px; }
+.dl-botones { margin-bottom: 14px; justify-content: space-between; } .dl-abre { padding: 13px 26px; font-size: 16px; }
+.dl-paso { display: grid; grid-template-columns: 118px 1fr; gap: 12px; margin: 0 0 12px; } #dlCaptura > .small { margin: 12px 0 0; }
+.dl-fila { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, auto); gap: 8px; align-items: center; } .dl-fila + .dl-fila { margin-top: 10px; } .dl-eq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dl-eq::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #ff5cae; } .dl-eq.e1::before { background: #35aef8; }
+.dl-equipos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; } .dl-equipo { display: grid; gap: 12px; align-content: start; padding: 16px; border-radius: 14px; background: var(--bg2); border-top: 3px solid #ff5cae; } .dl-equipo.e1 { border-top-color: #35aef8; } .dl-equipo .gift-select { background: var(--surface); }
+@media (max-width: 760px) { .dl-equipos { grid-template-columns: 1fr; } .dl-paso { grid-template-columns: 1fr; gap: 2px; } .dl-fila { grid-template-columns: repeat(4, 1fr); } .dl-eq { grid-column: 1 / -1; } }

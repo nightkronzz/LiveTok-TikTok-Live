@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · IP del servidor</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 12px; box-sizing: border-box; }
+  .c { width: max-content; min-width: 512px; box-sizing: border-box; padding: 16px 18px 18px; border-radius: 26px; }
+  .ttl { margin-bottom: 12px; font-size: 25px; font-weight: 900; line-height: 1.1; letter-spacing: 1px; text-align: center; white-space: nowrap; }
+  #list { display: grid; gap: 10px; }
+  .r { position: relative; display: flex; align-items: center; gap: 14px; padding: 11px 18px 11px 12px; border-radius: 18px; background: rgba(255,255,255,.08); overflow: hidden; animation: lt-slide .6s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i, 0) * .14s + .1s); }
+  .ic { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 15px; background: linear-gradient(145deg, var(--a), var(--b)); box-shadow: 0 6px 16px -4px var(--b); }
+  .ic svg { width: 36px; height: 36px; display: block; }
+  .java { --a: #4ade80; --b: #15803d; --t: #86efac; } .bedrock { --a: #38bdf8; --b: #1d4ed8; --t: #7dd3fc; }
+  .tx { flex: 1; min-width: 0; }
+  .hd { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .ed { font-size: 16px; font-weight: 900; letter-spacing: 1.5px; color: var(--t); } .pl { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.72); }
+  .ip { font-size: calc(31px * var(--k, 1)); font-weight: 800; line-height: 1.2; white-space: nowrap; text-shadow: 0 2px 5px rgba(0,0,0,.45); }
+  .pt { flex: none; padding-left: 16px; border-left: 2px solid rgba(255,255,255,.18); text-align: center; line-height: 1.15; }
+  .pt small { display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.72); } .pt b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pie { margin-top: 12px; font-size: 17px; font-weight: 700; color: #e9d5ff; text-align: center; white-space: nowrap; }
+  .falta { max-width: 440px; margin: 0 auto; padding: 8px 10px; font-size: 19px; font-weight: 700; line-height: 1.3; text-align: center; }
+  /* Un brillo que pasa de vez en cuando. */
+  .r::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.2) 50%, transparent 58%); transform: translateX(-110%); animation: brillo 9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .35s + 2s); pointer-events: none; }
+  @keyframes brillo { 0%, 80% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+  [hidden] { display: none !important; }
+  /* Estilos (?style=) */
+  .s-bar .c { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 12px 16px; border-radius: 24px; } .s-bar .ttl { margin: 0 4px; font-size: 21px; line-height: 1.12; white-space: pre-line; } .s-bar #list { grid-auto-flow: column; } .s-bar .pie { margin: 0 6px 0 0; font-size: 15px; }
+  .s-bar .r { padding: 8px 14px 8px 9px; gap: 11px; border-radius: 16px; } .s-bar .ic { width: 48px; height: 48px; border-radius: 13px; } .s-bar .ic svg { width: 30px; height: 30px; } .s-bar .ip { font-size: calc(24px * var(--k, 1)); } .s-bar .ed { font-size: 14px; } .s-bar .pl { display: none; } .s-bar .pt { padding-left: 12px; } .s-bar .pt b { font-size: 19px; } .s-bar .pt small { font-size: 12px; }
+  .s-rota .c { padding: 7px; border-radius: 26px; } .s-rota .ttl, .s-rota .pie { display: none; } .s-rota #list > * { grid-area: 1 / 1; border-radius: 20px; }
+  .s-rota .r { background: none; animation: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,1.1,.4,1); } .s-rota .r.fuera { opacity: 0; transform: translateY(26px) scale(.97); } .s-rota .r.fuera.ya { transform: translateY(-26px) scale(.97); }
+  .s-minimal .c { min-width: 0; padding: 4px 8px; } .s-minimal .r { padding: 2px 0; background: none; overflow: visible; } .s-minimal .r::after { display: none; } .s-minimal .ttl { text-align: left; margin-bottom: 6px; } .s-minimal .pie { text-align: left; margin-top: 6px; }
+  .s-minimal :is(.ttl, .ed, .pl, .pt, .pie) { text-shadow: 0 2px 5px rgba(0,0,0,.75); } .s-minimal .ip { text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+</style>
+</head>
+<body data-mode="fit" data-w="560" data-h="270">
+<div class="c lt-glass lt-ring lt-scale" id="c"><div class="ttl" id="ttl"></div><div id="list"></div><div class="pie" id="pie" hidden></div></div>
+<script src="common.js"></script>
+<script>
+// La dirección de tu servidor de Minecraft. ?java=ip &jp=puerto · ?bedrock=ip &bp=puerto · ?ver=java|bedrock (solo una)
+// ?title= ?pie= (línea de abajo) · ?style=card|bar|rota|minimal · ?seg=6 (segundos de cada una en «rota»)
+const $ = id => document.getElementById(id), STYLE = LT.param('style', 'card').replace(/[^a-z]/g, ''), VER = LT.param('ver', '');
+document.documentElement.classList.add('s-' + STYLE);
+if (STYLE === 'minimal') $('c').classList.remove('lt-ring', 'lt-glass');
+const SIZE = { bar: [1080, 110], rota: [560, 120], minimal: [520, 250] }[STYLE]; if (SIZE) [document.body.dataset.w, document.body.dataset.h] = SIZE;
+// Se puede pegar tal cual: con espacios, con «https://» o con el puerto detrás.
+function dir(ip, port) {
+  ip = String(ip || '').replace(/\s+/g, '').replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, ''); port = String(port || '').replace(/\D/g, '').slice(0, 5);
+  const m = ip.match(/^([^:]+):(\d{1,5})$/); return m ? [m[1], port || m[2]] : [ip, port];
+}
+let [jip, jp] = dir(LT.param('java', ''), LT.param('jp', '')), [bip, bp] = dir(LT.param('bedrock', ''), LT.param('bp', ''));
+if (LT.preview && !(VER !== 'bedrock' && jip) && !(VER !== 'java' && bip)) { jip = 'play.tuserver.com'; bip = 'bedrock.tuserver.com'; }
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const PC = svg('<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M12 16.5V20M8 20h8"/>'), MANDO = svg('<path d="M7.5 7h9a5 5 0 0 1 4.9 4l.7 4.2a2.6 2.6 0 0 1-4.6 2L15.7 15H8.3l-1.8 2.2a2.6 2.6 0 0 1-4.6-2L2.6 11a5 5 0 0 1 4.9-4Z"/><path d="M8 9.7v3M6.5 11.2h3M15.3 11.2h.01M17.6 11.2h.01"/>');
+function fila(cls, icon, name, plat, text, port) {
+  const r = LT.el('div', 'r ' + cls), ic = LT.el('div', 'ic'), tx = LT.el('div', 'tx'), hd = LT.el('div', 'hd'), ip = LT.el('div', 'ip', text);
+  ic.innerHTML = icon; ip.style.setProperty('--k', Math.max(.66, Math.min(1, 21 / text.length))); hd.append(LT.el('span', 'ed', name), LT.el('span', 'pl', plat)); tx.append(hd, ip); r.append(ic, tx);
+  if (port) { const p = LT.el('div', 'pt'); p.append(LT.el('small', '', 'Puerto'), LT.el('b', '', port)); r.append(p); }
+  return r;
+}
+const L = [];
+// En Java el puerto se escribe pegado a la IP; en Bedrock va en su propia casilla.
+if (jip && VER !== 'bedrock') L.push(fila('java', PC, 'JAVA', 'PC', jp && jp !== '25565' ? `${jip}:${jp}` : jip));
+if (bip && VER !== 'java') L.push(fila('bedrock', MANDO, 'BEDROCK', 'Móvil, consola y PC', bip, bp || '19132'));
+L.forEach((r, i) => r.style.setProperty('--i', i));
+$('list').replaceChildren(...(L.length ? L : [LT.el('div', 'falta', 'Escribe la IP en LiveTok: Overlays → IP del servidor → Editar')]));
+const T = LT.param('title', 'ENTRA A JUGAR').trim(), P = LT.param('pie', '').trim(); $('ttl').textContent = T; $('ttl').hidden = !T; $('pie').textContent = P; $('pie').hidden = !P;
+if (STYLE === 'rota' && L.length > 1) {
+  let k = 0; const pone = () => { L.forEach((r, i) => { r.classList.toggle('ya', r.classList.contains('fuera') ? false : i !== k); r.classList.toggle('fuera', i !== k); }); setTimeout(() => L.forEach(r => r.classList.remove('ya')), 700); };
+  pone(); setInterval(() => { k = (k + 1) % L.length; pone(); }, Math.max(2, Number(LT.param('seg', 6)) || 6) * 1000);
+}
+LT.fit();
+</script>
+</body>
+</html>

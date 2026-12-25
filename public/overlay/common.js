@@ -338,6 +338,7 @@ if (LT.preview) {
     pk: { title: '.mid small', name: '.side small', val: '.side b, .mid b, .win', av: '.side img:not(.lti), .side i, .tops', bar: { t: '.bar', f: '.bar .a, .bar .b', x: '.bar', team: 1 }, deco: '.knob' },
     poll: { title: '.q', badge: '.tag', row: '.op', rm: 1, num: '.op .n', name: '.op .t', val: '.op .p, .tm', sub: '.votes, .ft, .op small', bar: { f: '.op .fill', x: '.op .fill' } },
     rankup: { box: '.card', av: '.card > .av', title: '.up', name: '.nm', sub: '.co', deco: '.rays, .badge' },
+    serverip: { title: '.ttl', row: '.r', list: '#list', ico: '.ic', badge: '.ed', val: '.ip, .pt b', sub: '.pl, .pt small, .pie' },
     smartbar: { row: '.p', list: '.box', ico: '.p > .ic', av: '.p > img:not(.lti), .p > .lt-initial', sub: '.p small', val: '.p b', bar: { t: '.mini', f: '.mini i', x: '.mini' }, keep: '.p.live .ic' },
     social: { box: '.pill', ico: '.ic', name: '.tx' },
     songs: { gift: '.now img:not(.lti), .now > i', title: '.tt', name: '.ar', sub: '.by, .q div', deco: '.eq', keep: '.eq b' },

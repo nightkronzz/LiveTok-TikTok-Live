@@ -46,6 +46,7 @@ pub struct State {
     pub mtch: Value,            // { active, title, endsAt, bids:{}, winner }
     pub battle: Value,          // { active, endsAt, scores:[], winner, auto, next }
     pub battle_combo: HashMap<String, f64>, // rachas en marcha: cuánto se ha sumado ya de cada una
+    pub duelo: crate::duelo::Duelo, // chicas contra chicos
     pub thanks: Vec<Value>,     // regalos que la voz todavía no ha agradecido
     pub spin_cd: HashMap<String, i64>,
     pub tts_cd: HashMap<String, i64>,
@@ -75,7 +76,7 @@ pub fn nuevo(cfg: Value) -> State {
         lastx: json!({}), best: json!({ "gift": null, "streak": null }),
         timer_remaining: start, timer_running: false, drop: None,
         mtch: json!({ "active": false, "endsAt": 0, "bids": {}, "title": title, "winner": null }),
-        battle: json!({ "active": false, "endsAt": 0, "scores": [], "winner": null }), battle_combo: HashMap::new(), thanks: vec![],
+        battle: json!({ "active": false, "endsAt": 0, "scores": [], "winner": null }), battle_combo: HashMap::new(), duelo: Default::default(), thanks: vec![],
         spin_cd: HashMap::new(), tts_cd: HashMap::new(), chat_minute: HashMap::new(),
         bot_sent: HashMap::new(), bot_log: vec![], tts_log: vec![], last_interval: HashMap::new(),
         followers: 0.0, voices: vec![], last_auto_drop: 0, live: false, pausa: false, rt: Rt::default(), extra: json!({}),

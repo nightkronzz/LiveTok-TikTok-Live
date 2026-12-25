@@ -171,7 +171,7 @@ pub fn primero(st: &State, overlay: &str) -> Vec<Value> {
     let mut l = vec![st.pausa_vista()];
     match f {
         "" => l.extend([st.retos_vista(), st.juego_vista(), st.clanes_vista(), st.tops_vista()]),
-        "retos" => l.push(st.retos_vista()), "juego" => l.push(st.juego_vista()), "clanes" => l.push(st.clanes_vista()), "tienda" => l.push(st.tienda_vista()), "top" => l.push(st.tops_vista()),
+        "retos" => l.push(st.retos_vista()), "juego" => l.push(st.juego_vista()), "clanes" => l.push(st.clanes_vista()), "tienda" => l.push(st.tienda_vista()), "top" => l.push(st.tops_vista()), "duelo" => l.push(st.duelo_vista()),
         "jefe" | "mascota" | "carrera" | "mapa" | "muro" => l.push(st.escena_vista(f)),
         _ => {}
     }

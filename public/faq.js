@@ -193,6 +193,13 @@ window.LT_FAQ = [
     ['¿Cómo cuento victorias y derrotas?', 'Desde Inicio, con los atajos Alt + = y Alt + −, o con una regla. Se ven en el overlay «Victorias / derrotas».', 'home'],
     ['¿Cómo repito un mensaje cada cierto tiempo?', 'En Dinámicas → Temporizadores elige una regla y cada cuántos minutos se ejecuta.', 'tools'],
   ]],
+  ['Chicas contra chicos', [
+    ['¿Cómo pongo «Chicas contra chicos» en mi live?', 'En Juegos → Chicas contra chicos pulsa «Abrir el juego». En TikTok LIVE Studio añade una captura de ventana y elige «LiveTok - Chicas contra chicos». En OBS copia la URL y añádela como Navegador a 60 FPS.', 'duelo'],
+    ['¿Cómo ayuda mi público a su equipo?', 'Escribiendo «G» o «B», dando likes después de elegir equipo o mandando el regalo de su equipo. Los regalos empujan más, y el del súper golpe mucho más. Todo se cambia en Equipos.', 'duelo'],
+    ['¿Quién gana en «Chicas contra chicos»?', 'Cada vez que un equipo llega al borde suma un punto, pero la partida sigue. Si nadie ayuda al otro en 10 segundos, su personaje usa el «último aliento» y vuelve al centro. Esa ayuda la hace el juego: nunca sale como un regalo de alguien.', 'duelo'],
+    ['La captura del juego sale negra en OBS', 'En las propiedades de la captura cambia «Método de captura» a «Windows 10». O usa la URL como Navegador, que no tiene ese problema.', 'duelo'],
+    ['El sonido del juego suena doble', 'Tienes el juego abierto en su ventana y también como URL en OBS o LIVE Studio. Deja solo uno.', 'duelo'],
+  ]],
   ['Roblox', [
     ['¿Cómo juego con mis espectadores en Roblox?', 'Elige un juego en Juegos → Roblox, copia el código, entra al mapa «LiveTok Mundo» en Roblox, camina hasta el portal de ese juego y pega el código. Después añade el preset de ese juego.', 'roblox'],
     ['¿Necesito instalar algo en Roblox?', 'No. Solo tener Roblox y entrar al mapa «LiveTok Mundo», que es gratis.', 'roblox'],
@@ -229,6 +236,7 @@ window.LT_FAQ = [
     ['Los comandos no me afectan', 'Escribe tu nombre de jugador exacto en la pestaña de Minecraft, con mayúsculas y minúsculas.', 'minecraft'],
     ['¿Qué es «Construir arena»?', 'Crea a tu alrededor el escenario del minijuego (caja de TNT, arena o supervivencia). Hazlo en un sitio plano y con tu personaje dentro del servidor.', 'presets'],
     ['¿Puedo poner plugins y mods?', 'Mods de Fabric sí: hay un buscador en Minecraft → Herramientas para el servidor, y en tu juego puedes usar los tuyos, como Sodium o Iris. Los plugins de Paper no funcionan con el mod.', 'minecraft'],
+    ['¿Cómo muestro la IP de mi servidor en el live?', 'En Overlays → Batallas abre «IP del servidor», pulsa Editar y escribe la dirección de Java, la de Bedrock o las dos. Si el servidor está en tu casa, usa la dirección de un túnel y no la IP de tu casa.', 'overlays'],
     ['¿Pueden jugar amigos conmigo?', 'Sí. Lo más fácil es un servidor alquilado con el mod: en Mi servidor elige «En otro servidor o en mi mundo». Allí decides si los regalos te caen a ti, a todos o a uno al azar. Con el servidor de LiveTok, entran con la IP de tu PC si están en tu misma red.', 'minecraft'],
     ['El servidor no arranca', 'Mira la consola de la pestaña: suele ser que el puerto está ocupado por otro servidor o que falta memoria. Baja la RAM asignada o cierra el otro servidor.', 'minecraft'],
     ['¿Se escribe el chat del live dentro de Minecraft?', 'Sí, si activas esa opción en la pestaña de Minecraft. Puedes elegir también regalos y seguidores.', 'minecraft'],

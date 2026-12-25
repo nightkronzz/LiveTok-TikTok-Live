@@ -24,7 +24,7 @@ impl State {
     pub fn session(&mut self) {
         self.lastx = json!({});
         self.best = json!({ "gift": null, "streak": null });
-        self.metas_del_live();
+        self.metas_del_live(); self.duelo_reinicia();
         if let Some(goals) = self.cfg["goals"].as_array_mut() {
             for g in goals {
                 g["base"] = json!(0);
@@ -86,6 +86,7 @@ impl State {
         }
         if t != "viewers" && t != "join" { broadcast(json!({ "kind": "lastx", "lastx": self.lastx, "best": self.best })); }
         self.sounds(ev);
+        self.duelo_evento(ev, true);
     }
 
     // ===================== metas =====================

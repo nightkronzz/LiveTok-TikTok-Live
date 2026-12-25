@@ -7,7 +7,7 @@
 mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcenlace; mod mcmundo; mod mcserver;
 mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
 mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio; mod sesion; mod habla; mod canciones; mod youtube; mod moderar; mod flotante;
-mod retos; mod publico; mod minijuegos; mod escena; mod historial; mod avisos; mod compartir; mod rutas; mod respuestas; mod kickbot;
+mod retos; mod publico; mod minijuegos; mod escena; mod historial; mod avisos; mod compartir; mod rutas; mod respuestas; mod kickbot; mod duelo;
 
 use once_cell::sync::OnceCell;
 use std::path::PathBuf;
@@ -203,7 +203,8 @@ fn main() {
                 }
             }
             let url = format!("http://localhost:{PORT}/").parse().unwrap();
-            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+            #[allow(unused_mut)]
+            let mut win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title("LiveTok").inner_size(1360.0, 860.0).min_inner_size(1024.0, 640.0)
                 .decorations(false).shadow(true).visible(false).center()
                 .background_color(tauri::window::Color(11, 9, 18, 255))
@@ -212,8 +213,10 @@ fn main() {
                     let local = u.host_str() == Some("localhost") && u.port() == Some(PORT);
                     if !local && (u.scheme() == "http" || u.scheme() == "https") { let _ = tauri_plugin_opener::open_url(u.as_str(), None::<&str>); }
                     local || u.scheme() == "about" || u.scheme() == "data" || u.scheme() == "blob"
-                })
-                .build()?;
+                });
+            #[cfg(feature = "prueba")]
+            if let Ok(d) = std::env::var("LIVETOK_NAVEGADOR") { win = win.data_directory(d.into()).additional_browser_args("--remote-debugging-port=9333 --mute-audio"); }
+            let win = win.build()?;
             if !inicio::escondido() { let _ = win.show(); }
             tauri::async_runtime::spawn(inicio::repasa());
             // Cerrar la ventana la manda a la bandeja para no cortar el live por accidente.

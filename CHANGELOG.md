@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 2.9.0 — Chicas contra chicos
+
+- **Un juego nuevo para tu live**: dos equipos se empujan la pantalla con el chat, los likes y los regalos. Está en *Juegos → Chicas contra chicos* y se abre con un botón, en su propia ventana.
+- **Fácil de capturar**: en TikTok LIVE Studio como captura de ventana y en OBS también con su URL. Horizontal o vertical.
+- **Nadie pierde nunca**: al llegar al borde empieza una cuenta atrás de 10 segundos. Si alguien ayuda, sale su nombre como salvador. Si no, el personaje usa su «último aliento» en el último segundo y le da la vuelta.
+- **Las fotos de tu público** vuelan hacia la pelea cuando animan o mandan un regalo, y cada equipo tiene sus golpes, su súper golpe y su grada.
+- Tú eliges los nombres de los equipos, sus regalos, las palabras para animar y el volumen.
+- **Overlay nuevo: IP del servidor.** Enseña la dirección de tu servidor de Minecraft para Java, para Bedrock o para las dos, con cuatro estilos.
+
 ## 2.8.0 — !puntos por fin se ve
 
 - **Las respuestas a los comandos salen en el overlay del chat**, justo debajo del mensaje de quien preguntó. También en el chat flotante y en *En directo*. Si ya usas ese overlay, no tienes que tocar nada.
