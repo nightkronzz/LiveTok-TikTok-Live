@@ -7,7 +7,7 @@
 mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod features; mod giftcatalog; mod gifts; mod mcenlace; mod mcmundo; mod mcserver;
 mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
 mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio; mod sesion; mod habla; mod canciones; mod youtube; mod moderar; mod flotante;
-mod retos; mod publico; mod minijuegos; mod escena; mod historial; mod avisos; mod compartir; mod rutas;
+mod retos; mod publico; mod minijuegos; mod escena; mod historial; mod avisos; mod compartir; mod rutas; mod respuestas; mod kickbot;
 
 use once_cell::sync::OnceCell;
 use std::path::PathBuf;
@@ -192,7 +192,7 @@ fn main() {
             let handle = app.handle().clone();
             let _ = APP.set(handle.clone());
             store::set_paths(data_path());
-            twitch::load_auth();
+            twitch::load_auth(); kickbot::carga();
             let started = tauri::async_runtime::block_on(boot(&handle));
             match started {
                 Ok(true) => {}

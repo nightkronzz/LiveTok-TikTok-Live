@@ -18,7 +18,7 @@ impl State {
         self.session_earned = 0.0;
         self.session();
         self.top_gifters = Map::new(); self.top_likers = Map::new();
-        self.like_acc.clear(); self.once_users.clear();
+        self.like_acc.clear(); self.like_rest.clear(); self.once_users.clear();
         self.extras_reset();
         crate::vivo::reset();
         self.push_stats();
@@ -76,7 +76,8 @@ impl State {
                 self.stats["likes"] = jn((self.stat("likes") + likes).max(n0(&ev["totalLikes"])));
                 let e = self.top_likers.entry(uid.clone()).or_insert_with(|| spread(&crate::vivo::sin_insignias(user), json!({ "likes": 0 })));
                 e["likes"] = jn(n0(&e["likes"]) + likes);
-                self.add_points(user, (likes / 10.0) * num(&s["pointsPerLikes"]), "likes", 0.0, likes, true);
+                let p = self.puntos_por_likes(&uid, likes, n0(&s["pointsPerLikes"]));
+                self.add_points(user, p, "likes", 0.0, likes, true);
             }
             "follow" => { self.stat_add("follows", 1.0); self.add_points(user, num(&s["pointsPerFollow"]), "follow", 0.0, 0.0, true); }
             "subscribe" => { let n = nd(&ev["count"], 1.0).max(1.0); self.stat_add("subs", n); let p = if s["pointsPerSub"].is_null() { 100.0 } else { num(&s["pointsPerSub"]) }; self.add_points(user, p * n, "suscripción", 0.0, 0.0, true); }
@@ -154,10 +155,7 @@ impl State {
                 if title == want || js(&ev["reward"]["id"]) == js(&t["reward"]) { 1 } else { 0 }
             }
             "raid" => if n0(&ev["viewers"]) >= n0(&t["minViewers"]) { 1 } else { 0 },
-            "chat" if truthy(&t["command"]) => {
-                let c = js(&ev["comment"]).trim().to_lowercase(); let k = js(&t["command"]).trim().to_lowercase();
-                if c == k || c.starts_with(&format!("{k} ")) { 1 } else { 0 }
-            }
+            "chat" if truthy(&t["command"]) => crate::respuestas::coincide(&js(&ev["comment"]), &so(&ev["para"], ""), &js(&t["command"])) as usize,
             _ => 1,
         }
     }
@@ -180,6 +178,12 @@ impl State {
         let name = js(&rule["name"]);
         if num(&rule["cost"]) > 0.0 && !self.charge(&ev["user"], num(&rule["cost"]), &name) {
             log(format!("✖ {name}: {} no tiene {} {}", js(&ev["user"]["nick"]), js(&rule["cost"]), js(&self.cfg["features"]["currency"])));
+            // Que sepa por qué no pasó nada, sin repetírselo a cada intento.
+            let k = format!("sinpuntos|{uid}");
+            if js(&ev["type"]) == "chat" && now - self.user_cooldowns.get(&k).copied().unwrap_or(0) >= 10_000 {
+                self.user_cooldowns.insert(k, now); let tiene = n0(&self.cfg["points"][&uid]["points"]);
+                self.bot("ruleNoPoints", json!({ "cost": rule["cost"], "points": crate::features::group_es(tiene), "regla": name }), &ev["user"]);
+            }
             return;
         }
         self.cooldowns.insert(id.clone(), now);
@@ -216,9 +220,9 @@ impl State {
     // ---------- plantillas ----------
     pub fn vars(&self, ev: &Value) -> Map<String, Value> {
         let u = &ev["user"]; let g = &ev["gift"];
-        let comment = sd(&ev["comment"], "");
+        let comment = crate::respuestas::limpio(&sd(&ev["comment"], ""), &so(&ev["para"], ""));
         let mut m = Map::new();
-        m.insert("user".into(), u["id"].clone()); m.insert("nick".into(), u["nick"].clone()); m.insert("avatar".into(), u["avatar"].clone());
+        m.insert("user".into(), if u["id"].is_string() { json!(crate::respuestas::sin_prefijo(&js(&u["id"]))) } else { u["id"].clone() }); m.insert("nick".into(), u["nick"].clone()); m.insert("avatar".into(), u["avatar"].clone());
         m.insert("gift".into(), if g.is_object() { g["name"].clone() } else { json!("") });
         m.insert("count".into(), if g.is_object() { g["count"].clone() } else { json!(1) });
         m.insert("coins".into(), if g.is_object() { jn(num(&g["coins"]) * num(&g["count"])) } else { json!(0) });
@@ -361,11 +365,8 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
         }
         "drop" => { ST.lock().start_drop(&json!({ "count": a["count"], "value": a["value"], "timeout": a["timeout"] })); }
         "chat" => {
-            let text = ST.lock().fill(&a["text"], ev, false);
-            broadcast(json!({ "kind": "info", "text": text, "user": user }));
-            // Responde en la plataforma de donde vino el evento (Twitch con la cuenta vinculada; si no, TikTok).
-            let r = if js(&ev["platform"]) == "twitch" { crate::twitch::send_chat(&text) } else { crate::tiktok::send_chat(&text).await };
-            if let Err(e) = r { log(format!("💬 {e}")); }
+            let mut st = ST.lock(); let text = st.fill(&a["text"], ev, false);
+            st.escribe_regla(&text, ev);
         }
         "streamerbot" => crate::streamerbot::do_action(&a["action"], json!({ "user": user["id"], "nick": user["nick"], "gift": gift["name"], "count": gift["count"], "comment": ev["comment"] })).await?,
         "rule" => { if truthy(&a["rule"]) { ST.lock().run_rule(&a["rule"], Some(ev.clone())); } }

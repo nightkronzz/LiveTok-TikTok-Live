@@ -229,13 +229,15 @@ LTX.onView.audio = safe(async () => { await loadFX(); renderAudio(); });
 // COMANDOS Y RESPUESTAS
 // =====================================================================
 const CMD_DEF = [['help', 'Ayuda', 'lista los comandos'], ['score', 'Puntos', 'muestra los puntos y el nivel'], ['send', 'Regalar puntos', 'por ejemplo !dar 50 @amigo'], ['spin', 'Ruleta de puntos', 'gira la ruleta (Comunidad → Dinámicas)'], ['drop', 'Coger lluvia', 'atrapa la lluvia de puntos'], ['list', 'Lista de comandos', 'enseña los que creaste tú'], ['shop', 'Tienda', 'enseña los premios y cuánto cuestan'], ['buy', 'Canjear', 'por ejemplo !comprar 2'], ['clan', 'Clan', 'entra en un clan'], ['streak', 'Racha', 'cuántos lives seguidos lleva']];
-const TPL_DEF = [['help', 'Ayuda'], ['list', 'Lista de comandos'], ['scoreTop', 'Puntos (top 100)'], ['score', 'Puntos (resto)'], ['sendOk', 'Envío correcto'], ['sendFail', 'Envío fallido'], ['spinNoPoints', 'Ruleta: sin puntos'], ['spinWait', 'Ruleta: esperar'], ['spinWin', 'Ruleta: premio'], ['dropGot', 'Lluvia: atrapado'], ['song', 'Canciones'], ['levelUp', 'Subida de nivel'], ['shop', 'Tienda: lista'], ['shopOk', 'Tienda: canjeado'], ['shopNo', 'Tienda: no se pudo'], ['clan', 'Clan'], ['clanNo', 'Clan: no se pudo'], ['streak', 'Racha'], ['logro', 'Logro'], ['juegoGana', 'Juego: quién acertó']];
+const TPL_DEF = [['help', 'Ayuda'], ['list', 'Lista de comandos'], ['scoreTop', 'Puntos (top 100)'], ['score', 'Puntos (resto)'], ['sendOk', 'Envío correcto'], ['sendFail', 'Envío fallido'], ['spinNoPoints', 'Ruleta: sin puntos'], ['spinWait', 'Ruleta: esperar'], ['spinWin', 'Ruleta: premio'], ['dropGot', 'Lluvia: atrapado'], ['song', 'Canciones'], ['levelUp', 'Subida de nivel'], ['shop', 'Tienda: lista'], ['shopOk', 'Tienda: canjeado'], ['shopNo', 'Tienda: no se pudo'], ['clan', 'Clan'], ['clanNo', 'Clan: no se pudo'], ['streak', 'Racha'], ['logro', 'Logro'], ['juegoGana', 'Juego: quién acertó'], ['ruleNoPoints', 'Sin puntos para una acción']];
+let RV = null; // dónde se ven las respuestas ahora mismo
+const loadRV = async () => { RV = await api('GET', '/api/respuestas'); };
 function renderChat() {
   const c = FX.commands, cmdHost = $('#cmdCard'); autoSave(cmdHost, 'commands', c);
   cmdHost.replaceChildren(head('Comandos listos para usar', guardado()),
     el('p', { class: 'muted small' }, 'Apaga los que no quieras o cambia la palabra. Si TikTok esconde alguna, prueba con otra.'),
     ...CMD_DEF.map(([k, l, d]) => el('div', { class: 'cmd-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: c[k + 'On'] !== false, 'aria-label': l, onchange: e => { c[k + 'On'] = e.target.checked; } }), el('i')), el('div', {}, el('b', {}, l), el('small', { class: 'muted' }, d)), inp(c, k))),
-    el('div', { class: 'mas-lista' }, mas('cmd-canciones', 'Canciones', 'solo si usas Spotify',
+    el('div', { class: 'mas-lista' }, mas('cmd-canciones', 'Canciones', 'si usas Spotify o YouTube',
       ...[['songPlay', 'Pedir canción'], ['songRevoke', 'Quitar mi canción'], ['songSkip', 'Saltar canción']].map(([k, l]) => el('div', { class: 'cmd-row dos' }, el('b', {}, l), inp(c, k))))));
   const PARA = { all: 'todos', followers: 'seguidores', subscribers: 'suscriptores', moderators: 'moderadores' };
   const mios = S.rules.map((r, i) => [r, i]).filter(([r]) => r.enabled && r.trigger?.type === 'chat' && r.trigger.command);
@@ -243,21 +245,63 @@ function renderChat() {
     el('p', { class: 'muted small' }, 'Haz que una palabra del chat lance lo que quieras: un sonido, una alerta, algo en el juego…'),
     mios.length ? el('div', { class: 'cmd-mios' }, ...mios.map(([r, i]) => el('button', { type: 'button', title: 'Editar', onclick: () => { go('rules'); openRule(i); } }, el('b', {}, r.trigger.command), el('span', {}, sinEmoji(r.name)), el('small', { class: 'muted' }, 'Para ' + (PARA[r.who?.mode || 'all'] || 'algunos') + (r.cost ? ` · ${r.cost} ${FX.currency}` : ''))))) : el('div', { class: 'empty' }, 'Todavía no has creado ninguno.'));
   const b = FX.chatbot, bot = $('#botCard'), putBot = autoSave(bot, 'chatbot', b);
-  bot.replaceChildren(head('Respuestas', guardado()),
-    el('p', { class: 'muted small' }, 'Lo que contesta LiveTok sale en el overlay «Respuestas del bot».'),
+  bot.replaceChildren(head('Dónde se ven las respuestas', guardado(), el('button', { type: 'button', class: 'btn soft', onclick: safe(async () => {
+    await putBot(); const r = await api('POST', '/api/respuestas/prueba', { fuera: true }); await loadRV(); pintaDonde(b);
+    toast(r.nadie ? 'La respuesta no se ve en ningún sitio: elige uno de esta lista' : 'Prueba enviada', r.nadie ? 'err' : 'ok');
+  }) }, 'Probar')),
+    el('p', { class: 'muted small' }, 'Cuando alguien escribe un comando, como !puntos, LiveTok le contesta aquí.'),
+    el('div', { id: 'donde' }),
     el('div', { class: 'mas-lista' },
       mas('bot-textos', 'Cambiar lo que contesta', 'el texto de cada respuesta',
         el('p', { class: 'muted small' }, 'Puedes usar {user} {nick} {points} {currency} {level} {rank} {amount} {target} {reason} {cost} {minutes} {commands} {result} y los comandos {score} {send} {spin} {list}.'),
         ...TPL_DEF.map(([k, l]) => el('div', { class: 'tpl-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: !b.off.includes(k), 'aria-label': l, onchange: e => { b.off = e.target.checked ? b.off.filter(x => x !== k) : [...b.off, k]; } }), el('i')), el('b', {}, l), inp(b.templates, k, { cls: 'grow' })))),
-      mas('bot-tiktok', 'Escribir también en el chat de TikTok', b.enabled ? 'activado' : 'opcional y avanzado',
-        sw(b, 'enabled', 'Escribir en el chat de TikTok'),
-        el('p', { class: 'muted small' }, 'Necesita la sesión de tu cuenta y, normalmente, una clave de Euler Stream con permiso de envío. En tu navegador con TikTok abierto: F12 → Aplicación → Cookies → tiktok.com, copia «sessionid» y «tt-target-idc». Es como tu contraseña: no la compartas. Se guarda solo en este PC. Reconecta el live después de cambiarla.'),
-        row(fld('sessionid', inp(b, 'sessionId', { type: 'password' })), fld('tt-target-idc', inp(b, 'ttTargetIdc', { ph: 'useast2a' })), fld('Máx. mensajes por minuto', inp(b, 'maxPerMinute', { type: 'number', min: 1, max: 30 }))),
-        el('button', { type: 'button', class: 'btn soft', onclick: safe(async () => { await putBot(); await api('POST', '/api/chatbot/test', { text: '¡Hola desde LiveTok!' }); toast('Mensaje enviado', 'ok'); }) }, 'Enviar mensaje de prueba')),
       mas('bot-log', 'Últimas respuestas', '', el('div', { class: 'feed mono corto', id: 'botLog' }, ...(FXS.botLog || []).slice().reverse().map(botLine)))));
+  pintaDonde(b);
 }
-const botLine = e => el('div', {}, el('span', { class: 'time' }, new Date(e.t).toLocaleTimeString()), el('span', {}, e.sent ? (e.error ? '⚠ ' : '✔ ') : '🖥 '), el('span', {}, e.text), e.error ? el('span', { class: 'muted' }, ' (' + e.error + ')') : null);
-LTX.onView.chat = safe(async () => { await loadFX(); renderChat(); });
+/** Cada sitio donde puede salir una respuesta, con su estado de ahora. */
+const donAbierto = new Set();
+function pintaDonde(b) {
+  const box = $('#donde'); if (!box || !RV) return;
+  const estado = (si, t) => el('span', { class: 'don-e' + (si ? ' si' : '') }, t);
+  const fila = (titulo, est, nota, botones, abre) => el('div', { class: 'don-f' }, el('div', {}, el('b', {}, titulo, est), el('small', {}, nota)), el('div', { class: 'don-b' }, botones), abre || null);
+  const interruptor = (k, n) => el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: !!b[k], 'aria-label': n, onchange: e => { b[k] = e.target.checked; setTimeout(() => pintaDonde(b)); } }), el('i'));
+  const abrir = (k, t) => el('button', { type: 'button', class: 'btn tiny soft', onclick: () => { donAbierto.has(k) ? donAbierto.delete(k) : donAbierto.add(k); pintaDonde(b); } }, donAbierto.has(k) ? 'Cerrar' : t);
+  const ov = (abierto, oculto) => abierto ? estado(true, 'Abierto') : estado(false, oculto ? 'Respuestas ocultas en «Editar»' : 'Sin abrir');
+  const tw = RV.twitch || {}, kk = RV.kick || {}, fuera = (b.twitch && tw.account) || (b.kick && kk.account) || b.enabled;
+  box.replaceChildren(...[
+    RV.chat || RV.info || b.voz || fuera ? null : el('div', { class: 'don-no' }, ico('ojo'), 'Ahora mismo nadie ve las respuestas. Pon uno de estos dos overlays en tu directo o activa la voz.'),
+    el('div', { class: 'don' },
+      fila('Overlay «Chat»', ov(RV.chat, RV.chatPuesto), 'Sale debajo del mensaje de quien preguntó.', botonesUrl(ovUrl('chat.html'))),
+      fila('Overlay «Respuestas a comandos»', ov(RV.info), 'Solo las respuestas, unos segundos en pantalla.', botonesUrl(ovUrl('info.html?mode=commands'))),
+      fila('En voz alta', null, 'Lo dice la voz de tu chat. Las listas largas no se leen.', interruptor('voz', 'En voz alta')),
+      fila('Chat de Twitch', tw.account ? estado(true, tw.account) : null, tw.account ? 'Lo escribe tu cuenta en tu chat.' : 'Gratis. Primero vincula tu cuenta de Twitch.', tw.account ? interruptor('twitch', 'Chat de Twitch')
+        : el('button', { type: 'button', class: 'btn tiny soft', onclick: () => { go(tw.hasClientId ? 'home' : 'settings'); setTimeout(() => $(tw.hasClientId ? '#pfCard' : '#twClientId')?.scrollIntoView({ block: 'center' }), 150); } }, 'Vincular')),
+      fila('Chat de Kick', kk.account ? estado(true, kk.account) : null, kk.account ? 'Lo escribe tu cuenta en tu chat.' : 'Gratis. Necesita una aplicación tuya de Kick: se hace una sola vez.', kk.account
+        ? [interruptor('kick', 'Chat de Kick'), panelLocal ? el('button', { type: 'button', class: 'btn tiny ghost', onclick: safe(async () => { if (!await confirmBox('¿Desvincular Kick?', 'LiveTok dejará de escribir en tu chat de Kick.')) return; await api('POST', '/api/kick/logout'); }) }, 'Desvincular') : null]
+        : panelLocal ? abrir('kick', 'Vincular') : el('small', {}, 'Se vincula desde el PC de LiveTok'), kk.account || !donAbierto.has('kick') || !panelLocal ? null : kickAlta(kk)),
+      fila('Chat de TikTok', b.enabled ? estado(true, 'Activado') : null, 'TikTok no da una forma oficial y gratuita de escribir en su chat.', abrir('tiktok', 'Avanzado'), donAbierto.has('tiktok') ? el('div', { class: 'don-ab' },
+        el('p', { class: 'muted small' }, 'Solo funciona con la sesión de tu cuenta y una clave de Euler Stream con un plan de pago que permita escribir. En tu navegador con TikTok abierto: F12 → Aplicación → Cookies → tiktok.com, copia «sessionid» y «tt-target-idc». Es como tu contraseña: no la compartas. Se guarda solo en este PC. Reconecta el live después de cambiarla.'),
+        row(fld('sessionid', inp(b, 'sessionId', { type: 'password' })), fld('tt-target-idc', inp(b, 'ttTargetIdc', { ph: 'useast2a' })), fld('Máx. mensajes por minuto', inp(b, 'maxPerMinute', { type: 'number', min: 1, max: 30 }))),
+        sw(b, 'enabled', 'Escribir en el chat de TikTok', () => setTimeout(() => pintaDonde(b)))) : null)),
+  ].filter(Boolean));
+}
+/** Pasos para que LiveTok pueda escribir en Kick con la cuenta de quien transmite. */
+function kickAlta(kk) {
+  const d = { id: '', secreto: '' }, campo = (k, t) => fld(t, el('input', { type: k === 'id' ? 'text' : 'password', autocomplete: 'off', placeholder: kk.app ? 'Guardado' : '', oninput: e => { d[k] = e.target.value; }, onchange: e => e.stopPropagation() }));
+  return el('div', { class: 'don-ab' },
+    el('ol', {},
+      el('li', {}, 'Abre ', el('a', { href: 'https://kick.com/settings/developer', target: '_blank' }, 'kick.com/settings/developer'), ' y crea una aplicación. Kick pide tener activada la verificación en dos pasos.'),
+      el('li', {}, 'En la dirección de redirección pega ', el('code', {}, kk.vuelta), ' ', el('button', { type: 'button', class: 'btn tiny ghost', onclick: () => navigator.clipboard.writeText(kk.vuelta).then(() => toast('Dirección copiada', 'ok')) }, 'Copiar')),
+      el('li', {}, 'Marca los permisos de leer tu usuario, leer tu canal y escribir en el chat, y guarda.'),
+      el('li', {}, 'Copia aquí el Client ID y el Client Secret. Se guardan solo en este PC.')),
+    row(campo('id', 'Client ID'), campo('secreto', 'Client Secret'), el('button', { type: 'button', class: 'btn primary', onclick: safe(async () => { await api('POST', '/api/kick/login', d); toast('Acepta el permiso en tu navegador', 'ok'); }) }, 'Vincular con Kick')));
+}
+const PF_NOM = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch' };
+const botLine = e => el('div', { 'data-id': e.id }, el('span', { class: 'time' }, new Date(e.t).toLocaleTimeString()), el('span', {}, e.text),
+  el('span', { class: 'muted' }, [e.en?.length ? ' · en ' + e.en.map(p => PF_NOM[p]).join(' y ') : '', e.error ? ' · ' + e.error : '', e.nadie ? ' · no se vio en ningún sitio' : ''].join('')));
+LTX.onView.chat = safe(async () => { await Promise.all([loadFX(), loadRV()]); renderChat(); });
+// Mientras se mira, los estados «Abierto» se ponen al día solos.
+setInterval(() => { if (!document.hidden && RV && $('#view-chat')?.classList.contains('active') && !$('#donde')?.contains(document.activeElement)) { const antes = JSON.stringify(RV); loadRV().then(() => { if (JSON.stringify(RV) !== antes) pintaDonde(FX.chatbot); }).catch(() => { }); } }, 5000);
 
 // =====================================================================
 // USUARIOS Y PUNTOS
@@ -670,7 +714,9 @@ LTX.onMsg.push(m => {
     case 'match': FXS.match = m; paintLive(); break;
     case 'battle': FXS.battle = m; paintLive(); break;
     case 'ttslog': $('#ttsLog')?.prepend(ttsLine(m.entry)); break;
-    case 'botlog': $('#botLog')?.prepend(botLine(m.entry)); break;
+    case 'botlog': { const l = $('#botLog'), ya = m.entry.id != null && l?.querySelector(`[data-id="${m.entry.id}"]`); ya ? ya.replaceWith(botLine(m.entry)) : l?.prepend(botLine(m.entry)); } break;
+    case 'respuestas': if ($('#donde')?.isConnected) safe(async () => { await Promise.all([loadFX(), loadRV()]); renderChat(); })(); break;
+    case 'respSinVer': { toast(`${m.nick || 'Alguien'} usó un comando, pero la respuesta no se ve en ningún sitio. Toca aquí para elegir dónde sale.`, 'err'); const t = $('#toasts').lastElementChild; t?.classList.add('va'); t?.addEventListener('click', () => { t.remove(); go('chat'); }); } break;
     case 'songs': if (FXS) {
       const a = FXS.spotify || {}, cambia = a.connected !== undefined && (a.connected !== m.connected || a.extension !== m.extension || a.youtube !== m.youtube); FXS.spotify = m;
       if (cambia && $('#spotifyCard')?.isConnected && FX) { renderSongs(); if (m.connected && !a.connected) toast('Spotify conectado', 'ok'); if (m.extension && !a.extension) toast('Extensión de YouTube conectada', 'ok'); } else paintSongs(m);

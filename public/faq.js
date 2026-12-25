@@ -146,10 +146,11 @@ window.LT_FAQ = [
   ['Chat, puntos y comunidad', [
     ['¿Qué son los puntos?', 'Una moneda propia de tu live que tus espectadores ganan por participar: regalos, seguir, compartir, likes o chatear. La gastan en lo que tú decidas.', 'users'],
     ['¿Puedo cambiar el nombre de los puntos?', 'Sí, en Usuarios y puntos. Pueden llamarse como quieras.', 'users'],
-    ['¿Cómo ve alguien sus puntos?', 'Escribe !puntos en el chat. La respuesta aparece en el overlay «Información de comandos».', 'chat'],
+    ['¿Cómo ve alguien sus puntos?', 'Escribe !puntos en el chat de TikTok, Kick o Twitch. La respuesta sale en tu overlay «Chat», debajo de su mensaje, y en el overlay «Respuestas a comandos».', 'chat'],
+  ['Escriben !puntos y no pasa nada', 'La respuesta se ve en tu directo, no dentro del chat de TikTok. Abre Sonido y chat → Comandos: ahí ves si tienes abierto un overlay que la enseñe, puedes hacer que se diga en voz alta y hay un botón «Probar».', 'chat'],
     ['¿Los puntos valen dinero?', 'No. Son solo un juego dentro de tu live; no se compran, no se venden y no se cambian por dinero.', 'legal'],
     ['¿Cómo regalo o quito puntos?', 'En Usuarios y puntos busca a la persona y cambia su saldo. También hay una acción «Puntos» para las reglas.', 'users'],
-    ['¿El bot escribe en el chat de TikTok?', 'Solo si tú lo activas, y es opcional: necesita la sesión de tu cuenta y normalmente una clave de Euler Stream. Sin eso, las respuestas se ven en el overlay, que es lo recomendado.', 'chat'],
+    ['¿LiveTok puede escribir en mi chat?', 'En Twitch y en Kick sí, gratis: vincula tu cuenta en Sonido y chat → Comandos. TikTok no da una forma oficial de hacerlo: solo funciona con la sesión de tu cuenta y un plan de pago de Euler Stream, así que ahí lo normal es verlas en el overlay o en voz alta.', 'chat'],
     ['¿Puedo cambiar el texto de los comandos?', 'Sí, en Sonido y chat → Comandos: cámbialos, apágalos y edita lo que contesta cada uno.', 'chat'],
     ['Un comando no funciona en TikTok', 'TikTok esconde algunos mensajes que empiezan con signos o ciertas palabras. Prueba con otra palabra.', 'chat'],
     ['¿Cómo bloqueo a alguien?', 'En Ajustes → General → Moderación escribe su usuario. No disparará reglas, no sumará puntos y no saldrá en los overlays.', 'settings'],

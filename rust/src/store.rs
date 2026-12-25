@@ -41,6 +41,7 @@ fn novedades() -> Value {
           "shop": "@{user} tienda: {items}. Escribe {buy} y el número", "shopOk": "@{user} canjeó {item} por {cost} {currency}", "shopNo": "@{user} no se pudo: {reason}",
           "clan": "@{user} está en el clan {clan}, con {points} puntos en este live", "clanNo": "@{user} {reason}. Escribe {clanCmd} y un nombre para entrar en uno",
           "streak": "@{user} llevas {days} lives seguidos, {visits} en total", "logro": "@{user} consiguió el logro «{logro}» (+{amount} {currency})",
+          "ruleNoPoints": "@{user} necesitas {cost} {currency} para eso y tienes {points}",
           "juego": "{texto}", "juegoGana": "@{user} acertó: {respuesta}. Gana {amount} {currency}"
         } }
       }
@@ -99,7 +100,7 @@ fn de_siempre() -> Value {
           "helpOn": true, "scoreOn": true, "sendOn": true, "spinOn": true, "dropOn": true, "listOn": true,
           "songPlay": "!cancion", "songRevoke": "!quitar", "songSkip": "!saltar" },
         "chatbot": {
-          "enabled": false, "sessionId": "", "ttTargetIdc": "", "maxPerMinute": 5, "off": [],
+          "enabled": false, "kick": false, "twitch": false, "voz": false, "sessionId": "", "ttTargetIdc": "", "maxPerMinute": 5, "off": [],
           "templates": {
             "help": "@{user} comandos: {score} para ver tus {currency} · {send} [cantidad] [@usuario] para regalar · {spin} para girar la ruleta · {list} para ver más",
             "list": "@{user} comandos disponibles: {commands}",
@@ -183,6 +184,19 @@ pub fn tts_by_platform(t: &mut Value) {
     t["who"] = json!("all");
 }
 
+/// Hasta la 2.7.0 un solo interruptor valía para escribir en TikTok y en Twitch.
+pub fn respuestas_por_plataforma(guardado: &mut Value) {
+    if let Some(c) = guardado.pointer_mut("/features/chatbot").filter(|c| c.is_object() && c.get("twitch").is_none()) { c["twitch"] = json!(truthy(&c["enabled"])); }
+}
+
+#[cfg(test)]
+#[test]
+fn escribir_en_cada_chat_por_separado() {
+    let mut v = json!({ "features": { "chatbot": { "enabled": true } } }); respuestas_por_plataforma(&mut v); assert_eq!(v["features"]["chatbot"]["twitch"], json!(true));
+    v["features"]["chatbot"]["twitch"] = json!(false); respuestas_por_plataforma(&mut v); assert_eq!(v["features"]["chatbot"]["twitch"], json!(false));
+    let mut v = json!({ "features": { "chatbot": {} } }); respuestas_por_plataforma(&mut v); assert_eq!(v["features"]["chatbot"]["twitch"], json!(false)); respuestas_por_plataforma(&mut json!({}));
+}
+
 /// Hasta la 2.5.0 solo había un RCON. Si apuntaba a un servidor que no creó LiveTok, sigue valiendo desde su sitio nuevo.
 pub fn donde_juega(s: &mut Value, creado: bool) {
     if ["pc", "fuera"].contains(&js(&s["mcDonde"]).as_str()) { return; }
@@ -193,7 +207,8 @@ pub fn donde_juega(s: &mut Value, creado: bool) {
 /// Carga (o crea) la configuración. Se llama una vez al arrancar.
 pub fn load_config() -> Value {
     let _ = std::fs::create_dir_all(data_dir());
-    let saved: Option<Value> = std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str(&s).ok());
+    let mut saved: Option<Value> = std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str(&s).ok());
+    if let Some(s) = &mut saved { respuestas_por_plataforma(s); }
     let mut st = match saved { Some(s) => merge(defaults(), s), None => defaults() };
     tts_by_platform(&mut st["features"]["tts"]);
     let srv = data_dir().join("minecraft-server"); donde_juega(&mut st["settings"], srv.join("livetok.json").exists() || srv.join("paper.jar").exists());

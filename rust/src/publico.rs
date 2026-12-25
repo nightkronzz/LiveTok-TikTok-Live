@@ -209,9 +209,11 @@ impl State {
             return self.bot("clan", json!({ "clan": n, "points": jn(p) }), u);
         }
         if locale_key(resto) == "salir" {
-            if mio.is_empty() { return; }
+            if mio.is_empty() { return self.bot("clanNo", json!({ "reason": "no estás en ningún clan" }), u); }
             if let Some(o) = self.cfg["points"][&id].as_object_mut() { o.remove("clan"); }
-            return self.clanes_cuenta();
+            self.clanes_cuenta();
+            let n = nombre(self, &mio);
+            return self.bot("clanNo", json!({ "reason": format!("ya no estás en {n}") }), u);
         }
         let existe = clan_nombre(resto).map(|n| locale_key(&n)).filter(|k| self.cfg["clanes"].get(k).is_some());
         let k = match existe {
@@ -219,7 +221,7 @@ impl State {
             None if c["libres"] == json!(false) => return self.bot("clanNo", json!({ "reason": "ese clan no existe" }), u),
             None => match self.clan_crea(resto) { Ok(k) => k, Err(e) => return self.bot("clanNo", json!({ "reason": e.to_string() }), u) },
         };
-        if k == mio { return; }
+        if k == mio { return self.clan_chat(u, ""); }
         self.cfg["points"][&id]["clan"] = json!(k);
         self.clanes_cuenta();
         let n = nombre(self, &k);

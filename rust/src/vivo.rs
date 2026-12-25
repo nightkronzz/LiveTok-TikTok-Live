@@ -64,7 +64,7 @@ pub fn fijo() -> Option<Value> { LV.lock().fijo.clone().filter(|x| x["hasta"].as
 pub fn borra(mid: &str, id: &str) {
     let suyo = |e: &Value| (!mid.is_empty() && js(&e["mid"]) == mid) || (!id.is_empty() && js(&e["user"]["id"]).to_lowercase() == id);
     let mut l = LV.lock();
-    l.feed.retain(|e| !(["chat", "sticker", "pregunta"].contains(&js(&e["type"]).as_str()) && suyo(e)));
+    l.feed.retain(|e| !(["chat", "sticker", "pregunta", "resp"].contains(&js(&e["type"]).as_str()) && suyo(e)));
     if l.fijo.as_ref().map_or(false, suyo) { l.fijo = None; }
     drop(l);
     crate::sesion::toca();

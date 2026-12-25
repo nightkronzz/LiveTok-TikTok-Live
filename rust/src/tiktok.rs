@@ -542,15 +542,15 @@ async fn poll_followers() {
 /// Escribe en el chat del live (requiere sesión configurada y una clave de Euler con plan que lo permita).
 pub async fn send_chat(text: &str) -> anyhow::Result<()> {
     let (room, cookies, key, ok) = { let t = TT.lock(); match t.conn.as_ref() { Some(c) => (c.room_id.clone(), c.cookies.clone(), c.api_key.clone(), t.status == "conectado"), None => (String::new(), vec![], String::new(), false) } };
-    if !ok { anyhow::bail!("No estás conectado al live"); }
-    if !can_chat() { anyhow::bail!("Falta la sesión de TikTok en Chat y bot"); }
+    if !ok { anyhow::bail!("no estás conectado al live"); }
+    if !can_chat() { anyhow::bail!("falta la sesión de tu cuenta (Comandos → Chat de TikTok) o reconectar el live después de ponerla"); }
     let r = euler(http().post(format!("{EULER}/webcast/rooms/{}/chat", urlencoding::encode(&room))), &key)
         .header("x-cookie-header", cookie_string(&cookies, false)).json(&json!({ "content": cut(text, 150) })).send().await?;
     let st = r.status().as_u16(); let j: Value = r.json().await.unwrap_or(Value::Null);
     match st {
         200 => Ok(()),
-        401 | 403 => anyhow::bail!("Sending chats requires an API key & a paid plan, as it uses cloud managed services."),
-        _ => anyhow::bail!("Failed to send chat: {}", so(&j["message"], "Unknown error")),
+        401 | 403 => anyhow::bail!("hace falta una clave de Euler Stream con un plan de pago que permita escribir"),
+        _ => anyhow::bail!("TikTok no aceptó el mensaje ({})", so(&j["message"], &st.to_string())),
     }
 }
 

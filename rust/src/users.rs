@@ -99,7 +99,18 @@ impl State {
         let lvl = self.lvl(&self.cfg["points"][&id]);
         broadcast(json!({ "kind": "points", "user": { "id": id, "nick": nick, "avatar": avatar }, "amount": jn(pts), "total": jn(total), "reason": reason, "level": lvl, "levelUp": lvl > before }));
         store::save();
+        // En un live con mucha gente sube alguien a cada rato: uno cada 8 s como mucho.
+        let t = now_ms();
+        if lvl > before && t - self.user_cooldowns.get("nivel|").copied().unwrap_or(0) >= 8000 {
+            self.user_cooldowns.insert("nivel|".into(), t);
+            self.bot("levelUp", json!({ "level": lvl, "points": crate::features::group_es(total) }), &json!({ "id": id, "nick": nick, "avatar": avatar }));
+        }
         pts
+    }
+    /// Los likes llegan en grupitos: lo que no llega a un punto se guarda para el siguiente.
+    pub fn puntos_por_likes(&mut self, id: &str, likes: f64, por_diez: f64) -> f64 {
+        let r = self.like_rest.entry(id.to_string()).or_default();
+        let t = *r + likes.max(0.0) * por_diez.max(0.0) / 10.0; let p = (t + 1e-9).floor(); *r = t - p; p
     }
     /// Cobra puntos si alcanzan.
     pub fn charge(&mut self, user: &Value, amount: f64, reason: &str) -> bool {
@@ -118,18 +129,33 @@ impl State {
         self.tx_log(id, &nick, diff, "ajuste manual"); store::save();
         Ok(self.user_get(id))
     }
-    pub fn transfer(&mut self, from: &Value, to_id: &str, amount: f64) -> Value {
+    /// A quién se refiere «@ana»: por su @usuario o por su apodo (es lo que pone TikTok al mencionar), dentro de su plataforma.
+    /// Si detrás del nombre hay más palabras («@ana por ayudar»), sobran.
+    fn busca_persona(&self, quien: &str, yo: &str) -> Option<String> {
+        let m = self.cfg["points"].as_object()?;
+        let pre = yo.split_once(':').map_or(String::new(), |x| format!("{}:", x.0));
+        let suya = |k: &str| if pre.is_empty() { !k.contains(':') } else { k.starts_with(&pre) };
+        let llave = |s: &str| locale_key(&crate::habla::llano(s)).chars().filter(|c| c.is_alphanumeric()).collect::<String>();
+        let palabras: Vec<&str> = quien.trim().trim_start_matches('@').split_whitespace().collect();
+        for n in (1..=palabras.len()).rev() {
+            let w = palabras[..n].join(" "); let id = w.to_lowercase();
+            if let Some(k) = m.keys().find(|k| suya(k) && k[pre.len()..].to_lowercase() == id).or_else(|| m.keys().find(|k| k.to_lowercase() == id)) { return Some(k.clone()); }
+            let nk = llave(&w);
+            let mut l: Vec<(&String, &Value)> = m.iter().filter(|(k, u)| suya(k) && if nk.is_empty() { js(&u["nick"]).trim() == w } else { llave(&js(&u["nick"])) == nk }).collect();
+            l.sort_by(|a, b| (a.0 == yo).cmp(&(b.0 == yo)).then(n0(&b.1["lastSeen"]).total_cmp(&n0(&a.1["lastSeen"]))));
+            if let Some((k, _)) = l.first() { return Some((*k).clone()); }
+        }
+        None
+    }
+    pub fn transfer(&mut self, from: &Value, a: &str, amount: f64) -> Value {
         let amount = js_round(if amount.is_nan() { 0.0 } else { amount });
-        let want = to_id.trim_start_matches('@').to_lowercase();
-        let to = if self.cfg["points"].get(&want).is_some() { Some(want.clone()) } else {
-            self.cfg["points"].as_object().and_then(|m| m.keys().find(|k| k.to_lowercase() == want).cloned())
-        };
+        let to = self.busca_persona(a, &js(&from["id"]));
         if amount <= 0.0 { return json!({ "ok": false, "why": "cantidad" }); }
         let Some(to) = to else { return json!({ "ok": false, "why": "destino" }) };
         if to == js(&from["id"]) { return json!({ "ok": false, "why": "mismo" }); }
-        if !self.charge(from, amount, &format!("enviado a @{to}")) { return json!({ "ok": false, "why": "saldo" }); }
+        if !self.charge(from, amount, &format!("enviado a @{}", crate::respuestas::sin_prefijo(&to))) { return json!({ "ok": false, "why": "saldo" }); }
         let t = self.cfg["points"][&to].clone();
-        self.add_points(&json!({ "id": to, "nick": t["nick"], "avatar": t["avatar"] }), amount, &format!("regalo de @{}", js(&from["id"])), 0.0, 0.0, false);
+        self.add_points(&json!({ "id": to, "nick": t["nick"], "avatar": t["avatar"] }), amount, &format!("regalo de @{}", crate::respuestas::sin_prefijo(&js(&from["id"]))), 0.0, 0.0, false);
         json!({ "ok": true, "to": to, "nick": t["nick"], "amount": jn(amount) })
     }
     pub fn user_remove(&mut self, id: &str) { if let Some(m) = self.cfg["points"].as_object_mut() { m.remove(id); } store::save(); }

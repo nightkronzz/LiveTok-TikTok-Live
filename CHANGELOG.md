@@ -1,5 +1,19 @@
 # Historial de versiones
 
+## 2.8.0 — !puntos por fin se ve
+
+- **Las respuestas a los comandos salen en el overlay del chat**, justo debajo del mensaje de quien preguntó. También en el chat flotante y en *En directo*. Si ya usas ese overlay, no tienes que tocar nada.
+- **Sonido y chat → Comandos** te dice dónde se están viendo las respuestas, avisa si no las ve nadie y tiene un botón **Probar**.
+- **En voz alta**: si quieres, LiveTok dice la respuesta con la voz de tu chat.
+- **Kick**: LiveTok puede contestar en tu chat de Kick, gratis, con tu cuenta. Antes esas respuestas se perdían.
+- **Twitch** tiene su propio interruptor para escribir en el chat, separado del de TikTok.
+- **Se entiende el comando aunque venga con adornos**: `! puntos`, `¡puntos`, `!puntos.`, con mayúsculas, con letras decoradas o respondiendo a alguien. Vale igual para los comandos de tus reglas y sonidos.
+- **`!dar` funciona en Kick y Twitch** y también con el apodo de la persona, no solo con su usuario.
+- **Los likes de a poco ya suman puntos**: antes, si llegaban en grupos de menos de diez, se perdían.
+- Quien no tiene puntos suficientes para una acción recibe una respuesta que se lo dice.
+- Vuelve el aviso de **subida de nivel**, que estaba en la lista pero no salía.
+- `!clan salir` y repetir tu propio clan ya contestan; antes no decían nada.
+
 ## 2.7.0 — El chat de TikTok, completo
 
 - **Nivel de donador** junto al nombre de cada persona, con un color según su nivel.

@@ -42,7 +42,7 @@ fn push_auth() { let s = pf::status(P); crate::server::on_platform_status(P, s);
 pub async fn login_start() -> anyhow::Result<Value> {
     let cid = client_id();
     if cid.is_empty() { anyhow::bail!("Falta el Client ID de Twitch (Ajustes → Twitch)"); }
-    let r = http().post("https://id.twitch.tv/oauth2/device").form(&[("client_id", cid.as_str()), ("scopes", SCOPES)]).send().await?;
+    let r = http().post(permisos("device")).form(&[("client_id", cid.as_str()), ("scopes", SCOPES)]).send().await?;
     let j: Value = r.json().await?;
     if !truthy(&j["device_code"]) { anyhow::bail!("Twitch no dio el código: {}", so(&j["message"], "error desconocido")); }
     let id = { let mut t = TW.lock(); t.login_seq += 1; t.pending = json!({ "code": j["user_code"], "uri": j["verification_uri"], "expires": now_ms() + (n0(&j["expires_in"]) * 1000.0) as i64 }); t.login_seq };
@@ -52,14 +52,14 @@ pub async fn login_start() -> anyhow::Result<Value> {
         let deadline = now_ms() + (n0(&j["expires_in"]).max(60.0) * 1000.0) as i64;
         while now_ms() < deadline && TW.lock().login_seq == id {
             tokio::time::sleep(Duration::from_secs(every.max(2))).await;
-            let r = http().post("https://id.twitch.tv/oauth2/token").form(&[("client_id", cid.as_str()), ("scopes", SCOPES), ("device_code", dc.as_str()), ("grant_type", "urn:ietf:params:oauth:grant-type:device_code")]).send().await;
+            let r = http().post(permisos("token")).form(&[("client_id", cid.as_str()), ("scopes", SCOPES), ("device_code", dc.as_str()), ("grant_type", "urn:ietf:params:oauth:grant-type:device_code")]).send().await;
             let Ok(r) = r else { continue };
             let ok = r.status().is_success(); let v: Value = r.json().await.unwrap_or(Value::Null);
             if ok && truthy(&v["access_token"]) {
                 match validate(&js(&v["access_token"])).await {
                     Ok(info) => {
                         save_auth(&json!({ "access_token": v["access_token"], "refresh_token": v["refresh_token"], "login": info["login"], "user_id": info["user_id"], "client_id": cid, "scopes": v["scope"] }));
-                        TW.lock().pending = Value::Null; push_auth();
+                        TW.lock().pending = Value::Null; push_auth(); crate::respuestas::enciende(P);
                         log(format!("Twitch: cuenta vinculada ({})", js(&info["login"])));
                         // Si ya estaba conectado a un canal, se reconecta para activar puntos del canal y follows.
                         let ch = TW.lock().channel.clone();
@@ -76,10 +76,10 @@ pub async fn login_start() -> anyhow::Result<Value> {
     });
     Ok(auth_view())
 }
-pub fn logout() { { let mut t = TW.lock(); t.auth = Value::Null; t.pending = Value::Null; t.login_seq += 1; } let _ = std::fs::remove_file(auth_path()); push_auth(); }
+pub fn logout() { { let mut t = TW.lock(); t.auth = Value::Null; t.pending = Value::Null; t.login_seq += 1; } let _ = std::fs::remove_file(auth_path()); push_auth(); crate::respuestas::avisa(); }
 
 async fn validate(tok: &str) -> anyhow::Result<Value> {
-    let r = http().get("https://id.twitch.tv/oauth2/validate").header("Authorization", format!("OAuth {tok}")).send().await?;
+    let r = http().get(permisos("validate")).header("Authorization", format!("OAuth {tok}")).send().await?;
     if r.status().as_u16() == 401 { anyhow::bail!("token caducado"); }
     Ok(r.json().await?)
 }
@@ -89,7 +89,7 @@ async fn token() -> Option<(String, Value)> {
     if !truthy(&a["access_token"]) { return None; }
     if validate(&js(&a["access_token"])).await.is_ok() { return Some((js(&a["access_token"]), a)); }
     let cid = so(&a["client_id"], &client_id());
-    let r = http().post("https://id.twitch.tv/oauth2/token").form(&[("client_id", cid.as_str()), ("grant_type", "refresh_token"), ("refresh_token", js(&a["refresh_token"]).as_str())]).send().await.ok()?;
+    let r = http().post(permisos("token")).form(&[("client_id", cid.as_str()), ("grant_type", "refresh_token"), ("refresh_token", js(&a["refresh_token"]).as_str())]).send().await.ok()?;
     let v: Value = r.json().await.ok()?;
     if !truthy(&v["access_token"]) { log("Twitch: la cuenta vinculada caducó; vuelve a vincularla"); logout(); return None; }
     let mut n = a.clone(); n["access_token"] = v["access_token"].clone(); if truthy(&v["refresh_token"]) { n["refresh_token"] = v["refresh_token"].clone(); }
@@ -137,9 +137,9 @@ pub async fn disconnect(silent: bool) {
 
 pub fn send_chat(text: &str) -> anyhow::Result<()> {
     let t = TW.lock();
-    let Some(tx) = t.irc_tx.as_ref() else { anyhow::bail!("Para escribir en Twitch vincula tu cuenta y conéctate a tu canal") };
+    let Some(tx) = t.irc_tx.as_ref() else { anyhow::bail!("vincula tu cuenta y conéctate a tu canal") };
     let line: String = cut(text, 450).chars().map(|c| if c == '\r' || c == '\n' { ' ' } else { c }).collect();
-    tx.send(format!("PRIVMSG #{} :{line}", t.channel)).map_err(|_| anyhow::anyhow!("El chat de Twitch no está conectado"))
+    tx.send(format!("PRIVMSG #{} :{line}", t.channel)).map_err(|_| anyhow::anyhow!("el chat no está conectado"))
 }
 
 async fn run_irc(id: u64, ch: String, tok: Option<(String, Value)>) {
@@ -154,7 +154,7 @@ async fn run_irc(id: u64, ch: String, tok: Option<(String, Value)>) {
 }
 
 async fn irc_session(id: u64, ch: &str, tok: &Option<(String, Value)>) -> anyhow::Result<()> {
-    let (ws, _) = tokio::time::timeout(Duration::from_secs(20), tokio_tungstenite::connect_async("wss://irc-ws.chat.twitch.tv:443")).await
+    let (ws, _) = tokio::time::timeout(Duration::from_secs(20), tokio_tungstenite::connect_async(de_mentira().map_or("wss://irc-ws.chat.twitch.tv:443".into(), |b| b.replace("http", "ws")))).await
         .map_err(|_| anyhow::anyhow!("Tiempo de espera agotado con el chat de Twitch"))??;
     let (mut w, mut r) = ws.split();
     w.send(Message::text("CAP REQ :twitch.tv/tags twitch.tv/commands")).await?;
@@ -266,6 +266,8 @@ pub async fn follows(u: &Value) -> anyhow::Result<bool> {
 }
 
 // ---------- moderar (con la cuenta vinculada: la del canal o la de un moderador) ----------
+/// La cuenta vinculada, con la que se puede escribir en el chat.
+pub fn cuenta() -> Option<String> { let t = TW.lock(); if truthy(&t.auth["access_token"]) { Some(js(&t.auth["login"])) } else { None } }
 /// «si», «permiso» (la cuenta se vinculó antes de que se pidiera el permiso) o «no» (sin cuenta).
 pub fn modera() -> &'static str {
     let t = TW.lock();
@@ -274,10 +276,9 @@ pub fn modera() -> &'static str {
     if tiene("moderator:manage:banned_users") && tiene("moderator:manage:chat_messages") { "si" } else { "permiso" }
 }
 /// En las pruebas se puede usar un Twitch de mentira en este PC.
-fn api(ruta: &str) -> String {
-    let base = if cfg!(feature = "prueba") { std::env::var("LIVETOK_TWITCH").ok() } else { None };
-    format!("{}/{ruta}", base.unwrap_or_else(|| "https://api.twitch.tv/helix".into()))
-}
+fn de_mentira() -> Option<String> { if cfg!(feature = "prueba") { std::env::var("LIVETOK_TWITCH").ok() } else { None } }
+fn api(ruta: &str) -> String { format!("{}/{ruta}", de_mentira().unwrap_or_else(|| "https://api.twitch.tv/helix".into())) }
+fn permisos(ruta: &str) -> String { format!("{}/oauth2/{ruta}", de_mentira().unwrap_or_else(|| "https://id.twitch.tv".into())) }
 async fn helix(metodo: reqwest::Method, ruta: &str, q: &[(&str, &str)], cuerpo: Option<Value>) -> anyhow::Result<Value> {
     let mut a = TW.lock().auth.clone();
     for intento in 0..2 {

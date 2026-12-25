@@ -66,6 +66,7 @@ static RETRY: Lazy<Mutex<Retry>> = Lazy::new(|| Mutex::new(Retry { want: false, 
 
 pub fn on_tiktok_event(mut ev: Value) {
     if !truthy(&ev["platform"]) { ev["platform"] = json!("tiktok"); if ev["user"].is_object() { ev["user"]["platform"] = json!("tiktok"); } }
+    if crate::respuestas::eco(&ev) { return; }
     if js(&ev["type"]) == "gift" && ev["gift"].is_object() { gifts::apply_custom(&mut ev["gift"]); }
     // Cada mensaje lleva un número para poder borrarlo (el de la plataforma, si lo da).
     if js(&ev["type"]) == "chat" && !truthy(&ev["mid"]) { static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0); ev["mid"] = json!(format!("lt{}_{}", to36(now_ms()), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed))); }
@@ -164,10 +165,8 @@ fn mc_relay(ev: &Value) {
 async fn song_commands(ev: Value) {
     if js(&ev["type"]) != "chat" { return; }
     let c = ST.lock().cfg["features"]["commands"].clone();
-    let comment = js(&ev["comment"]);
-    let mut it = comment.split_whitespace();
-    let k = it.next().unwrap_or("").to_lowercase(); let rest = it.collect::<Vec<_>>().join(" ");
-    let is = |n: &str| truthy(&c[n]) && k == js(&c[n]).to_lowercase();
+    let (k, rest) = crate::respuestas::parte(&crate::respuestas::limpio(&js(&ev["comment"]), &so(&ev["para"], "")));
+    let is = |n: &str| crate::respuestas::es(&k, &c[n]);
     let u = &ev["user"];
     let result: Option<String> = if is("songPlay") { spotify::play(u, &rest).await.unwrap_or_else(|e| Some(e.to_string())) }
         else if is("songRevoke") { spotify::revoke_chat(u) }
@@ -429,7 +428,14 @@ pub fn router() -> Router {
         .route("/api/sound/play", post(|b: Bytes| async move { let v = body(&b); let st = ST.lock(); match arr(&st.cfg["features"]["sounds"]["list"]).iter().find(|x| x["id"] == v["id"]) { Some(s) => { st.play_sound(s); ok(Value::Null) }, None => Err(err("Sonido no encontrado")) } }))
         .route("/api/likeathon/reset", post(|| async { let mut st = ST.lock(); st.top_likers.clear(); st.push_stats(); ok(Value::Null) }))
         .route("/api/tts/test", post(tts_test))
-        .route("/api/chatbot/test", post(chatbot_test))
+        .route("/api/respuestas", get(|| async { let t = crate::twitch::auth_view(); let v = ST.lock().respuestas_vista(); ok(spread(&v, json!({ "twitch": t }))) }))
+        .route("/api/respuestas/prueba", post(|b: Bytes| async move { ok(ST.lock().respuestas_prueba(truthy(&body(&b)["fuera"]))) }))
+        // La cuenta de Kick: solo desde este PC.
+        .route("/api/kick/login", post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; let v = body(&b); h!(crate::kickbot::empieza(&so(&v["id"], ""), &so(&v["secreto"], "")).map(|u| { crate::kickbot::abre(&u); json!({ "url": u }) })) }))
+        .route("/api/kick/logout", post(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; crate::kickbot::quita(); crate::respuestas::avisa(); ok(Value::Null) }))
+        .route("/kick/callback", get(|Query(m): Query<HashMap<String, String>>| async move {
+            match crate::kickbot::termina(&q(&m, "code"), &q(&m, "state"), &q(&m, "error")).await { Ok(c) => { crate::respuestas::enciende("kick"); auth_page(true, &format!("Kick vinculado ({c})")) } Err(e) => auth_page(false, &claro(&e.to_string())) }
+        }))
         .route("/api/users", get(|Query(m): Query<HashMap<String, String>>| async move { let st = ST.lock(); ok(json!({ "total": st.user_count(), "list": st.user_list(&q(&m, "q"), &if q(&m, "sort").is_empty() { "points".into() } else { q(&m, "sort") }, 200) })) }))
         .route("/api/users/levels", get(|| async { ok(ST.lock().level_table(40)) }))
         .route("/api/users/tx", get(|Query(m): Query<HashMap<String, String>>| async move { ok(ST.lock().transactions(300, &q(&m, "id"))) }))
@@ -747,11 +753,6 @@ async fn tts_test(b: Bytes) -> R {
     let pick = |k: &str| if t[k].is_null() { cfg[k].clone() } else { t[k].clone() };
     agents::speak_out(&cut(&so(&t["text"], "Hola, así suena esta voz"), 200), system::Voice { voice: sd(&pick("voice"), ""), rate: num(&pick("rate")), volume: if cfg["volume"].is_null() { 100.0 } else { num(&cfg["volume"]) }, pitch: so(&pick("pitch"), "medium"), ..Default::default() }, &mode);
     ok(Value::Null)
-}
-async fn chatbot_test(b: Bytes) -> R {
-    let text = so(&body(&b)["text"], "Mensaje de prueba de LiveTok");
-    broadcast(json!({ "kind": "info", "text": text, "user": { "nick": "LiveTok" } }));
-    tiktok::send_chat(&text).await.map_err(err)?; ok(Value::Null)
 }
 async fn mc_install() -> R {
     if mcserver::state() == "installing" { return Err(err("Ya se está instalando")); }

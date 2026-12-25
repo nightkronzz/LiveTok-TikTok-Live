@@ -631,7 +631,7 @@ LT.pf = function (u) {
 /** ?only=kick|twitch|tiktok: el overlay solo muestra eventos de esa plataforma. */
 LT.platformOk = function (e) { const o = LT.param('only', ''); return !o || ((e && e.platform) || 'tiktok') === o; };
 /** Marca la fila de un mensaje para poder quitarla si se modera. */
-LT.marca = function (fila, e) { if (e.type === 'chat') { fila.dataset.mid = e.mid || ''; fila.dataset.de = String(e.user?.id || '').toLowerCase(); } return fila; };
+LT.marca = function (fila, e) { if (e.type === 'chat' || e.type === 'resp') { fila.dataset.mid = e.mid || ''; fila.dataset.de = String(e.user?.id || '').toLowerCase(); } return fila; };
 LT.face = function (u, cls) {
   u = u || {};
   if (u.avatar) { const i = LT.img(u.avatar, cls); i.referrerPolicy = 'no-referrer'; i.onerror = () => i.replaceWith(LT.face({ nick: u.nick }, cls)); return i; }

@@ -32,6 +32,7 @@ pub struct State {
     pub user_cooldowns: HashMap<String, i64>,
     pub once_users: HashMap<String, HashSet<String>>,
     pub like_acc: HashMap<String, f64>,
+    pub like_rest: HashMap<String, f64>, // likes que aún no llegan a un punto
     pub queue: VecDeque<Job>,
     pub running: bool,
     // usuarios
@@ -49,7 +50,7 @@ pub struct State {
     pub spin_cd: HashMap<String, i64>,
     pub tts_cd: HashMap<String, i64>,
     pub chat_minute: HashMap<String, i64>,
-    pub bot_sent: Vec<i64>,
+    pub bot_sent: HashMap<&'static str, Vec<i64>>, // respuestas escritas en cada plataforma en el último minuto
     pub bot_log: Vec<Value>,
     pub tts_log: Vec<Value>,
     pub last_interval: HashMap<String, i64>,
@@ -69,14 +70,14 @@ pub fn nuevo(cfg: Value) -> State {
     State {
         cfg,
         stats: json!({}), top_gifters: Map::new(), top_likers: Map::new(),
-        cooldowns: HashMap::new(), user_cooldowns: HashMap::new(), once_users: HashMap::new(), like_acc: HashMap::new(),
+        cooldowns: HashMap::new(), user_cooldowns: HashMap::new(), once_users: HashMap::new(), like_acc: HashMap::new(), like_rest: HashMap::new(),
         queue: VecDeque::new(), running: false, session_earned: 0.0,
         lastx: json!({}), best: json!({ "gift": null, "streak": null }),
         timer_remaining: start, timer_running: false, drop: None,
         mtch: json!({ "active": false, "endsAt": 0, "bids": {}, "title": title, "winner": null }),
         battle: json!({ "active": false, "endsAt": 0, "scores": [], "winner": null }), battle_combo: HashMap::new(), thanks: vec![],
         spin_cd: HashMap::new(), tts_cd: HashMap::new(), chat_minute: HashMap::new(),
-        bot_sent: vec![], bot_log: vec![], tts_log: vec![], last_interval: HashMap::new(),
+        bot_sent: HashMap::new(), bot_log: vec![], tts_log: vec![], last_interval: HashMap::new(),
         followers: 0.0, voices: vec![], last_auto_drop: 0, live: false, pausa: false, rt: Rt::default(), extra: json!({}),
     }
 }

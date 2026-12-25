@@ -2,7 +2,7 @@
 //! temporizador de subathon, ruleta de puntos, lluvia de puntos, subasta, batalla de regalos, temporizadores
 //! periódicos, sonidos rápidos, TTS del chat, comandos de chat y bot de respuestas.
 use crate::state::{broadcast, log, Drop, State, ST};
-use crate::store;
+use crate::{respuestas, store};
 use crate::util::*;
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -395,8 +395,8 @@ impl State {
         match js(&t["mode"]).as_str() {
             "dot" => { if !text.starts_with('.') { return; } text = text[1..].to_string(); }
             "slash" => { if !text.starts_with('/') { return; } text = text[1..].to_string(); }
-            "command" => { let c = js(&t["command"]).to_lowercase(); if !text.to_lowercase().starts_with(&format!("{c} ")) { return; } text = text.chars().skip(c.chars().count() + 1).collect(); }
-            _ => if truthy(&t["filterCommands"]) && text.starts_with('!') && text.chars().nth(1).map_or(false, char::is_alphanumeric) { return self.tts_note(&u, &dicho, "es un comando"); },
+            "command" => { let (k, r) = respuestas::parte(&respuestas::limpio(&text, &so(&ev["para"], ""))); if r.is_empty() || !respuestas::es(&k, &t["command"]) { return; } text = r; }
+            _ => if truthy(&t["filterCommands"]) && respuestas::es_comando(&text, &so(&ev["para"], "")) { return self.tts_note(&u, &dicho, "es un comando"); },
         }
         if truthy(&t["filterMentions"]) {
             static A: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Lazy::new(|| regex::Regex::new(r"@\S+").unwrap());
@@ -472,7 +472,7 @@ impl State {
             .map(|p| js(&p["como"])).unwrap_or_else(|| crate::habla::nombre(nick, id))
     }
     pub fn say(&self, text: &str, voice: Option<String>, rate: Option<f64>) { self.di(text, voice, rate, false, false, "") }
-    fn di(&self, text: &str, voice: Option<String>, rate: Option<f64>, antes: bool, fluida: bool, de: &str) {
+    pub(crate) fn di(&self, text: &str, voice: Option<String>, rate: Option<f64>, antes: bool, fluida: bool, de: &str) {
         if self.pausa { return; }
         let t = &self.f()["tts"];
         crate::agents::speak_out(&crate::habla::pronuncia(text, arr(&t["pronuncia"])), crate::system::Voice {
@@ -481,33 +481,7 @@ impl State {
         }, &so(&self.cfg["settings"]["agent"]["tts"], "local"));
     }
 
-    // ===================== comandos de chat y bot =====================
-    pub fn bot(&mut self, key: &str, vars: Value, user: &Value) {
-        let cb = self.f()["chatbot"].clone();
-        let tpl = cb["templates"][key].clone();
-        if !truthy(&tpl) || arr(&cb["off"]).iter().any(|x| js(x) == key) { return; }
-        let c = &self.f()["commands"];
-        let mut all = json!({ "currency": self.f()["currency"], "score": c["score"], "send": c["send"], "spin": c["spin"], "list": c["list"], "drop": c["drop"], "shop": c["shop"], "buy": c["buy"], "clanCmd": c["clan"],
-            "user": so(&user["id"], ""), "nick": so(&user["nick"], "") });
-        if let (Some(m), Some(v)) = (all.as_object_mut(), vars.as_object()) { for (k, x) in v { m.insert(k.clone(), x.clone()); } }
-        let text = crate::engine::fill_with(all.as_object().unwrap(), &js(&tpl), false);
-        // Siempre en el overlay de información; al chat solo si el bot está activo y hay sesión.
-        broadcast(json!({ "kind": "info", "key": key, "text": text, "user": user }));
-        let mut entry = json!({ "t": now(), "text": text, "sent": false });
-        if truthy(&cb["enabled"]) {
-            let n = now(); self.bot_sent.retain(|x| n - x < 60000);
-            if (self.bot_sent.len() as f64) < nd(&cb["maxPerMinute"], 5.0) {
-                self.bot_sent.push(n); entry["sent"] = json!(true);
-                let t2 = text.clone(); let twitch = js(&user["platform"]) == "twitch";
-                tokio::spawn(async move {
-                    let r = if twitch { crate::twitch::send_chat(&t2) } else { crate::tiktok::send_chat(&t2).await };
-                    if let Err(e) = r { log(format!("💬 Bot: {e}")); }
-                });
-            } else { entry["error"] = json!("límite por minuto"); }
-        }
-        self.bot_log.push(entry.clone()); if self.bot_log.len() > 100 { self.bot_log.remove(0); }
-        broadcast(json!({ "kind": "botlog", "entry": entry }));
-    }
+    // ===================== comandos de chat =====================
     fn custom_commands(&self, u: &Value) -> (Vec<String>, Vec<String>, Vec<String>) {
         let (mut g, mut s, mut p) = (vec![], vec![], vec![]);
         let uid = js(&u["id"]).to_lowercase();
@@ -522,37 +496,32 @@ impl State {
         }
         (g, s, p)
     }
-    fn commands(&mut self, ev: &Value) {
-        let c = self.f()["commands"].clone();
-        let comment = js(&ev["comment"]);
-        let mut parts = comment.split_whitespace();
-        let cmd = parts.next().unwrap_or("").to_string(); let args: Vec<String> = parts.map(String::from).collect();
-        let k = cmd.to_lowercase(); let u = ev["user"].clone();
-        let is = |name: &str, on: &str| truthy(&c[on]) && truthy(&c[name]) && k == js(&c[name]).to_lowercase();
+    pub(crate) fn commands(&mut self, ev: &Value) {
+        let c = self.f()["commands"].clone(); let u = ev["user"].clone();
+        let (k, resto) = respuestas::parte(&respuestas::limpio(&js(&ev["comment"]), &so(&ev["para"], "")));
+        let is = |name: &str, on: &str| truthy(&c[on]) && respuestas::es(&k, &c[name]);
         if is("help", "helpOn") { return self.bot("help", json!({}), &u); }
         if is("list", "listOn") {
             let (g, s, p) = self.custom_commands(&u);
             let all: Vec<String> = g.into_iter().chain(s.into_iter().map(|x| x + " (sub)")).chain(p.into_iter().map(|x| x + " (tuyo)")).collect();
             return self.bot("list", json!({ "commands": if all.is_empty() { "ninguno".into() } else { all.join(" · ") } }), &u);
         }
-        if is("score", "scoreOn") || k == "!score" {
+        if is("score", "scoreOn") || (truthy(&c["scoreOn"]) && ["!score", "!punto", "!points"].contains(&k.as_str())) {
             let x = self.user_get(&js(&u["id"]));
             let (points, level, rank) = if x.is_null() { (0.0, 1, 0) } else { (n0(&x["points"]), n0(&x["level"]) as i64, n0(&x["rank"]) as i64) };
             broadcast(json!({ "kind": "userinfo", "user": u, "points": jn(points), "level": level, "rank": rank, "currency": self.f()["currency"] }));
             return self.bot(if rank > 0 && rank <= 100 { "scoreTop" } else { "score" }, json!({ "points": group_es(points), "level": level, "rank": rank }), &u);
         }
         if is("send", "sendOn") {
-            let amount = args.iter().find(|a| !a.is_empty() && a.chars().all(|c| c.is_ascii_digit())).map(|a| a.parse::<f64>().unwrap_or(0.0)).unwrap_or(f64::NAN);
-            let target = args.iter().find(|a| !(a.chars().all(|c| c.is_ascii_digit()) && !a.is_empty())).cloned().unwrap_or_default();
+            let (amount, target) = respuestas::envio(&resto);
             let r = self.transfer(&u, &target, amount);
-            if truthy(&r["ok"]) { return self.bot("sendOk", json!({ "amount": r["amount"], "target": r["to"] }), &u); }
+            if truthy(&r["ok"]) { return self.bot("sendOk", json!({ "amount": r["amount"], "target": so(&r["nick"], respuestas::sin_prefijo(&js(&r["to"]))) }), &u); }
             let cur = js(&self.f()["currency"]);
-            let why = match js(&r["why"]).as_str() { "cantidad" => "cantidad no válida".to_string(), "destino" => "ese usuario no existe".into(), "mismo" => "no puedes enviarte a ti mismo".into(), _ => format!("no tienes suficientes {cur}") };
+            let why = match js(&r["why"]).as_str() { "cantidad" => format!("escribe cuántos y a quién, por ejemplo {} 50 @nombre", js(&c["send"])), "destino" => "no encuentro a esa persona (tiene que haber pasado por el live)".into(), "mismo" => "no puedes enviarte a ti mismo".into(), _ => format!("no tienes suficientes {cur}") };
             return self.bot("sendFail", json!({ "reason": why }), &u);
         }
-        if is("spin", "spinOn") { return self.spin(&u, args.first().cloned().unwrap_or_default()); }
+        if is("spin", "spinOn") { return self.spin(&u, resto.split_whitespace().next().unwrap_or("").to_string()); }
         if is("drop", "dropOn") { return self.take_drop(&u); }
-        let resto = comment.trim_start().get(cmd.len()..).unwrap_or("").trim().to_string();
         if is("clan", "clanOn") { return self.clan_chat(&u, &resto); }
         if is("shop", "shopOn") { return self.tienda_chat(&u); }
         if is("buy", "buyOn") { return self.tienda_compra(ev, &resto); }
@@ -751,7 +720,7 @@ fn squash_words(s: &str) -> String {
     out.join(" ")
 }
 /// toLocaleString('es'): miles con punto (a partir de 10.000, como hace es-ES).
-fn group_es(x: f64) -> String {
+pub(crate) fn group_es(x: f64) -> String {
     let neg = x < 0.0; let i = x.abs().trunc() as u64;
     let s = i.to_string();
     let g = if s.len() <= 4 { s } else { let mut out = String::new(); for (k, ch) in s.chars().enumerate() { if k > 0 && (s.len() - k) % 3 == 0 { out.push('.'); } out.push(ch); } out };

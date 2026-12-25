@@ -164,7 +164,7 @@ const OV_OPTS = {
   'espera.html': [['sub', 'Segunda línea', 'text', '', 'Ponte cómodo, ya casi estamos'], ['min', 'Cuenta atrás', [['', 'La normal'], ['0', 'Sin cuenta atrás'], ['1', '1 minuto'], ['2', '2 minutos'], ['3', '3 minutos'], ['5', '5 minutos'], ['10', '10 minutos'], ['15', '15 minutos'], ['30', '30 minutos']]], ['hora', 'O hasta una hora', 'text', '', '21:00'], ['ya', 'Al llegar a cero', 'text', '', '¡Ya empezamos!'], ['fondo', 'Fondo', [['', 'El normal'], ['estrellas', 'Estrellas'], ['ondas', 'Ondas'], ['luces', 'Luces'], ['nada', 'Transparente']]], ['redes', 'Tus redes', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel'], ['tiktok', 'Como en TikTok']]], ['avatars', 'Fotos', SI_NO],
     ['badges', 'Insignias', [['1', 'Mostrar'], ['0', 'Ocultar todas']]], ['niv', 'Nivel de donador', SI_NO], ['fan', 'Club de fans (Quiéreme)', [['1', 'Nivel'], ['2', 'Nivel y nombre'], ['0', 'No']]], ['rol', 'MOD, SUB y demás', SI_NO], ['topn', 'TOP 1, 2 y 3 del live', SI_NO],
-    ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['join', 'Quién entra', COMO_TT], ['likes', 'Likes', COMO_TT],
+    ['resp', 'Respuestas a comandos', SI_NO], ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['join', 'Quién entra', COMO_TT], ['likes', 'Likes', COMO_TT],
     ['max', 'Mensajes en pantalla', CUANTOS(5, 7, 8, 9, 12), '8'], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
   'top.html': [['view', 'Vista', [['podium', 'Podio'], ['list', 'Lista'], ['bars', 'Barras (proporcionales al #1)'], ['grid', 'Rejilla'], ['row', 'En fila'], ['single', 'Solo el #1 (grande)'], ['compact', 'Texto compacto'], ['deco', 'Decorado']]], ['n', 'Cuántos puestos', Array.from({ length: 20 }, (_, i) => [String(i + 1), 'Top ' + (i + 1)]), '6'], ['notitle', 'Título', [['0', 'Mostrar'], ['1', 'Ocultar']]], ['empty', 'Puestos vacíos', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'jar.html': [['mode', 'Modo', [['classic', 'Clásico'], ['merge', '2048 (iguales se fusionan)'], ['price', 'Por precio']]], ['jar', 'Recipiente', [['1', 'Tarro'], ['2', 'Botella'], ['3', 'Pecera']]], ['full', 'Al llenarse', [['keep', 'Se quedan dentro'], ['spill', 'Rebosan']]], ['gsize', 'Tamaño de los regalos', [['m', 'M'], ['s', 'S'], ['l', 'L']]]],
@@ -219,7 +219,9 @@ const OV_TEST = {
     await post('/api/simulate', { type: 'chat', nick: 'Ana', comment: '¡Hola desde la prueba! 💜', gifterLevel: nivel, fanLevel: al([2, 8, 15, 26, 34]), fanClub: 'Mi club', moderator: true });
     await post('/api/simulate', { type: 'chat', nick: 'Luis', comment: 'qué buen live @Ana', gifterLevel: al([1, 7, 21]), subscriber: true });
     await post('/api/simulate', { type: 'sube', que: 'don', nivel: nivel + 1, nick: 'Ana', gifterLevel: nivel + 1 });
+    await post('/api/respuestas/prueba');
   },
+  'info.html': () => post('/api/respuestas/prueba'),
   'timer.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'gift', gift: 'Rose', count: 3 }); },
   'battle.html': async () => { if (!FX) await loadFX(); if (!FXS.battle?.active) await post('/api/battle/start', { seconds: 30 }); for (const t of FX.battle.teams.filter(t => t.gift)) await post('/api/simulate', { type: 'gift', gift: giftByName(t.gift, t.giftCoins)?.id || t.gift, count: 1 + Math.random() * 9 | 0 }); },
   'match.html': async () => { await post('/api/match/start', { title: FX?.match?.title, seconds: 30 }); for (const count of [3, 7, 5]) await post('/api/simulate', { type: 'gift', gift: 'Rose', count }); },
@@ -241,12 +243,12 @@ function ovGroups() {
       ['📋 Tablero de regalos', 'Lista vertical: qué hace cada regalo, cuántas veces se activó y quién lo mandó.', 'board.html'],
       ['🎰 Ruleta de rareza', 'Cofre de botín: el premio sale según su rareza (Dinámicas → Ruletas de rareza).', 'spinner.html'],
       ['🤖 Captcha de castigo', 'Un regalo te pone un captcha que tienes que resolver para seguir jugando.', 'captcha.html'],
-      ['🧾 Información de comandos', 'Respuestas del bot: !puntos, !dar, ruleta, canciones…', 'info.html?mode=commands'],
+      ['🧾 Respuestas a comandos', 'Lo que contesta LiveTok a !puntos, !dar, la ruleta, las canciones…', 'info.html?mode=commands'],
       ['🪪 Tarjeta de usuario', 'Aparece cuando alguien escribe !puntos.', 'info.html?mode=user'],
       ['✨ Animación de puntos', 'Foto del espectador y los puntos que gana.', 'info.html?mode=points'],
       ['🔁 Interacciones', 'Muestra por turnos qué hace cada regalo según tus reglas.', 'interactions.html']]],
     ['chat', 'Chat y eventos', [
-      ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers y el mensaje fijado, como en TikTok.', 'chat.html'],
+      ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers, el mensaje fijado y las respuestas a comandos como !puntos.', 'chat.html'],
       ['📜 Feed de eventos', 'Lista animada de regalos, follows y chat.', 'feed.html'],
       ['🗳 Encuesta por chat', 'Votan escribiendo 1, 2, 3… con barras y cuenta atrás.', 'poll.html'],
       ['😀 Emojis voladores', 'Los emojis del chat cruzan la pantalla.', 'fx.html?type=emoji'],
@@ -314,7 +316,7 @@ const OV_VAR = [
   ['Pantalla de espera', 'Pantalla completa para el principio, los descansos y el final.', /^espera\.html/],
   ['Récords del live', 'El mejor regalo o el combo más largo.', /^topgift\.html/],
   ['Efectos en pantalla', 'Animaciones que reaccionan a tu live.', /^fx\.html/],
-  ['Respuestas del bot', 'Lo que contesta LiveTok cuando alguien usa un comando.', /^info\.html/],
+  ['Respuestas a comandos', 'Lo que contesta LiveTok cuando alguien usa un comando.', /^info\.html/],
   ['Marco de cámara', 'Pon tu cámara debajo. El texto se cambia en «Editar».', /^frame\.html/],
 ];
 function ovItems(list) {

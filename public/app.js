@@ -401,7 +401,7 @@ const FIELDS = {
   goal: [['goal', 'Meta', 'select', () => [...(FX?.customGoals || []).map(g => [g.id, g.label]), ...(FX?.counters || []).map(g => [g.id, '🎁 ' + g.label])]], ['op', 'Operación', 'select', () => opts([['add', 'Sumar'], ['sub', 'Restar'], ['set', 'Fijar valor'], ['reset', 'Reiniciar']])], ['amount', 'Cantidad', 'number'], ['useCount', 'Multiplicar por la cantidad del regalo', 'checkbox']],
   timer: [['op', 'Operación', 'select', () => opts([['add', 'Sumar segundos (negativo resta)'], ['start', 'Iniciar'], ['pause', 'Pausar'], ['toggle', 'Iniciar/pausar'], ['reset', 'Reiniciar'], ['set', 'Fijar segundos']])], ['seconds', 'Segundos (3600 = 1 hora)', 'number'], ['per', 'Multiplicar', 'select', () => opts([['', 'No: siempre esos segundos'], ['coin', 'Por cada moneda del regalo'], ['viewer', 'Por cada espectador de la raid'], ['count', 'Por cada sub regalada']])]],
   drop: [['count', 'Cuántos premios', 'number'], ['value', 'Puntos de cada uno', 'number'], ['timeout', 'Duración (s)', 'number']],
-  chat: [['text', 'Mensaje (se escribe en el chat si el bot tiene sesión; siempre sale en el overlay de información)', 'text', null, 'wide']],
+  chat: [['text', 'Mensaje (sale en los overlays «Chat» y «Respuestas a comandos», y en el chat de la plataforma si vinculaste tu cuenta en Comandos)', 'text', null, 'wide']],
   streamerbot: [['action', 'Nombre o id de la acción de Streamer.bot', 'text', null, 'wide']],
   rule: [['rule', 'Regla', 'select', () => (FX_RULES || []).map(r => [r.id, (r.profile ? r.profile + ' › ' : '') + r.name])]],
   battle: [['op', 'Operación', 'select', () => opts([['start', 'Empezar batalla'], ['stop', 'Terminar batalla'], ['reset', 'Reiniciar']])], ['seconds', 'Duración (s)', 'number']]
