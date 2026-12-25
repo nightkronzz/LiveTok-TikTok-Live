@@ -42,9 +42,11 @@
   .fila:hover, .fila.sel { background: color-mix(in srgb, var(--text) 9%, transparent); }
   .fila > div { flex: 1; min-width: 0; }
   .av { width: calc(var(--letra, 14px) * 1.9); height: calc(var(--letra, 14px) * 1.9); border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; font-weight: 700; font-size: .85em; color: #fff; text-shadow: none; background: hsl(var(--h, 260) 45% 42%); }
-  .quien { display: flex; align-items: center; gap: 5px; font-size: .84em; color: var(--muted); min-width: 0; line-height: 1.3; }
-  .quien b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: hsl(var(--h, 260) 70% 76%); } :is([data-tema="claro"], [data-tema="papel"], [data-tema="algodon"], [data-tema="menta"], [data-tema="cielo"]) .quien b { color: hsl(var(--h, 260) 60% 34%); }
-  .quien em { font-style: normal; font-size: .78em; font-weight: 800; padding: 0 4px; border-radius: 4px; background: var(--p1); color: #fff; text-shadow: none; flex: none; } .quien em.mod { background: #0f9f6e; }
+  .quien { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; font-size: .84em; color: var(--muted); min-width: 0; line-height: 1.3; }
+  .quien b { max-width: 100%; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: hsl(var(--h, 260) 70% 76%); } :is([data-tema="claro"], [data-tema="papel"], [data-tema="algodon"], [data-tema="menta"], [data-tema="cielo"]) .quien b { color: hsl(var(--h, 260) 60% 34%); }
+  .quien em { font-style: normal; font-size: .78em; font-weight: 800; padding: 0 4px; border-radius: 4px; background: var(--p1); color: #fff; text-shadow: none; flex: none; }
+  .fijado { flex: none; display: flex; gap: 7px; align-items: flex-start; margin: 6px 8px 0; padding: 6px 9px; border-radius: 9px; background: color-mix(in srgb, var(--p2) 20%, transparent); font-size: .92em; line-height: 1.32; } .fijado:empty { display: none; }
+  .fijado svg { width: 14px; height: 14px; margin-top: 2px; flex: none; fill: var(--warn); } .fijado div { min-width: 0; max-height: 4em; overflow-y: auto; overflow-wrap: anywhere; } .fijado b { color: var(--muted); }
   .quien .pf-badge, .viendo .pf-badge { width: 16px; height: 16px; border-radius: 5px; font-size: 10px; margin: 0; text-shadow: none; } .pf-kick { background: #53fc18; color: #000; } .pf-twitch { background: #9146ff; color: #fff; } .pf-tiktok { background: #fe2c55; color: #fff; }
   .txt { line-height: 1.32; overflow-wrap: anywhere; user-select: text; }
   .rapido { position: absolute; right: 4px; top: 3px; display: none; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface3); box-shadow: 0 4px 14px -4px rgba(0,0,0,.6); } .fila:hover .rapido { display: flex; }
@@ -84,9 +86,11 @@
 <div class="f" id="f">
   <header class="cab" id="cab"></header>
   <nav class="pest" id="pest"></nav>
+  <div class="fijado" id="fijado"></div>
   <div class="zona" id="zona"><div class="lista" id="lista"></div></div>
   <div class="tam" id="tam" title="Arrastra para cambiar el tamaño"></div>
 </div>
+<script src="/overlay/insignias.js"></script>
 <script>
 'use strict';
 // LiveTok · Chat flotante. Todo lo que escribe la gente se pinta como texto, nunca como HTML.
@@ -105,7 +109,7 @@ const TRAZO = {
   like: '<path d="M12 20s-7.500-4.600-9.300-9.200C1.400 7.300 3.600 4 7 4c2.100 0 3.800 1.200 5 3 1.200-1.800 2.900-3 5-3 3.400 0 5.600 3.300 4.300 6.800C19.500 15.400 12 20 12 20z"/>', follow: '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11.500-5.400M19 14v6M16 17h6"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/>', subscribe: '<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>', join: '<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 16l4-4-4-4M14 12H3"/>',
   raid: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.500a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.300"/>',
-}; TRAZO.redeem = TRAZO.subscribe;
+}; TRAZO.redeem = TRAZO.sube = TRAZO.subscribe;
 function ico(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.innerHTML = TRAZO[n] || ''; return s; }
 const fmt = n => Number(n || 0).toLocaleString('es');
 const PF = { tiktok: ['TikTok', 'T', u => `https://www.tiktok.com/@${u}`], kick: ['Kick', 'K', u => `https://kick.com/${u}`], twitch: ['Twitch', 'T', u => `https://www.twitch.tv/${u}`] };
@@ -143,8 +147,8 @@ function cabecera() {
   const b = (i, t, f, c = '') => el('button', { class: 'ib ' + c, title: t, 'aria-label': t, onclick: f }, ico(i));
   $('#cab').replaceChildren(el('span', { class: 'pulse ' + (vivas.length ? 'on' : '') }), el('div', { class: 'viendo' }, viendo), el('span', { class: 'hueco' }),
     el('span', { class: 'aviso-f' }, A.keyFantasma ? `${A.keyFantasma} para volver a tocarlo` : 'Para tocarlo, ciérralo y ábrelo otra vez'),
-    b('escudo', 'Chats oficiales de TikTok, Kick y Twitch', oficiales), DENTRO ? b('atravesar', 'Que los clics pasen al juego' + (A.keyFantasma ? ` (${A.keyFantasma})` : ''), () => ventana('fantasma', { on: true })) : null,
-    b('ajustes', 'Ajustes del chat', opciones), DENTRO ? b('cerrar', 'Cerrar', () => ventana('cerrar'), 'rojo') : null);
+    b('escudo', 'Chats oficiales de TikTok, Kick y Twitch', oficiales), DENTRO ? b('atravesar', 'Que los clics pasen al juego' + (A.keyFantasma ? ` (${A.keyFantasma})` : ''), () => ventana('fantasma', { on: true })) : '',
+    b('ajustes', 'Ajustes del chat', opciones), DENTRO ? b('cerrar', 'Cerrar', () => ventana('cerrar'), 'rojo') : '');
   $('#cab').title = '';
 }
 function pestanas() {
@@ -157,17 +161,19 @@ function aplica() {
 
 // ---------- lista ----------
 const lista = $('#lista'); let feed = [], pend = 0, raton = 0;
+const CHAT = new Set(['chat', 'sticker', 'pregunta']);
 const VER = { follow: 'follows', share: 'shares', like: 'likes', join: 'joins' };
-const va = e => pest === 'chat' ? e.type === 'chat' : pest === 'regalos' ? e.type === 'gift' || e.type === 'subscribe' : pest === 'todo' && (['chat', 'gift', 'subscribe', 'raid', 'redeem'].includes(e.type) || A.ver?.[VER[e.type]] === true);
+const va = e => pest === 'chat' ? CHAT.has(e.type) : pest === 'regalos' ? e.type === 'gift' || e.type === 'subscribe' : pest === 'todo' && (CHAT.has(e.type) || ['gift', 'subscribe', 'raid', 'redeem', 'sube'].includes(e.type) || A.ver?.[VER[e.type]] === true);
 const DICE = {
   follow: () => 'te empezó a seguir', share: () => 'compartió tu live', like: e => `dio ${fmt(e.likes)} ${e.likes === 1 ? 'like' : 'likes'}`, join: () => 'entró', raid: e => `llegó con ${fmt(e.viewers)} espectadores`, redeem: e => `canjeó ${e.reward?.title || 'una recompensa'}${e.comment ? ': ' + e.comment : ''}`,
+  sube: e => INS.sube(e),
   subscribe: e => e.gifted ? `regaló ${e.count > 1 ? e.count + ' suscripciones' : 'una suscripción'}` : 'se suscribió' + (e.months > 1 ? ` (${e.months} meses)` : ''),
 };
 function cara(u) {
   const letra = () => el('span', { class: 'av', style: `--h:${tono(u.nick)}` }, (String(u.nick || '?').replace(/[^\p{L}\p{N}]/gu, '')[0] || '?').toUpperCase());
   return /^https?:\/\//.test(u.avatar || '') ? el('img', { class: 'av', src: u.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.replaceWith(letra()) }) : letra();
 }
-const quien = e => { const u = e.user || {}, p = pfDe(u); return el('div', { class: 'quien', style: `--h:${tono(u.nick)}` }, p !== 'tiktok' || Object.keys(on).filter(x => on[x]).length > 1 ? sello(p) : null, el('b', {}, u.nick || 'Alguien'), u.owner ? el('em', {}, 'TÚ') : u.moderator ? el('em', { class: 'mod' }, 'MOD') : null, u.subscriber ? el('em', {}, 'SUB') : null); };
+const quien = e => { const u = e.user || {}, p = pfDe(u); return el('div', { class: 'quien', style: `--h:${tono(u.nick)}` }, p !== 'tiktok' || Object.keys(on).filter(x => on[x]).length > 1 ? sello(p) : null, el('b', {}, u.nick || 'Alguien'), INS.lista(u, { yo: 'TÚ' }), e.type === 'pregunta' ? el('em', {}, 'PREGUNTA') : null); };
 function rapido(e) {
   if (e.user?.owner || !e.user?.id || e.user.id === 'anonimo') return null;
   const b = (i, t, f) => el('button', { class: 'ib', title: t, 'aria-label': t, onclick: x => { x.stopPropagation(); f(); } }, ico(i));
@@ -175,7 +181,7 @@ function rapido(e) {
 }
 function fila(e) {
   let r; const abrir = () => { if (!getSelection().toString()) menu(e); };
-  if (e.type === 'chat') r = el('div', { class: 'fila', onclick: abrir }, cara(e.user), el('div', {}, quien(e), el('div', { class: 'txt' }, e.comment || '')), rapido(e));
+  if (CHAT.has(e.type)) r = el('div', { class: 'fila', onclick: abrir }, cara(e.user), el('div', {}, quien(e), el('div', { class: 'txt' + (INS.solo(e) ? ' ins-solo' : '') }, INS.texto(e))), rapido(e));
   else if (e.type === 'gift') {
     const g = e.gift || {}, c = (g.coins || 0) * (g.count || 1), un = g.currency === 'bits' ? 'bits' : g.currency === 'kicks' ? 'Kicks' : c === 1 ? 'moneda' : 'monedas';
     r = el('div', { class: 'fila regalo' + (c >= 1000 ? ' grande' : ''), onclick: abrir }, g.image ? el('img', { class: 'g', src: g.image, alt: '', referrerpolicy: 'no-referrer', onerror: x => x.target.replaceWith(ico('regalo')) }) : ico('regalo'),
@@ -217,6 +223,13 @@ function moderados() {
   lista.replaceChildren(...(k.length ? k : [el('div', { class: 'vacio' }, 'No has silenciado ni bloqueado a nadie. Toca un mensaje para ver las opciones.')]));
 }
 setInterval(() => { mod.silenciados = mod.silenciados.filter(x => !x.hasta || x.hasta > Date.now()); if (pest === 'mod' && !$('.hoja')) moderados(); pestanas(); }, 30000);
+
+/** Mensaje fijado en TikTok: siempre a la vista, encima de la lista. */
+let tFijo = 0;
+function fija(e) {
+  clearTimeout(tFijo); const c = $('#fijado'); c.replaceChildren(); const falta = e.hasta ? e.hasta - Date.now() : 0; if (e.quita || (e.hasta && falta <= 0)) return;
+  c.ev = e; c.append(INS.ico('fija'), el('div', {}, el('b', {}, e.user?.nick || 'Alguien'), ' ', INS.texto(e))); if (falta > 0) tFijo = setTimeout(() => c.replaceChildren(), Math.min(falta, 2e9));
+}
 
 // ---------- acciones ----------
 const AL_REVES = { silenciar: 'hablar', bloquear: 'desbloquear' };
@@ -290,12 +303,13 @@ function conecta() {
   ws.onmessage = x => {
     visto = Date.now(); const m = JSON.parse(x.data);
     if (m.kind === 'event' && !['viewers', 'pk'].includes(m.event?.type)) llega({ ...m.event, t: Date.now() });
+    else if (m.kind === 'chatx') { if (m.e.type === 'fija') fija(m.e); else llega({ ...m.e, t: Date.now() }); }
     else if (m.kind === 'live') { pf = m.live?.pf || {}; cabecera(); }
     else if (m.kind === 'status') { on.tiktok = m.status === 'conectado'; cabecera(); }
     else if (m.kind === 'pstatus') { on[m.platform] = m.status?.status === 'conectado'; cabecera(); }
     else if (m.kind === 'moderados') ponMod(m);
     else if (m.kind === 'flotante') { est = m; if (!$('.hoja')) A = { ...A, ...m.ajustes }; aplica(); cabecera(); if (m.fantasma) cierraHoja(); }
-    else if (m.kind === 'borra') { const va2 = e => e.type === 'chat' && ((m.mid && e.mid === m.mid) || (m.id && String(e.user?.id).toLowerCase() === m.id)); feed = feed.filter(e => !va2(e)); for (const r of [...lista.children]) if (r.ev && va2(r.ev)) r.remove(); }
+    else if (m.kind === 'borra') { const va2 = e => CHAT.has(e.type) && ((m.mid && e.mid === m.mid) || (m.id && String(e.user?.id).toLowerCase() === m.id)); feed = feed.filter(e => !va2(e)); for (const r of [...lista.children]) if (r.ev && va2(r.ev)) r.remove(); const p = $('#fijado'); if (p.firstChild && va2({ ...p.ev, type: 'chat' })) p.replaceChildren(); }
     else if (m.kind === 'stats' && feed.length && !m.stats?.chats && !m.stats?.gifts && !m.stats?.likes && !m.stats?.follows && !m.stats?.joins) { if (!cola) cargar(); }
   };
 }

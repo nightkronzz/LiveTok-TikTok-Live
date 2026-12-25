@@ -74,6 +74,16 @@ pub fn on_tiktok_event(mut ev: Value) {
     mc_relay(&ev);
     if !blocked { tokio::spawn(song_commands(ev)); }
 }
+/// Lo que solo se enseña en el chat: stickers, subidas de nivel, preguntas y el mensaje fijado. No cuenta para reglas, puntos ni voz.
+pub fn on_chat_extra(mut x: Value) {
+    if x["user"].is_object() {
+        x["platform"] = json!("tiktok"); x["user"]["platform"] = json!("tiktok");
+        let mut como = x.clone(); como["type"] = json!("chat"); // quien está silenciado o bloqueado tampoco sale aquí
+        if ST.lock().fuera(&como) { return; }
+    }
+    if js(&x["type"]) == "fija" { crate::vivo::fija(&mut x); } else { crate::vivo::on_event(&x); }
+    broadcast(json!({ "kind": "chatx", "e": x }));
+}
 /// Estado de Kick o Twitch (para el panel y los overlays).
 pub fn on_platform_status(p: &str, s: Value) {
     let s = if p == "twitch" { spread(&s, crate::twitch::auth_view()) } else { s };
@@ -96,6 +106,7 @@ pub fn on_tiktok_status(s: Value) {
     let st = js(&s["status"]);
     log(format!("TikTok: {st}{}{}", if truthy(&s["error"]) { format!(" – {}", js(&s["error"])) } else { String::new() }, if truthy(&s["roomId"]) { format!(" (sala {})", js(&s["roomId"])) } else { String::new() }));
     ST.lock().live = st == "conectado";
+    if st == "live terminado" && crate::vivo::fijo().is_some() { on_chat_extra(json!({ "type": "fija", "quita": true })); }
     let mut r = RETRY.lock();
     if st == "conectado" { if r.retries == 0 { tokio::spawn(async { crate::flotante::al_conectar("tiktok") }); } r.retries = 0; }
     // Reconexión automática si se corta mientras el usuario quería estar conectado.
@@ -199,7 +210,7 @@ async fn client_socket(mut ws: WebSocket, remote: bool, overlay: String) {
         json!({ "kind": "bedrock", "connected": bedrock::connected() }), spread(&json!({ "kind": "songs" }), spotify::songs_state()),
         json!({ "kind": "extras", "extras": ST.lock().extras_view() }), { let st = ST.lock(); json!({ "kind": "timer", "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running }) }, json!({ "kind": "days", "days": ST.lock().cfg["features"]["days"] }), json!({ "kind": "pstatus", "platform": "kick", "status": crate::platforms::status("kick") }),
         json!({ "kind": "pstatus", "platform": "twitch", "status": spread(&crate::platforms::status("twitch"), crate::twitch::auth_view()) })];
-    let mas = { let st = ST.lock(); let mut l = vec![st.battle_view()]; l.extend(crate::escena::primero(&st, &overlay)); l };
+    let mas = { let st = ST.lock(); let mut l = vec![st.battle_view()]; l.extend(crate::escena::primero(&st, &overlay)); l.extend(crate::vivo::fijo().map(|e| json!({ "kind": "chatx", "e": e }))); l };
     let _open = crate::overlays::opened(&overlay);
     for m in first.into_iter().chain(mas) { if ws.send(Message::text(m.to_string())).await.is_err() { return; } }
     ST.lock().push_stats();
@@ -697,8 +708,15 @@ async fn simulate(b: Bytes) -> R {
     if t == "redeem" { let title = so(&v["reward"], "Hidratarse"); ev["reward"] = json!({ "title": title, "cost": jn(nd(&v["cost"], 500.0)), "input": so(&v["comment"], "") }); ev["comment"] = json!(so(&v["comment"], "")); }
     if t == "raid" { ev["viewers"] = jn(nd(&v["viewers"], 25.0)); }
     if t == "subscribe" { ev["count"] = jn(nd(&v["count"], 1.0)); }
-    for k in ["subscriber", "moderator", "follower", "friend", "gifter", "vip", "og", "founder", "owner"] { if truthy(&v[k]) { user[k] = json!(true); } }
-    for k in ["fanLevel", "subTier"] { if truthy(&v[k]) { user[k] = v[k].clone(); } }
+    for k in ["subscriber", "moderator", "follower", "friend", "gifter", "vip", "og", "founder", "owner", "verified", "newGifter", "topGifter", "gifterOff", "fanOff"] { if truthy(&v[k]) { user[k] = json!(true); } }
+    for k in ["fanLevel", "subTier", "gifterLevel", "topRank", "fanClub", "insignias", "otras"] { if truthy(&v[k]) { user[k] = v[k].clone(); } }
+    for k in ["emotes", "para"] { if truthy(&v[k]) { ev[k] = v[k].clone(); } }
+    if ["sticker", "sube", "pregunta", "fija"].contains(&t.as_str()) {
+        for k in ["que", "nivel", "seg", "quita", "mid"] { if truthy(&v[k]) { ev[k] = v[k].clone(); } }
+        ev["comment"] = json!(so(&v["comment"], "")); ev["user"] = user;
+        on_chat_extra(ev);
+        return ok(Value::Null);
+    }
     // Plataforma simulada: los usuarios de Kick y Twitch llevan el prefijo (kick:ana), como los reales.
     let p = so(&v["platform"], "tiktok");
     if p == "kick" || p == "twitch" {

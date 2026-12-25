@@ -263,18 +263,37 @@ fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
     }
     let fs = u.follow_info.as_ref().map_or(0, |f| f.follow_status);
     if out.get("follower").is_none() && fs != 0 { out["follower"] = json!(fs >= 1); }
+    if u.verified { out["verified"] = json!(true); }
     // Club de fans («Quiéreme»): el nivel viene en la insignia o en los datos del club.
-    let mut fan = pb::FansClubInfo::decode(u.fans_club_info.as_slice()).map_or(0, |f| f.fans_level);
-    for b in &u.badge_list {
-        let Ok(b) = pb::BadgeStruct::decode(b.as_slice()) else { continue };
-        match b.scene_type {
-            1 => out["moderator"] = json!(true),
-            4 | 7 => out["subscriber"] = json!(true),
-            10 => fan = fan.max(b.extra.and_then(|x| x.level.parse().ok()).unwrap_or(0)).max(1),
-            _ => {}
-        }
+    let club = pb::FansClubInfo::decode(u.fans_club_info.as_slice()).unwrap_or_default();
+    let (mut fan, mut fan_gris) = (club.fans_level, club.is_sleeping);
+    let l: Vec<pb::BadgeStruct> = u.badge_list.iter().filter_map(|b| pb::BadgeStruct::decode(b.as_slice()).ok()).collect();
+    // Las que la persona esconde llegan sin «display»; las que son solo una imagen nunca lo traen, y si no lo lleva ninguna valen todas.
+    let marca = l.iter().any(|b| b.display);
+    let (mut fotos, mut otras) = (serde_json::Map::new(), vec![]);
+    for b in &l {
+        let (foto, texto, nivel) = insignia(b);
+        let (visible, gris) = (b.display || !marca || b.combine.is_empty(), b.display_status == 1);
+        let clave = match b.scene_type {
+            1 => { out["moderator"] = json!(true); "mod" }
+            4 | 7 => { out["subscriber"] = json!(true); "sub" }
+            10 => { fan = fan.max(nivel).max(1); fan_gris |= gris; "fan" }
+            _ if !visible => continue,
+            2 => { out["newGifter"] = json!(true); "nuevo" }
+            6 => { let n = puesto(&foto, &texto); if (1..=100).contains(&n) { out["topRank"] = json!(n); } out["topGifter"] = json!(true); "top" }
+            8 => { if nivel < 1 { continue; } out["gifterLevel"] = json!(nivel); if gris { out["gifterOff"] = json!(true); } "don" }
+            3 | 14 => continue,
+            _ => { if otras.len() < 3 && !(foto.is_empty() && texto.is_empty()) { otras.push(json!({ "img": foto, "t": texto })); } continue; }
+        };
+        if visible && !foto.is_empty() { fotos.insert(clave.into(), json!(foto)); }
     }
-    if fan > 0 { out["fanLevel"] = json!(fan); }
+    if fan > 0 {
+        out["fanLevel"] = json!(fan);
+        if fan_gris { out["fanOff"] = json!(true); }
+        let nombre = cut(club.fans_club_name.trim(), 24); if !nombre.is_empty() { out["fanClub"] = json!(nombre); }
+    }
+    if !fotos.is_empty() { out["insignias"] = Value::Object(fotos); }
+    if !otras.is_empty() { out["otras"] = json!(otras); }
     if let Some(i) = ident {
         if i.is_mutual_following_with_anchor || fs == 2 { out["friend"] = json!(true); }
         if i.is_gift_giver_of_anchor { out["gifter"] = json!(true); }
@@ -283,13 +302,45 @@ fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
     out
 }
 
-enum Out { Event(Value), Combo(Value), Borra(Vec<String>, Vec<String>), Ended, Skip }
+fn https(i: &Option<pb::ImageModel>) -> String { Some(img(i)).filter(|s| s.starts_with("https://")).unwrap_or_default() }
+/// Imagen, texto y nivel de una insignia, venga en la forma que venga.
+fn insignia(b: &pb::BadgeStruct) -> (String, String, i64) {
+    let c = pb::BadgeCombine::decode(b.combine.as_slice()).unwrap_or_default();
+    let i = pb::BadgeImage::decode(b.image.as_slice()).unwrap_or_default();
+    let foto = [https(&c.icon), https(&i.image)].into_iter().find(|s| !s.is_empty()).unwrap_or_default();
+    let texto = [c.str, pb::BadgeStr::decode(b.str.as_slice()).unwrap_or_default().str, pb::BadgeTexto::decode(b.text.as_slice()).unwrap_or_default().default_pattern]
+        .iter().map(|s| cut(s.trim(), 24)).find(|s| !s.is_empty() && !s.contains('{')).unwrap_or_default();
+    let nivel = b.extra.as_ref().and_then(|x| x.level.parse().ok()).filter(|n| *n > 0).or_else(|| texto.parse().ok()).unwrap_or(0);
+    (foto, texto, nivel)
+}
+/// Puesto en el top del live: «…ranklist_top_gifter_2.png» o «No. 2». La imagen nueva («new_top_gifter_version_2») no dice el puesto: 0.
+fn puesto(foto: &str, texto: &str) -> i64 {
+    let n = |s: &str| s.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect::<String>().parse().ok();
+    foto.split("top_gifter_").nth(1).filter(|s| s.starts_with(|c: char| c.is_ascii_digit())).and_then(n).or_else(|| n(texto)).unwrap_or(0)
+}
+/// Stickers de un comentario: en qué letra va cada uno y su imagen.
+fn stickers(l: &[Vec<u8>]) -> Vec<Value> {
+    l.iter().filter_map(|b| pb::EmoteWithIndex::decode(b.as_slice()).ok()).map(|e| (e.index.max(0), https(&e.emote.unwrap_or_default().image))).filter(|x| !x.1.is_empty()).take(20).map(|(i, u)| json!({ "i": i, "img": u })).collect()
+}
+fn mid(c: &Option<pb::CommonMessageData>) -> Option<Value> { c.as_ref().map(|c| c.msg_id).filter(|n| *n != 0).map(|n| json!(n.to_string())) }
+fn comentario(d: &pb::WebcastChatMessage) -> Value {
+    let mut e = json!({ "type": "chat", "user": norm_user(&d.user, &d.user_identity), "comment": d.content });
+    if let Some(n) = mid(&d.common) { e["mid"] = n; }
+    let s = stickers(&d.emotes); if !s.is_empty() { e["emotes"] = json!(s); }
+    let a = pb::UserSuelto::decode(d.at_user.as_slice()).unwrap_or_default().nickname;
+    if !a.is_empty() { e["para"] = json!(String::from_utf8_lossy(&a)); }
+    e
+}
+
+/// Extra: lo que solo se enseña en el chat (stickers, subidas de nivel, preguntas y mensaje fijado); no dispara reglas ni suma puntos.
+enum Out { Event(Value), Combo(Value), Extra(Value), Borra(Vec<String>, Vec<String>), Ended, Skip }
 
 /// Devuelve true si el directo terminó.
 fn dispatch(m: &pb::BaseProtoMessage) -> bool {
     let gifts = TT.lock().gifts.clone();
     match normalize(m, &gifts) {
         Out::Event(ev) => { crate::server::on_tiktok_event(ev); false }
+        Out::Extra(x) => { crate::server::on_chat_extra(x); false }
         Out::Combo(ev) => { let mut st = crate::state::ST.lock(); if !st.is_blocked(&ev["user"]) { st.battle_gift(&ev, false); } false }
         Out::Borra(mensajes, personas) => { for m in &mensajes { crate::moderar::borra(m, ""); } for u in &personas { crate::moderar::borra_uid(u); } false }
         Out::Ended => { set_status("live terminado", json!({})); true }
@@ -322,10 +373,31 @@ fn normalize(m: &pb::BaseProtoMessage, room_gifts: &[Value]) -> Out {
             if key.contains("follow") { let mut u = norm_user(&d.user, &None); u["follower"] = json!(true); json!({ "type": "follow", "user": u }) }
             else if key.contains("share") { json!({ "type": "share", "user": norm_user(&d.user, &None) }) } else { return Out::Skip } }
         "WebcastChatMessage" => match pb::WebcastChatMessage::decode(p) {
-            Ok(d) => { let mut e = json!({ "type": "chat", "user": norm_user(&d.user, &d.user_identity), "comment": d.content }); if let Some(n) = d.common.as_ref().map(|c| c.msg_id).filter(|n| *n != 0) { e["mid"] = json!(n.to_string()); } e }
+            Ok(d) => comentario(&d),
             Err(_) => { let d = dec!(pb::ChatSuelto); let u = pb::UserSuelto::decode(d.user.as_slice()).unwrap_or_default(); let t = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
                 json!({ "type": "chat", "user": norm_user(&Some(pb::User { nickname: t(&u.nickname), display_id: t(&u.display_id), ..Default::default() }), &None), "comment": t(&d.content) }) }
         },
+        "WebcastEmoteChatMessage" => { let d = dec!(pb::WebcastEmoteChatMessage);
+            let l: Vec<Value> = d.emote_list.iter().map(|e| https(&e.image)).filter(|u| !u.is_empty()).take(6).map(|u| json!({ "i": 0, "img": u })).collect();
+            if l.is_empty() { return Out::Skip; }
+            let mut e = json!({ "type": "sticker", "user": norm_user(&d.user, &d.user_identity), "comment": "", "emotes": l }); if let Some(n) = mid(&d.common) { e["mid"] = n; }
+            return Out::Extra(e) }
+        "WebcastBarrageMessage" => { let d = dec!(pb::WebcastBarrageMessage);
+            let (que, g) = match d.msg_type { 8 => ("don", d.user_grade), 10 => ("fan", d.fans_level), _ => return Out::Skip };
+            let g = g.unwrap_or_default(); let u = g.user.or(d.user);
+            if g.current_grade < 1 || u.is_none() { return Out::Skip; }
+            let mut u = norm_user(&u, &None); u[if que == "don" { "gifterLevel" } else { "fanLevel" }] = json!(g.current_grade);
+            return Out::Extra(json!({ "type": "sube", "que": que, "nivel": g.current_grade, "user": u })) }
+        "WebcastRoomPinMessage" => { let d = dec!(pb::WebcastRoomPinMessage);
+            if d.action == 2 { return Out::Extra(json!({ "type": "fija", "quita": true })); }
+            let Some(c) = d.chat_message.filter(|c| !c.content.is_empty()) else { return Out::Skip };
+            let mut e = comentario(&c); e["type"] = json!("fija");
+            // Puede venir en segundos o en milisegundos; sin duración, hasta que lo quiten.
+            if d.display_duration > 0 { e["seg"] = json!(if d.display_duration >= 10_000 { d.display_duration / 1000 } else { d.display_duration }); }
+            return Out::Extra(e) }
+        "WebcastQuestionNewMessage" => { let d = dec!(pb::WebcastQuestionNewMessage); let q = d.data.unwrap_or_default();
+            if q.content.is_empty() || q.user.is_none() { return Out::Skip; }
+            return Out::Extra(json!({ "type": "pregunta", "user": norm_user(&q.user, &None), "comment": q.content })) }
         "WebcastImDeleteMessage" => { let d = dec!(pb::WebcastImDeleteMessage); return Out::Borra(d.delete_msg_ids.iter().map(|x| x.to_string()).collect(), d.delete_user_ids.iter().map(|x| x.to_string()).collect()) }
         "WebcastMemberMessage" => { let d = dec!(pb::WebcastMemberMessage); json!({ "type": "join", "user": norm_user(&d.user, &None) }) }
         "WebcastRoomUserSeqMessage" => { let d = dec!(pb::WebcastRoomUserSeqMessage); json!({ "type": "viewers", "user": norm_user(&None, &None), "viewers": d.total }) }
@@ -375,6 +447,45 @@ mod tests {
         let h = ev(normalize(&bare, &room));
         assert_eq!(h["gift"]["name"], "Heart Me"); assert_eq!(h["gift"]["coins"], 1); assert_eq!(h["gift"]["count"], 2); assert_eq!(h["gift"]["image"], "https://p16/heart.png");
     }
+    fn foto(u: &str) -> Option<pb::ImageModel> { Some(pb::ImageModel { url_list: vec![u.into()], uri: String::new() }) }
+    #[test]
+    fn insignias() {
+        let con = |scene: i32, icono: &str, texto: &str, nivel: &str, ve: bool, estado: i32| pb::BadgeStruct { scene_type: scene, display: ve, display_status: estado, extra: Some(pb::BadgeExtra { level: nivel.into() }),
+            combine: pb::BadgeCombine { icon: foto(icono), str: texto.into() }.encode_to_vec(), ..Default::default() }.encode_to_vec();
+        let imagen = |scene: i32, url: &str| pb::BadgeStruct { scene_type: scene, display: true, image: pb::BadgeImage { image: foto(url) }.encode_to_vec(), ..Default::default() }.encode_to_vec();
+        let dice = |l: Vec<Vec<u8>>, club: Vec<u8>| { let mut u = user().unwrap(); u.badge_list = l; u.fans_club_info = club; norm_user(&Some(u), &None) };
+        let u = dice(vec![con(8, "https://p16/don.png", "23", "23", true, 0), con(10, "https://p16/fan.png", "12", "12", true, 1), imagen(6, "https://p16/ranklist_top_gifter_2.png~x.image"), imagen(4, "https://p16/sub.png"), con(1, "https://p16/mod.png", "", "", true, 0), con(11, "", "LIVE Pro", "", true, 0)],
+            pb::FansClubInfo { is_sleeping: false, fans_level: 0, fans_club_name: "Las estrellas".into() }.encode_to_vec());
+        assert_eq!(u["gifterLevel"], 23); assert_eq!(u["fanLevel"], 12); assert_eq!(u["fanOff"], true); assert_eq!(u["fanClub"], "Las estrellas"); assert_eq!(u["topRank"], 2);
+        assert_eq!(u["subscriber"], true); assert_eq!(u["moderator"], true); assert!(u.get("gifterOff").is_none());
+        assert_eq!(u["insignias"], json!({ "don": "https://p16/don.png", "fan": "https://p16/fan.png", "top": "https://p16/ranklist_top_gifter_2.png~x.image", "sub": "https://p16/sub.png", "mod": "https://p16/mod.png" }));
+        assert_eq!(u["otras"], json!([{ "img": "", "t": "LIVE Pro" }]));
+        // Escondida: no se enseña el nivel de donador. Sin «display» en ninguna, valen todas; el nivel sale del texto si falta, y una imagen sin https no pasa.
+        let e = dice(vec![con(8, "https://p16/don.png", "23", "23", false, 0), con(1, "", "", "", true, 0)], vec![]); assert!(e.get("gifterLevel").is_none()); assert!(e.get("insignias").is_none());
+        let s = dice(vec![con(8, "http://p16/don.png", "7", "", false, 0), con(6, "", "No. 1", "", false, 0)], vec![0xff]); assert_eq!(s["gifterLevel"], 7); assert_eq!(s["topRank"], 1); assert!(s.get("insignias").is_none()); assert!(s.get("fanLevel").is_none());
+        // Como llega en un live de verdad: el nivel con «display» y el top solo con su imagen, sin decir el puesto.
+        let t = dice(vec![con(8, "https://p16/don.png", "27", "27", true, 0), pb::BadgeStruct { scene_type: 6, image: pb::BadgeImage { image: foto("https://p16/new_top_gifter_version_2.png~x.image") }.encode_to_vec(), ..Default::default() }.encode_to_vec()], vec![]);
+        assert_eq!(t["gifterLevel"], 27); assert_eq!(t["topGifter"], true); assert!(t.get("topRank").is_none()); assert_eq!(t["insignias"]["top"], "https://p16/new_top_gifter_version_2.png~x.image");
+        // Una parte ilegible no estropea el resto.
+        let r = dice(vec![pb::BadgeStruct { scene_type: 8, extra: Some(pb::BadgeExtra { level: "31".into() }), combine: vec![0xff, 0xff], ..Default::default() }.encode_to_vec()], vec![]); assert_eq!(r["gifterLevel"], 31);
+        assert!(dice(vec![], vec![]).get("insignias").is_none());
+    }
+    #[test]
+    fn extras_del_chat() {
+        let x = |o: Out| match o { Out::Extra(v) => v, _ => Value::Null };
+        let em = |u: &str| pb::EmoteModel { image: foto(u) };
+        let c = ev(normalize(&msg("WebcastChatMessage", pb::WebcastChatMessage { user: user(), content: "hola que tal".into(), at_user: pb::UserSuelto { nickname: "Leo".as_bytes().to_vec(), display_id: vec![] }.encode_to_vec(),
+            emotes: vec![pb::EmoteWithIndex { index: 5, emote: Some(em("https://p16/e.webp")) }.encode_to_vec(), vec![0xff, 0xff], pb::EmoteWithIndex { index: 1, emote: Some(em("javascript:x")) }.encode_to_vec()], ..Default::default() }.encode_to_vec()), &[]));
+        assert_eq!(c["type"], "chat"); assert_eq!(c["emotes"], json!([{ "i": 5, "img": "https://p16/e.webp" }])); assert_eq!(c["para"], "Leo");
+        let s = x(normalize(&msg("WebcastEmoteChatMessage", pb::WebcastEmoteChatMessage { user: user(), emote_list: vec![em("https://p16/s.webp")], ..Default::default() }.encode_to_vec()), &[]));
+        assert_eq!(s["type"], "sticker"); assert_eq!(s["emotes"][0]["img"], "https://p16/s.webp");
+        let sube = |t: i32, d: i32, f: i32| x(normalize(&msg("WebcastBarrageMessage", pb::WebcastBarrageMessage { msg_type: t, user: user(), user_grade: Some(pb::BarrageGrado { current_grade: d, user: None }), fans_level: Some(pb::BarrageGrado { current_grade: f, user: user() }), ..Default::default() }.encode_to_vec()), &[]));
+        let d = sube(8, 20, 0); assert_eq!(d["que"], "don"); assert_eq!(d["nivel"], 20); assert_eq!(d["user"]["gifterLevel"], 20); assert_eq!(sube(10, 0, 5)["user"]["fanLevel"], 5); assert!(sube(10, 9, 0).is_null()); assert!(sube(9, 20, 5).is_null());
+        let fija = |a: i32, t: &str, seg: i64| x(normalize(&msg("WebcastRoomPinMessage", pb::WebcastRoomPinMessage { action: a, display_duration: seg, chat_message: Some(pb::WebcastChatMessage { user: user(), content: t.into(), ..Default::default() }), ..Default::default() }.encode_to_vec()), &[]));
+        let f = fija(1, "Normas del chat", 60_000); assert_eq!(f["type"], "fija"); assert_eq!(f["comment"], "Normas del chat"); assert_eq!(f["seg"], 60); assert_eq!(fija(1, "a", 90)["seg"], 90); assert!(fija(1, "a", 0).get("seg").is_none()); assert!(fija(1, "", 5).is_null()); assert_eq!(fija(2, "", 0)["quita"], true);
+        let q = x(normalize(&msg("WebcastQuestionNewMessage", pb::WebcastQuestionNewMessage { data: Some(pb::Pregunta { content: "¿A qué juegas?".into(), user: user() }), ..Default::default() }.encode_to_vec()), &[]));
+        assert_eq!(q["type"], "pregunta"); assert_eq!(q["comment"], "¿A qué juegas?");
+    }
     #[test]
     fn resto() {
         let c = ev(normalize(&msg("WebcastChatMessage", pb::WebcastChatMessage { user: user(), content: "!girar hola".into(), user_identity: Some(pb::UserIdentity { is_moderator_of_anchor: true, ..Default::default() }), ..Default::default() }.encode_to_vec()), &[]));
@@ -384,7 +495,7 @@ mod tests {
         assert_eq!(c["comment"], "!girar hola"); assert_eq!(c["user"]["moderator"], true); assert_eq!(c["user"]["follower"], false);
         // Club de fans nivel 3 (insignia), sigue y le siguen; una insignia ilegible no estropea el mensaje.
         let mut fan = user().unwrap();
-        fan.badge_list = vec![vec![0xff, 0xff], pb::BadgeStruct { scene_type: 10, extra: Some(pb::BadgeExtra { level: "3".into() }) }.encode_to_vec(), pb::BadgeStruct { scene_type: 7, extra: None }.encode_to_vec()];
+        fan.badge_list = vec![vec![0xff, 0xff], pb::BadgeStruct { scene_type: 10, extra: Some(pb::BadgeExtra { level: "3".into() }), ..Default::default() }.encode_to_vec(), pb::BadgeStruct { scene_type: 7, ..Default::default() }.encode_to_vec()];
         let c = ev(normalize(&msg("WebcastChatMessage", pb::WebcastChatMessage { user: Some(fan), content: "hola".into(), user_identity: Some(pb::UserIdentity { is_follower_of_anchor: true, is_mutual_following_with_anchor: true, ..Default::default() }), ..Default::default() }.encode_to_vec()), &[]));
         assert_eq!(c["user"]["fanLevel"], 3); assert_eq!(c["user"]["subscriber"], true); assert_eq!(c["user"]["friend"], true); assert!(c["user"].get("owner").is_none());
         let l = ev(normalize(&msg("WebcastLikeMessage", pb::WebcastLikeMessage { count: 15, total: 1234, user: user(), ..Default::default() }.encode_to_vec()), &[]));

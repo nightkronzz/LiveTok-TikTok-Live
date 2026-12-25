@@ -318,7 +318,7 @@ if (LT.preview) {
     buddies: { av: '.face', name: '.tag', text: '.say', deco: '.crown' },
     captcha: { off: 1 }, dock: { off: 1 }, fx: { off: 1 },
     card: { av: '.pic', gift: '.gift', title: '.lab', name: '.name', sub: '.sub', val: '.big', grad: { '.big': '#fff' } },
-    chat: { box: '.msg.lt-glass, html.panel #list', row: '.msg', list: '#list', av: '.msg > img:not(.lti), .msg > i', name: '.msg b', text: '.msg span.t', badge: '.bd' },
+    chat: { box: '.msg.lt-glass, html.panel #list, html.tiktok .msg', row: '#list .msg', list: '#list', av: '.msg > img:not(.lti), .msg > i', gift: '.msg img.g', name: '.msg b > .n', text: '.msg span.t', ico: '.msg > svg', badge: '.bd' },
     days: { box: '.s-cal .t', title: '.txt', num: '.txt .n', sub: '.sub', bar: { t: '.bar', f: '.bar i', x: '.bar' }, grad: { '.n': '#fff', '.s-cal .n': '#1e1033' } },
     dashboard: { row: '.st, .it', list: '.ls', title: '.col h3', av: '.it img:not(.g):not(.lti), .it .lt-initial', gift: '.it img.g', ico: '.st span, .it > span:not(.n):not(.v)', name: '.it b', val: '.it .v, .st b', sub: '.st small, .it .tx div, .empty', num: '.n', keep: 'select' },
     drop: { box: '.banner', text: '.banner', name: '.name', keep: '.coin' },

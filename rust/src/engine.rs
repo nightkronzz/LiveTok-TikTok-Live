@@ -67,14 +67,14 @@ impl State {
             "gift" => {
                 let total = n0(&ev["gift"]["coins"]) * n0(&ev["gift"]["count"]);
                 self.stat_add("coins", total); self.stat_add("gifts", n0(&ev["gift"]["count"]));
-                let e = self.top_gifters.entry(uid.clone()).or_insert_with(|| spread(user, json!({ "coins": 0 })));
+                let e = self.top_gifters.entry(uid.clone()).or_insert_with(|| spread(&crate::vivo::sin_insignias(user), json!({ "coins": 0 })));
                 e["coins"] = jn(n0(&e["coins"]) + total); e["nick"] = user["nick"].clone();
                 self.add_points(user, total * num(&s["pointsPerCoin"]), "regalo", total, 0.0, true);
             }
             "like" => {
                 let likes = n0(&ev["likes"]);
                 self.stats["likes"] = jn((self.stat("likes") + likes).max(n0(&ev["totalLikes"])));
-                let e = self.top_likers.entry(uid.clone()).or_insert_with(|| spread(user, json!({ "likes": 0 })));
+                let e = self.top_likers.entry(uid.clone()).or_insert_with(|| spread(&crate::vivo::sin_insignias(user), json!({ "likes": 0 })));
                 e["likes"] = jn(n0(&e["likes"]) + likes);
                 self.add_points(user, (likes / 10.0) * num(&s["pointsPerLikes"]), "likes", 0.0, likes, true);
             }

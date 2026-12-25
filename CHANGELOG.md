@@ -1,5 +1,16 @@
 # Historial de versiones
 
+## 2.7.0 — El chat de TikTok, completo
+
+- **Nivel de donador** junto al nombre de cada persona, con un color según su nivel.
+- **Club de fans (Quiéreme)**: el nivel de cada persona y, si quieres, el nombre del club. Si lo tiene inactivo, sale en gris.
+- **Más insignias**: moderador, suscriptor con la imagen de tu canal, top del live, amigo, nuevo donador y cuenta verificada.
+- **Stickers, preguntas, menciones y mensaje fijado**, como en la app.
+- **Subidas de nivel** en el propio chat y, si quieres, también regalos, seguidores, compartidos, likes y quién entra.
+- **Diseño «Como en TikTok»** para el overlay del chat. Cada cosa se enciende o se apaga en su editor.
+- Todo esto sale también en el **chat flotante** y en *En directo*.
+- Corregido: el chat para moderar mostraba «null» en la cabecera al abrirlo desde otro equipo.
+
 ## 2.6.1 — BedrockBox y TntBox como los juegas
 
 - **BedrockBox**: ganas al completar la última capa. Da igual si más abajo queda algún bloque suelto.

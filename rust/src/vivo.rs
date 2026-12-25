@@ -14,10 +14,10 @@ const MAX_JOINS: usize = 60;
 const MAX_POINTS: usize = 360;
 
 #[derive(Default)]
-struct Live { feed: VecDeque<Value>, joins: VecDeque<Value>, points: VecDeque<Value>, pf: HashMap<String, (Option<i64>, Option<f64>)>, since: i64 }
+struct Live { feed: VecDeque<Value>, joins: VecDeque<Value>, points: VecDeque<Value>, pf: HashMap<String, (Option<i64>, Option<f64>)>, since: i64, fijo: Option<Value> }
 static LV: Lazy<Mutex<Live>> = Lazy::new(|| Mutex::new(Live::default()));
 
-pub fn reset() { let mut l = LV.lock(); l.feed.clear(); l.joins.clear(); l.points.clear(); l.since = now_ms(); }
+pub fn reset() { let mut l = LV.lock(); l.feed.clear(); l.joins.clear(); l.points.clear(); l.fijo = None; l.since = now_ms(); }
 
 /// Para seguir donde estaba al volver a abrir LiveTok (sesion.rs).
 pub fn guarda() -> Value { let l = LV.lock(); json!({ "feed": l.feed, "joins": l.joins, "points": l.points, "since": l.since }) }
@@ -50,9 +50,23 @@ pub fn on_event(ev: &Value) {
     if l.feed.len() > MAX_FEED { l.feed.pop_front(); }
 }
 
+/// Los tops se mandan con cada evento: van sin las imágenes de las insignias.
+pub fn sin_insignias(u: &Value) -> Value { let mut u = u.clone(); if let Some(o) = u.as_object_mut() { for k in ["insignias", "otras"] { o.remove(k); } } u }
+
+/// Mensaje fijado en el chat de TikTok, para quien abra el overlay después. Con `seg` se quita solo.
+pub fn fija(x: &mut Value) {
+    if let Some(s) = x["seg"].as_i64() { x["hasta"] = json!(now_ms() + s * 1000); }
+    LV.lock().fijo = if truthy(&x["quita"]) { None } else { Some(x.clone()) };
+}
+pub fn fijo() -> Option<Value> { LV.lock().fijo.clone().filter(|x| x["hasta"].as_i64().map_or(true, |h| h > now_ms())) }
+
 /// Quita un mensaje o todos los de una persona (moderar.rs).
 pub fn borra(mid: &str, id: &str) {
-    LV.lock().feed.retain(|e| e["type"] != "chat" || !((!mid.is_empty() && js(&e["mid"]) == mid) || (!id.is_empty() && js(&e["user"]["id"]).to_lowercase() == id)));
+    let suyo = |e: &Value| (!mid.is_empty() && js(&e["mid"]) == mid) || (!id.is_empty() && js(&e["user"]["id"]).to_lowercase() == id);
+    let mut l = LV.lock();
+    l.feed.retain(|e| !(["chat", "sticker", "pregunta"].contains(&js(&e["type"]).as_str()) && suyo(e)));
+    if l.fijo.as_ref().map_or(false, suyo) { l.fijo = None; }
+    drop(l);
     crate::sesion::toca();
 }
 /// Quién tiene ese número de usuario, según lo último que escribió.

@@ -84,7 +84,7 @@
 .dl-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; } .dl-cols .card { margin: 0; padding: 16px 6px 6px 16px; }
 @media (max-width: 1080px) { .dl-cols { grid-template-columns: 1fr 1fr; } }
 .dl-list { height: 420px; overflow-y: auto; padding-right: 10px; }
-.dl-top { display: flex; align-items: center; gap: 6px; } .dl-top em { font-style: normal; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--surface3); color: var(--p4); }
+.dl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; } .dl-top .ins { font-size: 10px; } .dl-top em { font-style: normal; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--surface3); color: var(--p4); }
 .dl-list time { margin-left: auto; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; flex: none; }
 .quien { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .dl-list .pf-badge { transform: scale(.75); margin: -4px; }

@@ -28,17 +28,18 @@
 
   const TXT = {
     like: e => [ 'dio ', el('b', {}, fmt(e.likes)), e.likes === 1 ? ' like' : ' likes'], follow: () => ['te empezó a seguir'], share: () => ['compartió tu live'],
-    subscribe: e => [e.gifted ? `regaló ${e.count > 1 ? e.count + ' suscripciones' : 'una suscripción'}` : 'se suscribió' + (e.months > 1 ? ` (${e.months} meses)` : '')], raid: e => [`llegó con ${fmt(e.viewers)} espectadores`], redeem: e => ['canjeó ', el('b', {}, e.reward?.title || 'una recompensa')],
+    subscribe: e => [e.gifted ? `regaló ${e.count > 1 ? e.count + ' suscripciones' : 'una suscripción'}` : 'se suscribió' + (e.months > 1 ? ` (${e.months} meses)` : '')], raid: e => [`llegó con ${fmt(e.viewers)} espectadores`], sube: e => [INS.sube(e)], redeem: e => ['canjeó ', el('b', {}, e.reward?.title || 'una recompensa')],
   };
-  const TI = { like: 'corazon', follow: 'seguir', share: 'compartir', subscribe: 'estrella', raid: 'gente', redeem: 'estrella' };
+  const TI = { like: 'corazon', follow: 'seguir', share: 'compartir', subscribe: 'estrella', raid: 'gente', redeem: 'estrella', sube: 'subir' };
   const nombre = e => el('b', { class: 'quien' }, e.user?.nick || 'Alguien');
   const cuando = e => el('time', {}, hora(e.t || Date.now()));
   function fila(e) {
     const pf = e.platform && e.platform !== 'tiktok' ? badge(e.platform) : null;
-    if (e.type === 'chat') return el('div', { class: 'dl-msg' }, cara(e.user), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), e.user?.moderator ? el('em', {}, 'mod') : null, e.user?.subscriber ? el('em', {}, 'sub') : null, pf, cuando(e)), el('p', {}, e.comment || '')));
-    if (e.type === 'gift') { const c = (e.gift.coins || 0) * (e.gift.count || 1); return el('div', { class: 'dl-gift' + (c >= 1000 ? ' grande' : c >= 100 ? ' medio' : '') }, giftIcon(e.gift, 44), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), pf, cuando(e)), el('p', {}, `${e.gift.name} × ${fmt(e.gift.count)}`)), el('strong', {}, fmt(c), el('small', {}, e.gift.currency === 'bits' ? 'bits' : e.gift.currency === 'kicks' ? 'kicks' : c === 1 ? 'moneda' : 'monedas'))); }
+    if (CHAT.has(e.type)) return el('div', { class: 'dl-msg' }, cara(e.user), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), INS.lista(e.user, { yo: 'TÚ' }), e.type === 'pregunta' ? el('em', {}, 'pregunta') : null, pf, cuando(e)), el('p', { class: INS.solo(e) ? 'ins-solo' : null }, INS.texto(e))));
+    if (e.type === 'gift') { const c = (e.gift.coins || 0) * (e.gift.count || 1); return el('div', { class: 'dl-gift' + (c >= 1000 ? ' grande' : c >= 100 ? ' medio' : '') }, giftIcon(e.gift, 44), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), INS.lista(e.user, { rol: false }), pf, cuando(e)), el('p', {}, `${e.gift.name} × ${fmt(e.gift.count)}`)), el('strong', {}, fmt(c), el('small', {}, e.gift.currency === 'bits' ? 'bits' : e.gift.currency === 'kicks' ? 'kicks' : c === 1 ? 'moneda' : 'monedas'))); }
     return el('div', { class: 'dl-act a-' + e.type }, el('span', { class: 'dl-ic' }, ico(TI[e.type] || 'estrella')), el('div', {}, nombre(e), ' ', TXT[e.type]?.(e) || ''), pf, cuando(e));
   }
+  const CHAT = new Set(['chat', 'sticker', 'pregunta']);
   const LISTA = { chat: ['dlChat', 200], gift: ['dlGifts', 100], act: ['dlActs', 120] };
   let ultLike = null;
   function push(e, lento) {
@@ -49,7 +50,7 @@
       while (box.children.length > 40) box.lastChild.remove();
       return;
     }
-    const k = e.type === 'chat' ? 'chat' : e.type === 'gift' ? 'gift' : TXT[e.type] ? 'act' : null; if (!k) return;
+    const k = CHAT.has(e.type) ? 'chat' : e.type === 'gift' ? 'gift' : TXT[e.type] ? 'act' : null; if (!k) return;
     const [id, max] = LISTA[k], box = $('#' + id); if (!box) return;
     box.querySelector('.empty')?.remove();
     if (e.type === 'like' && ultLike?.id === e.user?.id && ultLike.row === box.firstChild) { ultLike.ev.likes += e.likes; const r = fila(ultLike.ev); r.style.animation = 'none'; box.replaceChild(r, ultLike.row); ultLike.row = r; return; }
@@ -118,6 +119,7 @@
   LTX.onState.push(async () => { await estado().catch(() => {}); L = await api('GET', '/api/live').catch(() => L); cards(S.stats); cabecera(); });
   LTX.onMsg.push(m => {
     if (m.kind === 'event') llega({ ...m.event, t: Date.now() });
+    if (m.kind === 'chatx' && m.e.type !== 'fija') llega({ ...m.e, t: Date.now() });
     if (m.kind === 'borra') $$('#dlChat .dl-msg').forEach(r => { if (r.ev && ((m.mid && r.ev.mid === m.mid) || (m.id && String(r.ev.user?.id).toLowerCase() === m.id))) r.remove(); });
     if (m.kind === 'live') { L = { ...L, ...m.live }; cards(S.stats); cabecera(); if ($('#view-directo').classList.contains('active')) grafica(); }
     if (m.kind === 'status') { on.tiktok = m.status === 'conectado'; cabecera(); }

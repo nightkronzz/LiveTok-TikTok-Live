@@ -75,6 +75,7 @@ message User {
   ImageModel avatar_thumb = 9;
   ImageModel avatar_medium = 10;
   ImageModel avatar_large = 11;
+  bool verified = 12;
   FollowInfo follow_info = 22;
   string display_id = 38;
   string sec_uid = 46;
@@ -84,10 +85,15 @@ message User {
   string id_str = 1028;
 }
 
-// Insignias junto al nombre. scene_type: 1 moderador, 4 y 7 suscriptor, 8 nivel de regalos, 10 club de fans (nivel en extra).
-message BadgeStruct { int32 scene_type = 3; BadgeExtra extra = 12; }
+// Insignias junto al nombre. scene_type: 1 moderador, 2 primer regalo, 4 y 7 suscriptor, 6 top del live, 8 nivel de donador, 10 club de fans.
+// Vienen de cuatro formas (imagen, texto clave, texto suelto o icono con texto). Cada una se lee aparte: si cambia, se conserva lo demás.
+message BadgeStruct { int32 scene_type = 3; int32 display_status = 5; bool display = 11; BadgeExtra extra = 12; bytes image = 20; bytes text = 21; bytes str = 22; bytes combine = 23; }
 message BadgeExtra { string level = 5; }
-message FansClubInfo { int64 fans_level = 2; }
+message BadgeImage { ImageModel image = 2; }
+message BadgeTexto { string default_pattern = 3; }
+message BadgeStr { string str = 2; }
+message BadgeCombine { ImageModel icon = 2; string str = 4; }
+message FansClubInfo { bool is_sleeping = 1; int64 fans_level = 2; string fans_club_name = 6; }
 
 message UserIdentity {
   bool is_gift_giver_of_anchor = 1;
@@ -141,8 +147,26 @@ message WebcastChatMessage {
   CommonMessageData common = 1;
   User user = 2;
   string content = 3;
+  bytes at_user = 12;           // a quién responde (UserSuelto)
+  repeated bytes emotes = 13;   // stickers dentro del texto (EmoteWithIndex)
   UserIdentity user_identity = 18;
 }
+
+// Stickers: dentro de un comentario (con su posición) o como mensaje propio.
+message EmoteWithIndex { int32 index = 1; EmoteModel emote = 2; }
+message EmoteModel { ImageModel image = 2; }
+message WebcastEmoteChatMessage { CommonMessageData common = 1; User user = 2; repeated EmoteModel emote_list = 3; UserIdentity user_identity = 5; }
+
+// Avisos del chat. msg_type: 8 sube de nivel de donador, 10 sube de nivel en el club de fans.
+message BarrageGrado { int32 current_grade = 1; User user = 4; }
+message WebcastBarrageMessage { CommonMessageData common = 1; int32 msg_type = 3; User user = 50; BarrageGrado user_grade = 100; BarrageGrado fans_level = 101; }
+
+// Mensaje fijado. action: 1 fijar, 2 quitar.
+message WebcastRoomPinMessage { CommonMessageData common = 1; WebcastChatMessage chat_message = 2; int32 action = 33; int64 display_duration = 34; }
+
+// Preguntas del apartado de preguntas y respuestas.
+message Pregunta { string content = 2; User user = 5; }
+message WebcastQuestionNewMessage { CommonMessageData common = 1; Pregunta data = 2; }
 
 // Quien modera (en la app o en el chat oficial) borró mensajes o silenció a alguien.
 message WebcastImDeleteMessage { CommonMessageData common = 1; repeated int64 delete_msg_ids = 2; repeated int64 delete_user_ids = 3; }

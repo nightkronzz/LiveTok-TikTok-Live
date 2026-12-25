@@ -149,7 +149,7 @@ Object.assign(OV_SIZE, { 'rankup.html': [560, 230], 'poll.html': [460, 420], 'bi
   'retos.html': [480, 420], 'juego.html': [660, 430], 'clanes.html': [480, 430], 'tienda.html': [440, 470], 'avisos.html': [540, 134], 'mascota.html': [420, 480], 'jefe.html': [660, 460], 'carrera.html': [740, 440], 'mapa.html': [680, 530], 'muro.html': [780, 640], 'creditos.html': [1920, 1080], 'espera.html': [1920, 1080],
   'board.html': [350, 620], 'notify.html': [460, 120], 'timervalues.html': [444, 190], 'timer.html': [400, 250], 'days.html': [420, 190], 'days.html#pill': [380, 130], 'days.html#big': [320, 320], 'days.html#cal': [290, 310], 'goals.html': [540, 240], 'dashboard.html': [1200, 680] });
 // Opciones propias de cada overlay (parámetros que se guardan con su diseño).
-const SI_NO = [['1', 'Sí'], ['0', 'No']], CUANTOS = (...l) => l.map(n => [String(n), String(n)]);
+const SI_NO = [['1', 'Sí'], ['0', 'No']], COMO_TT = [['', 'Solo en «Como en TikTok»'], ['1', 'Sí'], ['0', 'No']], CUANTOS = (...l) => l.map(n => [String(n), String(n)]);
 const OV_OPTS = {
   'retos.html': [['n', 'Cuántos se ven', CUANTOS(5, 3, 4, 6, 8, 10)], ['hechos', 'Los que ya hiciste', [['1', 'Mostrar tachados'], ['0', 'Quitar']]]],
   'juego.html': [['juego', 'Vista previa', [['', 'Van pasando'], ['trivia', 'Trivia'], ['ahorcado', 'Ahorcado'], ['numero', 'Adivina el número']]]],
@@ -162,7 +162,10 @@ const OV_OPTS = {
   'muro.html': [['de', 'Quiénes salen', [['live', 'Los de este live'], ['siempre', 'Los de siempre']]], ['n', 'Cuántas fotos', CUANTOS(30, 12, 20, 40, 60, 80)], ['valor', 'Monedas', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'creditos.html': [['cuando', 'Cuándo empiezan', [['boton', 'Cuando pulso «Lanzar»'], ['escena', 'Al mostrar la escena en OBS']]], ['vel', 'Velocidad', [['normal', 'Normal'], ['lenta', 'Lenta'], ['rapida', 'Rápida']]], ['fondo', 'Fondo oscuro', SI_NO], ['final', 'Última frase', 'text', '', '¡Hasta el próximo live!']],
   'espera.html': [['sub', 'Segunda línea', 'text', '', 'Ponte cómodo, ya casi estamos'], ['min', 'Cuenta atrás', [['', 'La normal'], ['0', 'Sin cuenta atrás'], ['1', '1 minuto'], ['2', '2 minutos'], ['3', '3 minutos'], ['5', '5 minutos'], ['10', '10 minutos'], ['15', '15 minutos'], ['30', '30 minutos']]], ['hora', 'O hasta una hora', 'text', '', '21:00'], ['ya', 'Al llegar a cero', 'text', '', '¡Ya empezamos!'], ['fondo', 'Fondo', [['', 'El normal'], ['estrellas', 'Estrellas'], ['ondas', 'Ondas'], ['luces', 'Luces'], ['nada', 'Transparente']]], ['redes', 'Tus redes', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
-  'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel']]], ['avatars', 'Fotos', [['1', 'Sí'], ['0', 'No']]], ['badges', 'Insignias TOP/MOD/SUB', [['1', 'Sí'], ['0', 'No']]], ['max', 'Mensajes en pantalla', [['5', '5'], ['7', '7'], ['8', '8'], ['9', '9'], ['12', '12']]], ['gifts', 'Mostrar regalos', [['0', 'No'], ['1', 'Sí']]], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
+  'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel'], ['tiktok', 'Como en TikTok']]], ['avatars', 'Fotos', SI_NO],
+    ['badges', 'Insignias', [['1', 'Mostrar'], ['0', 'Ocultar todas']]], ['niv', 'Nivel de donador', SI_NO], ['fan', 'Club de fans (Quiéreme)', [['1', 'Nivel'], ['2', 'Nivel y nombre'], ['0', 'No']]], ['rol', 'MOD, SUB y demás', SI_NO], ['topn', 'TOP 1, 2 y 3 del live', SI_NO],
+    ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['join', 'Quién entra', COMO_TT], ['likes', 'Likes', COMO_TT],
+    ['max', 'Mensajes en pantalla', CUANTOS(5, 7, 8, 9, 12), '8'], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
   'top.html': [['view', 'Vista', [['podium', 'Podio'], ['list', 'Lista'], ['bars', 'Barras (proporcionales al #1)'], ['grid', 'Rejilla'], ['row', 'En fila'], ['single', 'Solo el #1 (grande)'], ['compact', 'Texto compacto'], ['deco', 'Decorado']]], ['n', 'Cuántos puestos', Array.from({ length: 20 }, (_, i) => [String(i + 1), 'Top ' + (i + 1)]), '6'], ['notitle', 'Título', [['0', 'Mostrar'], ['1', 'Ocultar']]], ['empty', 'Puestos vacíos', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'jar.html': [['mode', 'Modo', [['classic', 'Clásico'], ['merge', '2048 (iguales se fusionan)'], ['price', 'Por precio']]], ['jar', 'Recipiente', [['1', 'Tarro'], ['2', 'Botella'], ['3', 'Pecera']]], ['full', 'Al llenarse', [['keep', 'Se quedan dentro'], ['spill', 'Rebosan']]], ['gsize', 'Tamaño de los regalos', [['m', 'M'], ['s', 'S'], ['l', 'L']]]],
   'buddies.html': [['type', 'Personajes', [['avatars', 'Fotos'], ['animals', 'Animales'], ['minecraft', 'Criaturas'], ['heroes', 'Héroes']]], ['max', 'Cuántos', [['5', '5'], ['8', '8'], ['10', '10']]]],
@@ -211,7 +214,12 @@ const OV_TEST = {
   'captcha.html': () => post('/api/captcha/start', { type: 'random', window: false }), 'spinner.html': () => post('/api/spinner/test', { id: (FX?.spinners?.[0] || {}).id }),
   'wins.html': () => post('/api/wins', { op: 'win' }), 'mchud.html': () => post('/api/wins', { op: 'win' }),
   'followers.html': () => post('/api/simulate', { type: 'follow' }), 'notify.html': () => post('/api/simulate', { type: ['follow', 'share', 'subscribe'][Math.random() * 3 | 0] }),
-  'chat.html': () => post('/api/simulate', { type: 'chat', comment: '¡Hola desde la prueba! 💜' }),
+  'chat.html': async () => {
+    const al = a => a[Math.random() * a.length | 0], nivel = al([3, 12, 18, 24, 33, 41]);
+    await post('/api/simulate', { type: 'chat', nick: 'Ana', comment: '¡Hola desde la prueba! 💜', gifterLevel: nivel, fanLevel: al([2, 8, 15, 26, 34]), fanClub: 'Mi club', moderator: true });
+    await post('/api/simulate', { type: 'chat', nick: 'Luis', comment: 'qué buen live @Ana', gifterLevel: al([1, 7, 21]), subscriber: true });
+    await post('/api/simulate', { type: 'sube', que: 'don', nivel: nivel + 1, nick: 'Ana', gifterLevel: nivel + 1 });
+  },
   'timer.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'gift', gift: 'Rose', count: 3 }); },
   'battle.html': async () => { if (!FX) await loadFX(); if (!FXS.battle?.active) await post('/api/battle/start', { seconds: 30 }); for (const t of FX.battle.teams.filter(t => t.gift)) await post('/api/simulate', { type: 'gift', gift: giftByName(t.gift, t.giftCoins)?.id || t.gift, count: 1 + Math.random() * 9 | 0 }); },
   'match.html': async () => { await post('/api/match/start', { title: FX?.match?.title, seconds: 30 }); for (const count of [3, 7, 5]) await post('/api/simulate', { type: 'gift', gift: 'Rose', count }); },
@@ -238,7 +246,7 @@ function ovGroups() {
       ['✨ Animación de puntos', 'Foto del espectador y los puntos que gana.', 'info.html?mode=points'],
       ['🔁 Interacciones', 'Muestra por turnos qué hace cada regalo según tus reglas.', 'interactions.html']]],
     ['chat', 'Chat y eventos', [
-      ['💬 Chat', 'Burbujas o panel, con insignias TOP 1, MOD y SUB.', 'chat.html'],
+      ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers y el mensaje fijado, como en TikTok.', 'chat.html'],
       ['📜 Feed de eventos', 'Lista animada de regalos, follows y chat.', 'feed.html'],
       ['🗳 Encuesta por chat', 'Votan escribiendo 1, 2, 3… con barras y cuenta atrás.', 'poll.html'],
       ['😀 Emojis voladores', 'Los emojis del chat cruzan la pantalla.', 'fx.html?type=emoji'],

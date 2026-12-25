@@ -123,6 +123,8 @@ const CONSEJOS = [
   ['Muestra la canción que suena en tu PC, aunque no uses Spotify.', 'songs'],
   ['Cambia el texto de cada comando y lo que responde.', 'chat'],
   ['Apaga los comandos que no uses.', 'chat'],
+  ['El overlay del chat enseña el nivel de donador y el del club de fans de cada persona.', 'overlays'],
+  ['¿Te gusta el chat de TikTok? Pon el overlay del chat en «Como en TikTok».', 'overlays'],
 
   // ---------- comunidad ----------
   ['Ponle nombre propio a los puntos de tu live.', 'users'],
