@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.1-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.1-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -71,8 +71,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.13.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
-| **[LiveTok-2.13.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
+| **[LiveTok-2.13.1-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.1-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
+| **[LiveTok-2.13.1-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.1-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
 | **[livetok-mc-2.2.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.2.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -262,7 +262,7 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.13.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.13.1-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).
@@ -343,7 +343,7 @@ Si te ayuda en tus directos, sígueme y menciona a [@nightkronzz](https://www.ti
 
 La conexión con TikTok LIVE está adaptada de [TikTok-Live-Connector](https://github.com/zerodytrash/TikTok-Live-Connector), de zerodytrash y colaboradores, también con licencia AGPL-3.0. El resto de componentes de terceros y sus licencias: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-LiveTok no está afiliado, patrocinado ni respaldado por TikTok, ByteDance, Kick, Twitch, Mojang, Microsoft ni Roblox Corporation. Sus marcas son de sus respectivos dueños.
+LiveTok no está afiliado, patrocinado ni respaldado por TikTok, ByteDance, Kick, Twitch, Mojang, Microsoft ni Roblox Corporation. Sus marcas y logos son de sus respectivos dueños: los de TikTok, Kick y Twitch solo señalan cada conexión, no forman parte de la licencia AGPL-3.0 y no se pueden modificar.
 
 <details>
 <summary><b>English summary</b></summary>

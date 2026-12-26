@@ -1,5 +1,9 @@
 # Historial de versiones
 
+## 2.13.1 — Los logos de cada plataforma
+
+- **TikTok, Kick y Twitch con su logo** en las conexiones de *Inicio*, en los chats oficiales, en *En directo*, en *LIVES* y en el chat flotante. Antes salían con una letra o un símbolo.
+
 ## 2.13.0 — El control, también en el PC
 
 **Control del live**

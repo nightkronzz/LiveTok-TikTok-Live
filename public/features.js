@@ -116,7 +116,7 @@ function vozPlataforma(p, t, put) {
     const nivel = (key, label, list) => el('label', { class: 'voz-nivel' }, label, el('select', { onchange: e => { c[key] = Number(e.target.value); } }, list.map(([v, n]) => el('option', { value: v, selected: Number(c[key] || 1) === v }, n))));
     box.classList.toggle('off', c.on === false);
     box.replaceChildren(
-      el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: c.on !== false, onchange: e => { c.on = e.target.checked; draw(); } }), el('i'), el('span', { class: 'pf-badge pf-' + p }, LT_PF[p].icon), el('b', {}, LT_PF[p].name)),
+      el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: c.on !== false, onchange: e => { c.on = e.target.checked; draw(); } }), el('i'), LT_marca(p), el('b', {}, LT_PF[p].name)),
       c.on === false ? el('span', { class: 'muted small' }, 'No se lee nada de aquí') : el('div', {},
         el('div', { class: 'chips' }, VOZ_QUIEN[p].map(([k, n]) => el('button', { type: 'button', class: has(k) ? 'on' : '', 'aria-pressed': String(has(k)), onclick: () => pick(k) }, n))),
         p === 'tiktok' && has('fans') ? nivel('fanLevel', 'Club de fans desde el', [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50].map(n => [n, 'nivel ' + n])) : null,

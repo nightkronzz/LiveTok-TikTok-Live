@@ -50,7 +50,7 @@
   .quien em { font-style: normal; font-size: .78em; font-weight: 800; padding: 0 4px; border-radius: 4px; background: var(--p1); color: #fff; text-shadow: none; flex: none; }
   .fijado { flex: none; display: flex; gap: 7px; align-items: flex-start; margin: 6px 8px 0; padding: 6px 9px; border-radius: 9px; background: color-mix(in srgb, var(--p2) 20%, transparent); font-size: .92em; line-height: 1.32; } .fijado:empty { display: none; }
   .fijado svg { width: 14px; height: 14px; margin-top: 2px; flex: none; fill: var(--warn); } .fijado div { min-width: 0; max-height: 4em; overflow-y: auto; overflow-wrap: anywhere; } .fijado b { color: var(--muted); }
-  .quien .pf-badge, .viendo .pf-badge { width: 16px; height: 16px; border-radius: 5px; font-size: 10px; margin: 0; text-shadow: none; } .pf-kick { background: #53fc18; color: #000; } .pf-twitch { background: #9146ff; color: #fff; } .pf-tiktok { background: #fe2c55; color: #fff; }
+  .quien .pf-badge, .viendo .pf-badge { width: 16px; height: 16px; border-radius: 5px; font-size: 10px; margin: 0; text-shadow: none; } .pf-badge { background: center / contain no-repeat; } .pf-tiktok { background-image: url(/img/marcas/tiktok.png); } .pf-kick { background: #000 url(/img/marcas/kick.svg) center / 58% no-repeat; } .pf-twitch { background-image: url(/img/marcas/twitch.svg); }
   .txt { line-height: 1.32; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
   /* Arriba, los últimos regalos: quién, qué y el combo subiendo */
   .regs { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 7px 8px; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); } .regs:empty, .entra:empty { display: none; }
@@ -136,10 +136,10 @@ const TRAZO = {
 }; TRAZO.redeem = TRAZO.sube = TRAZO.subscribe;
 function ico(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.innerHTML = TRAZO[n] || ''; return s; }
 const fmt = n => Number(n || 0).toLocaleString('es');
-const PF = { tiktok: ['TikTok', 'T', u => `https://www.tiktok.com/@${u}`], kick: ['Kick', 'K', u => `https://kick.com/${u}`], twitch: ['Twitch', 'T', u => `https://www.twitch.tv/${u}`] };
+const PF = { tiktok: ['TikTok', u => `https://www.tiktok.com/@${u}`], kick: ['Kick', u => `https://kick.com/${u}`], twitch: ['Twitch', u => `https://www.twitch.tv/${u}`] };
 const pfDe = u => PF[u?.platform] ? u.platform : /^(kick|twitch):/.exec(u?.id || '')?.[1] || 'tiktok';
 const corto = id => String(id || '').replace(/^(kick|twitch):/, '');
-const sello = p => el('span', { class: 'pf-badge pf-' + p, title: PF[p][0] }, PF[p][1]);
+const sello = p => el('span', { class: 'pf-badge pf-' + p, role: 'img', 'aria-label': PF[p][0], title: PF[p][0] });
 const tono = n => [...String(n)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 const llave = new URLSearchParams(location.search).get('key');
 async function api(ruta, cuerpo) {
@@ -314,7 +314,7 @@ function menu(e) {
       calla ? b('soft', 'Dejar que vuelva a hablar', () => haz('hablar', e)) : [el('h3', {}, 'Silenciar: no se ve ni se lee lo que escribe'), el('div', { class: 'tres' }, b('soft', '5 min', () => haz('silenciar', e, { segundos: 300 })), b('soft', '1 hora', () => haz('silenciar', e, { segundos: 3600 })), b('soft', 'Siempre', () => haz('silenciar', e, { segundos: 0 })))],
       el('div', { class: 'dos' }, bloq ? b('soft', 'Desbloquear', () => haz('desbloquear', e)) : b('danger', [ico('bloquear'), 'Bloquear'], () => haz('bloquear', e)), e.type === 'chat' ? b('ghost', [ico('borrar'), 'Borrar mensaje'], () => haz('borrar', e)) : null,
         e.type === 'chat' && e.comment ? b('ghost', 'Mostrar en pantalla', () => { cierraHoja(); api('/api/destaca', { user: u, comment: e.comment, platform: p }).then(() => avisar('Se ve en el overlay «Mensaje destacado»')).catch(x => avisar(x.message, { mal: true })); }) : null,
-        b('ghost', sinVoz ? 'Que la voz lo lea' : 'Que la voz no lo lea', () => haz('voz', e, { on: sinVoz })), b('ghost', 'Ver su perfil', () => { cierraHoja(); const url = PF[p][2](encodeURIComponent(corto(u.id))); DENTRO ? api('/api/open', { url }).catch(x => avisar(x.message, { mal: true })) : open(url, '_blank', 'noopener'); })),
+        b('ghost', sinVoz ? 'Que la voz lo lea' : 'Que la voz no lo lea', () => haz('voz', e, { on: sinVoz })), b('ghost', 'Ver su perfil', () => { cierraHoja(); const url = PF[p][1](encodeURIComponent(corto(u.id))); DENTRO ? api('/api/open', { url }).catch(x => avisar(x.message, { mal: true })) : open(url, '_blank', 'noopener'); })),
       p === 'twitch' && mod.twitch === 'si' ? null : [el('h3', {}, `¿Y en ${nom}?`), el('p', {}, p === 'twitch' ? (mod.twitch === 'permiso' ? 'Desvincula tu cuenta de Twitch en Inicio y vuelve a vincularla: lo que hagas aquí valdrá también allí.' : 'Vincula tu cuenta de Twitch en Inicio y lo que hagas aquí valdrá también allí.') : `Lo de arriba vale en LiveTok: chat, voz, overlays y reglas. Para que tampoco escriba en ${nom}, hazlo también en su chat oficial.`), botonOficial(p, p === 'tiktok' && !est.sesion ? 'Iniciar sesión en TikTok (solo una vez)' : `Abrir el chat oficial de ${nom}`)]]);
 }
 function oficiales() {

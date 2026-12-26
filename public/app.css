@@ -479,9 +479,12 @@ details summary { cursor: pointer; }
 .pf-row .input-icon span { font-size: 12px; opacity: .7; }
 .pf-name { display: flex; align-items: center; gap: 8px; width: 96px; }
 .pf-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-weight: 900; font-size: 12px; color: var(--fuerte); flex: none; margin-right: 4px; }
-.pf-tiktok { background: linear-gradient(135deg, #25f4ee, #fe2c55); }
-.pf-kick { background: #53fc18; color: #0b0e0f; }
-.pf-twitch { background: #9146ff; }
+/* Logos oficiales, sin modificar: solo cambia su tamaño. El de Kick va sobre negro para que se vea también en los temas claros. */
+.pf-badge { background: center / contain no-repeat; }
+.pf-tiktok { background-image: url(/img/marcas/tiktok.png); }
+.pf-kick { background: #000 url(/img/marcas/kick.svg) center / 58% no-repeat; }
+.pf-twitch { background-image: url(/img/marcas/twitch.svg); }
+.pf-row .pf-badge { width: 28px; height: 28px; } .hero h1 .pf-badge { width: 38px; height: 38px; margin-right: 12px; vertical-align: -7px; } h2 .pf-badge, .flo-ofi b .pf-badge { width: 24px; height: 24px; margin-right: 8px; vertical-align: -6px; }
 .pf-state { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--text) 6%, transparent); white-space: nowrap; }
 .pf-state.on { background: color-mix(in srgb, var(--ok) 18%, transparent); color: #34d399; }
 .pf-state.wait { background: color-mix(in srgb, var(--warn) 18%, transparent); color: #fbbf24; }

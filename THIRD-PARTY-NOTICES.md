@@ -7,6 +7,13 @@ LiveTok © 2026 Nightkronz se publica con la licencia GNU AGPL 3.0 (ver LICENSE)
 
 La conexión con TikTok LIVE (`rust/src/tiktok.rs`) está adaptada de la versión 2.6: se pasó de TypeScript a Rust en 2026 y se cambió para LiveTok. Los números de campo de `rust/proto/webcast.proto` salen de tiktok-live-proto, del mismo proyecto y con la misma licencia. El texto de la AGPL está en LICENSE.
 
+## Logos de TikTok, Kick y Twitch
+Los archivos de `public/img/marcas/` son los logos oficiales de cada plataforma, sin modificar, y solo señalan su conexión. Son marcas de sus dueños (TikTok, Kick Streaming Pty Ltd y Twitch Interactive, Inc.): no tienen licencia AGPL, LiveTok no está afiliado a ellos ni cuenta con su aprobación, y quien comparta otra versión tiene que seguir las normas de cada marca.
+
+- TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+- Kick: https://about.kick.com/brand
+- Twitch: https://brand.twitch.com y https://legal.twitch.com/legal/trademark
+
 ## Fabric API
 © FabricMC · https://github.com/FabricMC/fabric · Apache License 2.0. Va sin cambios dentro del mod de Minecraft, con su licencia.
 

@@ -1,13 +1,15 @@
 // LiveTok 1.4 · Multiplataforma: TikTok + Kick + Twitch a la vez, con las mismas reglas, puntos y overlays.
 (() => {
   const PF = {
-    tiktok: { name: 'TikTok', color: '#fe2c55', icon: '♪' },
-    kick: { name: 'Kick', color: '#53fc18', icon: 'K' },
-    twitch: { name: 'Twitch', color: '#9146ff', icon: '◆' },
+    tiktok: { name: 'TikTok', color: '#fe2c55' },
+    kick: { name: 'Kick', color: '#53fc18' },
+    twitch: { name: 'Twitch', color: '#9146ff' },
   };
   window.LT_PF = PF;
   const P = window.LT_PS = { kick: {}, twitch: {} };
-  const badge = p => el('span', { class: 'pf-badge pf-' + p, title: PF[p]?.name || p }, PF[p]?.icon || '?');
+  // El logo oficial de cada plataforma: lo pinta app.css desde /img/marcas.
+  const badge = window.LT_marca = p => el('span', { class: 'pf-badge pf-' + p, role: 'img', 'aria-label': PF[p]?.name || p, title: PF[p]?.name || p });
+  $('#view-home .hero h1')?.prepend(badge('tiktok'));
 
   // ---------- tarjeta «Plataformas» en Inicio ----------
   function card() {
@@ -92,7 +94,7 @@
         el('p', { class: 'muted small' }, 'Kick y Twitch. En Twitch hace falta vincular tu cuenta para saber el nombre de la recompensa.')),
       el('div', { 'data-for': 'raid' }, el('label', { class: 'field' }, 'Mínimo de espectadores ', el('input', { name: 'minViewers', type: 'number', min: 0, placeholder: '0' }))),
       null);
-    const plat = el('label', { class: 'field' }, 'Plataforma ', el('select', { name: 'platform' }, ...[['', '🌐 Todas'], ['tiktok', '♪ Solo TikTok'], ['kick', 'K Solo Kick'], ['twitch', '◆ Solo Twitch']].map(([v, t]) => el('option', { value: v }, t))));
+    const plat = el('label', { class: 'field' }, 'Plataforma ', el('select', { name: 'platform' }, ...[['', 'Todas'], ['tiktok', 'Solo TikTok'], ['kick', 'Solo Kick'], ['twitch', 'Solo Twitch']].map(([v, t]) => el('option', { value: v }, t))));
     $('#ruleForm [data-for="chat"]').after(fields); $('#ruleMas > .row').after(plat);
     const oOpen = openRule, oCollect = collectRule;
     window.openRule = openRule = i => { oOpen(i); const f = F(), t = draft.trigger; f.reward.value = t.reward || ''; f.minViewers.value = t.minViewers || ''; f.platform.value = t.platform || ''; };
@@ -129,7 +131,7 @@
   // ---------- Ajustes → Twitch (Client ID) ----------
   function settingsBox() {
     const host = $('#view-settings') || $('[id^="view-sett"]'); if (!host) return;
-    const c = el('div', { class: 'card' }, el('div', { class: 'card-head' }, el('h2', {}, '◆ Twitch'), el('span', { class: 'tag' }, 'para puntos del canal y seguidores')),
+    const c = el('div', { class: 'card' }, el('div', { class: 'card-head' }, el('h2', {}, badge('twitch'), 'Twitch'), el('span', { class: 'tag' }, 'para puntos del canal y seguidores')),
       el('p', { class: 'muted' }, 'Crea una aplicación gratis en dev.twitch.tv/console (tipo de cliente: Público, URL de redirección: http://localhost) y pega aquí su Client ID. No hace falta ningún secreto.'),
       el('div', { class: 'row' }, el('input', { id: 'twClientId', class: 'grow', placeholder: 'Client ID de Twitch', value: S.settings.twitch?.clientId || '' }),
         el('button', { class: 'btn primary', onclick: safe(async () => { S.settings.twitch = { ...(S.settings.twitch || {}), clientId: $('#twClientId').value.trim() }; await api('PUT', '/api/settings', { twitch: S.settings.twitch }); toast('Guardado ✅', 'ok'); const s = await api('GET', '/api/platforms'); paint('twitch', s.twitch); }) }, 'Guardar')));

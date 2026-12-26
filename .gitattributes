@@ -4,6 +4,7 @@
 *.bin binary
 *.mcpack binary
 *.ttf binary
+public/img/marcas/* -text
 public/modos.json linguist-generated
 minecraft-mod/resources/modos.json linguist-generated
 presets/modo-*.json linguist-generated

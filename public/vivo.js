@@ -3,7 +3,7 @@
 (() => {
   const PFN = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch' };
   const LINK = { tiktok: u => `https://www.tiktok.com/@${u}/live`, kick: u => `https://kick.com/${u}`, twitch: u => `https://www.twitch.tv/${u}` };
-  const badge = p => el('span', { class: 'pf-badge pf-' + p, title: PFN[p] || p }, window.LT_PF?.[p]?.icon || '?');
+  const badge = p => LT_marca(p);
   const dur = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600); return `${h ? h + ':' : ''}${String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`; };
   const hora = t => new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
   const open = url => safe(() => api('POST', '/api/open', { url }))();
@@ -139,7 +139,7 @@
     const a = FLO.ajustes, pon = x => flotante('ajustes', { ajustes: x }), abierta = c.querySelector('details')?.open;
     const tecla = (k, t) => { const o = { [k]: a[k] || '' }, i = hotkeyInput(o, k); i.addEventListener('change', () => pon({ [k]: o[k] })); return el('label', { class: 'field' }, t, i); };
     const solo = (p, t) => el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: a.oficial?.[p] === true, onchange: e => pon({ oficial: { [p]: e.target.checked } }) }), el('i'), t);
-    const oficial = (p, nom, ...k) => el('div', { class: 'flo-ofi' }, el('div', { class: 'flo-top' }, el('div', {}, el('b', {}, `Chat oficial de ${nom}`), p === 'tiktok' && FLO.sesion ? el('span', { class: 'tag' }, 'Sesión iniciada') : null, k[0]), k[1]), k[2]);
+    const oficial = (p, nom, ...k) => el('div', { class: 'flo-ofi' }, el('div', { class: 'flo-top' }, el('div', {}, el('b', {}, badge(p), `Chat oficial de ${nom}`), p === 'tiktok' && FLO.sesion ? el('span', { class: 'tag' }, 'Sesión iniciada') : null, k[0]), k[1]), k[2]);
     const abrirOfi = (p, t, cl = 'soft') => el('button', { class: 'btn ' + cl, onclick: () => flotante('oficial', { p }) }, t);
     const chats = [oficial('tiktok', 'TikTok', el('p', { class: 'muted' }, FLO.sesion ? 'Lo que silencies o bloquees ahí vale en TikTok.' : 'Inicia sesión una sola vez y, cuando empieces live, tu chat aparece solo con las opciones de moderar de TikTok.'),
       FLO.sesion ? el('div', { class: 'row' }, el('button', { class: 'btn ghost', onclick: () => flotante('salir') }, 'Cerrar sesión'), abrirOfi('tiktok', 'Abrir')) : abrirOfi('tiktok', 'Iniciar sesión en TikTok', 'primary'),
