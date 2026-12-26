@@ -59,7 +59,7 @@
         <div class="gift-strip" id="simGifts"></div>
         <div class="row">
           <input id="simNick" placeholder="Nombre (opcional)">
-          <div class="stepper"><button data-step="-1">−</button><input id="simCount" type="number" value="1" min="1"><button data-step="1">+</button></div>
+          <div class="stepper"><button data-step="-1">−</button><input id="simCount" type="number" value="1" min="1" aria-label="Cantidad de regalos"><button data-step="1">+</button></div>
           <button class="btn primary" id="btnSimGift">🎁 Enviar regalo</button>
         </div>
         <div class="row wrap">
@@ -130,7 +130,7 @@
     <div class="row filter-row">
       <input id="ruleSearch" placeholder="Buscar regla…">
       <div class="seg" id="ruleFilter">
-        <button data-f="all" class="on">Todas</button><button data-f="gift">Regalos</button><button data-f="like">Likes</button><button data-f="follow">Follows</button><button data-f="chat">Chat</button>
+        <button data-f="all" class="on">Todas</button><button data-f="gift">Regalos</button><button data-f="like">Likes</button><button data-f="follow">Follows</button><button data-f="chat">Chat</button><button data-f="otras">Otras</button>
       </div>
     </div>
     <div id="rulesList" class="rules"></div>
@@ -425,9 +425,9 @@
         <div class="row"><a class="btn soft" href="/api/export" download>⬇ Exportar</a><label class="btn soft">⬆ Importar<input type="file" id="importInput" accept=".json" hidden></label></div>
         <div id="setCopias"></div>
       </div>
-      <div class="card" id="setLuces"></div>
       <div class="card" id="setSocial"></div>
       <div class="card" id="setDiscord"></div>
+      <div class="card" id="setLuces" style="grid-column: 1 / -1"></div>
     </div>
     <details class="avanzado"><summary><b>Ajustes avanzados</b><small>Usar otro PC, varias pantallas de alertas, Streamer.bot, API de eventos y clave de conexión. Casi nadie los necesita.</small></summary>
     <div class="grid-2">

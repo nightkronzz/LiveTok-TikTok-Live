@@ -1,5 +1,5 @@
 //! Momentos del live: reglas al empezar o terminar, al llegar a una cifra o cuando una persona suma monedas;
-//! el comentario destacado, la barra de energía y la votación del modo de Minecraft.
+//! el mensaje destacado, la barra de energía y la votación del modo de Minecraft.
 use crate::state::{broadcast, log, State, ST};
 use crate::store;
 use crate::util::*;
@@ -56,7 +56,7 @@ impl State {
         for r in l { self.fire(&r, &ev, 1); }
     }
 
-    // ===================== comentario destacado =====================
+    // ===================== mensaje destacado =====================
     /// { user, comment, seconds, platform } lo enseña; { quita: true } lo retira.
     pub fn destaca(&mut self, v: &Value) {
         let texto = cut(js(&if v["comment"].is_null() { json!("") } else { v["comment"].clone() }).trim(), 300);
@@ -166,7 +166,14 @@ mod pruebas {
         s.extra["energia"]["fiesta"] = json!(1); s.energia_tick(); assert_eq!(n0(&s.extra["energia"]["v"]), 0.0);
     }
     #[test]
-    fn el_comentario_destacado_caduca() {
+    fn una_tecla_lanza_su_regla() {
+        let mut s = con(json!([regla("t", json!({ "type": "tecla", "tecla": "ctrl+f9" })), regla("sin", json!({ "type": "tecla", "tecla": "" })), regla("no", json!({ "type": "gift" }))]));
+        let l: Vec<_> = s.hotkeys().into_iter().filter(|x| x.1.starts_with("regla:")).collect(); assert_eq!(l, [("ctrl+f9".to_string(), "regla:t".to_string())]);
+        s.hotkey("regla:t"); assert_eq!((s.queue.len(), js(&s.queue[0].ev["type"]).as_str()), (1, "system"));
+        s.cfg["profiles"][0]["rules"][0]["enabled"] = json!(false); assert!(!s.hotkeys().iter().any(|x| x.1.starts_with("regla:")), "apagada, la tecla queda libre");
+    }
+    #[test]
+    fn el_mensaje_destacado_caduca() {
         let mut s = con(json!([]));
         s.destaca(&json!({ "user": { "id": "a", "nick": "Ana" }, "comment": "  hola  " })); assert_eq!(s.destacado()["comment"], "hola");
         s.extra["destaca"]["hasta"] = json!(5); assert!(s.destacado().is_null());

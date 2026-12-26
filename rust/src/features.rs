@@ -333,6 +333,7 @@ impl State {
         if c["usado"] == json!(true) { for (k, que) in [("keyVer", "ver"), ("keyFantasma", "fantasma")] { if truthy(&c[k]) { out.push((js(&c[k]), format!("flot:{que}"))); } } }
         out
     }
+    /// Lo que hace un atajo al pulsarlo.
     pub fn hotkey(&mut self, id: &str) {
         let (kind, a) = id.split_once(':').unwrap_or((id, ""));
         if kind == "snd" { if let Some(snd) = arr(&self.f()["sounds"]["list"]).iter().find(|x| js(&x["id"]) == a).cloned() { self.play_sound(&snd); } }

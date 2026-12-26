@@ -108,7 +108,7 @@ function giftBrowser(host, { selected = () => null, onPick, anyOption = false })
   const st = { q: '', price: 'all', sort: 'asc' };
   const grid = el('div', { class: 'gift-grid' }), cnt = el('span', { class: 'cnt' });
   const search = el('input', { placeholder: 'Buscar regalo (español o inglés)…', oninput: e => { st.q = e.target.value.trim().toLowerCase(); draw(); } });
-  const sort = el('select', { onchange: e => { st.sort = e.target.value; draw(); } }, ['asc|Más baratos primero', 'desc|Más caros primero', 'name|Nombre A-Z'].map(o => { const [v, t] = o.split('|'); return el('option', { value: v }, t); }));
+  const sort = el('select', { 'aria-label': 'Ordenar los regalos', onchange: e => { st.sort = e.target.value; draw(); } }, ['asc|Más baratos primero', 'desc|Más caros primero', 'name|Nombre A-Z'].map(o => { const [v, t] = o.split('|'); return el('option', { value: v }, t); }));
   const chips = el('div', { class: 'chips' }, PRICE.map(([k, t]) => el('button', { type: 'button', class: k === st.price ? 'on' : '', onclick: e => { st.price = k; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } }, t)));
   host.replaceChildren(el('div', { class: 'gift-tools' }, search, sort, cnt), chips, grid);
   function draw() {
@@ -295,7 +295,7 @@ const saltos = id => { const n = S.disparos?.[id]; return n ? `${fmt(n)} ${n ===
 function renderRules() {
   $('#navRuleCount').textContent = S.rules.length;
   const q = $('#ruleSearch').value.toLowerCase();
-  const list = S.rules.map((r, i) => [r, i]).filter(([r]) => (ruleFilter === 'all' || r.trigger?.type === ruleFilter) && (!q || r.name.toLowerCase().includes(q)));
+  const list = S.rules.map((r, i) => [r, i]).filter(([r]) => (ruleFilter === 'all' || (ruleFilter === 'otras' ? !['gift', 'like', 'follow', 'chat'].includes(r.trigger?.type) : r.trigger?.type === ruleFilter)) && (!q || r.name.toLowerCase().includes(q)));
   if (!list.length) return $('#rulesList').replaceChildren(el('div', { class: 'card empty' }, el('span', { class: 'big' }, '⚡'), S.rules.length ? 'Ninguna regla coincide' : 'No hay reglas. Crea una o elige un preset en Juegos → Listos para usar.'));
   $('#rulesList').replaceChildren(...list.map(([r, i], n) => {
     const g = r.trigger?.type === 'gift' && giftByName(r.trigger.gift, r.trigger.giftCoins);
@@ -324,10 +324,15 @@ $('#btnNewRule').onclick = () => openRule(-1);
 
 // --- editor ---
 let editing = -1, draft = null;
+// La alerta con la que empieza una regla nueva dice lo que pasó: [título, texto, imagen, estilo].
+const ALERTA_DE = { gift: ['{nick}', 'envió {count}× {gift}', 'gift', 'gift'], like: ['{nick}', 'dio {likes} likes', '', 'default'], follow: ['{nick}', 'te empezó a seguir', '', 'follow'], share: ['{nick}', 'compartió el live', '', 'share'], chat: ['{nick}', '{comment}', '', 'default'],
+  join: ['{nick}', 'entró al live', '', 'info'], subscribe: ['{nick}', 'se suscribió', '', 'follow'], redeem: ['{nick}', 'canjeó {reward}', '', 'default'], raid: ['{nick}', 'llegó con {viewers} personas', '', 'share'], hito: ['¡{valor}!', 'Gracias a todos', '', 'default'],
+  suma: ['{nick}', 'ya lleva {total} monedas', '', 'gift'], live: ['¡Empezamos!', 'Gracias por venir', '', 'info'], tecla: ['¡Atención!', '', '', 'info'] };
+const alertaDe = t => { const [title, text, image, style] = ALERTA_DE[t] || ALERTA_DE.gift; return { type: 'alert', title, text, image, duration: 4, style }; };
 const F = () => $('#ruleForm').elements;
 function openRule(i) {
   editing = i;
-  draft = i >= 0 ? structuredClone(S.rules[i]) : { name: 'Nueva regla', enabled: true, cooldown: 0, perUnit: true, trigger: { type: 'gift', gift: 'Rose' }, actions: [{ type: 'alert', title: '{nick}', text: 'envió {count}× {gift}', image: 'gift', duration: 4, style: 'gift' }] };
+  draft = i >= 0 ? structuredClone(S.rules[i]) : { name: 'Nueva regla', enabled: true, cooldown: 0, perUnit: true, trigger: { type: 'gift', gift: 'Rose' }, actions: [alertaDe('gift')] };
   const f = F(), t = draft.trigger;
   $('#ruleDialogTitle').textContent = i >= 0 ? 'Editar regla' : 'Nueva regla';
   f.name.value = draft.name; f.minCoins.value = t.minCoins || ''; f.minQuantity.value = draft.minQuantity || ''; f.likes.value = t.likes || 100; f.command.value = t.command || '';
@@ -347,7 +352,11 @@ function setTrigger(t) {
   $$('#triggerPick button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $$('#ruleForm [data-for]').forEach(d => d.style.display = d.dataset.for === t ? '' : 'none');
 }
-$$('#triggerPick button').forEach(b => b.onclick = () => setTrigger(b.dataset.t));
+$('#triggerPick').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = draft.actions[0], b0 = alertaDe(draft.trigger.type), igual = editing < 0 && draft.actions.length === 1 && a.type === 'alert' && !a.sound && ['title', 'text', 'image', 'style', 'duration'].every(k => a[k] === b0[k]);
+  setTrigger(b.dataset.t); if (igual) { draft.actions = [alertaDe(b.dataset.t)]; renderActions(); }
+};
 function renderGiftSelect() {
   const t = draft.trigger, g = giftByName(t.gift, t.giftCoins);
   $('#giftSelect').replaceChildren(t.gift ? giftIcon(g, 26) : el('span', {}, '✨'), el('span', {}, g?.name || t.gift || 'Cualquier regalo'), g ? el('span', { class: 'muted' }, ` · 💰 ${fmt(g.coins)}`) : null);
@@ -640,14 +649,14 @@ function renderWheels() {
     const prev = el('div', { class: 'wheel-prev', style: `background:${wheelGradient(w)}` });
     let rot = 0;
     return el('div', { class: 'card' },
-      el('div', { class: 'card-head' }, el('input', { value: w.name, style: 'max-width:320px;font-weight:700', oninput: e => { w.name = e.target.value; } }),
+      el('div', { class: 'card-head' }, el('input', { value: w.name, 'aria-label': 'Nombre de la ruleta', style: 'max-width:320px;font-weight:700', oninput: e => { w.name = e.target.value; } }),
         el('div', { class: 'row' }, el('span', { class: 'tag' }, 'id: ' + w.id),
           el('button', { class: 'btn tiny soft', onclick: safe(async () => { rot += 1440 + Math.random() * 360; prev.style.transform = `rotate(${rot}deg)`; await api('POST', '/api/test-action', { type: 'wheel', wheel: w.id }); }) }, '🎡 Probar'),
           el('button', { class: 'btn tiny danger', onclick: () => { S.wheels.splice(wi, 1); renderWheels(); } }, 'Eliminar'))),
       el('div', { class: 'wheel-card' }, prev,
         el('div', {},
           ...w.segments.map((s, si) => el('div', { class: 'seg-row' },
-            el('input', { type: 'color', value: s.color, oninput: e => { s.color = e.target.value; prev.style.background = wheelGradient(w); } }),
+            el('input', { type: 'color', value: s.color, 'aria-label': 'Color de ' + (s.label || 'este premio'), oninput: e => { s.color = e.target.value; prev.style.background = wheelGradient(w); } }),
             el('input', { value: s.label, placeholder: 'Premio', oninput: e => { s.label = e.target.value; } }),
             el('input', { value: s.command || '', placeholder: 'Comando de Minecraft (opcional)', oninput: e => { s.command = e.target.value; } }),
             el('input', { value: s.keys || '', placeholder: 'Teclas (opcional)', oninput: e => { s.keys = e.target.value; } }),

@@ -96,18 +96,22 @@ pub fn teclas_mira(st: &state::State) {
     if APP.get().is_some() && TECLAS.lock().as_ref().is_some_and(|l| *l != st.hotkeys()) { tauri::async_runtime::spawn(async { hotkeys_changed(); }); }
 }
 pub fn hotkeys_changed() {
-    let Some(app) = APP.get() else { return };
-    let gs = app.global_shortcut();
-    let list = state::ST.lock().hotkeys();
-    let mut antes = TECLAS.lock();
-    if antes.as_ref() == Some(&list) { return; }
-    *antes = Some(list.clone());
-    let _ = gs.unregister_all();
-    for (key, id) in list {
-        let _ = gs.on_shortcut(accelerator(&key).as_str(), move |_, _, e| {
-            if e.state() == ShortcutState::Pressed { let id = id.clone(); tauri::async_runtime::spawn(async move { state::ST.lock().hotkey(&id); }); }
-        });
-    }
+    let Some(app) = APP.get().cloned() else { return };
+    // Windows las registra en el hilo de la ventana. Se hace todo allí, sin ningún cerrojo puesto mientras tanto: esperarlo desde otro hilo puede dejar la app parada.
+    let a = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let Some(list) = state::ST.try_lock_for(std::time::Duration::from_secs(1)).map(|s| s.hotkeys()) else {
+            tauri::async_runtime::spawn(async { tokio::time::sleep(std::time::Duration::from_millis(500)).await; hotkeys_changed(); }); return;
+        };
+        { let mut antes = TECLAS.lock(); if antes.as_ref() == Some(&list) { return; } *antes = Some(list.clone()); }
+        let gs = a.global_shortcut();
+        let _ = gs.unregister_all();
+        for (key, id) in list {
+            let _ = gs.on_shortcut(accelerator(&key).as_str(), move |_, _, e| {
+                if e.state() == ShortcutState::Pressed { let id = id.clone(); tauri::async_runtime::spawn(async move { state::ST.lock().hotkey(&id); }); }
+            });
+        }
+    });
 }
 
 /// Ventana del captcha de castigo: siempre encima del juego hasta que el streamer lo resuelve.

@@ -119,7 +119,7 @@ const CONSEJOS = [
   ['¿Mucho spam en la voz? Baja el máximo de letras o pon un coste en puntos.', 'voz'],
   ['Las voces de Windows funcionan sin internet.', 'voz'],
   ['Tu público puede pedir canciones y que suenen en YouTube, sin pagar Premium.', 'songs'],
-    ['Al pedir una canción no hace falta escribirla perfecta ni poner el artista.', 'songs'],
+  ['Al pedir una canción no hace falta escribirla perfecta ni poner el artista.', 'songs'],
   ['Muestra la canción que suena en tu PC, aunque no uses Spotify.', 'songs'],
   ['Cambia el texto de cada comando y lo que responde.', 'chat'],
   ['Apaga los comandos que no uses.', 'chat'],
@@ -127,6 +127,7 @@ const CONSEJOS = [
   ['¿Te gusta el chat de TikTok? Pon el overlay del chat en «Como en TikTok».', 'overlays'],
 
   // ---------- comunidad ----------
+  ['Descarga la lista de tus espectadores y ábrela en Excel.', 'users'],
   ['Ponle nombre propio a los puntos de tu live.', 'users'],
   ['Tu público ve sus puntos escribiendo !puntos.', 'users'],
   ['Los puntos se guardan entre un live y otro.', 'users'],
@@ -139,6 +140,11 @@ const CONSEJOS = [
 
   // ---------- dinámicas y metas ----------
   ['Haz un subathon: cada regalo alarga el directo.', 'tools'],
+  ['Pon una barra de energía: tu público la llena y empieza una fiesta.', 'tools'],
+  ['Un regalo puede hacer algo distinto cada vez con «Una regla al azar».', 'rules'],
+  ['Celebra los 10 000 likes con una regla «Al llegar a…».', 'rules'],
+  ['Premia a quien junta muchas monedas con regalos pequeños: «Suma de regalos».', 'rules'],
+  ['Una regla puede saltar al empezar o al terminar tu live.', 'rules'],
   ['Al acabar el temporizador puede activarse una regla tuya.', 'tools'],
   ['Haz una encuesta: tu público vota escribiendo 1, 2 o 3.', 'tools'],
   ['Prueba un sprint de likes cuando el live esté tranquilo.', 'tools'],
@@ -179,6 +185,7 @@ const CONSEJOS = [
   ['Guarda una copia del mundo antes de reiniciarlo.', 'minecraft'],
   ['¿Va lento Minecraft? Pon menos TNT o criaturas por regalo.', 'minecraft'],
   ['En Minecraft puedes ver el chat de tu live dentro del juego.', 'minecraft'],
+  ['Deja que tu chat vote el siguiente modo de Minecraft.', 'minecraft'],
   ['También funciona con Bedrock: PC, consola y móvil.', 'minecraft'],
   ['Escribe tu nombre de Minecraft con sus mayúsculas exactas.', 'minecraft'],
   ['LiveTok también funciona en tu servidor alquilado y en tu mundo de un jugador.', 'minecraft'],
@@ -187,13 +194,21 @@ const CONSEJOS = [
 
   // ---------- otros juegos ----------
   ['Un regalo puede pulsar una tecla en casi cualquier juego.', 'presets'],
+  ['Hay presets de teclado para Terraria, Valheim, GTA V, carreras, plataformas y terror.', 'presets'],
+  ['¿Tienes luces WLED, Hue, Govee o LIFX? Tus regalos pueden cambiarles el color.', 'settings'],
   ['Las teclas solo llegan a la ventana que tengas delante.', 'presets'],
   ['Mantén una tecla pulsada: 2000 en «Mantener» son dos segundos.', 'rules'],
   ['No uses teclas simuladas en juegos en línea con antitrampas.', 'faq'],
   ['¿Juegas en otro PC? Activa la red local y descarga allí el agente.', 'settings'],
 
   // ---------- cuidar tu LiveTok y tu live ----------
-  ['Exporta una copia de tus reglas antes de cambiar de PC.', 'settings'],
+  ['Pulsa Ctrl + K para encontrar cualquier cosa de LiveTok.', 'home'],
+  ['Pulsa Conectar antes de empezar: LiveTok espera y entra solo a tu live.', 'home'],
+  ['LiveTok guarda copias de tus ajustes. Puedes volver a una anterior.', 'settings'],
+  ['Pon tus horarios en pantalla con el overlay «Horario de lives».', 'overlays'],
+  ['Enseña en grande el mensaje de alguien con «Mensaje destacado».', 'directo'],
+  ['Lanza una regla con una tecla sin salir del juego.', 'rules'],
+  ['Al terminar, el resumen de tu live puede llegar solo a tu Discord.', 'settings'],  ['Exporta una copia de tus reglas antes de cambiar de PC.', 'settings'],
   ['Si hay algo que mejorar, escríbenos desde Mi cuenta. Todo se lee.', 'account'],
   ['No enseñes en pantalla las URL de tus overlays si usas la red local.', 'overlays'],
   ['Saluda por su nombre a quien entra: se queda más tiempo.', 'directo'],

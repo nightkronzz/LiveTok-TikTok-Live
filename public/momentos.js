@@ -1,4 +1,4 @@
-// LiveTok 2.10 · Luces, comentario destacado, barra de energía, votación del modo de Minecraft, copias de los ajustes y buscador.
+// LiveTok 2.10 · Luces, mensaje destacado, barra de energía, votación del modo de Minecraft, copias de los ajustes y buscador.
 'use strict';
 (() => {
   const boton = (t, cls, f) => el('button', { type: 'button', class: 'btn ' + cls, onclick: safe(f) }, t);
@@ -12,7 +12,7 @@
   // ============ acciones nuevas para las reglas ============
   const EFECTOS = [['fijo', 'Color fijo'], ['parpadeo', 'Parpadeo'], ['respira', 'Respira'], ['arcoiris', 'Arcoíris'], ['sirena', 'Sirena'], ['fiesta', 'Fiesta']];
   let LUCES = { on: true, lista: [] }, MODOS = [];
-  Object.assign(ACT, { luces: ['💡', 'Luces'], destaca: ['💬', 'Destacar el comentario'], azar: ['🎲', 'Una regla al azar'], mcvoto: ['🗳', 'Votar el modo de Minecraft'], mcmodo: ['⛏', 'Modo de Minecraft'], perfil: ['📁', 'Cambiar de perfil'] });
+  Object.assign(ACT, { luces: ['💡', 'Luces'], destaca: ['💬', 'Destacar el mensaje'], azar: ['🎲', 'Una regla al azar'], mcvoto: ['🗳', 'Votar el modo de Minecraft'], mcmodo: ['⛏', 'Modo de Minecraft'], perfil: ['📁', 'Cambiar de perfil'] });
   Object.assign(FIELDS, {
     luces: [['luz', 'Cuál', 'select', () => [['', 'Todas'], ...LUCES.lista.map(l => [l.id, l.nombre])]], ['color', 'Color', 'luz'], ['efecto', 'Efecto', 'select', () => EFECTOS], ['brillo', 'Brillo (1-100)', 'number'], ['segundos', 'Duración (s)', 'number']],
     destaca: [['seconds', 'Duración (s; 0 = hasta que lo quites)', 'number']],
@@ -104,7 +104,7 @@
   }
   $('.modo-busca')?.append(el('button', { type: 'button', class: 'btn soft', id: 'btnModoVoto', onclick: votar }, 'Que vote el chat'));
 
-  // ============ comentario destacado ============
+  // ============ mensaje destacado ============
   let D = null;
   const barra = el('div', { class: 'card dest hidden', id: 'destacado' }); $('#dlHead')?.after(barra);
   function pintaDestacado() {
@@ -112,7 +112,7 @@
     barra.replaceChildren(el('span', { class: 'tag' }, 'En pantalla'), el('p', {}, el('b', {}, D.user.nick + ' '), D.comment), boton('Quitar', 'tiny soft', () => api('POST', '/api/destaca', { quita: true })));
     if (D.hasta) { clearTimeout(pintaDestacado.t); pintaDestacado.t = setTimeout(pintaDestacado, D.hasta - Date.now() + 60); }
   }
-  window.LT_destaca = e => api('POST', '/api/destaca', { user: e.user, comment: e.comment, platform: e.platform }).then(() => toast('Se ve en el overlay «Comentario destacado»', 'ok')).catch(x => toast(x.message, 'err'));
+  window.LT_destaca = e => api('POST', '/api/destaca', { user: e.user, comment: e.comment, platform: e.platform }).then(() => toast('Se ve en el overlay «Mensaje destacado»', 'ok')).catch(x => toast(x.message, 'err'));
 
   // ============ buscador ============
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

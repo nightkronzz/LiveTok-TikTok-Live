@@ -86,7 +86,6 @@
   function ruleEditor() {
     const pick = $('#triggerPick');
     pick.append(el('button', { type: 'button', 'data-t': 'redeem' }, '🎟', el('span', {}, 'Puntos del canal')), el('button', { type: 'button', 'data-t': 'raid' }, '🚀', el('span', {}, 'Raid / host')));
-    $$('#triggerPick button').forEach(b => b.onclick = () => setTrigger(b.dataset.t));
     const fields = el('div', {},
       el('div', { 'data-for': 'redeem' }, el('label', { class: 'field' }, 'Recompensa (nombre exacto; vacío = cualquiera) ', el('input', { name: 'reward', placeholder: 'Hidratarse' })),
         el('p', { class: 'muted small' }, 'Kick y Twitch. En Twitch hace falta vincular tu cuenta para saber el nombre de la recompensa.')),

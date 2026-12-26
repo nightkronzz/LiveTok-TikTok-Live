@@ -117,7 +117,7 @@
     const head = el('h2', {}, '💬 Comentarios y sugerencias');
     if (!ACC) return put(box, head, el('p', { class: 'muted small' }, 'Cargando…'));
     if (!ACC.feedback) return put(box, head, el('p', { class: 'muted small' }, 'El envío de comentarios llegará en una próxima actualización.'));
-    const cat = el('select', {}, ['💡 Sugerencia', '🐞 Error', '❓ Pregunta', '❤ Opinión', '📝 Otro'].map(t => el('option', { value: t }, t)));
+    const cat = el('select', { 'aria-label': 'Tipo de mensaje' }, ['💡 Sugerencia', '🐞 Error', '❓ Pregunta', '❤ Opinión', '📝 Otro'].map(t => el('option', { value: t }, t)));
     const msg = el('textarea', { rows: 6, maxlength: 3000, placeholder: 'Cuéntanos qué te gustaría mejorar, qué falla o qué te gustaría que tuviera LiveTok…', style: 'width:100%;resize:vertical' });
     const mail = el('input', { type: 'email', maxlength: 120, placeholder: 'tu@correo.com (opcional, solo si quieres respuesta)' });
     const trap = el('input', { type: 'checkbox', name: 'botcheck', tabindex: '-1', autocomplete: 'off', style: 'display:none' });

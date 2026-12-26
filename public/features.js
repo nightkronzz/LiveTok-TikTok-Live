@@ -8,12 +8,12 @@ let VOICES = [];
 
 // ---------- formularios enlazados ----------
 const num = v => (v === '' || v === null ? 0 : Number(v));
-function inp(obj, key, { type = 'text', ph = '', min, max, step, cls = '', on } = {}) {
-  return el('input', { type, class: cls, placeholder: ph, min, max, step, value: obj[key] ?? '', oninput: e => { obj[key] = type === 'number' || type === 'range' ? num(e.target.value) : e.target.value; on?.(e); } });
+function inp(obj, key, { type = 'text', ph = '', min, max, step, cls = '', on, nombre } = {}) {
+  return el('input', { type, class: cls, placeholder: ph, 'aria-label': nombre, min, max, step, value: obj[key] ?? '', oninput: e => { obj[key] = type === 'number' || type === 'range' ? num(e.target.value) : e.target.value; on?.(e); } });
 }
-function sel(obj, key, options, on) {
+function sel(obj, key, options, on, nombre) {
   const list = typeof options === 'function' ? options() : options;
-  return el('select', { onchange: e => { obj[key] = e.target.value; on?.(e); } }, list.map(([v, t]) => el('option', { value: v, selected: String(obj[key] ?? '') === String(v) }, t)));
+  return el('select', { 'aria-label': nombre, onchange: e => { obj[key] = e.target.value; on?.(e); } }, list.map(([v, t]) => el('option', { value: v, selected: String(obj[key] ?? '') === String(v) }, t)));
 }
 function sw(obj, key, label, on) {
   return el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: !!obj[key], onchange: e => { obj[key] = e.target.checked; on?.(e); } }), el('i'), label);
@@ -24,7 +24,7 @@ async function loadAllVoices() { if (!ALLV) ALLV = await api('GET', '/api/voices
 function voicePicker(obj, key, { blank = '(predeterminada de Windows)' } = {}) {
   const A = ALLV || { windows: VOICES, tiktok: [], effects: [] };
   const [v0, fx0] = String(obj[key] || '').split('#');
-  const vs = el('select'), fs = el('select', { title: 'Efecto de personaje' });
+  const vs = el('select', { title: 'Voz' }), fs = el('select', { title: 'Efecto de personaje' });
   vs.append(el('option', { value: '' }, blank));
   const g = (label, items) => { if (!items.length) return; const og = el('optgroup', { label }); og.append(...items.map(([v, t]) => el('option', { value: v }, t))); vs.append(og); };
   g('Voces de Windows (en este PC)', A.windows.map(v => [v, v]));
@@ -47,7 +47,7 @@ const audioFiles = () => S.media.filter(m => /\.(mp3|wav|ogg)$/i.test(m));
 const ovUrl = p => withKey(overlayBase() + '/overlay/' + p);
 function urlBox(path, label = 'Overlay') {
   const url = ovUrl(path);
-  return el('div', { class: 'row url-row' }, el('span', { class: 'tag' }, label), el('input', { value: url, readonly: true }),
+  return el('div', { class: 'row url-row' }, el('span', { class: 'tag' }, label), el('input', { value: url, readonly: true, 'aria-label': 'Dirección de: ' + label }),
     ...botonesUrl(url));
 }
 const ago = t => { if (!t) return '—'; const s = (Date.now() - t) / 1000; return s < 60 ? 'ahora' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d'; };
@@ -236,7 +236,7 @@ function renderChat() {
   const c = FX.commands, cmdHost = $('#cmdCard'); autoSave(cmdHost, 'commands', c);
   cmdHost.replaceChildren(head('Comandos listos para usar', guardado()),
     el('p', { class: 'muted small' }, 'Apaga los que no quieras o cambia la palabra. Si TikTok esconde alguna, prueba con otra.'),
-    ...CMD_DEF.map(([k, l, d]) => el('div', { class: 'cmd-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: c[k + 'On'] !== false, 'aria-label': l, onchange: e => { c[k + 'On'] = e.target.checked; } }), el('i')), el('div', {}, el('b', {}, l), el('small', { class: 'muted' }, d)), inp(c, k))),
+    ...CMD_DEF.map(([k, l, d]) => el('div', { class: 'cmd-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: c[k + 'On'] !== false, 'aria-label': l, onchange: e => { c[k + 'On'] = e.target.checked; } }), el('i')), el('div', {}, el('b', {}, l), el('small', { class: 'muted' }, d)), inp(c, k, { nombre: 'Palabra de: ' + l }))),
     el('div', { class: 'mas-lista' }, mas('cmd-canciones', 'Canciones', 'si usas Spotify o YouTube',
       ...[['songPlay', 'Pedir canción'], ['songRevoke', 'Quitar mi canción'], ['songSkip', 'Saltar canción']].map(([k, l]) => el('div', { class: 'cmd-row dos' }, el('b', {}, l), inp(c, k))))));
   const PARA = { all: 'todos', followers: 'seguidores', subscribers: 'suscriptores', moderators: 'moderadores' };
@@ -254,7 +254,7 @@ function renderChat() {
     el('div', { class: 'mas-lista' },
       mas('bot-textos', 'Cambiar lo que contesta', 'el texto de cada respuesta',
         el('p', { class: 'muted small' }, 'Puedes usar {user} {nick} {points} {currency} {level} {rank} {amount} {target} {reason} {cost} {minutes} {commands} {result} y los comandos {score} {send} {spin} {list}.'),
-        ...TPL_DEF.map(([k, l]) => el('div', { class: 'tpl-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: !b.off.includes(k), 'aria-label': l, onchange: e => { b.off = e.target.checked ? b.off.filter(x => x !== k) : [...b.off, k]; } }), el('i')), el('b', {}, l), inp(b.templates, k, { cls: 'grow' })))),
+        ...TPL_DEF.map(([k, l]) => el('div', { class: 'tpl-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: !b.off.includes(k), 'aria-label': l, onchange: e => { b.off = e.target.checked ? b.off.filter(x => x !== k) : [...b.off, k]; } }), el('i')), el('b', {}, l), inp(b.templates, k, { cls: 'grow', nombre: 'Respuesta: ' + l })))),
       mas('bot-log', 'Últimas respuestas', '', el('div', { class: 'feed mono corto', id: 'botLog' }, ...(FXS.botLog || []).slice().reverse().map(botLine)))));
   pintaDonde(b);
 }
@@ -337,11 +337,11 @@ function renderUsersView() {
     row(fld('Porcentaje', inp(half, 'percent', { type: 'number', min: 1, max: 99 })), el('button', { class: 'btn soft', onclick: safe(async () => { if (await confirmBox('¿Reducir puntos?', `Todos perderán el ${half.percent}% de sus puntos. Antes se guarda una copia en Ajustes.`, 'Reducir')) { await api('POST', '/api/users/halve', { percent: half.percent }); toast('Puntos reducidos', 'ok'); LTX.onView.users(); } }) }, 'Reducir'),
       el('span', { class: 'muted small' }, 'Última vez: ' + (FXS.lastHalving ? new Date(FXS.lastHalving).toLocaleDateString() : 'nunca'))),
     el('h3', { class: 'mt' }, '🗑 Limpiar'),
-    row(sel(reset, 'mode', [['inactive', 'Borrar usuarios inactivos'], ['zero', 'Poner todos los puntos a 0'], ['all', 'Borrar todos los usuarios']]), fld('Días sin venir', inp(reset, 'days', { type: 'number', min: 1 })),
+    row(sel(reset, 'mode', [['inactive', 'Borrar usuarios inactivos'], ['zero', 'Poner todos los puntos a 0'], ['all', 'Borrar todos los usuarios']], null, 'Qué limpiar'), fld('Días sin venir', inp(reset, 'days', { type: 'number', min: 1 })),
       el('button', { class: 'btn danger', onclick: safe(async () => { if (await confirmBox('¿Seguro?', 'Antes se guarda una copia: la tienes en Ajustes → Copia de seguridad.', 'Hacerlo')) { await api('POST', '/api/points/reset', reset); toast('Hecho', 'ok'); LTX.onView.users(); } }) }, 'Aplicar')));
   const tbody = el('div', { class: 'user-table' });
   const search = el('input', { placeholder: 'Buscar usuario…', value: userQuery.q, oninput: e => { userQuery.q = e.target.value; loadUsers(tbody); } });
-  $('#usersCard').replaceChildren(head('👥 Espectadores', search, sel(userQuery, 'sort', [['points', 'Más puntos'], ['coins', 'Más monedas'], ['recent', 'Vistos hace poco']], () => loadUsers(tbody)), el('a', { class: 'btn soft', href: '/api/usuarios.csv', download: 'livetok-usuarios.csv', title: 'Para abrirla con Excel u otra hoja de cálculo' }, 'Descargar lista')), tbody);
+  $('#usersCard').replaceChildren(head('👥 Espectadores', search, sel(userQuery, 'sort', [['points', 'Más puntos'], ['coins', 'Más monedas'], ['recent', 'Vistos hace poco']], () => loadUsers(tbody), 'Ordenar por'), el('a', { class: 'btn soft', href: '/api/usuarios.csv', download: 'livetok-usuarios.csv', title: 'Para abrirla con Excel u otra hoja de cálculo' }, 'Descargar lista')), tbody);
   loadUsers(tbody); loadTx(); LT_tops($('#topsCard'));
 }
 async function loadUsers(box) {
@@ -352,7 +352,7 @@ async function loadUsers(box) {
       el('span', { class: 'who' }, u.avatar ? el('img', { src: u.avatar, loading: 'lazy' }) : el('i'), el('button', { type: 'button', class: 'ut-nick', title: 'Ver su ficha', onclick: () => LT_ficha(u.id) }, u.nick), el('small', { class: 'muted' }, ' @' + u.id),
         u.subscriber ? el('span', { class: 'badge sub', title: 'Suscriptor' }, '⭐') : null, u.moderator ? el('span', { class: 'badge mod', title: 'Moderador' }, '🛡') : null, u.follower ? el('span', { class: 'badge fol', title: 'Seguidor' }, '💜') : null),
       el('span', {}, 'Nv ' + u.level),
-      el('input', { type: 'number', value: u.points, class: 'pts', onchange: safe(async e => { await api('PUT', '/api/users/' + encodeURIComponent(u.id), { points: Number(e.target.value) }); toast('Puntos actualizados', 'ok'); }) }),
+      el('input', { type: 'number', value: u.points, class: 'pts', 'aria-label': 'Puntos de ' + u.nick, onchange: safe(async e => { await api('PUT', '/api/users/' + encodeURIComponent(u.id), { points: Number(e.target.value) }); toast('Puntos actualizados', 'ok'); }) }),
       el('span', {}, '💰 ' + fmt(u.coins)), el('span', { class: 'muted' }, ago(u.lastSeen)),
       el('span', { class: 'row' }, el('button', { class: 'btn tiny ghost', title: 'Movimientos', onclick: () => loadTx(u.id) }, '🧾'),
         el('button', { class: 'btn tiny ghost', title: 'Borrar', onclick: safe(async () => { if (await confirmBox('¿Borrar usuario?', '@' + u.id, 'Borrar')) { await api('DELETE', '/api/users/' + encodeURIComponent(u.id)); loadUsers(box); } }) }, '✕'))))
@@ -593,7 +593,7 @@ function renderGoals() {
   // Contadores de regalos.
   const ctr = el('div');
   const drawK = () => ctr.replaceChildren(...FX.counters.map((g, i) => el('div', { class: 'goal-card' },
-    row(giftField(g), inp(g, 'label', { cls: 'grow', ph: 'Título' }), fld('Contados', el('b', { class: 'goal-val', 'data-goal': g.id }, fmt(g.value))), fld('Meta (0 = solo contar)', inp(g, 'target', { type: 'number', min: 0 })),
+    row(giftField(g), inp(g, 'label', { cls: 'grow', ph: 'Título', nombre: 'Título del contador' }), fld('Contados', el('b', { class: 'goal-val', 'data-goal': g.id }, fmt(g.value))), fld('Meta (0 = solo contar)', inp(g, 'target', { type: 'number', min: 0 })),
       el('button', { class: 'btn tiny ghost', onclick: safe(() => api('POST', '/api/goal/control', { id: g.id, op: 'reset' })) }, '⟲'),
       el('button', { class: 'btn tiny ghost', onclick: () => { FX.counters.splice(i, 1); drawK(); } }, '✕')),
     row(fld('Al alcanzarla', sel(g, 'onReach', REACH)), fld('Ejecutar regla', sel(g, 'rule', ruleOpts)), el('span', { class: 'tag' }, 'id: ' + g.id)),
@@ -681,8 +681,8 @@ function renderSettingsExtra() {
   const scr = el('div', { class: 'screens' }, ...FX.screens.map((n, i) => el('div', { class: 'row' }, el('b', {}, 'Pantalla ' + (i + 1)), fld('Cola máx.', el('input', { type: 'number', min: 1, value: n, oninput: e => { FX.screens[i] = num(e.target.value) || 1; } })), urlBox('alerts.html?screen=' + (i + 1), 'URL'))));
   $('#setScreens').replaceChildren(head('🖥 Pantallas de overlay', saveBtn('screens')),
     el('p', { class: 'muted small' }, 'Cada acción visual (alerta, imagen/video, efecto, ruleta, sonido) puede ir a una de 8 pantallas. Cada pantalla es un overlay con su propia cola: ponlas en distintas posiciones de OBS.'), scr);
-  const soc = el('div');
-  const drawS = () => soc.replaceChildren(...FX.social.map((s, i) => el('div', { class: 'row' }, inp(s, 'icon', { cls: 'icon-in' }), inp(s, 'text', { cls: 'grow' }), el('button', { class: 'btn tiny ghost', onclick: () => { FX.social.splice(i, 1); drawS(); } }, '✕'))),
+  const soc = el('div', { style: 'margin-bottom:16px' });
+  const drawS = () => soc.replaceChildren(...FX.social.map((s, i) => el('div', { class: 'row' }, inp(s, 'icon', { cls: 'icon-in', nombre: 'Icono de la red' }), inp(s, 'text', { cls: 'grow', nombre: 'Tu usuario o enlace' }), el('button', { class: 'btn tiny ghost', title: 'Quitar', onclick: () => { FX.social.splice(i, 1); drawS(); } }, '✕'))),
     el('button', { class: 'btn tiny soft', onclick: () => { FX.social.push({ icon: '🔗', text: '' }); drawS(); } }, '＋ Red social'));
   drawS();
   $('#setSocial').replaceChildren(head('📣 Redes sociales y seguidores', saveBtn('social', 'followersLabel')),

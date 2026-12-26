@@ -85,19 +85,19 @@ const PEST = [['live', 'live', 'Mi live'], ['acciones', 'acciones', 'Acciones'],
 function cabecera() {
   const on = !!D?.live?.length;
   $('#canal').textContent = D?.canal ? '@' + D.canal.replace(/^@/, '') : 'LiveTok';
-  $('#estado').replaceChildren(el('i', { class: 'punto' + (on ? ' on' : '') }), D ? on ? 'En directo' : 'Sin conexión al live' : 'Conectando…');
+  $('#estado').replaceChildren(el('i', { class: 'punto' + (on ? ' on' : '') }), D ? on ? 'En directo' : { esperando: 'Esperando a que empiece el live', reconectando: 'Volviendo a conectar…', conectando: 'Conectando…' }[tiktok] || 'Sin conexión al live' : 'Conectando…');
   const p = $('#pausa'); p.className = D?.pausa ? 'on' : ''; p.replaceChildren(ico(D?.pausa ? 'seguir' : 'pausa'), D?.pausa ? 'Seguir' : 'Pausar'); p.hidden = !D;
   if (D?.pausa) $('#franja').replaceChildren(el('div', { class: 'franja' }, el('b', {}, 'Todo en pausa'), el('p', { class: 'm' }, D.espera ? `${fmt(D.espera)} ${D.espera === 1 ? 'acción espera' : 'acciones esperan'}` : 'Sin acciones, sonidos ni voz')));
   else if (idea) $('#franja').replaceChildren(el('div', { class: 'franja' }, el('b', {}, `Bajaron los espectadores: de ${fmt(idea.antes)} a ${fmt(idea.ahora)}`), el('p', { class: 'm' }, idea.idea.text), orden(idea.idea.btn, async () => { await api('POST', '/api/animo/' + idea.idea.id); idea = null; }, 'Lanzado', 'p')));
   else $('#franja').replaceChildren();
 }
-let idea = null;
+let idea = null, tiktok = '';
 $('#pausa').onclick = async () => { try { const r = await api('POST', '/api/pausa', { on: !D.pausa }); D.pausa = r.on; D.espera = r.espera; cabecera(); } catch (e) { avisa(e.message, true); } };
 
 // ---------- pantallas ----------
 function linea(e) {
   const q = el('b', {}, e.user?.nick || 'Alguien');
-  if (e.type === 'chat') return el('div', {}, el('div', { class: 't' }, q, ' ', e.comment || ''));
+  if (e.type === 'chat') return el('div', { class: 'toca', onclick: ev => { const f = ev.currentTarget, ya = f.querySelector('.btn'); document.querySelectorAll('#feed .toca .btn').forEach(b => b.remove()); if (!ya) f.append(orden('Mostrar en pantalla', () => api('POST', '/api/destaca', { user: e.user, comment: e.comment, platform: e.platform }), 'Se ve en «Mensaje destacado»')); } }, el('div', { class: 't' }, q, ' ', e.comment || ''));
   if (e.type === 'gift') return el('div', { class: 'g' }, /^(https:|\/)/.test(e.gift.image || '') ? el('img', { src: e.gift.image, alt: '', referrerpolicy: 'no-referrer' }) : null, el('div', { class: 't' }, q, ` ${fmt(e.gift.count)} × ${e.gift.name}`), el('strong', {}, fmt((e.gift.coins || 0) * (e.gift.count || 1))));
   const t = { follow: 'te empezó a seguir', share: 'compartió tu live', subscribe: 'se suscribió', raid: `llegó con ${fmt(e.viewers)} personas` }[e.type]; return t ? el('div', { class: 'a' }, el('div', { class: 't' }, q, ' ', t)) : null;
 }
@@ -152,6 +152,7 @@ function conecta() {
     let m; try { m = JSON.parse(ev.data); } catch { return; }
     if (m.kind === 'event') { const n = linea(m.event); if (n) { feed.unshift(m.event); feed.length = Math.min(feed.length, 60); const f = $('#feed'); if (f) { f.querySelector('.nada')?.remove(); f.prepend(n); while (f.children.length > 60) f.lastChild.remove(); } } }
     else if (m.kind === 'stats' && D) { D.stats = { ...D.stats, ...m.stats }; numeros(); }
+    else if (m.kind === 'status') { tiktok = m.status; if (D) cabecera(); }
     else if (m.kind === 'pausa' && D) { D.pausa = m.on; D.espera = m.espera; cabecera(); }
     else if (m.kind === 'animo') { idea = m; cabecera(); setTimeout(() => { if (idea === m) { idea = null; cabecera(); } }, 480000); }
     else if (m.kind === 'timer' && D) { D.timer.remaining = m.remaining ?? D.timer.remaining; D.timer.running = m.running ?? D.timer.running; tick = Date.now(); }

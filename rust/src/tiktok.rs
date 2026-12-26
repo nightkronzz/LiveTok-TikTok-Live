@@ -69,7 +69,8 @@ fn estado_live(j: &Value) -> Option<bool> {
 /// Avisa de un cambio que no viene de TikTok (esperando a que haya live, o ya no se espera más).
 pub fn avisa(s: &str) { set_status(s, json!({})); }
 /// La copia de prueba habla con un TikTok de mentira y no espera tanto.
-fn sitio() -> String { if cfg!(feature = "prueba") { if let Ok(u) = std::env::var("LIVETOK_TIKTOK") { return u; } } "https://www.tiktok.com".into() }
+fn de_prueba(real: &str) -> String { if cfg!(feature = "prueba") { if let Ok(u) = std::env::var("LIVETOK_TIKTOK") { return u; } } real.into() }
+fn sitio() -> String { de_prueba("https://www.tiktok.com") }
 pub fn prisa() -> u64 { if std::env::var("LIVETOK_TIKTOK").is_ok() { 20 } else { 1 } }
 
 async fn room_id(user: &str, params: &[(&str, String)], cookies: &[(String, String)], key: &str) -> anyhow::Result<String> {
@@ -95,7 +96,7 @@ async fn room_id(user: &str, params: &[(&str, String)], cookies: &[(String, Stri
     }.await { Ok(r) => return Ok(r), Err(e) => errs.push(e.to_string()) }
     // 3. Euler Stream
     match async {
-        let j: Value = euler(http().get(format!("{EULER}/webcast/anchors/{}/room_id", urlencoding::encode(user))), key).send().await?.json().await?;
+        let j: Value = euler(http().get(format!("{}/webcast/anchors/{}/room_id", de_prueba(EULER), urlencoding::encode(user))), key).send().await?.json().await?;
         let code = n0(&j["code"]) as i64;
         if [401, 402, 403].contains(&code) { anyhow::bail!("Euler Stream HTTP {code}: hace falta una clave de API con un plan que lo incluya"); }
         if !truthy(&j["ok"]) { anyhow::bail!("Failed to retrieve Room ID from Euler due to an error: {}", js(&j["message"])); }
@@ -107,7 +108,7 @@ async fn room_id(user: &str, params: &[(&str, String)], cookies: &[(String, Stri
 
 async fn room_gifts(room: &str, params: &[(&str, String)], cookies: &[(String, String)]) -> anyhow::Result<Vec<Value>> {
     let mut p = params.to_vec(); p.push(("room_id", room.into()));
-    let j: Value = web_get("https://webcast.tiktok.com/webcast/gift/list/", &p, cookies).send().await?.json().await?;
+    let j: Value = web_get(&format!("{}/webcast/gift/list/", de_prueba("https://webcast.tiktok.com")), &p, cookies).send().await?.json().await?;
     Ok(arr(&j["data"]["gifts"]).to_vec())
 }
 
@@ -148,7 +149,7 @@ async fn connect_inner(id: u64, user: &str, api_key: &str, mut cookies: Vec<(Str
     if !current(id) { anyhow::bail!("La conexión se canceló"); }
     if let Ok(g) = room_gifts(&room, &params, &cookies).await { TT.lock().gifts = g; }
     // WebSocket firmado (Euler Stream)
-    let r = euler(http().get(format!("{EULER}/webcast/rooms/{}/connect", urlencoding::encode(&room))), api_key)
+    let r = euler(http().get(format!("{}/webcast/rooms/{}/connect", de_prueba(EULER), urlencoding::encode(&room))), api_key)
         .query(&[("client", "ttlive-node"), ("user_agent", UA), ("client_enter", "true"), ("platform", "web")])
         .header("Accept", "application/protobuf,application/json").timeout(Duration::from_secs(20)).send().await
         .map_err(|e| anyhow::anyhow!("No se pudo conectar con el servidor de firmas: {e}"))?;
@@ -547,7 +548,7 @@ async fn load_gifts() {
 async fn poll_followers() {
     let (room, cookies) = { let t = TT.lock(); match t.conn.as_ref() { Some(c) if !c.room_id.is_empty() => (c.room_id.clone(), c.cookies.clone()), _ => return } };
     let mut p = http_params(&device_id()); p.push(("room_id", room));
-    let Ok(r) = web_get("https://webcast.tiktok.com/webcast/room/info/", &p, &cookies).send().await else { return };
+    let Ok(r) = web_get(&format!("{}/webcast/room/info/", de_prueba("https://webcast.tiktok.com")), &p, &cookies).send().await else { return };
     let Ok(j) = r.json::<Value>().await else { return };
     // Cuándo empezó el directo (en segundos): así el tiempo es el real aunque LiveTok se conecte a mitad.
     let t = n0(&j["data"]["create_time"]);
