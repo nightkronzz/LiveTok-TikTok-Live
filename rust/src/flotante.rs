@@ -15,6 +15,8 @@ use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, Webv
 const V: &str = "flotante";
 /// Las ventanas de los chats oficiales se llaman «oficial-tiktok», «oficial-kick» y «oficial-twitch».
 const OFI: &str = "oficial-";
+/// El control: el mismo panel del móvil, en una ventana del PC.
+const CTL: &str = "control";
 const MIN: (f64, f64) = (270.0, 220.0);
 static FANTASMA: AtomicBool = AtomicBool::new(false);
 static ARRASTRA: AtomicBool = AtomicBool::new(false);
@@ -26,14 +28,14 @@ static ENTRANDO: AtomicBool = AtomicBool::new(false);
 
 fn app() -> Option<AppHandle> { crate::APP.get().cloned() }
 fn ventana() -> Option<WebviewWindow> { app()?.get_webview_window(V) }
-/// El chat flotante y los chats oficiales que haya abiertos.
-fn propias() -> Vec<WebviewWindow> { app().map(|a| a.webview_windows().into_iter().filter(|(l, _)| l == V || l.starts_with(OFI)).map(|(_, w)| w).collect()).unwrap_or_default() }
+/// El chat flotante, el control y los chats oficiales que haya abiertos.
+fn propias() -> Vec<WebviewWindow> { app().map(|a| a.webview_windows().into_iter().filter(|(l, _)| l == V || l == CTL || l.starts_with(OFI)).map(|(_, w)| w).collect()).unwrap_or_default() }
 fn ajustes() -> Value { ST.lock().cfg["settings"]["flotante"].clone() }
 fn guarda(cambia: impl FnOnce(&mut Value)) { let mut st = ST.lock(); cambia(ensure_obj(&mut st.cfg["settings"], V)); crate::store::save_now(&st); }
 
 pub fn estado() -> Value {
     let w = ventana();
-    json!({ "abierto": w.is_some(), "visible": w.map_or(false, |w| w.is_visible().unwrap_or(false)), "fantasma": FANTASMA.load(SeqCst), "ajustes": ajustes(), "oficiales": canales(), "sesion": SESION.load(SeqCst) })
+    json!({ "abierto": w.is_some(), "visible": w.map_or(false, |w| w.is_visible().unwrap_or(false)), "fantasma": FANTASMA.load(SeqCst), "ajustes": ajustes(), "oficiales": canales(), "sesion": SESION.load(SeqCst), "control": app().map_or(false, |a| a.get_webview_window(CTL).is_some()) })
 }
 fn avisa() { broadcast(spread(&json!({ "kind": "flotante" }), estado())); }
 
@@ -87,6 +89,37 @@ pub fn abre() {
 pub fn cierra() { if let Some(w) = ventana() { let _ = w.close(); } }
 /// Desde el menú junto al reloj: abre o cierra.
 pub fn alterna() { if ventana().is_some() { cierra() } else { abre() } }
+/// Abre el control (temporizador, juegos, acciones y live) o lo trae delante. A diferencia del chat, coge el teclado: tiene un buscador.
+fn control() {
+    let Some(app) = app() else { return };
+    let c = ajustes(); let donde = c["sitios"][CTL].clone();
+    let _ = app.clone().run_on_main_thread(move || {
+        if let Some(w) = app.get_webview_window(CTL) { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return; }
+        let (sit, tam) = al_lado(&donde, sitio(&app, &donde, (400.0, 720.0)));
+        let e = app.primary_monitor().ok().flatten().map_or(1.0, |m| m.scale_factor());
+        let url = format!("http://localhost:{}/movil.html", crate::PORT).parse().unwrap();
+        let r = WebviewWindowBuilder::new(&app, CTL, WebviewUrl::External(url)).title("LiveTok · Control")
+            .inner_size(tam.width as f64 / e, tam.height as f64 / e).position(sit.x as f64 / e, sit.y as f64 / e).min_inner_size(300.0, 360.0)
+            .always_on_top(true).content_protected(c["privado"] != json!(false))
+            .on_navigation(|u| u.host_str() == Some("localhost") && u.port() == Some(crate::PORT)).build();
+        let w = match r { Ok(w) => w, Err(e) => return crate::state::log(format!("✖ Control: {e}")) };
+        let _ = w.set_size(tam); let _ = w.set_position(sit);
+        w.on_window_event(|e| match e {
+            WindowEvent::Moved(_) | WindowEvent::Resized(_) => apunta(CTL.into()),
+            WindowEvent::Destroyed => { tauri::async_runtime::spawn(async { tokio::time::sleep(Duration::from_millis(120)).await; avisa(); }); }
+            _ => {}
+        });
+        let _ = w.set_focus(); vigila(); avisa();
+    });
+}
+fn control_cierra() -> bool { app().and_then(|a| a.get_webview_window(CTL)).map(|w| w.close()).is_some() }
+pub fn control_alterna() { if !control_cierra() { control() } }
+/// La primera vez, al lado del chat flotante para que no se tapen.
+fn al_lado(donde: &Value, (sit, tam): (PhysicalPosition<i32>, PhysicalSize<u32>)) -> (PhysicalPosition<i32>, PhysicalSize<u32>) {
+    let Some((fp, fs)) = ventana().filter(|_| donde["x"].is_null()).and_then(|f| Some((f.outer_position().ok()?, f.outer_size().ok()?))) else { return (sit, tam) };
+    let (izq, der) = (fp.x - tam.width as i32 - 24, fp.x + fs.width as i32 + 8);
+    (PhysicalPosition::new(if izq >= 0 { izq } else { der }, fp.y), tam)
+}
 /// Atajos de teclado: enseñar/esconder (sin cerrarlo, para que vuelva al instante) y dejar pasar los clics.
 pub fn atajo(que: &str) {
     match que {
@@ -122,7 +155,7 @@ fn apunta(v: String) {
         // Minimizada o a pantalla completa no cuenta: se vuelve a abrir como estaba antes.
         if w.is_minimized().unwrap_or(false) || w.is_maximized().unwrap_or(false) { return; }
         if let (Ok(p), Ok(s)) = (w.outer_position(), w.inner_size()) {
-            guarda(|c| { let c = match v.strip_prefix(OFI) { Some(k) => ensure_obj(ensure_obj(c, "sitios"), k), None => c }; c["x"] = json!(p.x); c["y"] = json!(p.y); c["w"] = json!(s.width); c["h"] = json!(s.height); });
+            guarda(|c| { let c = match v.strip_prefix(OFI).or((v == CTL).then_some(CTL)) { Some(k) => ensure_obj(ensure_obj(c, "sitios"), k), None => c }; c["x"] = json!(p.x); c["y"] = json!(p.y); c["w"] = json!(s.width); c["h"] = json!(s.height); });
         }
     });
 }
@@ -221,12 +254,7 @@ fn oficial(p: &str, navegador: bool, solo: bool) -> anyhow::Result<()> {
     let c = ajustes(); let donde = c["sitios"][p].clone();
     let _ = app.clone().run_on_main_thread(move || {
         if let Some(w) = app.get_webview_window(&v) { let _ = w.unminimize(); let _ = w.show(); if !solo { let _ = w.set_focus(); } return; }
-        let (mut sit, tam) = sitio(&app, &donde, (420.0, 620.0));
-        // La primera vez, al lado del chat flotante para que no se tapen.
-        if let Some((fp, fs)) = ventana().filter(|_| donde["x"].is_null()).and_then(|f| Some((f.outer_position().ok()?, f.outer_size().ok()?))) {
-            let (izq, der) = (fp.x - tam.width as i32 - 24, fp.x + fs.width as i32 + 8);
-            sit = PhysicalPosition::new(if izq >= 0 { izq } else { der }, fp.y);
-        }
+        let (sit, tam) = al_lado(&donde, sitio(&app, &donde, (420.0, 620.0)));
         let e = app.primary_monitor().ok().flatten().map_or(1.0, |m| m.scale_factor());
         // Es la página de la plataforma tal cual: no tiene ningún permiso sobre LiveTok (ver capabilities) y LiveTok no lee lo que se escribe en ella.
         let r = WebviewWindowBuilder::new(&app, &v, WebviewUrl::External(url.parse().unwrap())).title(format!("Chat oficial de {nombre}"))
@@ -282,6 +310,7 @@ pub fn op(b: &Value) -> anyhow::Result<Value> {
     match js(&b["op"]).as_str() {
         "abrir" => abre(), "cerrar" => cierra(), "mover" => arrastra(false), "medir" => arrastra(true),
         "fantasma" => fantasma(truthy(&b["on"])),
+        "control" => if truthy(&b["cierra"]) { control_cierra(); } else { control() },
         "oficial" => oficial(&js(&b["p"]), truthy(&b["navegador"]), false)?,
         "salir" => cierra_sesion(),
         #[cfg(feature = "prueba")]

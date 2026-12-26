@@ -186,9 +186,9 @@ impl State {
     }
     pub fn timer_control(&mut self, op: &str, seconds: f64) -> Value {
         match op {
-            "start" => self.timer_running = true,
-            "pause" => self.timer_running = false,
-            "toggle" => self.timer_running = !self.timer_running,
+            // Sin tiempo no habría cuenta atrás que iniciar: empieza desde el tiempo inicial.
+            "start" | "toggle" if op == "start" || !self.timer_running => { if self.timer_remaining <= 0.0 { self.timer_remaining = n0(&self.f()["timer"]["start"]); } self.timer_running = true; }
+            "pause" | "toggle" => self.timer_running = false,
             "reset" => { self.timer_running = false; self.timer_remaining = n0(&self.f()["timer"]["start"]); }
             "add" => { let antes = self.timer_remaining; self.timer_remaining = (antes + seconds).max(0.0); self.timer_llega(antes); }
             "set" => self.timer_remaining = seconds.max(0.0),
@@ -735,6 +735,13 @@ pub(crate) fn group_es(x: f64) -> String {
 #[cfg(test)]
 mod pruebas_gracias {
     use super::*;
+    #[test]
+    fn iniciar_el_temporizador() {
+        let mut s = crate::state::nuevo(crate::store::defaults()); s.cfg["features"]["timer"]["start"] = json!(900);
+        s.timer_remaining = 0.0; s.timer_control("start", 0.0); assert!(s.timer_running); assert_eq!(s.timer_remaining, 900.0);
+        s.timer_control("toggle", 0.0); assert!(!s.timer_running); s.timer_remaining = 40.0; s.timer_control("toggle", 0.0); assert!(s.timer_running); assert_eq!(s.timer_remaining, 40.0);
+        s.timer_control("start", 0.0); assert!(s.timer_running); s.timer_control("pause", 0.0); assert!(!s.timer_running); assert_eq!(s.timer_remaining, 40.0);
+    }
     #[test]
     fn frase_de_agradecimiento() {
         let mut s = crate::state::nuevo(crate::store::defaults());

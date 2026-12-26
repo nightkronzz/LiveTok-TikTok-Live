@@ -67,6 +67,7 @@ const CONSEJOS = [
   ['Comparte tus reglas con un código. Tus contraseñas nunca se incluyen.', 'rules'],
   ['«Pausar todo» detiene acciones, sonidos y voz con un clic o una tecla.', 'directo'],
   ['Maneja tu live desde el móvil: escanea el código en «Usar el móvil».', 'directo'],
+  ['«Abrir control» deja a mano el temporizador, los juegos y tus acciones.', 'directo'],
   ['Al terminar tu live, crea la imagen con el resumen y súbela a TikTok.', 'historial'],
   ['En «Mis lives» comparas cada directo con los anteriores.', 'historial'],
   ['Una regla puede sumar o quitar puntos a quien la activa.', 'rules'],

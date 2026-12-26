@@ -1,6 +1,6 @@
 [package]
 name = "livetok"
-version = "2.12.1"
+version = "2.13.0"
 description = "TikTok LIVE interactivo: regalos a acciones, overlays, juegos y servidor de Minecraft"
 authors = ["Nightkronz"]
 edition = "2021"

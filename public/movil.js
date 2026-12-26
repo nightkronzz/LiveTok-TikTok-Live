@@ -1,4 +1,4 @@
-// LiveTok 2.5 · Ventana con el código QR para abrir el panel en el móvil.
+// LiveTok · En directo: abrir el control en el PC o en el móvil (con código QR) y el temporizador.
 'use strict';
 (() => {
   const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -27,5 +27,30 @@
     document.body.append(d); d.showModal();
     try { pinta(await api('GET', '/api/lan')); } catch (e) { toast(e.message, 'err'); d.close(); }
   };
-  if (panelLocal) $('#view-directo .page-head > .row')?.append(el('button', { class: 'btn soft', id: 'btnMovil', onclick: () => LT_movil() }, ico('movil'), 'Usar el móvil'));
+  // El mismo panel, en una ventana de este PC.
+  let abierto = false;
+  function mando() {
+    $('#ctlCard')?.replaceChildren(el('h2', {}, 'Control del live'), el('p', { class: 'muted' }, 'Una ventana pequeña que se queda encima de todo: inicia el temporizador y los juegos, lanza acciones y mira quién entra y qué donan. También la puedes abrir en tu móvil.'),
+      el('div', { class: 'row wrap' }, panelLocal ? el('button', { class: 'btn ' + (abierto ? 'soft' : 'primary'), id: 'btnControl', onclick: safe(() => api('POST', '/api/flotante', { op: 'control', cierra: abierto })) }, abierto ? 'Cerrar control' : 'Abrir control')
+        : el('a', { class: 'btn primary', href: withKey(location.origin + '/movil.html'), target: '_blank' }, 'Abrir control'),
+        panelLocal ? el('button', { class: 'btn soft', id: 'btnMovil', onclick: () => LT_movil() }, 'Usar el móvil') : null));
+  }
+  // El temporizador, a la vista mientras transmites.
+  let corria = null;
+  const corto = s => s >= 60 && s % 60 === 0 ? s / 60 + ' min' : s + ' s';
+  function tiempo() {
+    const c = $('#dlTiempo'), t = FXS.timer || {}, a = FX?.timer; if (!c || !a) return; corria = t.running;
+    const manda = (texto, op, cuerpo, cls = 'soft') => el('button', { class: 'btn ' + cls, onclick: safe(() => api('POST', '/api/timer/' + op, cuerpo)) }, texto);
+    c.replaceChildren(el('div', { class: 'ctl-top' }, el('h2', {}, 'Temporizador'), el('b', { class: 'ctl-reloj', id: 'dlTimer' }, hms(t.remaining ?? a.start)), el('span', { class: 'muted', id: 'dlTimerEs' }, t.running ? 'En marcha' : 'Parado')),
+      el('div', { class: 'row wrap' }, t.running ? manda('Pausar', 'pause', undefined, 'primary') : manda('Iniciar', 'start', undefined, 'primary'), manda('−' + corto(a.step), 'add', { seconds: -a.step }), manda('+' + corto(a.step), 'add', { seconds: a.step }),
+        manda('Reiniciar', 'reset', undefined, 'ghost'), el('button', { class: 'btn ghost', onclick: () => { toolTab = 'timer'; go('tools'); renderTools(); paintLive(); } }, 'Ajustar')));
+  }
+  LTX.onMsg.push(m => {
+    if (m.kind === 'flotante') { abierto = !!m.control; mando(); }
+    if (m.kind === 'timer') { if (m.running !== corria || !$('#dlTimer')) tiempo(); else $('#dlTimer').textContent = hms(m.remaining); }
+  });
+  LTX.onState.push(async () => { tiempo(); abierto = !!(await api('GET', '/api/flotante').catch(() => ({}))).control; mando(); });
+  const antes = LTX.onView.directo; LTX.onView.directo = () => { tiempo(); return antes?.(); };
+  $('#dlHead')?.after($('#ctlCard').parentElement); // lo primero, para tenerlo a mano
+  mando(); tiempo();
 })();

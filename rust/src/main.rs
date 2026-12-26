@@ -246,13 +246,15 @@ fn main() {
             let open = MenuItem::with_id(app, "open", "Abrir LiveTok", true, None::<&str>)?;
             tauri::async_runtime::spawn(async { tokio::time::sleep(std::time::Duration::from_secs(4)).await; flotante::mira_sesion(false); });
             let chat = MenuItem::with_id(app, "flotante", "Chat flotante: abrir o cerrar", true, None::<&str>)?;
+            let control = MenuItem::with_id(app, "control", "Control del live: abrir o cerrar", true, None::<&str>)?;
             let alerts = MenuItem::with_id(app, "alerts", "Abrir overlay de alertas en el navegador", true, None::<&str>)?;
             let exit = MenuItem::with_id(app, "quit", "Salir", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&open, &chat, &alerts, &PredefinedMenuItem::separator(app)?, &exit])?;
+            let menu = Menu::with_items(app, &[&open, &chat, &control, &alerts, &PredefinedMenuItem::separator(app)?, &exit])?;
             TrayIconBuilder::with_id("tray").tooltip("LiveTok").icon(app.default_window_icon().cloned().unwrap()).menu(&menu).show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
                     "open" => show_main(app),
                     "flotante" => flotante::alterna(),
+                    "control" => flotante::control_alterna(),
                     "alerts" => { let _ = tauri_plugin_opener::open_url(format!("http://localhost:{PORT}/overlay/alerts.html"), None::<&str>); }
                     "quit" => quit(app),
                     _ => {}

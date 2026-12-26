@@ -1,6 +1,19 @@
 # Historial de versiones
 
-## 2.12.1 — Quién entra, de uno en uno
+## 2.13.0 — El control, también en el PC
+
+**Control del live**
+
+- **El panel del móvil, ahora también en el PC**: en *En directo* pulsa **Abrir control**. Es una ventana pequeña que se queda encima de todo y no se ve en tu live. También está en el menú del icono de LiveTok junto al reloj.
+- **Juegos**: lo primero es el **temporizador**, con un botón grande para iniciarlo o pausarlo. Debajo eliges un modo de Minecraft y pulsas **Iniciar juego**, o enciendes tu servidor si está apagado.
+- **Acciones**: cada una enseña qué regalo o evento la activa, y arriba salen las últimas que se han hecho.
+- **Mi live**: quién acaba de entrar, de uno en uno y con su nivel, y el nivel de cada persona en el chat.
+- Lo que no se puede deshacer pide que toques dos veces.
+
+**Temporizador**
+
+- **A la vista en *En directo***: iniciar, pausar, sumar o quitar tiempo sin buscarlo en *Comunidad*.
+- Si estaba a cero, *Iniciar* no hacía nada. Ahora empieza desde el tiempo inicial.
 
 **Chat flotante**
 
@@ -17,6 +30,7 @@
 **Arreglado**
 
 - El nombre del club de fans no salía casi nunca: TikTok lo manda escrito en la insignia y LiveTok no lo leía ahí.
+- Con el panel del móvil abierto, LiveTok podía quedarse parado al consultar el servidor de Minecraft.
 
 ## 2.12.0 — El chat, como en TikTok
 

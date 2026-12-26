@@ -184,6 +184,8 @@
 .don-ab { grid-column: 1 / -1; padding: 6px 0 4px; } .don-ab ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; } .don-ab code { user-select: all; overflow-wrap: anywhere; } .don-ab .field { min-width: 200px; margin: 0; } .don-ab .row { align-items: flex-end; }
 .toast.va { cursor: pointer; }
 .flo details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .flo summary { cursor: pointer; color: var(--muted); font-size: 13px; } .flo details .row { margin: 12px 0 4px; } .flo .field { min-width: 210px; }
+/* Control del live y temporizador (En directo) */
+.ctl { display: flex; flex-direction: column; } .ctl > h2 { margin: 0 0 4px; } .ctl > p { margin: 0 0 14px; line-height: 1.45; } .ctl > .row { margin: auto 0 0; } .ctl-top { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 14px; margin-bottom: 14px; } .ctl-top h2 { margin: 0; } .ctl-reloj { grid-column: 1; font-size: 40px; line-height: 1.15; font-variant-numeric: tabular-nums; } .ctl-top span { grid-column: 2; }
 /* ================= 2.5: PAUSA, DINÁMICAS NUEVAS Y FICHA ================= */
 .tool-sub { margin: 12px 0 18px; } .tool-sub:empty { display: none; } #toolTabs + .tool-sub:empty + #toolBody { margin-top: 18px; }
 .page-head .btn .li, .dl-animo .btn .li { width: 17px; height: 17px; } .page-head .btn:has(> .li) { display: inline-flex; align-items: center; gap: 8px; } .btn[hidden] { display: none; }

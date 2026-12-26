@@ -81,16 +81,20 @@ pub fn rutas() -> Router {
 
 /// Todo lo que enseña el panel del móvil, en una sola petición.
 fn movil() -> Value {
-    let live = crate::vivo::channels();
+    // Lo del servidor de Minecraft se mira antes de coger el estado: él hace lo contrario y se quedarían esperando el uno al otro.
+    let (live, corre) = (crate::vivo::channels(), crate::server::mc_running());
+    let srv = if crate::mcserver::installed() { json!({ "estado": crate::mcserver::state(), "listo": crate::mcserver::eula_accepted() }) } else { Value::Null };
+    let hechas: Vec<Value> = arr(&crate::state::logs()).iter().rev().filter(|l| js(&l["text"]).starts_with("▶ ")).take(6).cloned().collect();
     let st = ST.lock(); let f = &st.cfg["features"];
-    let reglas: Vec<Value> = arr(store::active_rules(&st.cfg)).iter().filter(|r| !arr(&r["actions"]).is_empty()).take(200).map(|r| json!({ "id": r["id"], "name": r["name"], "on": truthy(&r["enabled"]), "tipo": r["actions"][0]["type"] })).collect();
+    let java = js(&st.cfg["settings"]["mcMode"]) != "bedrock"; let fuera = js(&st.cfg["settings"]["mcDonde"]) == "fuera";
+    let reglas: Vec<Value> = arr(store::active_rules(&st.cfg)).iter().filter(|r| !arr(&r["actions"]).is_empty()).take(200).map(|r| json!({ "id": r["id"], "name": r["name"], "on": truthy(&r["enabled"]), "tipo": r["actions"][0]["type"], "cuando": r["trigger"] })).collect();
     json!({
         "canal": st.cfg["settings"]["username"], "live": live, "stats": spread(&st.stats, json!({ "points": jn(st.session_earned) })), "pausa": st.pausa, "espera": st.queue.len(),
         "perfiles": arr(&st.cfg["profiles"]).iter().map(|p| json!({ "id": p["id"], "name": p["name"] })).collect::<Vec<_>>(), "perfil": st.cfg["activeProfile"], "reglas": reglas,
         "sonidos": arr(&f["sounds"]["list"]).iter().filter(|s| !arr(&s["files"]).is_empty()).map(|s| json!({ "id": s["id"], "name": s["name"] })).collect::<Vec<_>>(),
-        "timer": { "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running, "step": f["timer"]["step"] },
+        "timer": { "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running, "step": f["timer"]["step"], "start": f["timer"]["start"] },
         "encuestas": arr(&f["polls"]).iter().filter(|p| arr(&p["options"]).len() >= 2).cloned().collect::<Vec<_>>(), "extras": st.extras_view(), "juego": st.juego_vista()["juego"], "retos": st.retos_vista()["retos"],
         "clip": truthy(&st.cfg["settings"]["obs"]["enabled"]), "wins": { "win": f["wins"]["win"], "lose": f["wins"]["lose"] }, "batalla": st.battle_view(), "tts": truthy(&f["tts"]["enabled"]), "destacado": st.destacado(),
-        "mc": js(&st.cfg["settings"]["mcMode"]) != "bedrock" && (js(&st.cfg["settings"]["mcDonde"]) == "fuera" || crate::server::mc_running())
+        "mc": java && (fuera || corre), "srv": if java && !fuera { srv } else { Value::Null }, "hechas": hechas
     })
 }

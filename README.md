@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -50,7 +50,7 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 | **Presets de la comunidad** | Copia reglas y diseños de otros streamers, dales like y comparte los tuyos con un código. |
 | **Mis lives** | Cada directo queda guardado, comparado con los anteriores y con una imagen lista para TikTok. |
 | **Luces de tu cuarto** | WLED, Philips Hue, Govee y LIFX cambian de color con los regalos y luego vuelven a como estaban. |
-| **Desde el móvil** | Escanea un código y maneja tu live desde el móvil mientras juegas. |
+| **Control del live** | Una ventana pequeña en tu PC, o en tu móvil con un código: temporizador, juegos, acciones y quién entra, sin salir del juego. |
 | **Conexiones** | OBS, Discord, Streamer.bot, Spotify, webhooks y una API de eventos por WebSocket. |
 
 Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ventana, para que tu PC dedique la potencia al directo y al juego.
@@ -71,8 +71,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.12.1-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
-| **[LiveTok-2.12.1-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
+| **[LiveTok-2.13.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
+| **[LiveTok-2.13.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.13.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
 | **[livetok-mc-2.2.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.2.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -244,7 +244,7 @@ Las canciones suenan en una pestaña de YouTube normal, una detrás de otra. Sin
 
 ## Usarlo desde el móvil
 
-En *En directo* pulsa **Usar el móvil**, actívalo y escanea el código con la cámara. Desde ahí pausas, lanzas reglas y juegos, sumas victorias o tiempo, enseñas un mensaje en pantalla y ves las donaciones. No se instala nada. El móvil y el PC tienen que estar en el mismo WiFi.
+Es el mismo panel que en el PC abre *En directo → Abrir control*. Pulsa **Usar el móvil**, actívalo y escanea el código con la cámara. Desde ahí pausas, inicias el temporizador y los juegos, lanzas acciones, sumas victorias o tiempo, enseñas un mensaje en pantalla y ves las donaciones. No se instala nada. El móvil y el PC tienen que estar en el mismo WiFi.
 
 No enseñes el código en tu live: da acceso a tu LiveTok a quien esté en tu red. Si se vio, pulsa **Cambiar código**.
 
@@ -262,7 +262,7 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.12.1-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.13.0-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).
