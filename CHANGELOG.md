@@ -1,5 +1,23 @@
 # Historial de versiones
 
+## 2.12.1 — Quién entra, de uno en uno
+
+**Chat flotante**
+
+- **Quién entra ya no llena la lista**: sale abajo, en un recuadro fijo, una sola persona durante dos segundos, y después la siguiente. La última se queda hasta que entre otra.
+- **Con su nivel de donador a la vista**: «Nivel 27» al lado del nombre, con su club, su puesto en el top, cuánto ha donado, a cuántos lives ha venido, cuántas horas lleva y si te sigue. Si TikTok no manda su nivel, dice «Sin nivel». Cuando entran muchas a la vez, pasan antes las que tienen nivel.
+- **Como el chat de TikTok**: el nivel y el club van delante del nombre, y el mensaje debajo.
+- **Los últimos regalos, arriba**: cada uno con quién lo mandó y el combo subiendo mientras lo manda.
+- Lo de arriba y lo de abajo se quita o se pone en los ajustes del chat.
+
+**Overlay del chat**
+
+- Quien entra también se ve dos segundos por persona.
+
+**Arreglado**
+
+- El nombre del club de fans no salía casi nunca: TikTok lo manda escrito en la insignia y LiveTok no lo leía ahí.
+
 ## 2.12.0 — El chat, como en TikTok
 
 **Overlay del chat**

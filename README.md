@@ -14,9 +14,9 @@ alertas animadas, overlays para OBS, modos de juego de Minecraft y Roblox, tecla
 
 <br>
 
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.0-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Instalador.exe"><img src="https://img.shields.io/badge/Descargar%20instalador-24%20MB-a855f7?style=for-the-badge&labelColor=2a1650" height="44" alt="Descargar instalador"></a>
 &nbsp;
-<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.0-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
+<a href="https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Portable.exe"><img src="https://img.shields.io/badge/Descargar%20portable-sin%20instalar-ec4899?style=for-the-badge&labelColor=3a1030" height="44" alt="Descargar portable"></a>
 
 <sub>Gratis · Código abierto · Sin anuncios · Sin suscripciones · Cuenta opcional · Todo funciona en tu PC</sub>
 
@@ -71,8 +71,8 @@ Está hecho en **Rust**: el programa usa unos 30 MB de memoria, sin contar la ve
 
 | Descarga | Para quién | Tamaño |
 |---|---|---|
-| **[LiveTok-2.12.0-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.0-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
-| **[LiveTok-2.12.0-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.0-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
+| **[LiveTok-2.12.1-Instalador.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Instalador.exe)** | La mayoría. Crea accesos directos y se actualiza solo. | ~24 MB |
+| **[LiveTok-2.12.1-Portable.exe](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/LiveTok-2.12.1-Portable.exe)** | Un único archivo que se abre con doble clic, sin instalar nada. | ~44 MB |
 | **[livetok-mc-2.2.1.jar](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/livetok-mc-2.2.1.jar)** | El mod de Minecraft suelto. LiveTok ya lo lleva dentro: solo hace falta si usas tu propio servidor de Fabric. | ~5 MB |
 
 1. Descarga el instalador y ábrelo. No pide permisos de administrador.
@@ -224,6 +224,7 @@ Las tres usan las mismas reglas, puntos y overlays. Los bits y los Kicks cuentan
 
 En *En directo* pulsa **Abrir chat flotante**. Es una ventana que se queda encima del juego, no le quita el teclado y no sale en tu live.
 
+- **Abajo, quién acaba de entrar**: una persona cada dos segundos, con su nivel de donador, su club y lo que LiveTok sabe de ella. **Arriba, los últimos regalos** con su combo.
 - **Toca un mensaje** para silenciar (5 minutos, 1 hora o siempre), bloquear, borrarlo o que la voz no lo lea. Vale para el chat, la voz, los overlays y las reglas de LiveTok. Silenciar y bloquear se pueden deshacer.
 - **Para que valga también en TikTok**, pulsa *Iniciar sesión en TikTok*. Se hace una sola vez, en la página de TikTok. Desde entonces su chat oficial aparece solo cuando empiezas live. Kick funciona igual.
 - **En Twitch** basta con vincular tu cuenta en *Inicio*.
@@ -261,7 +262,7 @@ Abre LiveTok en un segundo PC de tu red y activa **Ajustes → Usar LiveTok desd
 - Descárgalo **solo desde este repositorio**. Las sumas de cada archivo están en [`SHA256SUMS.txt`](https://github.com/nightkronzz/LiveTok-TikTok-Live/releases/latest/download/SHA256SUMS.txt); para comprobar tu descarga:
 
 ```powershell
-Get-FileHash .\LiveTok-2.12.0-Instalador.exe -Algorithm SHA256
+Get-FileHash .\LiveTok-2.12.1-Instalador.exe -Algorithm SHA256
 ```
 
 El detalle está en [SECURITY.md](SECURITY.md).

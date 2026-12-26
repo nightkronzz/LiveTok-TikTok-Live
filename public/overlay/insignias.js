@@ -96,5 +96,31 @@ html .lt-glass .ins.ins,html .lt-glass .ins.ins *{color:#fff;text-shadow:none}
   const sube = e => e.que === 'fan' ? (n(e.nivel) <= 1 ? 'se unió a tu club de fans' : `subió al nivel ${n(e.nivel)} de tu club de fans`) : `subió al nivel ${n(e.nivel)} de donador`;
   /** Color del nivel de una persona: el de donador o, si no tiene, el del club de fans. */
   const tono = u => n(u?.gifterLevel) ? color(DON, n(u.gifterLevel)) : n(u?.fanLevel) ? color(FAN, n(u.fanLevel)) : '';
-  return { lista, texto, solo, sube, ico, foto, tono };
+  // Como en TikTok, el nivel y el club van delante del nombre; el puesto y lo demás, detrás.
+  const DETRAS = /(^| )(top|ami|nue|otra|ins-ver)( |$)/;
+  const parte = l => [l.filter(x => !DETRAS.test(x.className)), l.filter(x => DETRAS.test(x.className))];
+  const nivel = u => n(u?.gifterLevel) > 0 || n(u?.fanLevel) > 0;
+  /** Quien entra, por turnos: dos segundos cada persona. Con mucha gente a la vez, pasan antes quienes tienen nivel. a: cuántos sitios hay; espera(): si dice que sí, no se cambia todavía. */
+  function turnos(pinta, a = 1, espera) {
+    const cola = []; let t = 0;
+    const pasa = () => {
+      if (cola.length && espera?.()) { t = setTimeout(pasa, 400); return; }
+      const e = cola.shift(); if (!e) { t = 0; return; }
+      pinta(e); t = setTimeout(pasa, 2000 / a);
+    };
+    return e => {
+      if (cola.some(x => x.user?.id === e.user?.id)) return;
+      const i = nivel(e.user) ? cola.findIndex(x => !nivel(x.user)) : -1; if (i >= 0) cola.splice(i, 0, e); else cola.push(e);
+      if (cola.length > 5) cola.pop(); if (!t) pasa();
+    };
+  }
+  /** De todas sus insignias, las que se enseñan al entrar: su nivel (con la palabra), su club, su puesto y si está verificada. */
+  function entrada(l) { const c = k => l.find(x => x.classList.contains(k)), don = c('ins-don'); don?.lastChild.before('Nivel '); return [don, c('ins-fan'), c('top'), c('ins-ver')].filter(Boolean); }
+  /** Lo que se sabe de quien entra: «donó 3450 monedas», «12 lives contigo», «11 h viéndote», «te sigue». */
+  function sabe(e) {
+    const u = e.user || {}, c = e.canal || {}, f = x => Number(x).toLocaleString('es'), r = [];
+    if (c.monedas > 0) r.push(`donó ${f(c.monedas)} ${c.monedas === 1 ? 'moneda' : 'monedas'}`); if (c.lives > 1) r.push(`${f(c.lives)} lives contigo`); if (c.tiempo >= 3600) r.push(`${f(Math.floor(c.tiempo / 3600))} h viéndote`);
+    if (u.friend) r.push('se siguen'); else if (u.follower) r.push('te sigue'); return r;
+  }
+  return { lista, texto, solo, sube, ico, foto, tono, parte, nivel, turnos, entrada, sabe };
 })();

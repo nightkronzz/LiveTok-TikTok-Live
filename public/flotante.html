@@ -42,13 +42,34 @@
   .fila:hover, .fila.sel { background: color-mix(in srgb, var(--text) 9%, transparent); }
   .fila > div { flex: 1; min-width: 0; }
   .av { width: calc(var(--letra, 14px) * 1.9); height: calc(var(--letra, 14px) * 1.9); border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; font-weight: 700; font-size: .85em; color: #fff; text-shadow: none; background: hsl(var(--h, 260) 45% 42%); }
+  /* Como en TikTok: insignias, nombre en color y, debajo, el mensaje en blanco */
+  :root { --nom: #5fdbe8; } :is([data-tema="claro"], [data-tema="papel"], [data-tema="algodon"], [data-tema="menta"], [data-tema="cielo"]) { --nom: #0b7285; }
+  .f :is(.ins-don, .ins-fan) { border-radius: .42em; padding: 0 .5em 0 .38em; } .f .ins.top { --c: #d3264f !important; }
   .quien { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; font-size: .84em; color: var(--muted); min-width: 0; line-height: 1.3; }
-  .quien b { max-width: 100%; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: hsl(var(--h, 260) 70% 76%); } :is([data-tema="claro"], [data-tema="papel"], [data-tema="algodon"], [data-tema="menta"], [data-tema="cielo"]) .quien b { color: hsl(var(--h, 260) 60% 34%); }
+  .quien b { max-width: min(100%, 14em); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nom); }
   .quien em { font-style: normal; font-size: .78em; font-weight: 800; padding: 0 4px; border-radius: 4px; background: var(--p1); color: #fff; text-shadow: none; flex: none; }
   .fijado { flex: none; display: flex; gap: 7px; align-items: flex-start; margin: 6px 8px 0; padding: 6px 9px; border-radius: 9px; background: color-mix(in srgb, var(--p2) 20%, transparent); font-size: .92em; line-height: 1.32; } .fijado:empty { display: none; }
   .fijado svg { width: 14px; height: 14px; margin-top: 2px; flex: none; fill: var(--warn); } .fijado div { min-width: 0; max-height: 4em; overflow-y: auto; overflow-wrap: anywhere; } .fijado b { color: var(--muted); }
   .quien .pf-badge, .viendo .pf-badge { width: 16px; height: 16px; border-radius: 5px; font-size: 10px; margin: 0; text-shadow: none; } .pf-kick { background: #53fc18; color: #000; } .pf-twitch { background: #9146ff; color: #fff; } .pf-tiktok { background: #fe2c55; color: #fff; }
-  .txt { line-height: 1.32; overflow-wrap: anywhere; user-select: text; }
+  .txt { line-height: 1.32; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
+  /* Arriba, los últimos regalos: quién, qué y el combo subiendo */
+  .regs { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 7px 8px; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); } .regs:empty, .entra:empty { display: none; }
+  .reg { display: flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; padding: 3px 11px 3px 4px; border-radius: 99px; background: color-mix(in srgb, var(--text) 13%, transparent); font-size: .93em; white-space: nowrap; cursor: pointer; animation: entra .18s ease-out; } .reg:hover { background: color-mix(in srgb, var(--text) 20%, transparent); }
+  .reg .av { width: 1.75em; height: 1.75em; } .reg b { flex: 0 1 auto; min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; color: var(--nom); font-weight: 700; } .reg span.q { flex: 0 2 auto; min-width: 2.5em; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .reg img.g { width: 1.8em; height: 1.8em; object-fit: contain; flex: none; } .reg svg.i { color: var(--warn); } .reg strong { flex: none; font-size: 1.14em; font-variant-numeric: tabular-nums; } .reg small { flex: none; font-size: .82em; color: var(--warn); }
+  @media (max-height: 420px) { .reg:nth-last-child(n+3) { display: none; } } @media (max-height: 300px) { .reg:nth-last-child(n+2) { display: none; } }
+  /* Abajo, siempre en el mismo sitio, quien acaba de entrar */
+  .entra { flex: none; margin: 4px 8px 8px; padding: 5px 12px 6px 8px; border-radius: 11px; border: 1px solid color-mix(in srgb, var(--nom) 45%, transparent); background: color-mix(in srgb, var(--text) 9%, transparent); cursor: pointer; overflow: hidden; }
+  .uno { display: flex; align-items: center; gap: 8px; min-height: 3.2em; animation: entra .22s ease-out; } .uno > .av { box-shadow: 0 0 0 2px var(--n, transparent); } .uno > div { flex: 1; min-width: 0; }
+  .lin { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; } .lin b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--nom); font-weight: 700; } .lin .ins { font-size: .88em; height: 1.6em; }
+  .lin .sin { --c: color-mix(in srgb, var(--text) 16%, transparent); color: var(--text); font-weight: 600; } .lin .va { flex: none; color: var(--muted); font-size: .92em; } .mas { display: flex; align-items: center; gap: 5px; margin-top: 4px; white-space: nowrap; overflow: hidden; } .mas .ins { font-size: .78em; } .mas .ins i { max-width: 6.5em; } .mas small { flex: 1; min-width: 0; font-size: .84em; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 320px) { .lin .va, .reg small { display: none; } }
+  /* Con la letra grande o la ventana estrecha, el nombre ocupa su propia línea y el nivel va debajo */
+  .entra, .regs { container-type: inline-size; } .quien .ins { max-width: 100%; } .quien .ins i { min-width: 0; } .mas .ins-fan { flex: 0 1 auto; min-width: 3.4em; overflow: hidden; } .mas .ins-fan i { min-width: 0; }
+  @container (max-width: 18em) { .reg small { display: none; } .reg span.q { display: none; } }
+  @container (max-width: 14em) { .uno { min-height: 4.8em; } .uno > .av, .lin .va { display: none; } .lin { flex-wrap: wrap; row-gap: 3px; } .lin b { flex: 1 0 100%; } .mas small { display: none; } }
+  @media (max-height: 260px) { .mas { display: none; } .f .uno { min-height: 0; } .entra { margin: 3px 8px 6px; padding: 3px 12px 3px 8px; } .regs { padding: 4px 8px; } }
+  .f:is([data-pest="chat"], [data-pest="regalos"], [data-pest="mod"]) .regs, .f:is([data-pest="regalos"], [data-pest="mod"]) .entra { display: none; }
   .rapido { position: absolute; right: 4px; top: 3px; display: none; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface3); box-shadow: 0 4px 14px -4px rgba(0,0,0,.6); } .fila:hover .rapido { display: flex; }
   .rapido .ib { width: 27px; height: 25px; }
   .resp { cursor: default; align-items: center; font-size: .92em; color: var(--p4); } .resp svg { width: 16px; height: 16px; flex: none; color: var(--p3); }
@@ -87,8 +108,10 @@
 <div class="f" id="f">
   <header class="cab" id="cab"></header>
   <nav class="pest" id="pest"></nav>
+  <div class="regs" id="regs"></div>
   <div class="fijado" id="fijado"></div>
   <div class="zona" id="zona"><div class="lista" id="lista"></div></div>
+  <div class="entra" id="entra"></div>
   <div class="tam" id="tam" title="Arrastra para cambiar el tamaño"></div>
 </div>
 <script src="/overlay/insignias.js"></script>
@@ -153,6 +176,7 @@ function cabecera() {
   $('#cab').title = '';
 }
 function pestanas() {
+  $('#f').dataset.pest = pest;
   const n = mod.silenciados.length + mod.bloqueados.length + mod.sinVoz.length;
   $('#pest').replaceChildren(...[['todo', 'Todo'], ['chat', 'Chat'], ['regalos', 'Regalos'], ['mod', 'Moderados']].map(([k, t]) => el('button', { class: pest === k ? 'on' : '', 'aria-pressed': String(pest === k), onclick: () => { pest = k; try { localStorage.setItem('lt_flot_pest', k); } catch { } pestanas(); pintar(); } }, t, k === 'mod' && n ? [' ', el('b', {}, n)] : null)));
 }
@@ -163,10 +187,11 @@ function aplica() {
 // ---------- lista ----------
 const lista = $('#lista'); let feed = [], pend = 0, raton = 0;
 const CHAT = new Set(['chat', 'sticker', 'pregunta', 'resp']);
-const VER = { follow: 'follows', share: 'shares', like: 'likes', join: 'joins' };
-const va = e => pest === 'chat' ? CHAT.has(e.type) : pest === 'regalos' ? e.type === 'gift' || e.type === 'subscribe' : pest === 'todo' && (CHAT.has(e.type) || ['gift', 'subscribe', 'raid', 'redeem', 'sube'].includes(e.type) || A.ver?.[VER[e.type]] === true);
+const VER = { follow: 'follows', share: 'shares', like: 'likes' };
+const arriba = () => A.ver?.regalos !== false, abajoVa = () => A.ver?.entra !== false; // los últimos regalos, arriba · quién acaba de entrar, abajo
+const va = e => pest === 'chat' ? CHAT.has(e.type) : pest === 'regalos' ? e.type === 'gift' || e.type === 'subscribe' : pest === 'todo' && (CHAT.has(e.type) || (e.type === 'gift' && !arriba()) || ['subscribe', 'raid', 'redeem', 'sube'].includes(e.type) || A.ver?.[VER[e.type]] === true);
 const DICE = {
-  follow: () => 'te empezó a seguir', share: () => 'compartió tu live', like: e => `dio ${fmt(e.likes)} ${e.likes === 1 ? 'like' : 'likes'}`, join: () => 'entró', raid: e => `llegó con ${fmt(e.viewers)} espectadores`, redeem: e => `canjeó ${e.reward?.title || 'una recompensa'}${e.comment ? ': ' + e.comment : ''}`,
+  follow: () => 'te empezó a seguir', share: () => 'compartió tu live', like: e => `dio ${fmt(e.likes)} ${e.likes === 1 ? 'like' : 'likes'}`, raid: e => `llegó con ${fmt(e.viewers)} espectadores`, redeem: e => `canjeó ${e.reward?.title || 'una recompensa'}${e.comment ? ': ' + e.comment : ''}`,
   sube: e => INS.sube(e),
   subscribe: e => e.gifted ? `regaló ${e.count > 1 ? e.count + ' suscripciones' : 'una suscripción'}` : 'se suscribió' + (e.months > 1 ? ` (${e.months} meses)` : ''),
 };
@@ -174,7 +199,10 @@ function cara(u) {
   const letra = () => el('span', { class: 'av', style: `--h:${tono(u.nick)}` }, (String(u.nick || '?').replace(/[^\p{L}\p{N}]/gu, '')[0] || '?').toUpperCase());
   return /^https?:\/\//.test(u.avatar || '') ? el('img', { class: 'av', src: u.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.replaceWith(letra()) }) : letra();
 }
-const quien = e => { const u = e.user || {}, p = pfDe(u); return el('div', { class: 'quien', style: `--h:${tono(u.nick)}` }, p !== 'tiktok' || Object.keys(on).filter(x => on[x]).length > 1 ? sello(p) : null, el('b', {}, u.nick || 'Alguien'), INS.lista(u, { yo: 'TÚ' }), e.type === 'pregunta' ? el('em', {}, 'PREGUNTA') : null); };
+let top3 = []; // los tres que más donan en este live
+const chapas = u => { const i = top3.indexOf(u.id); return INS.lista(u, { yo: 'TÚ', club: true, top: i >= 0 ? i + 1 : undefined }); };
+const deDonde = u => { const p = pfDe(u); return p !== 'tiktok' || Object.keys(on).filter(x => on[x]).length > 1 ? sello(p) : null; };
+const quien = e => { const u = e.user || {}, [antes, detras] = INS.parte(chapas(u)); return el('div', { class: 'quien' }, deDonde(u), antes, el('b', {}, u.nick || 'Alguien'), detras, e.type === 'pregunta' ? el('em', {}, 'PREGUNTA') : null); };
 function rapido(e) {
   if (e.user?.owner || !e.user?.id || e.user.id === 'anonimo') return null;
   const b = (i, t, f) => el('button', { class: 'ib', title: t, 'aria-label': t, onclick: x => { x.stopPropagation(); f(); } }, ico(i));
@@ -191,6 +219,31 @@ function fila(e) {
   } else r = el('div', { class: 'fila act a-' + e.type, onclick: abrir }, ico(e.type), el('div', {}, el('b', {}, e.user?.nick || 'Alguien'), ' ', DICE[e.type]?.(e) || ''), rapido(e));
   r.ev = e; return r;
 }
+// Arriba: cada racha en su píldora, con el número subiendo mientras la mandan.
+let regs = [];
+function pildoraRegalo(x) {
+  const e = x.e, g = e.gift || {}, u = e.user || {}, c = (g.coins || 0) * (g.count || 1), otra = g.currency === 'bits' ? 'bits' : g.currency === 'kicks' ? 'Kicks' : '';
+  const n = el('div', { class: 'reg', onclick: () => menu(x.e) }, cara(u), el('b', {}, u.nick || 'Alguien'), el('span', { class: 'q' }, otra ? 'envió' : 'envió ' + g.name), g.image ? el('img', { class: 'g', src: g.image, alt: '', referrerpolicy: 'no-referrer', onerror: y => y.target.replaceWith(ico('regalo')) }) : ico('regalo'), el('strong', {}, otra ? fmt(g.coins) : '×' + fmt(g.count || 1)), el('small', {}, otra || (c ? `${fmt(c)} ${c === 1 ? 'moneda' : 'monedas'}` : '')));
+  n.ev = e; return n;
+}
+function regalo(e, fin) {
+  const u = e.user || {}, g = e.gift || {}, grupo = String(g.grupo ?? ''), clave = [pfDe(u), u.id, g.id || g.name, grupo].join('|');
+  const ya = grupo && regs.find(x => x.clave === clave && !(grupo === '0' && x.fin && !fin));
+  if (ya) {
+    if ((ya.fin && !fin) || (g.count || 1) < (ya.e.gift.count || 1)) return;
+    const sube = g.count !== ya.e.gift.count; ya.e = e; ya.fin = fin; const n = pildoraRegalo(ya); n.style.animation = 'none'; ya.m.replaceWith(n); ya.m = n;
+    if (sube) n.querySelector('strong').animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 180, easing: 'ease-out' }); return;
+  }
+  const x = { clave, e, fin }; x.m = pildoraRegalo(x); regs.push(x); $('#regs').append(x.m); while (regs.length > 3) regs.shift().m.remove();
+}
+// Abajo: una sola persona, la última que entró. Mientras la apuntas no cambia, para no darle a otra sin querer.
+let toca = 0; $('#entra').addEventListener('mousemove', () => { toca = Date.now(); }); $('#entra').addEventListener('mouseleave', () => { toca = 0; });
+const entra = INS.turnos(pintaEntra, 1, () => toca && Date.now() - toca < 2500);
+function pintaEntra(e) {
+  if (!abajoVa()) return; const u = e.user || {}, l = INS.entrada(chapas(u)), c = k => l.find(x => x.classList.contains(k)), mas = [c('ins-fan'), c('top')].filter(Boolean), sabe = INS.sabe(e), tono = INS.tono(u); if (u.moderator) sabe.unshift('MOD');
+  const n = el('div', { class: 'uno', style: tono ? '--n:' + tono : '', onclick: () => menu(e) }, cara(u), el('div', {}, el('div', { class: 'lin' }, deDonde(u), el('b', {}, u.nick || 'Alguien'), c('ins-ver'), c('ins-don') || el('span', { class: 'ins sin', title: 'TikTok no dice que tenga nivel de donador' }, 'Sin nivel'), el('span', { class: 'va' }, 'entró')), mas.length || sabe.length ? el('div', { class: 'mas' }, mas, el('small', {}, sabe.join(' · '))) : null));
+  n.ev = e; $('#entra').replaceChildren(n);
+}
 const abajo = () => lista.scrollHeight - lista.scrollTop - lista.clientHeight < 50;
 const alFinal = () => { lista.scrollTop = lista.scrollHeight; pend = 0; $('.nuevos')?.remove(); };
 function pildora() {
@@ -204,6 +257,8 @@ lista.addEventListener('mousemove', () => { raton = Date.now(); }); lista.addEve
 setInterval(() => { if (raton && Date.now() - raton > 2500) { raton = 0; if (pend && quieto) alFinal(); } }, 500);
 let quieto = false;
 function meter(e) {
+  if (e.type === 'join') return abajoVa() && entra(e);
+  if (e.type === 'gift' && arriba()) regalo(e, true);
   const ult = feed.at(-1);
   if (e.type === 'like' && ult?.type === 'like' && ult.user?.id === e.user?.id) { ult.likes += e.likes; const f = lista.lastElementChild; if (f?.ev === ult) { const r = fila(ult); r.style.animation = 'none'; f.replaceWith(r); } return; }
   feed.push(e); if (feed.length > 500) feed.splice(0, feed.length - 500);
@@ -272,30 +327,35 @@ let espera = null; const guardar = x => { clearTimeout(espera); espera = setTime
 function opciones() {
   const d = (k, t, min, max, u) => { const v = el('b', {}, A[k] + u), lleno = () => `--v:${(A[k] - min) / (max - min) * 100}%`; return el('label', { class: 'desliza' }, el('span', {}, t, v), el('input', { type: 'range', min, max, value: A[k], style: lleno(), oninput: e => { A[k] = Number(e.target.value); e.target.style.cssText = lleno(); v.textContent = A[k] + u; aplica(); guardar({ fondo: A.fondo, letra: A.letra }); } })); };
   const s = (t, v, f) => el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: v, onchange: e => f(e.target.checked) }), el('i'), t);
-  const ver = (k, t) => s(t, A.ver?.[k] === true, v => { A.ver = { ...A.ver, [k]: v }; ventana('ajustes', { ajustes: { ver: { [k]: v } } }); pintar(); });
+  const ver = (k, t, de = false) => s(t, A.ver?.[k] ?? de, v => { A.ver = { ...A.ver, [k]: v }; ventana('ajustes', { ajustes: { ver: { [k]: v } } }); fijos(); pintar(); });
   hoja(el('div', { class: 'de' }, el('div', {}, el('h2', {}, 'Ajustes del chat')), cruz()), DENTRO ? d('fondo', 'Fondo', 0, 100, ' %') : null, d('letra', 'Tamaño del texto', 11, 26, ''),
-    DENTRO ? s('No se ve en mi live', A.privado !== false, v => { A.privado = v; ventana('ajustes', { ajustes: { privado: v } }); }) : null, el('h3', {}, 'En «Todo» también quiero ver'), ver('follows', 'Seguidores nuevos'), ver('shares', 'Quién comparte'), ver('likes', 'Likes'), ver('joins', 'Quién entra'),
+    DENTRO ? s('No se ve en mi live', A.privado !== false, v => { A.privado = v; ventana('ajustes', { ajustes: { privado: v } }); }) : null, el('h3', {}, 'En «Todo» también quiero ver'), ver('follows', 'Seguidores nuevos'), ver('shares', 'Quién comparte'), ver('likes', 'Likes'), el('h3', {}, 'Siempre a la vista'), ver('regalos', 'Arriba, los últimos regalos', true), ver('entra', 'Abajo, quién acaba de entrar', true),
     DENTRO && (A.keyVer || A.keyFantasma) ? el('p', { style: 'margin:10px 0 0' }, A.keyVer ? `${A.keyVer} lo esconde o lo enseña. ` : '', A.keyFantasma ? `${A.keyFantasma} deja pasar los clics al juego.` : '') : null);
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') cierraHoja(); });
-document.addEventListener('contextmenu', e => { const f = e.target.closest?.('.fila'); e.preventDefault(); if (f?.ev && !est.fantasma) menu(f.ev); });
+document.addEventListener('contextmenu', e => { const f = e.target.closest?.('.fila, .reg, .uno'); e.preventDefault(); if (f?.ev && !est.fantasma) menu(f.ev); });
 if (DENTRO) {
   $('#cab').addEventListener('mousedown', e => { if (e.button === 0 && !e.target.closest('button')) ventana('mover'); });
   $('#tam').addEventListener('mousedown', e => { if (e.button === 0) { e.preventDefault(); ventana('medir'); } });
 }
 
 // ---------- conexión ----------
-let cola = null, ya = [];
+let cola = null, ya = [], ultima = null;
+/** Lo de arriba y lo de abajo, a partir de lo que ya había pasado en el live. */
+function fijos() {
+  regs = []; $('#regs').replaceChildren(); if (arriba()) feed.filter(e => e.type === 'gift').slice(-3).forEach(e => regalo(e, true));
+  $('#entra').replaceChildren(); if (ultima) pintaEntra(ultima);
+}
 const clave = e => e.mid || JSON.stringify([e.type, e.user?.id, e.gift?.name, e.gift?.count, e.likes]);
-function llega(e) { if (cola) return cola.push(e); const i = ya.indexOf(clave(e)); if (i >= 0) return ya.splice(i, 1); meter(e); }
+function llega(e) { if (cola) return cola.push(e); if (e.type === 'join') ultima = e; const i = ya.indexOf(clave(e)); if (i >= 0) return ya.splice(i, 1); meter(e); }
 async function cargar() {
   const ini = Date.now(), antes = cola = [];
   try {
     const [v, m, f, p] = await Promise.all([api('/api/live'), api('/api/moderar'), api('/api/flotante'), api('/api/platforms')]);
     mod = m; est = f; A = { ...A, ...f.ajustes }; pf = v.pf || {}; for (const k in PF) on[k] = p[k]?.status === 'conectado';
-    feed = [...v.feed, ...v.joins].sort((a, b) => a.t - b.t).slice(-500); ya = feed.filter(e => e.t >= ini - 150).map(clave);
+    feed = [...v.feed].sort((a, b) => a.t - b.t).slice(-500); ultima = [...v.joins].sort((a, b) => a.t - b.t).at(-1) || null; ya = [...feed, ...(ultima ? [ultima] : [])].filter(e => e.t >= ini - 150).map(clave);
   } catch (e) { avisar(e.message, { mal: true }); }
-  cola = null; aplica(); cabecera(); pestanas(); pintar(); antes.forEach(llega); setTimeout(() => { ya = []; }, 1500);
+  cola = null; aplica(); cabecera(); pestanas(); fijos(); pintar(); antes.forEach(llega); setTimeout(() => { ya = []; }, 1500);
 }
 function conecta() {
   let ws, fin = false, visto = Date.now();
@@ -307,13 +367,15 @@ function conecta() {
     visto = Date.now(); const m = JSON.parse(x.data);
     if (m.kind === 'event' && !['viewers', 'pk'].includes(m.event?.type)) llega({ ...m.event, t: Date.now() });
     else if (m.kind === 'chatx') { if (m.e.type === 'fija') fija(m.e); else llega({ ...m.e, t: Date.now() }); }
+    else if (m.kind === 'combo') { if (!cola && arriba()) regalo({ ...m.event, t: Date.now() }, false); }
     else if (m.kind === 'live') { pf = m.live?.pf || {}; cabecera(); }
     else if (m.kind === 'status') { on.tiktok = m.status === 'conectado'; cabecera(); }
     else if (m.kind === 'pstatus') { on[m.platform] = m.status?.status === 'conectado'; cabecera(); }
     else if (m.kind === 'moderados') ponMod(m);
-    else if (m.kind === 'flotante') { est = m; if (!$('.hoja')) A = { ...A, ...m.ajustes }; aplica(); cabecera(); if (m.fantasma) cierraHoja(); }
+    else if (m.kind === 'flotante') { const antes = arriba() + '' + abajoVa(); est = m; if (!$('.hoja')) A = { ...A, ...m.ajustes }; aplica(); cabecera(); if (arriba() + '' + abajoVa() !== antes) { fijos(); pintar(); } if (m.fantasma) cierraHoja(); }
     else if (m.kind === 'borra') { const va2 = e => CHAT.has(e.type) && ((m.mid && e.mid === m.mid) || (m.id && String(e.user?.id).toLowerCase() === m.id)); feed = feed.filter(e => !va2(e)); for (const r of [...lista.children]) if (r.ev && va2(r.ev)) r.remove(); const p = $('#fijado'); if (p.firstChild && va2({ ...p.ev, type: 'chat' })) p.replaceChildren(); }
-    else if (m.kind === 'stats' && feed.length && !m.stats?.chats && !m.stats?.gifts && !m.stats?.likes && !m.stats?.follows && !m.stats?.joins) { if (!cola) cargar(); }
+    if (m.kind === 'stats') top3 = (m.top || []).slice(0, 3).map(x => x.id);
+    if (m.kind === 'stats' && feed.length && !m.stats?.chats && !m.stats?.gifts && !m.stats?.likes && !m.stats?.follows && !m.stats?.joins) { if (!cola) cargar(); }
   };
 }
 aplica(); cabecera(); pestanas(); conecta();

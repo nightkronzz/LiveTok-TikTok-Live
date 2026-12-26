@@ -116,9 +116,7 @@ R.classList.add('ts-' + LT.param('text', 'm'));
 const CARTA = PANEL || TT ? '' : ' lt-glass';
 let topList = [], tFijo = 0;
 const insig = (u, o) => { if (!INSIG) return []; const p = topList.findIndex(x => x.id === u.id); return INS.lista(u, { ...INSIG, top: TOP ? (p >= 0 && p < 3 ? p + 1 : undefined) : false, ...o }); };
-// Como en TikTok, el nivel y el club van delante del nombre; el puesto y lo demás, detrás.
-const DETRAS = /(^| )(top|ami|nue|otra|ins-ver)( |$)/;
-function nombre(u, o) { const n = LT.el('b'), l = insig(u, o), va = x => TT && !DETRAS.test(x.className); n.append(LT.pf(u), ...l.filter(va), LT.el('span', 'n', u.nick || 'Alguien'), ...l.filter(x => !va(x))); return n; }
+function nombre(u, o) { const n = LT.el('b'), l = insig(u, o), [antes, detras] = TT ? INS.parte(l) : [[], l]; n.append(LT.pf(u), ...antes, LT.el('span', 'n', u.nick || 'Alguien'), ...detras); return n; }
 const SIN = { don: false, fan: false, rol: false, top: false };
 function pon(m, ev) {
   list.append(m); if (ev) LT.marca(m, ev);
@@ -181,27 +179,20 @@ function fuera(c, ya) {
   const quita = () => { c.m.remove(); cabe(); }; if (ya) return quita(); c.m.classList.add('out'); setTimeout(quita, 450);
 }
 /** Quien entra: foto con el color de su nivel, insignias y lo que se sabe de esa persona en el canal. Se queda abajo hasta que entra otra. */
-const cola = []; let turno = 0; const nivel = u => Number(u?.gifterLevel) > 0 || Number(u?.fanLevel) > 0;
+const turno = INS.turnos(pasa, ENTRAN);
 function entra(e) {
-  const u = e.user || {}; if (CON_NIVEL && !nivel(u)) return;
+  const u = e.user || {}; if (CON_NIVEL && !INS.nivel(u)) return;
   if (LINEA) return aviso('join', 'entra', u, 'entró');
-  if (cola.some(x => x.user?.id === u.id) || [...sitio.children].some(m => m.quien === u.id)) return;
-  // Si entra mucha gente a la vez, pasan antes quienes tienen nivel.
-  cola.push(e); if (cola.length > 5) cola.splice(Math.max(0, cola.findIndex(x => !nivel(x.user))), 1);
-  if (!turno) pasa();
+  if (![...sitio.children].some(m => m.quien === u.id)) turno(e);
 }
-function pasa() {
-  const e = cola.shift(); if (!e) { turno = 0; return; }
-  const u = e.user || {}, c = e.canal || {}, m = LT.el('div', 'msg entra' + CARTA), cuerpo = LT.el('div'), fila = LT.el('div', 'fila'), t = LT.el('span', 't'), dato = s => t.append(LT.el('span', null, s)); m.quien = u.id;
-  if (DATOS) { if (INSIG.rol && u.moderator) dato('MOD'); if (c.monedas > 0) dato(`donó ${LT.fmt(c.monedas)} ${c.monedas === 1 ? 'moneda' : 'monedas'}`); if (c.lives > 1) dato(`${LT.fmt(c.lives)} lives contigo`); if (c.tiempo >= 3600) dato(`${LT.fmt(Math.floor(c.tiempo / 3600))} h viéndote`); if (u.friend) dato('se siguen'); else if (u.follower) dato('te sigue'); }
+function pasa(e) {
+  const u = e.user || {}, m = LT.el('div', 'msg entra' + CARTA), cuerpo = LT.el('div'), fila = LT.el('div', 'fila'), t = LT.el('span', 't'), dato = s => t.append(LT.el('span', null, s)); m.quien = u.id;
+  if (DATOS) { if (INSIG.rol && u.moderator) dato('MOD'); INS.sabe(e).forEach(dato); }
   const n = INSIG && INS.tono(u); if (n) m.style.setProperty('--n', n);
-  // Su nivel, con la palabra: es lo primero que se busca de alguien que llega. Después, su club y su puesto.
-  const l = insig(u, {}), chapa = c => l.find(x => x.classList.contains(c)), don = chapa('ins-don'), nom = LT.el('b'); don?.lastChild.before('Nivel ');
-  nom.append(LT.pf(u), LT.el('span', 'n', u.nick || 'Alguien')); fila.append(nom, ...[don, ...['ins-fan', 'top', 'ins-ver'].map(chapa)].filter(Boolean), LT.el('span', 'va', 'entró'));
+  const nom = LT.el('b'); nom.append(LT.pf(u), LT.el('span', 'n', u.nick || 'Alguien')); fila.append(nom, ...INS.entrada(insig(u, {})), LT.el('span', 'va', 'entró'));
   cuerpo.append(fila, t); m.append(LT.face(u), cuerpo); sitio.append(m);
   while (sitio.children.length > ENTRAN) sitio.firstChild.remove();
   if (FADE > 0 || ENTRAN > 1) setTimeout(() => { m.classList.add('out'); setTimeout(() => m.remove(), 450); }, (FADE > 0 ? FADE : 30) * 1000);
-  turno = setTimeout(pasa, (nivel(u) ? 2600 : 1400) / ENTRAN); // el tiempo justo para leerlo
 }
 /** Lo que contesta LiveTok: va debajo del mensaje de quien preguntó. */
 function respuesta(e) { const m = LT.el('div', 'msg resp' + CARTA), t = LT.el('span', 't'); t.append(INS.texto(e)); m.append(INS.ico('resp'), t); pon(m, e); }

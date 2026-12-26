@@ -306,7 +306,7 @@ fn ajusta(c: &mut Value, n: &Value) {
     for k in ["privado", "auto"] { if n[k].is_boolean() { c[k] = n[k].clone(); } }
     for k in ["keyVer", "keyFantasma"] { if n[k].is_string() { c[k] = json!(cut(&js(&n[k]), 40)); } }
     for k in ["tiktok", "kick", "twitch"] { if n["oficial"][k].is_boolean() { ensure_obj(c, "oficial")[k] = n["oficial"][k].clone(); } }
-    for k in ["follows", "likes", "shares", "joins"] { if n["ver"][k].is_boolean() { ensure_obj(c, "ver")[k] = n["ver"][k].clone(); } }
+    for k in ["follows", "likes", "shares", "regalos", "entra"] { if n["ver"][k].is_boolean() { ensure_obj(c, "ver")[k] = n["ver"][k].clone(); } }
 }
 
 #[cfg(test)]

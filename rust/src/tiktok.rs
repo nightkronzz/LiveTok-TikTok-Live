@@ -289,14 +289,14 @@ fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
     let l: Vec<pb::BadgeStruct> = u.badge_list.iter().filter_map(|b| pb::BadgeStruct::decode(b.as_slice()).ok()).collect();
     // Las que la persona esconde llegan sin «display»; las que son solo una imagen nunca lo traen, y si no lo lleva ninguna valen todas.
     let marca = l.iter().any(|b| b.display);
-    let (mut fotos, mut otras) = (serde_json::Map::new(), vec![]);
+    let (mut fotos, mut otras, mut club_dice) = (serde_json::Map::new(), vec![], String::new());
     for b in &l {
-        let (foto, texto, nivel) = insignia(b);
+        let (foto, textos, nivel) = insignia(b); let texto = textos.first().cloned().unwrap_or_default();
         let (visible, gris) = (b.display || !marca || b.combine.is_empty(), b.display_status == 1);
         let clave = match b.scene_type {
             1 => { out["moderator"] = json!(true); "mod" }
             4 | 7 => { out["subscriber"] = json!(true); "sub" }
-            10 => { fan = fan.max(nivel).max(1); fan_gris |= gris; "fan" }
+            10 => { fan = fan.max(nivel).max(1); fan_gris |= gris; if let Some(t) = textos.into_iter().find(|t| es_nombre(t)) { club_dice = t; } "fan" }
             _ if !visible => continue,
             2 => { out["newGifter"] = json!(true); "nuevo" }
             6 => { let n = puesto(&foto, &texto); if (1..=100).contains(&n) { out["topRank"] = json!(n); } out["topGifter"] = json!(true); "top" }
@@ -309,7 +309,8 @@ fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
     if fan > 0 {
         out["fanLevel"] = json!(fan);
         if fan_gris { out["fanOff"] = json!(true); }
-        let nombre = cut(club.fans_club_name.trim(), 24); if !nombre.is_empty() { out["fanClub"] = json!(nombre); }
+        // El nombre del club llega en sus datos o, casi siempre, escrito en la propia insignia.
+        let nombre = Some(cut(club.fans_club_name.trim(), 24)).filter(|s| !s.is_empty()).unwrap_or(club_dice); if !nombre.is_empty() { out["fanClub"] = json!(nombre); }
     }
     if !fotos.is_empty() { out["insignias"] = Value::Object(fotos); }
     if !otras.is_empty() { out["otras"] = json!(otras); }
@@ -322,16 +323,19 @@ fn norm_user(u: &Option<pb::User>, ident: &Option<pb::UserIdentity>) -> Value {
 }
 
 fn https(i: &Option<pb::ImageModel>) -> String { Some(img(i)).filter(|s| s.starts_with("https://")).unwrap_or_default() }
-/// Imagen, texto y nivel de una insignia, venga en la forma que venga.
-fn insignia(b: &pb::BadgeStruct) -> (String, String, i64) {
+/// Imagen, textos y nivel de una insignia, venga en la forma que venga.
+fn insignia(b: &pb::BadgeStruct) -> (String, Vec<String>, i64) {
     let c = pb::BadgeCombine::decode(b.combine.as_slice()).unwrap_or_default();
     let i = pb::BadgeImage::decode(b.image.as_slice()).unwrap_or_default();
     let foto = [https(&c.icon), https(&i.image)].into_iter().find(|s| !s.is_empty()).unwrap_or_default();
-    let texto = [c.str, pb::BadgeStr::decode(b.str.as_slice()).unwrap_or_default().str, pb::BadgeTexto::decode(b.text.as_slice()).unwrap_or_default().default_pattern]
-        .iter().map(|s| cut(s.trim(), 24)).find(|s| !s.is_empty() && !s.contains('{')).unwrap_or_default();
-    let nivel = b.extra.as_ref().and_then(|x| x.level.parse().ok()).filter(|n| *n > 0).or_else(|| texto.parse().ok()).unwrap_or(0);
-    (foto, texto, nivel)
+    let [t, tc] = [&b.text, &c.text].map(|x| pb::BadgeTexto::decode(x.as_slice()).unwrap_or_default());
+    let textos: Vec<String> = [c.str, pb::BadgeStr::decode(b.str.as_slice()).unwrap_or_default().str, t.default_pattern, tc.default_pattern].into_iter().chain(t.pieces).chain(tc.pieces)
+        .map(|s| cut(s.trim(), 24)).filter(|s| !s.is_empty() && !s.contains('{')).collect();
+    let nivel = b.extra.as_ref().and_then(|x| x.level.parse().ok()).filter(|n| *n > 0).or_else(|| textos.first().and_then(|t| t.parse().ok())).unwrap_or(0);
+    (foto, textos, nivel)
 }
+/// Lo escrito en la insignia del club es su nombre, y no su nivel («3», «Lv.3»).
+fn es_nombre(t: &str) -> bool { let t = t.trim().to_lowercase(); let t = t.strip_prefix("lv").or_else(|| t.strip_prefix("nivel")).unwrap_or(&t); t.chars().any(|c| !(c.is_ascii_digit() || c == '.' || c.is_whitespace())) }
 /// Puesto en el top del live: «…ranklist_top_gifter_2.png» o «No. 2». La imagen nueva («new_top_gifter_version_2») no dice el puesto: 0.
 fn puesto(foto: &str, texto: &str) -> i64 {
     let n = |s: &str| s.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect::<String>().parse().ok();
@@ -471,7 +475,7 @@ mod tests {
     #[test]
     fn insignias() {
         let con = |scene: i32, icono: &str, texto: &str, nivel: &str, ve: bool, estado: i32| pb::BadgeStruct { scene_type: scene, display: ve, display_status: estado, extra: Some(pb::BadgeExtra { level: nivel.into() }),
-            combine: pb::BadgeCombine { icon: foto(icono), str: texto.into() }.encode_to_vec(), ..Default::default() }.encode_to_vec();
+            combine: pb::BadgeCombine { icon: foto(icono), str: texto.into(), ..Default::default() }.encode_to_vec(), ..Default::default() }.encode_to_vec();
         let imagen = |scene: i32, url: &str| pb::BadgeStruct { scene_type: scene, display: true, image: pb::BadgeImage { image: foto(url) }.encode_to_vec(), ..Default::default() }.encode_to_vec();
         let dice = |l: Vec<Vec<u8>>, club: Vec<u8>| { let mut u = user().unwrap(); u.badge_list = l; u.fans_club_info = club; norm_user(&Some(u), &None) };
         let u = dice(vec![con(8, "https://p16/don.png", "23", "23", true, 0), con(10, "https://p16/fan.png", "12", "12", true, 1), imagen(6, "https://p16/ranklist_top_gifter_2.png~x.image"), imagen(4, "https://p16/sub.png"), con(1, "https://p16/mod.png", "", "", true, 0), con(11, "", "LIVE Pro", "", true, 0)],
@@ -486,6 +490,11 @@ mod tests {
         // Como llega en un live de verdad: el nivel con «display» y el top solo con su imagen, sin decir el puesto.
         let t = dice(vec![con(8, "https://p16/don.png", "27", "27", true, 0), pb::BadgeStruct { scene_type: 6, image: pb::BadgeImage { image: foto("https://p16/new_top_gifter_version_2.png~x.image") }.encode_to_vec(), ..Default::default() }.encode_to_vec()], vec![]);
         assert_eq!(t["gifterLevel"], 27); assert_eq!(t["topGifter"], true); assert!(t.get("topRank").is_none()); assert_eq!(t["insignias"]["top"], "https://p16/new_top_gifter_version_2.png~x.image");
+        // El nombre del club, escrito en su insignia; si pone un número o «Lv.3», eso es el nivel.
+        let c = dice(vec![con(10, "https://p16/fan.png", "TROL", "9", true, 0)], vec![]); assert_eq!(c["fanLevel"], 9); assert_eq!(c["fanClub"], "TROL");
+        for t in ["9", "Lv.9", "Nivel 9", ""] { let c = dice(vec![con(10, "https://p16/fan.png", t, "9", true, 0)], vec![]); assert_eq!(c["fanLevel"], 9); assert!(c.get("fanClub").is_none(), "{t}"); }
+        let c = dice(vec![pb::BadgeStruct { scene_type: 10, combine: pb::BadgeCombine { str: "9".into(), text: pb::BadgeTexto { default_pattern: "{0:string}".into(), pieces: vec!["TROL".into()] }.encode_to_vec(), ..Default::default() }.encode_to_vec(), ..Default::default() }.encode_to_vec()], vec![]);
+        assert_eq!(c["fanLevel"], 9); assert_eq!(c["fanClub"], "TROL");
         // Una parte ilegible no estropea el resto.
         let r = dice(vec![pb::BadgeStruct { scene_type: 8, extra: Some(pb::BadgeExtra { level: "31".into() }), combine: vec![0xff, 0xff], ..Default::default() }.encode_to_vec()], vec![]); assert_eq!(r["gifterLevel"], 31);
         assert!(dice(vec![], vec![]).get("insignias").is_none());

@@ -90,9 +90,9 @@ message User {
 message BadgeStruct { int32 scene_type = 3; int32 display_status = 5; bool display = 11; BadgeExtra extra = 12; bytes image = 20; bytes text = 21; bytes str = 22; bytes combine = 23; }
 message BadgeExtra { string level = 5; }
 message BadgeImage { ImageModel image = 2; }
-message BadgeTexto { string default_pattern = 3; }
+message BadgeTexto { string default_pattern = 3; repeated string pieces = 4; }
 message BadgeStr { string str = 2; }
-message BadgeCombine { ImageModel icon = 2; string str = 4; }
+message BadgeCombine { ImageModel icon = 2; bytes text = 3; string str = 4; }
 message FansClubInfo { bool is_sleeping = 1; int64 fans_level = 2; string fans_club_name = 6; }
 
 message UserIdentity {
