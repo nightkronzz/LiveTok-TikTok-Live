@@ -330,7 +330,7 @@ if (LT.preview) {
     buddies: { av: '.face', name: '.tag', text: '.say', deco: '.crown' },
     captcha: { off: 1 }, dock: { off: 1 }, fx: { off: 1 },
     card: { av: '.pic', gift: '.gift', title: '.lab', name: '.name', sub: '.sub', val: '.big', grad: { '.big': '#fff' } },
-    chat: { box: '.msg.lt-glass, html.panel #list, html.panel #entran, html.tiktok .msg', row: '#list .msg, #entran .msg', list: '#list, #entran, #combos', av: '.msg > img:not(.lti), .msg > i, .combo > img:not(.lti, .g), .combo > i', gift: '.msg img.g, .combo img.g', name: '.msg b > .n, .combo b > .n', text: '.msg span.t, .combo span.t', val: '.combo .x', ico: '.msg > svg', badge: '.bd' },
+    chat: { box: '.msg.lt-glass, html.panel #list, html.panel #entran, html.tiktok #caja', row: '#list .msg, #entran .msg', list: '#list, #entran, #combos', av: '.msg > img:not(.lti), .msg > i, .combo > img:not(.lti, .g), .combo > i', gift: '.msg img.g, .combo img.g', name: '.msg b > .n, .combo b > .n', text: '.msg span.t, .combo span.t', val: '.combo .x', ico: '.msg > svg', badge: '.bd' },
     days: { box: '.s-cal .t', title: '.txt', num: '.txt .n', sub: '.sub', bar: { t: '.bar', f: '.bar i', x: '.bar' }, grad: { '.n': '#fff', '.s-cal .n': '#1e1033' } },
     dashboard: { row: '.st, .it', list: '.ls', title: '.col h3', av: '.it img:not(.g):not(.lti), .it .lt-initial', gift: '.it img.g', ico: '.st span, .it > span:not(.n):not(.v)', name: '.it b', val: '.it .v, .st b', sub: '.st small, .it .tx div, .empty', num: '.n', keep: 'select' },
     destacado: { av: '.av', name: '.nm b', text: '.t', badge: '#pf' },
@@ -426,7 +426,7 @@ if (LT.preview) {
     }
     // ---------- tarjeta ----------
     if (hex(card) && card !== 'none') { const op = num('cardop', 92, 0, 100); css.push(`${pseudo('')}{background:color-mix(in srgb, ${hex(card)} ${op}%, transparent)!important;backdrop-filter:${op < 90 && !plain ? 'blur(8px)' : 'none'}!important}`); }
-    else if (g('cardop') != null && card !== 'none' && !plain) { const op = num('cardop', 100, 0, 100) / 100; css.push(`.lt-glass{background:linear-gradient(155deg, rgba(58,22,120,${(.78 * op).toFixed(2)}), rgba(20,8,44,${(.86 * op).toFixed(2)}) 55%, rgba(12,5,28,${(.9 * op).toFixed(2)}))!important}`); }
+    else if (g('cardop') != null && card !== 'none' && !plain) { const op = num('cardop', 100, 0, 100) / 100; css.push(`:root{--lt-op:${op}}.lt-glass:not(.lt-liso){background:linear-gradient(155deg, rgba(58,22,120,${(.78 * op).toFixed(2)}), rgba(20,8,44,${(.86 * op).toFixed(2)}) 55%, rgba(12,5,28,${(.9 * op).toFixed(2)}))!important}`); }
     if (g('radius') != null) css.push(`${GLASS}{border-radius:${num('radius', 24, 0, 60)}px!important}`);
     if (num('bw', 0, 0, 12) > 0) css.push(`${pseudo('')}{border:${num('bw', 2, 0, 12)}px solid ${hex(g('bcolor')) || 'var(--lt-accent, #a855f7)'}!important}`);
     if (num('pad', -1, 0, 80) >= 0) css.push(`${at(BOX)}{padding:${num('pad', 0, 0, 80)}px!important}`);

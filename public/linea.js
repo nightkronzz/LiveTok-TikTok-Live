@@ -124,7 +124,7 @@ const CONSEJOS = [
   ['Cambia el texto de cada comando y lo que responde.', 'chat'],
   ['Apaga los comandos que no uses.', 'chat'],
   ['El overlay del chat enseña el nivel de donador y el del club de fans de cada persona.', 'overlays'],
-  ['¿Te gusta el chat de TikTok? Pon el overlay del chat en «Como en TikTok».', 'overlays'],
+  ['El overlay del chat tiene tres diseños: como en TikTok, burbujas y panel.', 'overlays'],
 
   // ---------- comunidad ----------
   ['Descarga la lista de tus espectadores y ábrela en Excel.', 'users'],
@@ -148,7 +148,7 @@ const CONSEJOS = [
   ['Celebra los 10 000 likes con una regla «Al llegar a…».', 'rules'],
   ['Premia a quien junta muchas monedas con regalos pequeños: «Suma de regalos».', 'rules'],
   ['Una regla puede saltar al empezar o al terminar tu live.', 'rules'],
-  ['El overlay del chat enseña quién entra a tu live, con su nivel y su Quiéreme.', 'overlays'],
+  ['Abajo en el overlay del chat ves quién acaba de entrar y qué nivel tiene.', 'overlays'],
   ['Mira cómo sube el combo de cada regalo, arriba en el overlay del chat.', 'overlays'],
   ['¿Un overlay se quedó parado? Pulsa «Recargar» en su tarjeta: los demás siguen igual.', 'overlays'],
   ['¿Transmites también en Kick o Twitch? Guarda tus canales y verás los tres chats juntos.', 'home'],

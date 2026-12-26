@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 2.12.0 — El chat, como en TikTok
+
+**Overlay del chat**
+
+- **Se ve como el chat de TikTok**: sin burbujas, con el nivel y el club delante del nombre, el nombre en color y el mensaje debajo, sobre un fondo oscuro suave. Quien ya había guardado su diseño conserva el suyo; las burbujas y el panel siguen en *Editar → Diseño*.
+- **Abajo, quién acaba de entrar**: una sola persona, que cambia sola cuando entra la siguiente. Se ve su nivel, su club, su puesto en el top, cuánto ha donado, a cuántos lives ha venido, cuántas horas lleva y si te sigue. Si entran muchas a la vez, pasan antes las que tienen nivel.
+- **Arriba, los regalos**: cada uno en su línea, con quién lo mandó y el combo subiendo. Los últimos se quedan a la vista.
+- **Se adapta al tamaño de la fuente**: si no cabe todo, se ocultan los mensajes más viejos en vez de encoger la letra.
+
 ## 2.11.0 — Fidelidad
 
 **Tu público más fiel**

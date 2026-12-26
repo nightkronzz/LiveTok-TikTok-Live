@@ -33,16 +33,17 @@
   .fijo { padding: 9px 13px; border-radius: 14px; } .fijo > svg { fill: #fbbf24; margin-top: 2px; } .fijo span.t { font-size: 15px; }
   /* Quién entra: su propia zona debajo del chat, para no empujar los mensajes */
   #entran { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 10px; } #entran:empty { display: none; }
-  .msg.entra { align-self: flex-start; align-items: center; padding: 7px 14px 7px 9px; border-radius: 16px; }
-  .msg.entra > img, .msg.entra > i { box-shadow: 0 0 0 2px var(--n, rgba(255,255,255,.3)); }
-  .msg.entra span.t { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 5px; font-size: 14px; } .msg.entra .t svg { width: 14px; height: 14px; fill: #86efac; flex: none; }
-  .msg.entra .t span:not(:last-child)::after { content: '·'; margin-left: 5px; opacity: .6; }
-  .msg.entra.out { animation: sale .45s ease forwards; overflow: hidden; } @keyframes sale { from { max-height: 110px; } to { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: -8px; } }
-  :is(html.skin-light, html.skin-white, html.skin-sticker):not(.tiktok) .msg.entra .t svg { fill: #15803d; }
-  /* Las insignias, a un tamaño que se lea; el nivel de quien entra, en grande a su lado */
+  /* Siempre la misma altura: al cambiar de persona no se mueve nada */
+  .msg.entra { align-self: flex-start; align-items: center; min-height: 52px; padding: 5px 14px 5px 9px; border-radius: 16px; animation-name: cambia; animation-duration: .3s; } html.sindatos .msg.entra { min-height: 44px; } @keyframes cambia { from { opacity: 0; transform: translateY(9px); } }
+  .msg.entra > img, .msg.entra > i { box-shadow: 0 0 0 2px var(--n, rgba(255,255,255,.3)); } .msg.entra > div { flex: 0 1 auto; }
+  .msg.entra .fila { display: flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; } .msg.entra .fila > b { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; margin: 0; font-size: 1em; }
+  .msg.entra .n { overflow: hidden; text-overflow: ellipsis; } .msg.entra .fila > .va { font-size: .94em; opacity: .75; }
+  .msg.entra .ins { font-size: .88em; height: 1.65em; } .msg.entra .ins-fan { flex: 0 40 auto; min-width: 3.3em; } .msg.entra .ins-fan i { min-width: 0; }
+  .msg.entra span.t { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .msg.entra .t:empty { display: none; }
+  .msg.entra .t span:not(:last-child)::after { content: ' · '; opacity: .6; }
+  .msg.entra.out { animation: sale .45s ease forwards; overflow: hidden; } @keyframes sale { from { max-height: 110px; } to { opacity: 0; min-height: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: -8px; } }
+  /* Las insignias, a un tamaño que se lea */
   .msg .ins, .combo .ins { font-size: .86em; }
-  .msg.entra .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 2px; } .msg.entra .fila b { min-width: 0; }
-  .nvs { display: flex; flex-wrap: wrap; gap: 5px; font-size: 14px; } .msg .nvs .ins { font-size: 1.08em; height: 1.8em; }
   /* Regalos según se mandan: arriba del todo, con el combo subiendo */
   #combos { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; font-size: 15px; } #combos:empty { display: none; }
   .combo { display: flex; align-items: center; gap: .65em; align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: .4em 1.1em .4em .45em; border-radius: 99px; color: #fff; background: linear-gradient(90deg, #be185d, #7c3aed); box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 0 0 1.5px rgba(255,255,255,.24); animation: in .45s cubic-bezier(.2,1.4,.4,1) both; }
@@ -60,17 +61,34 @@
   html.panel #entran .msg:last-child { border-bottom: 0; }
   html.panel :is(#list, #entran) .msg { background: none !important; box-shadow: none !important; padding: 6px 4px; border-radius: 0; border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: none; align-self: stretch; }
   html.panel :is(#list, #entran) .msg::before, html.panel :is(#list, #entran) .msg::after { display: none; }
-  /* Como en TikTok (?design=tiktok): filas bajas y compactas, nombre apagado y texto blanco */
-  html.tiktok :is(#list, #entran) { gap: 5px; }
-  html.tiktok .msg { align-self: flex-start; gap: 8px; padding: 5px 12px 6px 6px; border-radius: 16px; background: rgba(0,0,0,.36); }
+  /* Como en TikTok (el normal): filas sin burbuja sobre un fondo oscuro suave, insignias delante del nombre y el texto debajo */
+  html.tiktok { --nom: #5fdbe8; --tx: #fff; --gris: rgba(255,255,255,.72); --raya: rgba(255,255,255,.14); --som: 0 1px 2px rgba(0,0,0,.85); }
+  :is(html.skin-light, html.skin-white, html.skin-sticker).tiktok { --nom: #0b7285; --tx: #1e1036; --gris: #5b5470; --raya: rgba(30,16,54,.16); --som: none; }
+  html.tiktok #caja { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc((100vh - var(--tope, 0px)) / var(--lt-scale, 1)); padding: 5px 0; border-radius: 18px; }
+  html.tiktok.skin-glass #caja { background: rgba(13,11,17,calc(.56 * var(--lt-op, 1))); box-shadow: none; backdrop-filter: none; } html.tiktok.skin-glass #caja::after { display: none; } html.tiktok #caja.vacia { visibility: hidden; }
+  /* Lo que ya no cabe se corta por arriba, en vez de encoger el chat */
+  html.tiktok #list { flex: 0 1 auto; min-height: 0; overflow: hidden; justify-content: flex-end; gap: 9px; padding: 7px 12px; } html.tiktok #list:empty { display: none; } html.tiktok #list.corta { -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); }
+  html.tiktok .msg { flex: none; gap: 9px; padding: 0; border-radius: 0; animation-name: cambia; animation-duration: .3s; } html.tiktok .msg.out { animation-name: out; }
   html.tiktok .msg > img, html.tiktok .msg > i { width: 30px; height: 30px; }
-  html.tiktok .msg b { color: rgba(255,255,255,.76); font-weight: 600; } html.tiktok .msg span.t { font-weight: 500; }
-  html.tiktok .msg.gift { background: linear-gradient(90deg, rgba(214,30,72,.78), rgba(120,20,90,.42)); box-shadow: none; }
-  html.tiktok .msg.resp { padding: 6px 12px 6px 9px; background: rgba(76,29,149,.62); } html.tiktok .msg.resp span.t { font-size: 15px; }
-  html.tiktok .msg.act { padding: 4px 11px 4px 9px; background: rgba(0,0,0,.28); } html.tiktok .fijo { display: inline-flex; background: rgba(0,0,0,.55); box-shadow: none; }
-  html.noav .msg > img, html.noav .msg > i, html.noav .combo > img:not(.g), html.noav .combo > i { display: none; } html.noav .combo { padding-left: 1em; } html.noav:not(.panel) .msg:not(.act, .fijo, .resp) { padding-left: 14px; }
+  html.tiktok .msg b { color: var(--nom); font-size: 14.5px; font-weight: 700; text-shadow: var(--som); } html.tiktok .msg span.t { color: var(--tx); font-weight: 600; text-shadow: var(--som); }
+  html.tiktok .msg:not(.entra) .n { max-width: 13em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.tiktok :is(.ins-don, .ins-fan) { border-radius: .42em; padding: 0 .5em 0 .38em; } html.tiktok .ins.top { --c: #d3264f !important; }
+  html.tiktok .msg.gift { background: none; box-shadow: none; }
+  html.tiktok .msg:is(.act, .resp, .fijo) { align-items: center; } html.tiktok .msg:is(.act, .resp, .fijo) > svg { width: 30px; height: 30px; box-sizing: border-box; padding: 7px; margin: 0; border-radius: 50%; background: var(--raya); fill: var(--tx); }
+  html.tiktok .msg.act b { color: var(--gris); } html.tiktok .msg.act span.t { font-size: 15px; } html.tiktok .msg.act .n { color: var(--gris); }
+  html.tiktok .msg.resp > svg { background: #6d3fd1; fill: #fff; } html.tiktok .msg.fijo { padding: 0; } html.tiktok .msg.fijo > svg { fill: #fbbf24; }
+  html.tiktok #fijo { flex: none; margin: 0 12px; padding: 5px 0 7px; border-bottom: 1px solid var(--raya); }
+  html.tiktok #entran { flex: none; gap: 4px; margin: 0 12px; padding: 2px 0 0; border-top: 1px solid var(--raya); } html.tiktok .msg.entra { align-self: stretch; padding: 3px 0; } html.tiktok .msg.entra .t { color: var(--gris); } html.tiktok .fila > .va { color: var(--tx); opacity: .85; font-weight: 600; text-shadow: var(--som); }
+  /* Los regalos, cada uno en su píldora: quién, qué y cuántos */
+  html.tiktok #combos { gap: 6px; padding: 6px 0; } html.tiktok .combo { gap: .5em; padding: .3em 1em .3em .35em; background: rgba(43,42,50,.9); box-shadow: none; animation-name: cambia; animation-duration: .3s; } html.tiktok .combo.out { animation-name: sale; }
+  html.tiktok .combo > img:not(.g), html.tiktok .combo > i { width: 2.1em; height: 2.1em; box-shadow: none; } html.tiktok .combo > img.g { width: 2.1em; height: 2.1em; } html.tiktok .combo > svg { width: 1.6em; height: 1.6em; }
+  html.tiktok .combo > div { display: flex; align-items: center; gap: .4em; white-space: nowrap; } html.tiktok .combo b { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; color: #d5f3f7; } html.tiktok .combo b > .n { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  html.tiktok .combo span.t { flex: 0 2 auto; min-width: 2.5em; overflow: hidden; text-overflow: ellipsis; font-size: 1em; color: rgba(255,255,255,.78); }
+  html.tiktok .combo .x { display: block; min-width: 0; font-size: 1.3em; line-height: 1.1; color: #fff; text-shadow: none; } html.tiktok .combo .x small { display: none; } html.tiktok .combo .x span { display: inline-block; } .combo .mon { flex: none; font-size: .84em; color: #fcd34d; white-space: nowrap; } .combo .mon:empty { display: none; }
+  html.noav .msg > img, html.noav .msg > i, html.noav .combo > img:not(.g), html.noav .combo > i { display: none; } html.noav .combo { padding-left: 1em; } html.noav:not(.panel, .tiktok) .msg:not(.act, .fijo, .resp) { padding-left: 14px; }
+  html.noav.tiktok .msg:is(.act, .resp, .fijo) > svg { width: 18px; height: 18px; padding: 0; background: none; } html.noav.tiktok .msg.resp > svg { fill: #b79cf5; }
   /* Tamaños de texto */
-  html.ts-s .msg span.t { font-size: 14px; } html.ts-l .msg span.t { font-size: 21px; } html.ts-s .msg.act span.t, html.ts-s .msg.resp span.t, html.ts-s .msg.entra span.t { font-size: 12px; } html.ts-l .msg.act span.t, html.ts-l .msg.entra span.t, html.ts-l .fijo span.t, html.ts-l .msg.resp span.t { font-size: 17px; } html.ts-l .msg b { font-size: 16px; } html.ts-s #combos { font-size: 13px; } html.ts-l #combos { font-size: 18px; }
+  html.ts-s .msg span.t { font-size: 14px; } html.ts-l .msg span.t { font-size: 21px; } html.ts-s .msg:is(.act, .resp, .entra) span.t { font-size: 12px; } html.ts-l .msg:is(.act, .fijo, .resp) span.t { font-size: 17px; } html.ts-l .msg.entra span.t { font-size: 15px; } html.ts-l .msg b { font-size: 16px; } html.ts-s .msg.entra .fila { font-size: 13.5px; } html.ts-l .msg.entra .fila { font-size: 17px; } html.ts-l .msg.entra { min-height: 58px; } html.ts-s #combos { font-size: 13px; } html.ts-l #combos { font-size: 18px; }
 </style>
 </head>
 <body data-mode="width" data-w="480" data-h="700">
@@ -79,30 +97,29 @@
 <script src="common.js"></script>
 <script src="insignias.js"></script>
 <script>
-// ?design=bubbles|panel|tiktok · ?max=8 mensajes visibles · ?fade=30 segundos hasta desaparecer (0 = nunca) · ?avatars=0 · ?text=s|m|l
-// Insignias: ?badges=0 ninguna · ?niv=0 nivel de donador · ?fan=1 nivel del club de fans, 2 con su nombre, 0 no · ?rol=0 MOD, SUB… · ?topn=0 TOP 1-3
-// Además de los mensajes: ?resp=0 respuestas a comandos · ?sti=0 stickers · ?pin=0 fijado · ?sube=0 subidas de nivel · ?gifts · ?sig (seguidores y compartidos) · ?likes (1 sí, 0 no; sin poner, solo con design=tiktok)
+// ?design=tiktok (el normal)|bubbles|panel · ?max=8 mensajes visibles · ?fade=30 segundos hasta desaparecer (0 = nunca) · ?avatars=0 · ?text=s|m|l
+// Insignias: ?badges=0 ninguna · ?niv=0 nivel de donador · ?fan=2 nivel y nombre del club de fans, 1 solo el nivel, 0 no · ?rol=0 MOD, SUB… · ?topn=0 TOP 1-3
+// Además de los mensajes: ?resp=0 respuestas a comandos · ?sti=0 stickers · ?pin=0 fijado · ?sube=0 subidas de nivel · ?gifts (y subs) · ?sig (seguidores y compartidos) · ?likes (1 sí, 0 no; sin poner, lo que lleve el diseño)
 // Regalos según se mandan, arriba: ?combo=0 no · ?combon=3 cuántos a la vez
-// Quién entra: ?join sin poner, con foto, insignias y datos · linea, solo la última y en una línea · 0 no · ?joinn=2 cuántos a la vez · ?joinq=nivel solo quien tiene nivel de donador o club de fans · ?joind=0 sin sus lives ni sus monedas
-const MAX = Number(LT.param('max', 8)), FADE = Number(LT.param('fade', 0)), DIS = LT.param('design'), PANEL = DIS === 'panel', TT = DIS === 'tiktok';
-const si = k => LT.param(k, '1') !== '0', extra = k => LT.param(k, TT ? '1' : '0') === '1';
-const VER = { chat: true, resp: si('resp'), sticker: si('sti'), pregunta: true, fija: si('pin'), sube: si('sube'), gift: extra('gifts'), redeem: extra('gifts'), subscribe: extra('gifts'), follow: extra('sig'), share: extra('sig'), raid: extra('sig'), join: si('join'), like: extra('likes') };
-const INSIG = si('badges') && { don: si('niv'), fan: si('fan'), club: LT.param('fan') === '2', rol: si('rol') }, TOP = si('topn');
-const R = document.documentElement, list = document.getElementById('list'), fijo = document.getElementById('fijo'), sitio = document.getElementById('entran'), arriba = document.getElementById('combos');
-const LINEA = LT.param('join') === 'linea', ENTRAN = Math.min(8, Math.max(1, Number(LT.param('joinn')) || 2)), CON_NIVEL = LT.param('joinq') === 'nivel', DATOS = si('joind'), COMBOS = si('combo') ? Math.min(5, Math.max(1, Number(LT.param('combon')) || 3)) : 0;
+// Quién entra, abajo del todo: ?join sin poner, con foto, nivel y datos; se queda hasta que entra otra persona · linea, entre los mensajes · 0 no · ?joinn=1 cuántos a la vez · ?joinq=nivel solo quien tiene nivel de donador o club de fans · ?joind=0 sin sus lives ni sus monedas
+const MAX = Number(LT.param('max', 8)), FADE = Number(LT.param('fade', 0)), DIS = LT.param('design'), PANEL = DIS === 'panel', TT = !PANEL && DIS !== 'bubbles';
+const si = k => LT.param(k, '1') !== '0', extra = (k, d = TT) => LT.param(k, d ? '1' : '0') === '1';
+const VER = { chat: true, resp: si('resp'), sticker: si('sti'), pregunta: true, fija: si('pin'), sube: si('sube'), gift: extra('gifts', TT && !si('combo')), redeem: extra('gifts'), subscribe: extra('gifts'), follow: extra('sig'), share: extra('sig'), raid: extra('sig'), join: si('join'), like: extra('likes', false) };
+const INSIG = si('badges') && { don: si('niv'), fan: si('fan'), club: LT.param('fan', '2') === '2', rol: si('rol') }, TOP = si('topn');
+const R = document.documentElement, caja = document.getElementById('caja'), list = document.getElementById('list'), fijo = document.getElementById('fijo'), sitio = document.getElementById('entran'), arriba = document.getElementById('combos');
+const LINEA = LT.param('join') === 'linea', ENTRAN = Math.min(8, Math.max(1, Number(LT.param('joinn')) || 1)), CON_NIVEL = LT.param('joinq') === 'nivel', DATOS = si('joind'), COMBOS = si('combo') ? Math.min(5, Math.max(1, Number(LT.param('combon')) || 3)) : 0;
 if (PANEL) { R.classList.add('panel'); list.classList.add('lt-glass', 'lt-ring'); sitio.classList.add('lt-glass'); }
-if (TT) R.classList.add('tiktok');
+if (TT) { R.classList.add('tiktok'); caja.classList.add('lt-glass', 'lt-liso', 'vacia'); }
+if (!DATOS) R.classList.add('sindatos');
 if (LT.param('avatars') === '0') R.classList.add('noav');
 R.classList.add('ts-' + LT.param('text', 'm'));
 const CARTA = PANEL || TT ? '' : ' lt-glass';
 let topList = [], tFijo = 0;
 const insig = (u, o) => { if (!INSIG) return []; const p = topList.findIndex(x => x.id === u.id); return INS.lista(u, { ...INSIG, top: TOP ? (p >= 0 && p < 3 ? p + 1 : undefined) : false, ...o }); };
-function nombre(u, o) { const n = LT.el('b'); n.append(LT.pf(u), LT.el('span', 'n', u.nick || 'Alguien'), ...insig(u, o)); return n; }
-/** Nivel de donador y Quiéreme en grande, para quien entra. */
-function niveles(u) {
-  const l = insig(u, { rol: false, top: false }); if (!l.length) return '';
-  const d = LT.el('div', 'nvs'); for (const c of l) if (c.classList.contains('ins-don')) c.lastChild.before('Nivel '); d.append(...l); return d;
-}
+// Como en TikTok, el nivel y el club van delante del nombre; el puesto y lo demás, detrás.
+const DETRAS = /(^| )(top|ami|nue|otra|ins-ver)( |$)/;
+function nombre(u, o) { const n = LT.el('b'), l = insig(u, o), va = x => TT && !DETRAS.test(x.className); n.append(LT.pf(u), ...l.filter(va), LT.el('span', 'n', u.nick || 'Alguien'), ...l.filter(x => !va(x))); return n; }
+const SIN = { don: false, fan: false, rol: false, top: false };
 function pon(m, ev) {
   list.append(m); if (ev) LT.marca(m, ev);
   while (list.children.length > MAX) list.firstChild.remove();
@@ -118,32 +135,40 @@ function mensaje(user, texto, cls, x, ev) {
 }
 /** Aviso de una línea. */
 function aviso(tipo, icono, user, texto, ev) {
-  const m = LT.el('div', `msg act a-${tipo}` + CARTA), t = LT.el('span', 't'); t.append(nombre(user), LT.el('span', null, texto)); m.append(INS.ico(icono), t);
+  const m = LT.el('div', `msg act a-${tipo}` + CARTA), t = LT.el('span', 't'); t.append(nombre(user, TT && tipo !== 'join' ? SIN : {}), LT.el('span', null, texto)); m.append(INS.ico(icono), t);
   // Solo queda la última entrada, para que en un live con mucha gente no tapen los mensajes.
   if (tipo === 'join') { const u = list.querySelector('.a-join'); if (u && u === list.lastElementChild) m.style.animation = 'none'; u?.remove(); }
   pon(m, ev); return m;
 }
-/** Los mensajes que quedan debajo de los regalos no se ven, para que no se mezclen. */
-function cabe() { const tope = arriba.children.length ? arriba.getBoundingClientRect().bottom : -1e9; for (const m of [...fijo.children, ...list.children]) m.classList.toggle('tapado', m.getBoundingClientRect().top < tope); }
-if (COMBOS) { const o = new ResizeObserver(cabe); o.observe(arriba); o.observe(document.getElementById('caja')); }
+/** Los mensajes no se mezclan con los regalos: como en TikTok, el chat acaba donde empiezan ellos; en los otros diseños, los que quedan debajo no se ven. */
+function cabe() {
+  const hay = arriba.children.length > 0, a = arriba.getBoundingClientRect();
+  if (!TT) { for (const m of [...fijo.children, ...list.children]) m.classList.toggle('tapado', hay && m.getBoundingClientRect().top < a.bottom); return; }
+  caja.style.setProperty('--tope', (hay ? a.bottom / a.width * innerWidth : 0).toFixed(1) + 'px');
+  caja.classList.toggle('vacia', !fijo.firstChild && !list.firstChild && !sitio.firstChild);
+  const uno = list.firstElementChild; list.classList.toggle('corta', !!uno && uno.getBoundingClientRect().top < list.getBoundingClientRect().top - 1);
+}
+{ const o = new ResizeObserver(cabe); for (const x of [arriba, caja, sitio]) o.observe(x); }
 /** Un regalo mientras lo mandan: quién, qué y el combo subiendo de uno en uno. «fin»: ya terminó de mandarlo. */
 const vivos = [];
 function combo(e, fin) {
   if (!COMBOS || !LT.platformOk(e)) return;
   const u = e.user || {}, g = e.gift || {}, n = Math.max(1, Number(g.currency ? g.coins : g.count) || 1), grupo = String(g.grupo ?? ''), clave = `${u.platform || ''}|${u.id}|${g.id || g.name}`;
-  let c = vivos.find(x => x.clave === clave);
+  let c = vivos.find(x => x.clave === clave && (!TT || x.grupo === grupo && !(grupo === '0' && x.fin && !fin))); // como en TikTok, cada racha tiene su píldora
   if (!c) {
     while (vivos.length >= COMBOS) fuera(vivos.find(x => x.fin) || vivos[0], true);
-    c = { clave, ve: 0, total: n, m: LT.el('div', 'combo'), t: LT.el('span', 't'), n: LT.el('span') };
+    c = { clave, ve: 0, total: n, m: LT.el('div', 'combo'), t: LT.el('span', 't'), n: LT.el('span'), mon: LT.el('span', 'mon') };
     const x = LT.el('span', 'x'), cuerpo = LT.el('div'); x.append(LT.el('small', null, g.currency ? (g.currency === 'bits' ? 'BITS' : 'KICKS') : 'COMBO'), c.n);
-    cuerpo.append(nombre(u, { rol: false }), c.t); c.m.append(LT.face(u), cuerpo, INS.foto(g.image, () => INS.ico('regalo'), 'g'), x); vivos.push(c); arriba.append(c.m);
+    cuerpo.append(nombre(u, TT ? { ...SIN, don: INSIG.don } : { rol: false }), c.t); c.m.append(LT.face(u), cuerpo, INS.foto(g.image, () => INS.ico('regalo'), 'g'), x, TT ? c.mon : ''); vivos.push(c); arriba.append(c.m);
   } else if (!grupo) c.total += n; // los que no van en racha suman uno más cada vez
   else if (c.grupo !== grupo || (c.fin && !fin && grupo === '0')) { c.ve = 0; c.total = n; } // otra racha del mismo regalo («0»: TikTok no dijo cuál es)
   else { if (c.fin && !fin) return; c.total = Math.max(c.total, n); }
   c.grupo = grupo; c.fin = fin; const monedas = g.currency ? 0 : (Number(g.coins) || 0) * c.total;
-  c.t.textContent = g.currency ? 'está donando' : fin ? `mandó ${g.name}${monedas ? ` · ${LT.fmt(monedas)} ${monedas === 1 ? 'moneda' : 'monedas'}` : ''}` : `está mandando ${g.name}`;
+  const valor = monedas ? `${LT.fmt(monedas)} ${monedas === 1 ? 'moneda' : 'monedas'}` : '';
+  if (TT) { c.t.textContent = g.currency ? 'envió' : `envió ${g.name}`; c.mon.textContent = g.currency ? (g.currency === 'bits' ? 'bits' : 'Kicks') : valor; }
+  else c.t.textContent = g.currency ? 'está donando' : fin ? `mandó ${g.name}${valor ? ' · ' + valor : ''}` : `está mandando ${g.name}`;
   c.signo = g.currency ? '' : '×'; if (!c.paso) sube(c);
-  clearTimeout(c.adios); c.adios = setTimeout(fuera, fin ? 6000 : 15000, c); cabe();
+  clearTimeout(c.adios); c.adios = setTimeout(fuera, TT ? 45000 : fin ? 6000 : 15000, c); cabe();
 }
 function sube(c) {
   c.paso = 0; const falta = c.total - c.ve; if (falta <= 0) return;
@@ -155,26 +180,28 @@ function fuera(c, ya) {
   clearTimeout(c.adios); clearTimeout(c.paso); const i = vivos.indexOf(c); if (i >= 0) vivos.splice(i, 1);
   const quita = () => { c.m.remove(); cabe(); }; if (ya) return quita(); c.m.classList.add('out'); setTimeout(quita, 450);
 }
-/** Quien entra: foto con el color de su nivel, insignias y lo que se sabe de esa persona en el canal. */
+/** Quien entra: foto con el color de su nivel, insignias y lo que se sabe de esa persona en el canal. Se queda abajo hasta que entra otra. */
 const cola = []; let turno = 0; const nivel = u => Number(u?.gifterLevel) > 0 || Number(u?.fanLevel) > 0;
 function entra(e) {
   const u = e.user || {}; if (CON_NIVEL && !nivel(u)) return;
   if (LINEA) return aviso('join', 'entra', u, 'entró');
   if (cola.some(x => x.user?.id === u.id) || [...sitio.children].some(m => m.quien === u.id)) return;
-  // Si entra mucha gente a la vez, se quedan antes quienes tienen nivel.
+  // Si entra mucha gente a la vez, pasan antes quienes tienen nivel.
   cola.push(e); if (cola.length > 5) cola.splice(Math.max(0, cola.findIndex(x => !nivel(x.user))), 1);
   if (!turno) pasa();
 }
 function pasa() {
   const e = cola.shift(); if (!e) { turno = 0; return; }
   const u = e.user || {}, c = e.canal || {}, m = LT.el('div', 'msg entra' + CARTA), cuerpo = LT.el('div'), fila = LT.el('div', 'fila'), t = LT.el('span', 't'), dato = s => t.append(LT.el('span', null, s)); m.quien = u.id;
-  t.append(INS.ico('entra')); dato('entró al live');
-  if (DATOS) { if (u.follower && !u.friend) dato('te sigue'); if (c.lives > 1) dato(`${LT.fmt(c.lives)}.º live contigo`); if (c.tiempo >= 3600) dato(`lleva ${LT.fmt(Math.floor(c.tiempo / 3600))} h`); if (c.monedas > 0) dato(`donó ${LT.fmt(c.monedas)} ${c.monedas === 1 ? 'moneda' : 'monedas'}`); }
+  if (DATOS) { if (INSIG.rol && u.moderator) dato('MOD'); if (c.monedas > 0) dato(`donó ${LT.fmt(c.monedas)} ${c.monedas === 1 ? 'moneda' : 'monedas'}`); if (c.lives > 1) dato(`${LT.fmt(c.lives)} lives contigo`); if (c.tiempo >= 3600) dato(`${LT.fmt(Math.floor(c.tiempo / 3600))} h viéndote`); if (u.friend) dato('se siguen'); else if (u.follower) dato('te sigue'); }
   const n = INSIG && INS.tono(u); if (n) m.style.setProperty('--n', n);
-  fila.append(nombre(u, { don: false, fan: false }), niveles(u)); cuerpo.append(fila, t); m.append(LT.face(u), cuerpo); sitio.append(m);
+  // Su nivel, con la palabra: es lo primero que se busca de alguien que llega. Después, su club y su puesto.
+  const l = insig(u, {}), chapa = c => l.find(x => x.classList.contains(c)), don = chapa('ins-don'), nom = LT.el('b'); don?.lastChild.before('Nivel ');
+  nom.append(LT.pf(u), LT.el('span', 'n', u.nick || 'Alguien')); fila.append(nom, ...[don, ...['ins-fan', 'top', 'ins-ver'].map(chapa)].filter(Boolean), LT.el('span', 'va', 'entró'));
+  cuerpo.append(fila, t); m.append(LT.face(u), cuerpo); sitio.append(m);
   while (sitio.children.length > ENTRAN) sitio.firstChild.remove();
-  setTimeout(() => { m.classList.add('out'); setTimeout(() => m.remove(), 450); }, (FADE > 0 ? FADE : 30) * 1000);
-  turno = setTimeout(pasa, 900);
+  if (FADE > 0 || ENTRAN > 1) setTimeout(() => { m.classList.add('out'); setTimeout(() => m.remove(), 450); }, (FADE > 0 ? FADE : 30) * 1000);
+  turno = setTimeout(pasa, (nivel(u) ? 2600 : 1400) / ENTRAN); // el tiempo justo para leerlo
 }
 /** Lo que contesta LiveTok: va debajo del mensaje de quien preguntó. */
 function respuesta(e) { const m = LT.el('div', 'msg resp' + CARTA), t = LT.el('span', 't'); t.append(INS.texto(e)); m.append(INS.ico('resp'), t); pon(m, e); }
@@ -217,12 +244,14 @@ if (LT.preview) {
   topList = [{ id: 'Valentina' }];
   const de = (nick, x) => ({ id: nick, nick, ...x }), vale = de('Valentina', { gifterLevel: 32, fanLevel: 18, fanClub: 'Las estrellas', moderator: true }), lu = de('Lu', { gifterLevel: 20, fanLevel: 3, fanClub: 'Las estrellas', verified: true });
   const demo = [
-    { type: 'chat', user: vale, comment: '¡Hola a todos! 💜' }, { type: 'chat', user: de('Mateo_gg', { gifterLevel: 12 }), comment: 'qué buen live' }, { type: 'join', user: de('Nico', { gifterLevel: 41, fanLevel: 22, fanClub: 'Las estrellas', follower: true }), canal: { lives: 12, monedas: 3450, tiempo: 40000 } },
+    { type: 'chat', user: vale, comment: '¡Hola a todos! 💜' }, { type: 'chat', user: de('Mateo_gg', { gifterLevel: 12 }), comment: 'qué buen live' },
     { type: 'chat', user: de('Sofi✨', { subscriber: true, fanLevel: 27, fanClub: 'Las estrellas' }), comment: '!puntos' }, { type: 'resp', user: de('Sofi✨'), para: 'Sofi✨', comment: '@Sofi✨ tienes 1235 puntos (nivel 7)' }, { type: 'gift', user: vale, gift: { ...LT.demoGift, count: 5 } },
-    { type: 'chat', user: de('CarlosMC', { gifterLevel: 1, newGifter: true }), comment: 'pon TNT jajaja @Valentina' }, { type: 'sube', que: 'don', nivel: 20, user: lu }, { type: 'follow', user: de('Mateo_gg', { gifterLevel: 12 }) }, { type: 'join', user: de('Camila', { fanLevel: 9, fanClub: 'Las estrellas', follower: true }), canal: { lives: 3 } }, { type: 'join', user: de('Bruno') },
+    { type: 'chat', user: de('CarlosMC', { gifterLevel: 1, newGifter: true }), comment: 'pon TNT jajaja @Valentina' }, { type: 'sube', que: 'don', nivel: 20, user: lu }, { type: 'follow', user: de('Mateo_gg', { gifterLevel: 12 }) },
     { type: 'chat', platform: 'twitch', user: de('nightowl_77', { platform: 'twitch', subscriber: true }), comment: 'hola desde Twitch' }, { type: 'chat', platform: 'kick', user: de('Dani', { platform: 'kick' }), comment: 'y yo desde Kick' },
     { type: 'chat', user: lu, comment: 'saludos desde México 🇲🇽' }, { type: 'like', user: de('Nico', { gifterLevel: 41 }), likes: 50 }].filter(e => VER[e.type] && LT.platformOk(e));
-  let i = 0; const say = () => demo.length && llega(demo[i++ % demo.length]); for (let k = 0; k < 5; k++) say(); setInterval(say, 2200);
+  let i = 0; const say = () => demo.length && llega(demo[i++ % demo.length]); for (let k = 0; k < 7; k++) say(); setInterval(say, 2200);
+  const llegan = [{ user: de('Nico', { gifterLevel: 41, fanLevel: 22, fanClub: 'Las estrellas', follower: true }), canal: { lives: 12, monedas: 3450, tiempo: 40000 } }, { user: de('Camila', { gifterLevel: 9, fanLevel: 9, fanClub: 'Las estrellas', follower: true }), canal: { lives: 3 } }, { user: vale, canal: { lives: 30, monedas: 15200, tiempo: 190000 } }, { user: de('Bruno') }].filter(LT.platformOk);
+  let j = 0; const llega1 = () => VER.join && llegan.length && entra(llegan[j++ % llegan.length]); llega1(); setInterval(llega1, 3500);
   if (VER.fija) fija({ user: vale, comment: 'Respeto en el chat y a pasarlo bien' });
   let r = 0; const racha = () => { const k = r % 22, x = { id: 1, grupo: 'a' + Math.floor(r / 22) }; r++; if (k < 12) combo({ user: vale, gift: { ...LT.demoGift, ...x, count: k + 1 } }, k === 11); if (k === 5) combo({ user: lu, gift: { id: 2, name: 'Galaxia', coins: 1000, count: 1 } }, true); };
   for (let k = 0; k < 4; k++) racha(); setInterval(racha, 600);
@@ -233,7 +262,7 @@ if (LT.preview) {
   if (m.kind === 'combo') combo(m.event, false);
   if (m.kind === 'event') { if (m.event.type === 'gift') combo(m.event, true); llega(m.event); }
   if (m.kind === 'chatx') llega(m.e);
-  if (m.kind === 'status' && m.status === 'live terminado') fijo.replaceChildren();
+  if (m.kind === 'status' && m.status === 'live terminado') { fijo.replaceChildren(); sitio.replaceChildren(); }
 });
 </script>
 </body>
