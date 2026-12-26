@@ -245,13 +245,15 @@ function pintaEntra(e) {
   n.ev = e; $('#entra').replaceChildren(n);
 }
 const abajo = () => lista.scrollHeight - lista.scrollTop - lista.clientHeight < 50;
+let alPie = true; // estaba abajo del todo: cuando sale un regalo arriba o alguien abajo la lista se encoge, y tiene que seguir en el último mensaje
 const alFinal = () => { lista.scrollTop = lista.scrollHeight; pend = 0; $('.nuevos')?.remove(); };
 function pildora() {
   if (!pend) return $('.nuevos')?.remove();
   const t = pend === 1 ? '1 nuevo' : `${pend > 99 ? '99+' : pend} nuevos`, n = $('.nuevos');
   if (n) n.textContent = t; else $('#zona').append(el('button', { class: 'nuevos', onclick: alFinal }, t));
 }
-lista.addEventListener('scroll', () => { if (abajo()) { pend = 0; pildora(); } });
+lista.addEventListener('scroll', () => { alPie = abajo(); if (alPie) { pend = 0; pildora(); } });
+new ResizeObserver(() => { if (alPie && !raton && pest !== 'mod') alFinal(); }).observe(lista);
 lista.addEventListener('mousemove', () => { raton = Date.now(); }); lista.addEventListener('mouseleave', () => { raton = 0; });
 // Mientras apuntas a un mensaje la lista no se mueve: así no le das a otro sin querer.
 setInterval(() => { if (raton && Date.now() - raton > 2500) { raton = 0; if (pend && quieto) alFinal(); } }, 500);
@@ -263,7 +265,7 @@ function meter(e) {
   if (e.type === 'like' && ult?.type === 'like' && ult.user?.id === e.user?.id) { ult.likes += e.likes; const f = lista.lastElementChild; if (f?.ev === ult) { const r = fila(ult); r.style.animation = 'none'; f.replaceWith(r); } return; }
   feed.push(e); if (feed.length > 500) feed.splice(0, feed.length - 500);
   if (!va(e)) return;
-  const pegado = abajo(); if (!pend) quieto = pegado;
+  const pegado = alPie || abajo(); if (!pend) quieto = pegado;
   lista.querySelector('.vacio')?.remove(); lista.append(fila(e));
   if (pegado && !raton) { while (lista.children.length > 300) lista.firstChild.remove(); lista.scrollTop = lista.scrollHeight; } else { pend++; pildora(); }
 }

@@ -3,6 +3,8 @@
 ## 2.13.1 — Los logos de cada plataforma
 
 - **TikTok, Kick y Twitch con su logo** en las conexiones de *Inicio*, en los chats oficiales, en *En directo*, en *LIVES* y en el chat flotante. Antes salían con una letra o un símbolo.
+- **El chat flotante ya no se queda parado** cuando sale un regalo arriba o el aviso de quién entró abajo: sigue mostrando siempre el último mensaje.
+- En tus reglas y en los presets, los efectos salen con su nombre en español.
 
 ## 2.13.0 — El control, también en el PC
 

@@ -289,8 +289,9 @@ function describeTrigger(t, r) {
   if (r.cooldown) bits.push(`⏳${r.cooldown}s`); if (r.userCooldown) bits.push(`👤${r.userCooldown}s`); if (r.oncePerUser) bits.push('1×/usuario'); if (r.chance) bits.push(r.chance + ' % de las veces'); if (r.fallback) bits.push('comodín');
   return bits.filter(Boolean).join(' · ');
 }
+const NOMBRE_EFECTO = { confetti: 'Confeti', rain: 'Lluvia del regalo', hearts: 'Corazones', fireworks: 'Fuegos artificiales', shake: 'Temblor de pantalla' };
 function describeAction(a) {
-  const d = { alert: a.text, minecraft: (a.command || '').split('\n')[0], keys: a.keys, tts: a.text, sound: a.file, effect: a.effect, points: a.amount, webhook: a.url, wait: (a.ms || 500) + ' ms',
+  const d = { alert: a.text, minecraft: (a.command || '').split('\n')[0], keys: a.keys, tts: a.text, sound: a.file, effect: NOMBRE_EFECTO[a.effect] || a.effect, points: a.amount, webhook: a.url, wait: (a.ms || 500) + ' ms',
     roblox: typeof LTRoblox === 'object' ? LTRoblox.describe(a) : a.accion, media: a.url, wheel: (S.wheels.find(w => w.id === a.wheel) || {}).name, obs: a.op === 'scene' ? 'escena ' + a.scene : `fuente ${a.source}` }[a.type] ?? LTX.describe?.[a.type]?.(a);
   return el('span', { class: 'achip', title: d || '' }, (ACT[a.type]?.[0] || '') + ' ', el('b', {}, ACT[a.type]?.[1] || a.type), d ? ': ' + d : '', a.repeat > 1 ? ` ×${a.repeat}` : '');
 }
