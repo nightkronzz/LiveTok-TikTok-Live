@@ -171,7 +171,7 @@ El código solo sirve para recibir eventos: si alguien lo ve en tu directo, no p
 ## Overlays
 
 - **Alertas y acciones:** alertas, regalo a pantalla completa, avisos de seguidor, compartido y suscripción, menú y tablero de regalos, ruleta, interacciones.
-- **Chat y eventos:** mensaje destacado, chat con nivel de donador, club de fans, insignias, stickers y mensaje fijado como en TikTok, feed, encuestas, emojis, likes, fuegos artificiales, nieve, compañeros, tarro de regalos.
+- **Chat y eventos:** mensaje destacado, chat con nivel de donador, club de fans, insignias, stickers, quién entra al live y mensaje fijado como en TikTok, feed, encuestas, emojis, likes, fuegos artificiales, nieve, compañeros, tarro de regalos.
 - **Rankings:** de Top 1 a Top 20 en podio, lista, barras o rejilla, mejor regalo, mejor combo y últimos eventos.
 - **Metas y barras:** barra de energía, metas, días del extensible, victorias y derrotas, temporizador de subathon, subasta, canciones, redes sociales, reloj, código QR, horario de lives, IP del servidor.
 - **Juegos y cámara:** marcador PK, batalla de regalos, marcos de cámara y dock de eventos para OBS.

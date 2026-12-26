@@ -11,6 +11,7 @@
 
 **Tu live**
 
+- **Quién entra, en el overlay del chat**: su foto, su nivel de donador, su Quiéreme, sus insignias, si te sigue, a cuántos lives ha venido y cuánto ha donado. Se puede dejar en una línea, solo para quien tiene nivel o quitarlo.
 - **Conecta antes de empezar**: LiveTok espera a que empiece tu directo y se conecta solo. Si se corta, vuelve sin perder los contadores.
 - **Mensaje destacado**: enseña en grande un mensaje del chat desde *En directo*, el chat flotante, el móvil o con una regla.
 - **Barra de energía**: tu público la llena entre todos y al completarla hay fiesta.

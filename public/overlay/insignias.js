@@ -94,5 +94,7 @@ html .lt-glass .ins.ins,html .lt-glass .ins.ins *{color:#fff;text-shadow:none}
   const solo = e => !String(e?.comment || '').trim() && Array.isArray(e?.emotes) && e.emotes.length > 0;
   /** «subió a nivel 20 de donador» · «entró en tu club de fans». */
   const sube = e => e.que === 'fan' ? (n(e.nivel) <= 1 ? 'se unió a tu club de fans' : `subió al nivel ${n(e.nivel)} de tu club de fans`) : `subió al nivel ${n(e.nivel)} de donador`;
-  return { lista, texto, solo, sube, ico, foto };
+  /** Color del nivel de una persona: el de donador o, si no tiene, el del club de fans. */
+  const tono = u => n(u?.gifterLevel) ? color(DON, n(u.gifterLevel)) : n(u?.fanLevel) ? color(FAN, n(u.fanLevel)) : '';
+  return { lista, texto, solo, sube, ico, foto, tono };
 })();

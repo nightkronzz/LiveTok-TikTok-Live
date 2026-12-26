@@ -145,6 +145,7 @@ const CONSEJOS = [
   ['Celebra los 10 000 likes con una regla «Al llegar a…».', 'rules'],
   ['Premia a quien junta muchas monedas con regalos pequeños: «Suma de regalos».', 'rules'],
   ['Una regla puede saltar al empezar o al terminar tu live.', 'rules'],
+  ['El overlay del chat enseña quién entra a tu live, con su nivel y su Quiéreme.', 'overlays'],
   ['Dale emoción a un regalo: pon una regla con un 10 % de probabilidad.', 'rules'],
   ['Al acabar el temporizador puede activarse una regla tuya.', 'tools'],
   ['Haz una encuesta: tu público vota escribiendo 1, 2 o 3.', 'tools'],

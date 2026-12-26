@@ -165,7 +165,8 @@ const OV_OPTS = {
   'espera.html': [['sub', 'Segunda línea', 'text', '', 'Ponte cómodo, ya casi estamos'], ['min', 'Cuenta atrás', [['', 'La normal'], ['0', 'Sin cuenta atrás'], ['1', '1 minuto'], ['2', '2 minutos'], ['3', '3 minutos'], ['5', '5 minutos'], ['10', '10 minutos'], ['15', '15 minutos'], ['30', '30 minutos']]], ['hora', 'O hasta una hora', 'text', '', '21:00'], ['ya', 'Al llegar a cero', 'text', '', '¡Ya empezamos!'], ['fondo', 'Fondo', [['', 'El normal'], ['estrellas', 'Estrellas'], ['ondas', 'Ondas'], ['luces', 'Luces'], ['nada', 'Transparente']]], ['redes', 'Tus redes', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel'], ['tiktok', 'Como en TikTok']]], ['avatars', 'Fotos', SI_NO],
     ['badges', 'Insignias', [['1', 'Mostrar'], ['0', 'Ocultar todas']]], ['niv', 'Nivel de donador', SI_NO], ['fan', 'Club de fans (Quiéreme)', [['1', 'Nivel'], ['2', 'Nivel y nombre'], ['0', 'No']]], ['rol', 'MOD, SUB y demás', SI_NO], ['topn', 'TOP 1, 2 y 3 del live', SI_NO],
-    ['resp', 'Respuestas a comandos', SI_NO], ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['join', 'Quién entra', COMO_TT], ['likes', 'Likes', COMO_TT],
+    ['resp', 'Respuestas a comandos', SI_NO], ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['likes', 'Likes', COMO_TT],
+    ['join', 'Quién entra al live', [['', 'Con foto, nivel y Quiéreme'], ['linea', 'En una línea'], ['0', 'No']]], ['joinq', 'A quién se enseña al entrar', [['', 'A todos'], ['nivel', 'Solo con nivel o Quiéreme']]], ['joind', 'Sus lives y monedas al entrar', SI_NO], ['joinn', 'Entradas a la vez', CUANTOS(1, 2, 3, 4, 5), '2'],
     ['max', 'Mensajes en pantalla', CUANTOS(5, 7, 8, 9, 12), '8'], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
   'top.html': [['view', 'Vista', [['podium', 'Podio'], ['list', 'Lista'], ['bars', 'Barras (proporcionales al #1)'], ['grid', 'Rejilla'], ['row', 'En fila'], ['single', 'Solo el #1 (grande)'], ['compact', 'Texto compacto'], ['deco', 'Decorado']]], ['n', 'Cuántos puestos', Array.from({ length: 20 }, (_, i) => [String(i + 1), 'Top ' + (i + 1)]), '6'], ['notitle', 'Título', [['0', 'Mostrar'], ['1', 'Ocultar']]], ['empty', 'Puestos vacíos', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'jar.html': [['mode', 'Modo', [['classic', 'Clásico'], ['merge', '2048 (iguales se fusionan)'], ['price', 'Por precio']]], ['jar', 'Recipiente', [['1', 'Tarro'], ['2', 'Botella'], ['3', 'Pecera']]], ['full', 'Al llenarse', [['keep', 'Se quedan dentro'], ['spill', 'Rebosan']]], ['gsize', 'Tamaño de los regalos', [['m', 'M'], ['s', 'S'], ['l', 'L']]]],
@@ -227,6 +228,8 @@ const OV_TEST = {
     const al = a => a[Math.random() * a.length | 0], nivel = al([3, 12, 18, 24, 33, 41]);
     await post('/api/simulate', { type: 'chat', nick: 'Ana', comment: '¡Hola desde la prueba! 💜', gifterLevel: nivel, fanLevel: al([2, 8, 15, 26, 34]), fanClub: 'Mi club', moderator: true });
     await post('/api/simulate', { type: 'chat', nick: 'Luis', comment: 'qué buen live @Ana', gifterLevel: al([1, 7, 21]), subscriber: true });
+    await post('/api/simulate', { type: 'join', nick: 'Sofi', gifterLevel: al([9, 22, 36]), fanLevel: al([4, 17, 28]), fanClub: 'Mi club', follower: true });
+    await post('/api/simulate', { type: 'join', nick: 'Mateo' });
     await post('/api/simulate', { type: 'sube', que: 'don', nivel: nivel + 1, nick: 'Ana', gifterLevel: nivel + 1 });
     await post('/api/respuestas/prueba');
   },
@@ -257,7 +260,7 @@ function ovGroups() {
       ['✨ Animación de puntos', 'Foto del espectador y los puntos que gana.', 'info.html?mode=points'],
       ['🔁 Interacciones', 'Muestra por turnos qué hace cada regalo según tus reglas.', 'interactions.html']]],
     ['chat', 'Chat y eventos', [
-      ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers, el mensaje fijado y las respuestas a comandos como !puntos.', 'chat.html'],
+      ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers, quién entra al live, el mensaje fijado y las respuestas a comandos como !puntos.', 'chat.html'],
       ['Mensaje destacado', 'Enseña en grande el mensaje que elijas del chat, con «Mostrar en pantalla» en Directo o en el chat flotante.', 'destacado.html'],
       ['📜 Feed de eventos', 'Lista animada de regalos, seguidores y chat.', 'feed.html'],
       ['🗳 Encuesta por chat', 'Votan escribiendo 1, 2, 3… con barras y cuenta atrás.', 'poll.html'],
