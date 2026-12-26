@@ -61,6 +61,7 @@ impl State {
         }
         if tipo == "gift" && total > 0.0 { self.rt.tops = true; self.momento(ev, total); }
         self.asistencia(&id, &ev["user"]);
+        self.fiel_evento(&id, ev, now_ms());
         self.bienvenida(&id, ev);
         self.clan_suma(&id, &tipo, total, n0(&ev["likes"]));
     }
@@ -86,6 +87,7 @@ impl State {
         if n0(&a["u"]) == dia { return; }
         let racha = if n0(&a["u"]) == dia - 1.0 && dia > 1.0 { n0(&a["r"]) + 1.0 } else { 1.0 };
         self.cfg["points"][id]["asis"] = json!({ "n": jn(n0(&a["n"]) + 1.0), "r": jn(racha), "m": jn(racha.max(n0(&a["m"]))), "u": jn(dia) });
+        self.fiel_visita(id);
         let c = self.cfg["features"]["racha"].clone();
         if racha < 2.0 || !truthy(&c["enabled"]) { return; }
         let puntos = n0(&c["puntos"]) * racha.min(nd(&c["max"], 7.0));
@@ -116,7 +118,7 @@ impl State {
     fn logro_valor(&self, u: &Value, metrica: &str) -> f64 {
         match metrica {
             "gifts" => n0(&u["reg"]), "coins" => n0(&u["coins"]), "single" => n0(&u["mejor"]["c"]), "likes" => n0(&u["likes"]), "chats" => n0(&u["msgs"]),
-            "streak" => n0(&u["asis"]["m"]), "visits" => n0(&u["asis"]["n"]), "level" => self.lvl(u) as f64, "wins" => n0(&u["gana"]), "follow" => n0(&u["sig"]), "shop" => n0(&u["ped"]), _ => 0.0,
+            "streak" => n0(&u["asis"]["m"]), "visits" => n0(&u["asis"]["n"]), "level" => self.lvl(u) as f64, "wins" => n0(&u["gana"]), "follow" => n0(&u["sig"]), "shop" => n0(&u["ped"]), "hours" => (n0(&u["tv"]["t"]) / 3600.0).floor(), _ => 0.0,
         }
     }
     /// Da los logros que ya cumple. A quien ya estaba antes de existir los logros se le apuntan sin avisar.

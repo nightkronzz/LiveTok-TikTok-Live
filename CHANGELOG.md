@@ -1,5 +1,25 @@
 # Historial de versiones
 
+## 2.11.0 — Fidelidad
+
+**Tu público más fiel**
+
+- **Comunidad → Fidelidad**: cuánto tiempo pasa cada persona en tus lives, a cuántos viene, cuántos seguidos lleva y cuánto dona. De este live, de la semana, del mes o desde siempre.
+- **Overlay «Ranking de fidelidad»**: el top 30 de donadores y el top 30 de tiempo, por turnos o a la vez. También puede enseñar quién viene a más lives.
+- **`!horas`**: cada persona ve cuánto lleva en tu canal, en cuántos lives y en qué puesto va. Hay logros por horas y cada resumen de «Mis lives» dice quién estuvo más tiempo.
+
+**El chat en tu live**
+
+- **El combo de cada regalo, mientras lo mandan**: arriba en el overlay del chat salen el nombre, el nivel, el regalo y el combo subiendo (×1, ×2, ×3…), sin esperar a que termine. Se puede quitar o elegir cuántos se ven a la vez.
+- **El nivel de quien entra se ve claro**: su nivel de donador y su Quiéreme salen en grande, a su lado. Si TikTok no los manda al entrar, LiveTok usa los últimos que vio de esa persona.
+- **TikTok, Kick y Twitch en el mismo chat**: si guardaste tus canales, Kick y Twitch se conectan solos con tu live de TikTok. Cada mensaje lleva la insignia de su plataforma y se ven los emotes. También puedes dejar una sola plataforma en cada overlay.
+- **Arreglado: el overlay del chat se iba haciendo pequeño** durante el live, hasta que no se leían los niveles. Las insignias son un poco más grandes.
+
+**El programa**
+
+- **Recargar un solo overlay**: cada uno tiene su botón «Recargar», sin tocar los demás.
+- Arreglado: al pulsar «Empezar de cero» durante un live, lo que quedaba de ese live no salía en «Mis lives».
+
 ## 2.10.0 — Más formas de reaccionar
 
 **Reglas**

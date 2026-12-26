@@ -209,6 +209,16 @@
 .fi-logros i { width: 80%; height: 4px; margin-top: auto; border-radius: 4px; background: linear-gradient(var(--p3), var(--p3)) 0 0 / var(--p) 100% no-repeat, var(--surface3); } .ficha h3 { margin: 16px 0 8px; }
 @media (max-width: 1250px) { .pu-ancho { grid-template-columns: minmax(0, 1fr); } .pu-item:not(.logro) { grid-template-columns: 46px 44px 1fr 1fr 1fr; } .pu-item > .field, .pu-item > .pu-fin { grid-row: 2; } .pu-item > .field:nth-of-type(2) { grid-column: 3; } .pu-item > .field ~ .field { grid-column: 4; } .pu-fin { grid-column: 5; justify-content: flex-end; align-self: end; } }
 
+/* ================= 2.11: FIDELIDAD ================= */
+.fd-filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; } #fdBusca { width: 220px; }
+.fd-datos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; min-height: 104px; } .fd-datos .stat { background: var(--bg2); }
+.fd-fila { display: grid; grid-template-columns: 40px minmax(0, 2.4fr) 1.2fr .7fr .8fr 1fr .7fr; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 4px; border-radius: 12px; background: var(--bg2); font-variant-numeric: tabular-nums; cursor: pointer; }
+.fd-fila:hover { background: var(--surface3); } .fd-cab, .fd-cab:hover { background: none; color: var(--muted); font-size: 12px; cursor: default; }
+.fd-fila .on { font-weight: 700; color: var(--fuerte); } .fd-fila .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--surface3); }
+.fd-fila.p1 .n { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; } .fd-fila.p2 .n { background: linear-gradient(135deg, #e5e7eb, #9ca3af); color: #000; } .fd-fila.p3 .n { background: linear-gradient(135deg, #fdba74, #ea580c); color: #000; }
+.fd-quien { display: flex; align-items: center; gap: 9px; min-width: 0; } .fd-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fd-quien small { flex: none; } .fd-mas { display: block; margin: 12px auto 0; }
+@media (max-width: 1100px) { .fd-datos { gap: 8px; min-height: 78px; } .fd-datos .stat { padding: 10px 12px; } .fd-datos .stat .li { display: none; } .fd-datos .stat b { margin: 0; font-size: 19px; } .fd-visto { display: none; } .fd-fila { grid-template-columns: 34px minmax(0, 2.2fr) 1.3fr .7fr .9fr 1fr; gap: 8px; } }
+
 /* ================= 2.5: MIS LIVES ================= */
 .his-elige { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--muted); } .his-elige select { width: auto; min-width: 280px; }
 .his-barras { position: relative; display: flex; align-items: flex-end; padding-top: 30px; } .his-b { flex: 1 1 0; min-width: 0; max-width: 110px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }

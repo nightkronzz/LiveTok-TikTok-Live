@@ -55,10 +55,10 @@ LT.apply = query => {
 (() => {
   const Q = new URLSearchParams(location.search), key = Q.get('key') || '', PAGE = LT.page;
   let started = false, linked = false, fails = 0, boot = '', cacheT = 0, designT = 0;
-  // Solo se recarga con LiveTok respondiendo (acaba de mandar algo). Como mucho 8 veces cada 15 s, para que nunca entre en bucle.
+  // Solo se recarga con LiveTok respondiendo (acaba de mandar algo). Como mucho 8 veces cada 15 s cada overlay, para que nunca entre en bucle.
   const reload = () => {
-    const now = Date.now(); let last = [];
-    try { last = JSON.parse(sessionStorage.ltReload || '[]').filter(t => now - t < 15000); if (last.length >= 8 || now - (last.at(-1) || 0) < 600) return false; sessionStorage.ltReload = JSON.stringify([...last, now]); } catch { }
+    const now = Date.now(), K = 'ltReload ' + PAGE.id; let last = [];
+    try { last = JSON.parse(sessionStorage[K] || '[]').filter(t => now - t < 15000); if (last.length >= 8 || now - (last.at(-1) || 0) < 600) return false; sessionStorage[K] = JSON.stringify([...last, now]); } catch { }
     location.reload(); return true;
   };
   // OBS guarda la página para poder abrirla con LiveTok cerrado: se renueva cuando cambia el diseño.
@@ -97,7 +97,7 @@ LT.apply = query => {
       if (m.kind === 'latido') return;
       if (m.kind === 'hola') return hello(m);
       if (m.kind === 'diseno') return design(m.dis);
-      if (m.kind === 'recarga') { if (!LT.preview) reload(); return; }
+      if (m.kind === 'recarga') { if (!LT.preview && (!m.ov || m.ov === PAGE.id)) reload(); return; }
       // ?only=kick|twitch|tiktok filtra los eventos en todos los overlays.
       if (m.kind === 'event' && LT.platformOk && !LT.platformOk(m.event)) return;
       // Mensaje borrado o persona silenciada: fuera también de lo que ya está en pantalla.
@@ -210,9 +210,16 @@ if (LT.preview) {
   // ?autofit=0 lo desactiva.
   let shrink = 1, busy = false;
   const AUTO = P.get('autofit') !== '0';
-  function extent() {
+  // Lo que está apareciendo, saltando o yéndose no se mide: a mitad de camino se sale de su sitio y, medido así, el overlay se iba encogiendo poco a poco.
+  function moviendose() {
+    const s = new Set();
+    for (const a of document.getAnimations?.() || []) { const f = a.effect; if (a.playState === 'running' && f?.target && !f.pseudoElement && f.getComputedTiming().endTime <= 2500) s.add(f.target); }
+    return s;
+  }
+  function extent(mueve) {
     let R = 0, B = 0, L = Infinity, T = Infinity;
     const visit = e => {
+      if (mueve.has(e)) return;
       const cs = getComputedStyle(e);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || e.matches('.out, canvas, script, style')) return;
       const r = e.getBoundingClientRect();
@@ -224,19 +231,24 @@ if (LT.preview) {
     document.querySelectorAll('.lt-scale').forEach(visit);
     return { R, B, L, T };
   }
-  function autofit() {
+  const sale = ({ R, B, L, T }) => R - Math.min(0, L) > innerWidth + 1 || B - Math.min(0, T) > innerHeight + 1 || L < -1 || T < -1;
+  /** Prueba un tamaño algo mayor y, si no cabe, vuelve al que había. Se mide antes de pintar: no se ve ningún salto. */
+  function crece(mueve) { const antes = shrink; shrink = Math.min(1, shrink * 1.12); fit(); if (sale(extent(mueve))) { shrink = antes; fit(); } }
+  function autofit(repaso) {
     const b = document.body; if (!AUTO || !b || busy || (b.dataset.mode || 'fit') === 'screen' || b.dataset.autofit === '0') return;
-    const { R, B, L, T } = extent(); if (!R || !B) return;
+    const mueve = moviendose(); if (mueve.size) { clearTimeout(quieto); quieto = setTimeout(autofit, 600); }
+    const { R, B, L, T } = extent(mueve); if (!R || !B) return;
     const vw = innerWidth, vh = innerHeight;
     const w = R - Math.min(0, L), h = B - Math.min(0, T);
     let k = 1;
-    if (w > vw + 1 || h > vh + 1 || L < -1 || T < -1) k = Math.min(vw / Math.max(w, 1), vh / Math.max(h, 1)) * .985;
+    if (sale({ R, B, L, T })) k = Math.min(vw / Math.max(w, 1), vh / Math.max(h, 1)) * .985;
     else if (shrink < 1 && w < vw * .9 && h < vh * .9) k = Math.min(1 / shrink, Math.min(vw / w, vh / h) * .97);
+    else if (shrink < 1 && repaso === true) return crece(mueve);
     if (Math.abs(k - 1) < .01) return;
     shrink = Math.max(.08, Math.min(1, shrink * k));
     busy = true; fit(); requestAnimationFrame(() => { busy = false; });
   }
-  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(autofit, 120); };
+  let t = 0, quieto = 0; const later = () => { clearTimeout(t); t = setTimeout(autofit, 120); };
   LT.fit = () => { fit(); later(); };
   LT.autofit = autofit;
   addEventListener('resize', () => { shrink = 1; fit(); later(); });
@@ -247,7 +259,7 @@ if (LT.preview) {
     // Las fuentes y las imágenes tardan un poco en cargar: se vuelve a comprobar unas cuantas veces al abrir.
     [150, 500, 1200, 2500, 4500].forEach(ms => setTimeout(autofit, ms));
     document.fonts?.ready?.then(later);
-    setInterval(autofit, 3000);
+    setInterval(() => autofit(true), 3000);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { apply(); startAuto(); }); else { apply(); startAuto(); }
 })();
@@ -318,7 +330,7 @@ if (LT.preview) {
     buddies: { av: '.face', name: '.tag', text: '.say', deco: '.crown' },
     captcha: { off: 1 }, dock: { off: 1 }, fx: { off: 1 },
     card: { av: '.pic', gift: '.gift', title: '.lab', name: '.name', sub: '.sub', val: '.big', grad: { '.big': '#fff' } },
-    chat: { box: '.msg.lt-glass, html.panel #list, html.panel #entran, html.tiktok .msg', row: '#list .msg, #entran .msg', list: '#list, #entran', av: '.msg > img:not(.lti), .msg > i', gift: '.msg img.g', name: '.msg b > .n', text: '.msg span.t', ico: '.msg > svg', badge: '.bd' },
+    chat: { box: '.msg.lt-glass, html.panel #list, html.panel #entran, html.tiktok .msg', row: '#list .msg, #entran .msg', list: '#list, #entran, #combos', av: '.msg > img:not(.lti), .msg > i, .combo > img:not(.lti, .g), .combo > i', gift: '.msg img.g, .combo img.g', name: '.msg b > .n, .combo b > .n', text: '.msg span.t, .combo span.t', val: '.combo .x', ico: '.msg > svg', badge: '.bd' },
     days: { box: '.s-cal .t', title: '.txt', num: '.txt .n', sub: '.sub', bar: { t: '.bar', f: '.bar i', x: '.bar' }, grad: { '.n': '#fff', '.s-cal .n': '#1e1033' } },
     dashboard: { row: '.st, .it', list: '.ls', title: '.col h3', av: '.it img:not(.g):not(.lti), .it .lt-initial', gift: '.it img.g', ico: '.st span, .it > span:not(.n):not(.v)', name: '.it b', val: '.it .v, .st b', sub: '.st small, .it .tx div, .empty', num: '.n', keep: 'select' },
     destacado: { av: '.av', name: '.nm b', text: '.t', badge: '#pf' },
@@ -627,10 +639,10 @@ LT.live = function (cb) {
   });
 };
 // Avatar del usuario (foto o inicial con color).
-/** Insignia de plataforma (Kick, Twitch; TikTok solo con ?pf=all). ?pf=0 la oculta. */
+/** Insignia de plataforma (Kick, Twitch; TikTok solo con ?pf=all o si el overlay mezcla varias: LT.varias). ?pf=0 la oculta. */
 LT.pf = function (u) {
   const p = (u && u.platform) || 'tiktok', mode = LT.param('pf', '1');
-  if (mode === '0' || (p === 'tiktok' && mode !== 'all')) return document.createTextNode('');
+  if (mode === '0' || (p === 'tiktok' && mode !== 'all' && !LT.varias)) return document.createTextNode('');
   const s = document.createElement('span'); s.className = 'lt-pf lt-pf-' + p; s.textContent = { kick: 'K', twitch: '◆', tiktok: '♪' }[p] || '?'; s.title = { kick: 'Kick', twitch: 'Twitch', tiktok: 'TikTok' }[p] || p;
   return s;
 };

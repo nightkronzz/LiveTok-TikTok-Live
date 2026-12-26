@@ -529,6 +529,7 @@ impl State {
         if is("clan", "clanOn") { return self.clan_chat(&u, &resto); }
         if is("shop", "shopOn") { return self.tienda_chat(&u); }
         if is("buy", "buyOn") { return self.tienda_compra(ev, &resto); }
+        if is("time", "timeOn") { let v = self.fiel_dice(&js(&u["id"])); return self.bot("time", v, &u); }
         if is("streak", "streakOn") {
             let a = &self.cfg["points"][js(&u["id"])]["asis"];
             let v = json!({ "days": jn(n0(&a["r"]).max(1.0)), "visits": jn(n0(&a["n"]).max(1.0)), "best": jn(n0(&a["m"]).max(1.0)) });

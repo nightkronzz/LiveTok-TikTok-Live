@@ -85,13 +85,13 @@ html .lt-glass .ins.ins,html .lt-glass .ins.ins *{color:#fff;text-shadow:none}
     let p = 0;
     for (const x of [...l].sort((a, b) => n(a.i) - n(b.i))) {
       let i = Math.min(Math.max(n(x.i), p), s.length); if (/[\uDC00-\uDFFF]/.test(s[i] || '')) i++;
-      if (i > p) pon(s.slice(p, i)); p = i;
-      f.append(foto(x.img, () => document.createTextNode(''), 'ins-st'));
+      if (i > p) pon(s.slice(p, i)); p = i + n(x.n); const nombre = s.slice(i, p); // en Kick y Twitch el emote ocupa el sitio de su nombre
+      f.append(foto(x.img, () => document.createTextNode(nombre), 'ins-st'));
     }
     if (p < s.length) pon(s.slice(p));
     return f;
   }
-  const solo = e => !String(e?.comment || '').trim() && Array.isArray(e?.emotes) && e.emotes.length > 0;
+  const solo = e => Array.isArray(e?.emotes) && e.emotes.length > 0 && !e.emotes.reduceRight((s, x) => n(x.n) ? s.slice(0, n(x.i)) + s.slice(n(x.i) + n(x.n)) : s, String(e?.comment || '')).trim();
   /** «subió a nivel 20 de donador» · «entró en tu club de fans». */
   const sube = e => e.que === 'fan' ? (n(e.nivel) <= 1 ? 'se unió a tu club de fans' : `subió al nivel ${n(e.nivel)} de tu club de fans`) : `subió al nivel ${n(e.nivel)} de donador`;
   /** Color del nivel de una persona: el de donador o, si no tiene, el del club de fans. */

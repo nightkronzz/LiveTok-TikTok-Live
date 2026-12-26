@@ -77,7 +77,7 @@ pub fn directo(p: &str, quien: &str, id: Option<&str>) {
         nuevo
     };
     toca();
-    if !nuevo { return; }
+    if !nuevo { ST.lock().live_vuelve(); return; }
     {
         let mut st = ST.lock();
         match modo(&st.cfg).as_str() {
@@ -195,7 +195,7 @@ impl State {
         if g["subasta"].is_object() { self.mtch = g["subasta"].clone(); sigue(&mut self.mtch, parado); }
         if g["batalla"].is_object() { self.battle = g["batalla"].clone(); sigue(&mut self.battle, parado); }
         let mut extra = json!({ "followers": arr(&g["extra"]["followers"]), "startedAt": g["extra"]["startedAt"] });
-        for k in ["vivoIni", "vivoFin", "base", "momento", "clips", "acabado", "retos", "clanes", "ganadores", "jefe", "carrera", "mapa"] { let x = &g["extra"][k]; if !x.is_null() { extra[k] = x.clone(); } }
+        for k in ["vivoIni", "vivoFin", "base", "momento", "clips", "acabado", "retos", "clanes", "ganadores", "tiempo", "jefe", "carrera", "mapa"] { let x = &g["extra"][k]; if !x.is_null() { extra[k] = x.clone(); } }
         if parado < CORTE { for k in ["poll", "frenzy", "bonus"] { let mut x = g["extra"][k].clone(); if x.is_object() { sigue(&mut x, parado); extra[k] = x; } } }
         self.extra = extra;
         vivo::recupera(&g["vivo"]);

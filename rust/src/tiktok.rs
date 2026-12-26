@@ -360,7 +360,7 @@ fn dispatch(m: &pb::BaseProtoMessage) -> bool {
     match normalize(m, &gifts) {
         Out::Event(ev) => { crate::server::on_tiktok_event(ev); false }
         Out::Extra(x) => { crate::server::on_chat_extra(x); false }
-        Out::Combo(ev) => { let mut st = crate::state::ST.lock(); if !st.is_blocked(&ev["user"]) { st.battle_gift(&ev, false); st.duelo_evento(&ev, false); } false }
+        Out::Combo(ev) => { crate::server::on_combo(ev); false }
         Out::Borra(mensajes, personas) => { for m in &mensajes { crate::moderar::borra(m, ""); } for u in &personas { crate::moderar::borra_uid(u); } false }
         Out::Ended => { set_status("live terminado", json!({})); true }
         Out::Skip => false,
@@ -375,13 +375,14 @@ fn normalize(m: &pb::BaseProtoMessage, room_gifts: &[Value]) -> Out {
         "WebcastGiftMessage" => { let d = dec!(pb::WebcastGiftMessage);
             let ext = room_gifts.iter().find(|x| js(&x["id"]) == d.gift_id.to_string()).cloned().unwrap_or(Value::Null);
             let gtype = match &d.gift { Some(g) => g.r#type as f64, None => n0(&ext["type"]) };
-            // Los regalos en racha (Rosa, etc.) llegan varias veces; se cuentan solo al terminar la racha (la batalla los suma según llegan).
+            // Los regalos en racha (Rosa, etc.) llegan varias veces; se cuentan solo al terminar la racha (la batalla y el overlay del chat los enseñan según llegan).
             let combo = gtype == 1.0 && d.repeat_end == 0;
             let g = d.gift.clone().unwrap_or_default();
             let name = if !g.name.is_empty() { g.name.clone() } else if truthy(&ext["name"]) { js(&ext["name"]) } else { format!("Regalo {}", d.gift_id) };
             let coins = if d.gift.is_some() { g.diamond_count as f64 } else { n0(&ext["diamond_count"]) };
             let image = [img(&g.image), img(&g.icon), so(&ext["image"]["url_list"][0], "")].into_iter().find(|s| !s.is_empty()).unwrap_or_default();
-            let ev = json!({ "type": "gift", "user": norm_user(&d.user, &d.user_identity), "gift": { "id": if d.gift_id != 0 { d.gift_id } else { g.id }, "name": name, "coins": jn(coins), "image": image, "count": d.repeat_count.max(1) } });
+            let mut ev = json!({ "type": "gift", "user": norm_user(&d.user, &d.user_identity), "gift": { "id": if d.gift_id != 0 { d.gift_id } else { g.id }, "name": name, "coins": jn(coins), "image": image, "count": d.repeat_count.max(1) } });
+            if gtype == 1.0 { ev["gift"]["grupo"] = json!(d.group_id.to_string()); }
             if combo { return Out::Combo(ev); }
             ev
         }
@@ -452,14 +453,14 @@ mod tests {
     #[test]
     fn regalos() {
         // Racha de rosas: solo cuenta el final (×5)
-        for n in [1, 3] { match normalize(&gift(5655, "Rose", 1, 1, n, 0), &[]) { Out::Combo(e) => assert_eq!(e["gift"]["count"], n), _ => panic!("la racha no llega") } }
+        for n in [1, 3] { match normalize(&gift(5655, "Rose", 1, 1, n, 0), &[]) { Out::Combo(e) => { assert_eq!(e["gift"]["count"], n); assert_eq!(e["gift"]["grupo"], "0"); assert_eq!(e["user"]["nick"], "Ana 💜"); } _ => panic!("la racha no llega") } }
         let e = ev(normalize(&gift(5655, "Rose", 1, 1, 5, 1), &[]));
         assert_eq!(e["type"], "gift"); assert_eq!(e["gift"]["name"], "Rose"); assert_eq!(e["gift"]["count"], 5); assert_eq!(e["gift"]["coins"], 1);
         assert_eq!(e["gift"]["id"], 5655); assert_eq!(e["gift"]["image"], "https://p16/Rose.png");
         assert_eq!(e["user"]["id"], "ana.tiktok"); assert_eq!(e["user"]["nick"], "Ana 💜"); assert_eq!(e["user"]["avatar"], "https://p16/ana.webp"); assert_eq!(e["user"]["follower"], true);
         // Regalo grande (no se manda en racha) llega a la primera
         let g = ev(normalize(&gift(6064, "Galaxy", 1000, 2, 1, 0), &[]));
-        assert_eq!(g["gift"]["coins"], 1000); assert_eq!(g["gift"]["count"], 1);
+        assert_eq!(g["gift"]["coins"], 1000); assert_eq!(g["gift"]["count"], 1); assert!(g["gift"].get("grupo").is_none());
         // Sin datos del regalo en el mensaje: se completan con la lista de la sala
         let bare = msg("WebcastGiftMessage", pb::WebcastGiftMessage { gift_id: 7934, repeat_count: 2, repeat_end: 1, user: user(), ..Default::default() }.encode_to_vec());
         let room = vec![json!({ "id": 7934, "name": "Heart Me", "diamond_count": 1, "type": 1, "image": { "url_list": ["https://p16/heart.png"] } })];

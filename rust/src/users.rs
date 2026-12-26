@@ -6,6 +6,19 @@ use crate::util::*;
 use serde_json::{json, Value};
 
 const MAX_TX: usize = 1000;
+/// Con qué nombre se guarda cada dato de TikTok: nivel de donador, nivel del club de fans y nombre del club.
+const NIVELES: [(&str, &str); 3] = [("don", "gifterLevel"), ("fan", "fanLevel"), ("club", "fanClub")];
+
+/// TikTok no manda siempre los niveles (al entrar casi nunca viene el del club de fans): se completan con lo último que dijo de esa persona.
+/// Los mensajes y los regalos sí lo traen todo; si ahí ya no viene, es que lo perdió o lo escondió, y se olvida.
+fn completa(p: &mut Value, ev: &mut Value) {
+    if !p.is_object() || !ev["user"].is_object() { return; }
+    let todo = matches!(js(&ev["type"]).as_str(), "chat" | "gift") && ev["user"].get("follower").is_some();
+    for (guardado, dato) in NIVELES {
+        if truthy(&ev["user"][dato]) || !truthy(&p[guardado]) { continue; }
+        if todo { if let Some(o) = p.as_object_mut() { o.remove(guardado); } } else { ev["user"][dato] = p[guardado].clone(); }
+    }
+}
 
 pub struct LevelInfo { pub level: i64, pub current: f64, pub next: f64 }
 
@@ -29,6 +42,11 @@ impl State {
     }
     pub fn lvl(&self, u: &Value) -> i64 { self.level_info(n0(&u["points"])).level.max(n0(&u["lockedLevel"]) as i64) }
 
+    /// Completa el nivel de donador y el del club de fans de quien viene en el evento.
+    pub fn niveles(&mut self, ev: &mut Value) {
+        let id = js(&ev["user"]["id"]);
+        if let Some(p) = self.cfg["points"].get_mut(&id) { completa(p, ev); }
+    }
     /// Registra o actualiza al usuario. Devuelve su id si es válido.
     pub fn touch(&mut self, user: &Value) -> Option<String> {
         let id = js(&user["id"]);
@@ -42,6 +60,7 @@ impl State {
         if truthy(&user["avatar"]) { u["avatar"] = user["avatar"].clone(); }
         u["lastSeen"] = json!(now);
         for k in ["follower", "subscriber", "moderator"] { if user.get(k).is_some() { u[k] = json!(truthy(&user[k])); } }
+        for (guardado, dato) in NIVELES { if truthy(&user[dato]) { u[guardado] = user[dato].clone(); } }
         store::save();
         Some(id)
     }
@@ -186,7 +205,7 @@ impl State {
     }
     pub fn reset_points(&mut self, mode: &str, days: f64) {
         match mode {
-            "all" => self.cfg["points"] = json!({}),
+            "all" => { self.cfg["points"] = json!({}); self.rt.vistos.clear(); }
             "zero" => if let Some(m) = self.cfg["points"].as_object_mut() { for u in m.values_mut() { u["points"] = json!(0); } },
             "inactive" => { let lim = now_ms() as f64 - days * 864e5; if let Some(m) = self.cfg["points"].as_object_mut() { m.retain(|_, u| n0(&u["lastSeen"]) >= lim); } }
             _ => {}
@@ -216,3 +235,21 @@ impl State {
 
 /// Math.round de JS (redondea .5 hacia +∞).
 pub fn js_round(x: f64) -> f64 { (x + 0.5).floor() }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn niveles_que_faltan() {
+        let mut p = json!({ "nick": "Ana", "don": 27, "fan": 14, "club": "Las estrellas" });
+        let mut e = json!({ "type": "join", "user": { "id": "ana", "follower": true } }); completa(&mut p, &mut e);
+        assert_eq!(e["user"], json!({ "id": "ana", "follower": true, "gifterLevel": 27, "fanLevel": 14, "fanClub": "Las estrellas" }));
+        // Lo que dice TikTok manda sobre lo guardado.
+        let mut e = json!({ "type": "join", "user": { "id": "ana", "gifterLevel": 28 } }); completa(&mut p, &mut e); assert_eq!(e["user"]["gifterLevel"], 28); assert_eq!(e["user"]["fanLevel"], 14);
+        // Un mensaje lo trae todo: si el club ya no viene, se olvida.
+        let mut e = json!({ "type": "chat", "user": { "id": "ana", "follower": true, "gifterLevel": 28 } }); completa(&mut p, &mut e);
+        assert!(e["user"].get("fanLevel").is_none()); assert!(p.get("fan").is_none() && p.get("club").is_none()); assert_eq!(p["don"], 27);
+        let mut e = json!({ "type": "like", "user": { "id": "ana" } }); completa(&mut p, &mut e); assert!(e["user"].get("fanLevel").is_none()); assert_eq!(e["user"]["gifterLevel"], 27);
+        let mut e = json!({ "type": "viewers" }); completa(&mut p, &mut e); assert_eq!(e, json!({ "type": "viewers" }));
+    }
+}

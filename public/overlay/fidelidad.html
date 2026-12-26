@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Ranking de fidelidad</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .box { box-sizing: border-box; width: max-content; margin: 10px; padding: 20px 18px 16px; border-radius: 28px; }
+  #title { margin: 0 0 12px; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+  #title:empty { display: none; }
+  #cols { display: flex; gap: 20px; }
+  .col { width: 440px; }
+  .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 10px; }
+  .que { font-size: 21px; font-weight: 900; line-height: 1.15; }
+  .cual { flex: none; padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 800; }
+  .filas { height: calc(var(--filas) * 54px); }
+  .r { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 11px; height: 48px; margin-bottom: 6px; padding: 0 14px 0 8px; border-radius: 15px; background: var(--lt-glass-2); border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+  .r > :not(.barra) { position: relative; }
+  .barra { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, var(--lt-accent, #a855f7), var(--lt-pink, #ec4899)); opacity: .3; }
+  .r.t1 .barra { background: linear-gradient(90deg, #f59e0b, #fde68a); opacity: .42; }
+  .n { flex: none; min-width: 30px; height: 30px; box-sizing: border-box; padding: 0 4px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 15px; background: rgba(0,0,0,.3); }
+  .t1 .n { background: linear-gradient(#fde68a, #f59e0b); color: #2b1600; } .t2 .n { background: linear-gradient(#f1f5f9, #94a3b8); color: #111827; } .t3 .n { background: linear-gradient(#fed7aa, #ea580c); color: #2b0d00; }
+  .r img, .r .lt-initial { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-style: normal; font-size: 17px; font-weight: 900; }
+  .name { flex: 1; min-width: 0; font-size: 18px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v { flex: none; font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .pasa .r { animation: lt-slide .45s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * 35ms); }
+  .pie { display: flex; justify-content: center; gap: 7px; height: 8px; margin-top: 6px; }
+  .pie i { width: 8px; height: 8px; border-radius: 9px; background: rgba(255,255,255,.28); transition: width .3s, background .3s; } .pie i.on { width: 24px; background: #fff; }
+  .empty { height: 100%; display: grid; place-content: center; padding: 0 30px; text-align: center; font-size: 20px; font-weight: 700; line-height: 1.35; }
+  html.skin-light .cual, html.skin-white .cual, html.skin-light .n, html.skin-white .n { background-color: rgba(0,0,0,.1); }
+</style>
+</head>
+<body data-mode="fit" data-w="496" data-h="700">
+<div class="box lt-glass lt-ring lt-scale"><h1 class="lt-grad" id="title"></h1><div id="cols"></div></div>
+<script src="common.js"></script>
+<script>
+// ?style= '' donadores y tiempo por turnos · juntos · tiempo · coins · lives · todo   ?de= siempre | mes | semana | live
+// ?n= cuántas personas · ?filas= cuántas a la vez · ?cada= segundos por página
+const STYLE = LT.param('style', ''), DE = ['live', 'semana', 'mes'].includes(LT.param('de')) ? LT.param('de') : 'siempre', entre = (v, a, b, d) => Math.max(a, Math.min(b, Math.round(Number(v)) || d));
+const N = entre(LT.param('n'), 3, 100, 30), FILAS = Math.min(N, entre(LT.param('filas'), 3, 30, 10)), CADA = entre(LT.param('cada'), 3, 120, 8);
+const COLS = { juntos: [['coins'], ['tiempo']], tiempo: [['tiempo']], coins: [['coins']], lives: [['lives']], todo: [['coins', 'tiempo', 'lives']] }[STYLE] || [['coins', 'tiempo']];
+const QUE = { coins: 'Quién más dona', tiempo: 'Más tiempo en el live', lives: 'Vienen a más lives' }, CUANDO = { live: 'hoy', semana: 'esta semana', mes: 'este mes', siempre: 'desde siempre' };
+const NADIE = { coins: 'Manda un regalo y saldrás aquí', tiempo: 'Quédate en el live y saldrás aquí', lives: 'Ven a los lives y saldrás aquí' };
+const rato = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? (m % 60 ? `${LT.fmt(h)} h ${m % 60} min` : LT.fmt(h) + ' h') : Math.max(1, m) + ' min'; };
+const VALOR = { coins: v => LT.fmt(v), tiempo: rato, lives: v => LT.fmt(v) + (v === 1 ? ' live' : ' lives') };
+document.getElementById('title').textContent = LT.param('title', 'RANKING DE FIDELIDAD');
+document.body.style.setProperty('--filas', FILAS); if (STYLE === 'juntos') document.body.dataset.w = 956; document.body.dataset.h = 160 + FILAS * 54; LT.fit?.();
+
+const datos = {}, cols = COLS.map(listas => {
+  const c = { listas, i: 0, pag: 0, clave: '', caja: LT.el('div', 'col'), que: LT.el('div', 'que'), cual: LT.el('div', 'cual'), filas: LT.el('div', 'filas'), pie: LT.el('div', 'pie') };
+  const cab = LT.el('div', 'cab'); cab.append(c.que, c.cual); c.caja.append(cab, c.filas, c.pie); document.getElementById('cols').append(c.caja); return c;
+});
+const paginas = k => Math.max(1, Math.ceil((datos[k] || []).length / FILAS));
+function pinta(c, pasa) {
+  const k = c.listas[c.i], l = datos[k]; if (!l) return;
+  c.pag = Math.min(c.pag, paginas(k) - 1); const v = l.slice(c.pag * FILAS, (c.pag + 1) * FILAS), clave = JSON.stringify([k, c.pag, paginas(k), v.map(u => [u.id, u.nick, u.avatar, u[k]])]);
+  if (clave === c.clave) return; c.clave = clave;
+  c.que.textContent = QUE[k]; c.cual.textContent = `Top ${N} · ${CUANDO[DE]}`; c.filas.classList.toggle('pasa', !!pasa);
+  const max = l[0]?.[k] || 1;
+  c.filas.replaceChildren(...(v.length ? v.map((u, i) => {
+    const p = c.pag * FILAS + i, r = LT.el('div', 'r' + (p < 3 ? ' t' + (p + 1) : '')), b = LT.el('div', 'barra'), nom = LT.el('span', 'name', u.nick || u.id); r.style.setProperty('--i', i); b.style.width = Math.max(4, u[k] / max * 100) + '%';
+    r.append(b, LT.el('span', 'n', p + 1), LT.face(u), nom, LT.pf(u), LT.el('span', 'v' + (k === 'coins' ? ' lt-coin' : ''), VALOR[k](u[k]))); return r;
+  }) : [LT.el('div', 'empty', NADIE[k])]));
+  const total = paginas(k); c.pie.replaceChildren(...(total > 1 ? Array.from({ length: total }, (_, i) => LT.el('i', i === c.pag ? 'on' : '')) : []));
+}
+function sigue() { for (const c of cols) { if (++c.pag >= paginas(c.listas[c.i])) { c.pag = 0; c.i = (c.i + 1) % c.listas.length; } pinta(c, true); } }
+const claves = [...new Set(COLS.flat())];
+async function trae() {
+  await Promise.all(claves.map(async k => { try { const r = await (await fetch(`/api/fidelidad?de=${DE}&por=${k}&n=${N}`)).json(); if (Array.isArray(r.list)) datos[k] = r.list; } catch { /* LiveTok se está abriendo: se prueba otra vez */ } }));
+  LT.varias = Object.values(datos).flat().some(u => u.platform !== 'tiktok'); cols.forEach(c => pinta(c));
+}
+if (LT.preview) {
+  const C = ['Valentina', 'Lu Pérez', 'Mateo_gg', 'Camila', 'Nico', 'CarlosMC', 'Sofi', 'Bruno', 'Dani', 'Lucía', 'Pau', 'Eva', 'Hugo', 'Iris', 'Leo', 'Mar', 'Noa', 'Oliver', 'Rai', 'Sam', 'Teo', 'Uma', 'Ximena', 'Yago', 'Zoe', 'Gael', 'Abril', 'Tomás', 'Renata', 'Iker'];
+  const gira = (x, f) => C.slice(x).concat(C.slice(0, x)).slice(0, N).map((nick, i) => ({ id: nick, nick, platform: 'tiktok', ...f(i) }));
+  Object.assign(datos, { coins: gira(0, i => ({ coins: Math.round(48000 / (i + 1) ** 1.3) })), tiempo: gira(4, i => ({ tiempo: Math.round(172000 / (1 + i * .35)) })), lives: gira(9, i => ({ lives: Math.max(1, 42 - i) })) }); cols.forEach(c => pinta(c, true));
+} else { trae(); setInterval(trae, 20000); }
+setInterval(sigue, CADA * 1000);
+</script>
+</body>
+</html>

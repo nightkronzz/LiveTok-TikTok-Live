@@ -54,6 +54,7 @@ pub fn rutas() -> Router {
             let out = Value::Array(l.clone()); store::save_now(&st); ok(out)
         }))
         .route("/api/tops", get(|| async { ok(ST.lock().tops_vista()) }))
+        .route("/api/fidelidad", get(|Query(m): Busca| async move { ok(ST.lock().fieles(&q(&m, "de"), &q(&m, "por"), &q(&m, "q"), q(&m, "n").parse::<usize>().unwrap_or(30).clamp(1, 1000))) }))
         .route("/api/clanes", get(|| async { ok(ST.lock().clanes_vista()) }).post(|b: Bytes| async move { let n = js(&body(&b)["name"]); h!({ let mut st = ST.lock(); st.clan_crea(&n).map(|_| st.clanes_vista()) }) }))
         .route("/api/clanes/{id}", post(|Path(id): Path<String>, b: Bytes| async move { h!(ST.lock().clan_op(&id, &body(&b))) }))
         .route("/api/tienda/prueba", post(|b: Bytes| async move { let id = js(&body(&b)["id"]); h!(ST.lock().tienda_prueba(&id).map(|_| Value::Null)) }))

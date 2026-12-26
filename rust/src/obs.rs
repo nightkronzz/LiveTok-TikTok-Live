@@ -70,8 +70,8 @@ fn overlay_de(url: &str, puerto: u16) -> Option<(String, String)> {
     file.ends_with(".html").then(|| (file.to_string(), query.to_string()))
 }
 /// Recarga en OBS las fuentes de navegador con overlays de LiveTok, como su botón «Actualizar». Es la única forma de
-/// recuperar las que se quedaron en blanco. Con `solo_caidas` no toca las que ya están conectadas. Devuelve cuántas recargó.
-pub async fn recarga(cfg: &Value, solo_caidas: bool) -> anyhow::Result<usize> {
+/// recuperar las que se quedaron en blanco. Con `solo_caidas` no toca las que ya están conectadas y con `solo`, únicamente las de ese overlay. Devuelve cuántas recargó.
+pub async fn recarga(cfg: &Value, solo_caidas: bool, solo: &str) -> anyhow::Result<usize> {
     let r = request(cfg, "GetInputList", json!({ "inputKind": "browser_source" })).await?;
     let mut n = 0;
     for i in arr(&r["inputs"]) {
@@ -79,7 +79,8 @@ pub async fn recarga(cfg: &Value, solo_caidas: bool) -> anyhow::Result<usize> {
         let Ok(s) = request(cfg, "GetInputSettings", json!({ "inputName": nombre })).await else { continue };
         if truthy(&s["inputSettings"]["is_local_file"]) { continue; }
         let Some((file, query)) = overlay_de(&js(&s["inputSettings"]["url"]), crate::server::port()) else { continue };
-        if solo_caidas && crate::overlays::is_open(&crate::overlays::id(&file, &query)) { continue; }
+        let id = crate::overlays::id(&file, &query);
+        if (!solo.is_empty() && id != solo) || (solo_caidas && crate::overlays::is_open(&id)) { continue; }
         if request(cfg, "PressInputPropertiesButton", json!({ "inputName": nombre, "propertyName": "refreshnocache" })).await.is_ok() { n += 1; }
     }
     Ok(n)
@@ -90,7 +91,7 @@ pub async fn al_abrir() {
         tokio::time::sleep(std::time::Duration::from_secs(espera)).await;
         let cfg = crate::state::ST.lock().cfg["settings"]["obs"].clone();
         if !truthy(&cfg["enabled"]) { continue; }
-        if let Ok(n) = recarga(&cfg, true).await { if n > 0 { crate::state::log(format!("OBS: {n} overlays recargados")); } }
+        if let Ok(n) = recarga(&cfg, true, "").await { if n > 0 { crate::state::log(format!("OBS: {n} overlays recargados")); } }
     }
 }
 /// Enciende el búfer de repetición si no lo estaba. Devuelve si ya estaba en marcha.

@@ -20,6 +20,7 @@ pub struct Rt {
     pub tops: bool, pub clanes: bool,                  // hay cambios por mandar
     pub tienda: HashMap<String, i64>, pub letras: HashMap<String, i64>, pub vistas: VecDeque<String>, pub juego: i64,
     pub escena: std::collections::BTreeSet<&'static str>,
+    pub vistos: HashMap<String, i64>,                  // última señal de cada persona en este live (fidelidad.rs)
     pub disparos: HashMap<String, u64>,                // cuántas veces saltó cada regla en este live
 }
 

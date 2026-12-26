@@ -18,7 +18,7 @@ impl State {
         self.session_earned = 0.0;
         self.session();
         self.top_gifters = Map::new(); self.top_likers = Map::new();
-        self.like_acc.clear(); self.like_rest.clear(); self.once_users.clear();
+        self.like_acc.clear(); self.like_rest.clear(); self.once_users.clear(); self.rt.vistos.clear();
         self.extras_reset(); self.rt.disparos.clear(); broadcast(json!({ "kind": "saltos" }));
         crate::vivo::reset();
         self.push_stats();
@@ -108,7 +108,7 @@ impl State {
         // Los regalos llevan las monedas que ese usuario ha mandado en el directo (para los rangos del overlay «Rank up»).
         if t == "gift" { let mut e2 = ev.clone(); e2["userCoins"] = self.top_gifters.get(&uid).map(|x| x["coins"].clone()).unwrap_or(json!(0)); broadcast(json!({ "kind": "event", "event": e2 })); }
         // Quien entra lleva lo que se sabe de esa persona en tu canal: a cuántos lives ha venido y cuánto ha donado.
-        else if t == "join" { let p = &self.cfg["points"][&uid]; let mut e2 = ev.clone(); e2["canal"] = json!({ "lives": p["asis"]["n"], "monedas": p["coins"] }); broadcast(json!({ "kind": "event", "event": e2 })); }
+        else if t == "join" { let p = &self.cfg["points"][&uid]; let mut e2 = ev.clone(); e2["canal"] = json!({ "lives": p["asis"]["n"], "monedas": p["coins"], "tiempo": p["tv"]["t"] }); broadcast(json!({ "kind": "event", "event": e2 })); }
         else { broadcast(json!({ "kind": "event", "event": ev })); }
         crate::eventapi::emit(ev);
         self.push_stats();

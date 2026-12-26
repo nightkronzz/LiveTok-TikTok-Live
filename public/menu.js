@@ -46,7 +46,7 @@ const sinEmoji = t => String(t).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]
     ['roblox', 'cubo', 'Roblox'], // atajo directo; también es una pestaña de Juegos
     ['overlays', 'overlays', 'Overlays', [['overlays', 'Overlays'], ['community', 'Metas'], ['wheel', 'Ruletas'], ['media', 'Mis archivos']]],
     ['voz', 'sonido', 'Sonido y chat', [['voz', 'Voz del chat'], ['audio', 'Sonidos'], ['chat', 'Comandos'], ['songs', 'Canciones']]],
-    ['users', 'gente', 'Comunidad', [['users', 'Usuarios y puntos'], ['tools', 'Dinámicas']]],
+    ['users', 'gente', 'Comunidad', [['users', 'Usuarios y puntos'], ['fidelidad', 'Fidelidad'], ['tools', 'Dinámicas']]],
     ['ayuda', 'ayuda', 'Ayuda', [['ayuda', 'Aprender'], ['faq', 'Preguntas'], ['legal', 'Condiciones y privacidad']]],
     ['settings', 'ajustes', 'Ajustes', [['settings', 'General'], ['temas', 'Apariencia'], ['account', 'Mi cuenta']]],
     ['panel', 'panel', 'Panel'],

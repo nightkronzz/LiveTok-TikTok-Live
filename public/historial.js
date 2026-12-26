@@ -39,6 +39,7 @@
       el('div', {}, el('div', { class: 'card' }, el('h2', {}, 'Espectadores'), graf),
         mo ? el('div', { class: 'card his-momento' }, giftIcon(giftByName(mo.gift) || { name: mo.gift }, 54), el('div', {}, el('h2', {}, 'El mejor momento'), el('p', {}, `A las ${hora(mo.t)} llegaron ${fmt(mo.c)} monedas en un minuto. `, el('b', {}, mo.nick), ` mandó ${mo.count > 1 ? fmt(mo.count) + ' × ' : ''}${giftByName(mo.gift)?.name || mo.gift}.`))) : null,
         x.clips?.length ? el('div', { class: 'card' }, el('h2', {}, 'Momentos guardados'), x.clips.map(c => el('div', { class: 'his-clip' }, el('time', {}, hora(c.t)), el('span', {}, [c.motivo, c.nick].filter(Boolean).join(' · ')), panelLocal ? el('button', { class: 'btn tiny soft', onclick: safe(() => api('POST', '/api/clip/abre', { ruta: c.ruta })) }, 'Ver archivo') : null))) : null,
+        x.fieles?.length ? el('div', { class: 'card' }, el('h2', {}, 'Quién estuvo más tiempo'), el('div', { class: 'toplist' }, x.fieles.map((u, i) => persona(u, i, LT_rato(u.v))))) : null,
         x.likes?.length ? el('div', { class: 'card' }, el('h2', {}, 'Más likes'), el('div', { class: 'toplist' }, x.likes.map((u, i) => persona(u, i, fmt(u.v))))) : null)));
   }
   function pinta() {

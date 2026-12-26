@@ -71,10 +71,19 @@ pub fn on_tiktok_event(mut ev: Value) {
     if js(&ev["type"]) == "gift" && ev["gift"].is_object() { gifts::apply_custom(&mut ev["gift"]); }
     // Cada mensaje lleva un número para poder borrarlo (el de la plataforma, si lo da).
     if js(&ev["type"]) == "chat" && !truthy(&ev["mid"]) { static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0); ev["mid"] = json!(format!("lt{}_{}", to36(now_ms()), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed))); }
-    let blocked = { let mut st = ST.lock(); st.handle(&ev); st.fuera(&ev) };
+    let blocked = { let mut st = ST.lock(); st.niveles(&mut ev); st.handle(&ev); st.fuera(&ev) };
     if !blocked { crate::vivo::on_event(&ev); }
     mc_relay(&ev);
     if !blocked { tokio::spawn(song_commands(ev)); }
+}
+/// Una racha de regalos en marcha: la batalla y el duelo ya la suman y el overlay del chat enseña cómo sube. Las reglas, los puntos y las monedas esperan a que termine.
+pub fn on_combo(mut ev: Value) {
+    ev["platform"] = json!("tiktok"); ev["user"]["platform"] = json!("tiktok");
+    gifts::apply_custom(&mut ev["gift"]);
+    let mut st = ST.lock();
+    if st.fuera(&ev) { return; }
+    st.niveles(&mut ev); st.battle_gift(&ev, false); st.duelo_evento(&ev, false);
+    broadcast(json!({ "kind": "combo", "event": ev }));
 }
 /// Lo que solo se enseña en el chat: stickers, subidas de nivel, preguntas y el mensaje fijado. No cuenta para reglas, puntos ni voz.
 pub fn on_chat_extra(mut x: Value) {
@@ -114,6 +123,8 @@ pub fn on_tiktok_status(s: Value) {
     if st == "live terminado" { r.acabo = true; }
     // Si se corta mientras el usuario quería estar conectado, LiveTok vuelve solo.
     if r.want && st == "desconectado" && r.timer.is_none() { let espera = r.acabo; r.timer = Some(tokio::spawn(vuelve(espera, 20 * 60))); }
+    let sigue = r.want; drop(r);
+    match st.as_str() { "conectado" => crate::platforms::acompana(), "live terminado" | "esperando" => crate::platforms::suelta(), "desconectado" if !sigue => crate::platforms::suelta(), _ => {} }
 }
 /// Segundos hasta el próximo intento. Un corte se reintenta enseguida; a que haya live se espera con calma.
 fn pausa_de(espera: bool, n: u64) -> u64 { if espera { if n <= 20 { 30 } else { 60 } } else { (5 * n).min(30) } }
@@ -310,7 +321,7 @@ pub fn router() -> Router {
         .route("/api/presets/{id}/setup", post(preset_setup))
         .route("/api/inicio", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(crate::inicio::estado().await) })
             .put(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; h!(crate::inicio::pon(truthy(&body(&b)["activo"])).await) }))
-        .route("/api/overlays/recarga", post(|| async { h!(crate::overlays::recarga().await) }))
+        .route("/api/overlays/recarga", post(|b: Bytes| async move { h!(crate::overlays::recarga(&so(&body(&b)["id"], "")).await) }))
         .route("/api/overlays", put(|b: Bytes| async move { h!(crate::overlays::save(&body(&b)).map(|_| Value::Null)) }))
         .route("/api/goals", put(goals))
         .route("/api/wheels", put(wheels))
@@ -326,10 +337,10 @@ pub fn router() -> Router {
         .route("/api/connect", post(connect))
         .route("/api/disconnect", post(disconnect))
         .route("/api/platforms", get(|| async { ok(crate::platforms::all_status()) }))
-        .route("/api/kick/connect", post(kick_connect))
-        .route("/api/kick/disconnect", post(|| async { crate::kick::disconnect(false).await; ok(Value::Null) }))
-        .route("/api/twitch/connect", post(twitch_connect))
-        .route("/api/twitch/disconnect", post(|| async { crate::twitch::disconnect(false).await; ok(Value::Null) }))
+        .route("/api/kick/connect", post(|b: Bytes| async move { crate::platforms::a_mano("kick", true); kick_connect(b).await }))
+        .route("/api/kick/disconnect", post(|| async { crate::platforms::a_mano("kick", false); crate::kick::disconnect(false).await; ok(Value::Null) }))
+        .route("/api/twitch/connect", post(|b: Bytes| async move { crate::platforms::a_mano("twitch", true); twitch_connect(b).await }))
+        .route("/api/twitch/disconnect", post(|| async { crate::platforms::a_mano("twitch", false); crate::twitch::disconnect(false).await; ok(Value::Null) }))
         .route("/api/twitch/login", post(|| async { h!(crate::twitch::login_start().await) }))
         .route("/api/twitch/logout", post(|| async { crate::twitch::logout(); ok(Value::Null) }))
         .route("/api/connect-all", post(connect_all))
@@ -429,7 +440,12 @@ pub fn router() -> Router {
         }))
         .route("/api/points", get(|| async { ok(ST.lock().top(100)) }))
         .route("/api/points/reset", post(|b: Bytes| async move { let v = body(&b); { let c = ST.lock().cfg.clone(); crate::copias::antes(&c); } ST.lock().reset_points(&so(&v["mode"], "all"), nd(&v["days"], 30.0)); ok(Value::Null) }))
-        .route("/api/session/reset", post(|| async { ST.lock().reset_session(); ok(Value::Null) }))
+        .route("/api/session/reset", post(|| async {
+            // En pleno live, lo que queda se sigue apuntando como otro resumen.
+            let sigue = crate::sesion::en_vivo(); let mut st = ST.lock(); st.reset_session();
+            if sigue { let t = json!(now_ms()); st.extra["vivoIni"] = t.clone(); st.extra["vivoFin"] = t; }
+            ok(Value::Null)
+        }))
         .route("/api/features", get(features_get).put(features_put))
         .route("/api/timer/values", get(|| async { ok(ST.lock().timer_values()) }))
         .route("/api/timer/{op}", post(|Path(op): Path<String>, b: Bytes| async move { ok(ST.lock().timer_control(&op, n0(&body(&b)["seconds"]))) }))
@@ -629,8 +645,8 @@ async fn usuarios_csv() -> Response {
     let celda = |v: &Value| { let t = if v.is_null() { String::new() } else { js(v).replace(['\r', '\n'], " ") };
         // Un nombre que empieza por = o + se ejecutaría como una fórmula.
         let t = if t.starts_with(['=', '+', '-', '@', '\t']) && t.parse::<f64>().is_err() { format!("'{t}") } else { t }; format!("\"{}\"", t.replace('"', "\"\"")) };
-    let mut s = String::from("\u{feff}Usuario;Nombre;Puntos;Nivel;Monedas;Likes;Última visita\r\n");
-    for u in arr(&json!(l)) { s.push_str(&["id", "nick", "points", "level", "coins", "likes", "lastSeen"].map(|k| if k == "lastSeen" { celda(&json!(fecha_ms(n0(&u[k])))) } else { celda(&u[k]) }).join(";")); s.push_str("\r\n"); }
+    let mut s = String::from("\u{feff}Usuario;Nombre;Puntos;Nivel;Monedas;Likes;Última visita;Lives;Minutos en tus lives\r\n");
+    for u in arr(&json!(l)) { s.push_str(&["id", "nick", "points", "level", "coins", "likes", "lastSeen"].map(|k| if k == "lastSeen" { celda(&json!(fecha_ms(n0(&u[k])))) } else { celda(&u[k]) }).join(";")); s.push_str(&format!(";{};{}\r\n", n0(&u["asis"]["n"]), (n0(&u["tv"]["t"]) / 60.0).floor())); }
     ([(header::CONTENT_DISPOSITION, "attachment; filename=\"livetok-usuarios.csv\""), (header::CONTENT_TYPE, "text/csv; charset=utf-8")], s).into_response()
 }
 async fn preset_apply(Path(id): Path<String>, b: Bytes) -> R {
@@ -739,6 +755,8 @@ async fn kick_connect(b: Bytes) -> R {
     ok(r)
 }
 async fn twitch_connect(b: Bytes) -> R { crate::updates::al_dia().map_err(err)?; let c = save_channel("twitch", &body(&b))?; h!(crate::twitch::connect(&c).await) }
+/// Conecta con el canal guardado de Kick o Twitch. Si falla, el motivo queda en su estado.
+pub async fn conecta_canal(p: &'static str) { let b = Bytes::from_static(b"{}"); let _ = if p == "kick" { kick_connect(b).await } else { twitch_connect(b).await }; }
 /// Conecta a la vez todas las plataformas que tengan canal guardado (o las marcadas en «which»).
 async fn connect_all(b: Bytes) -> R {
     crate::updates::al_dia().map_err(err)?;
@@ -746,6 +764,7 @@ async fn connect_all(b: Bytes) -> R {
     let (tt, kk, tw) = { let st = ST.lock(); let s = &st.cfg["settings"]; (so(&s["username"], ""), so(&s["kick"]["channel"], ""), so(&s["twitch"]["channel"], "")) };
     let want = |p: &str| !v["which"].is_array() || arr(&v["which"]).iter().any(|x| js(x) == p);
     let mut out = json!({});
+    for (p, c) in [("kick", &kk), ("twitch", &tw)] { if want(p) && !c.is_empty() { crate::platforms::a_mano(p, true); } }
     if want("tiktok") && !tt.is_empty() {
         { let mut st = ST.lock(); if crate::sesion::modo(&st.cfg) == "nunca" { st.reset_session(); } }
         let (k, c) = { let st = ST.lock(); (js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone()) };
@@ -769,7 +788,7 @@ async fn simulate(b: Bytes) -> R {
     let base = if truthy(&v["user"]) { js(&v["user"]) } else { nick.clone() }.to_lowercase();
     let id: String = base.chars().filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '_' || *c == '.').collect();
     let mut user = json!({ "id": if id.is_empty() { "tester".into() } else { id }, "nick": nick, "avatar": "" });
-    let mut ev = json!({ "type": v["type"], "user": null });
+    let mut ev = json!({ "type": v["type"], "user": null, "prueba": true });
     let t = js(&v["type"]);
     if t == "gift" { let g = gifts::find(&v["gift"]); ev["gift"] = json!({ "id": g["id"], "name": g["name"], "coins": g["coins"], "image": so(&g["image"], ""), "count": jn(clampf(nd(&v["count"], 1.0), 1.0, 999.0)) }); }
     if t == "like" { ev["likes"] = jn(nd(&v["likes"], 50.0).max(1.0)); }

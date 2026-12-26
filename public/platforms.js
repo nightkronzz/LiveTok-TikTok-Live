@@ -14,7 +14,8 @@
     const c = el('div', { class: 'card pf-card', id: 'pfCard' },
       el('div', { class: 'card-head' }, el('h2', {}, '🌐 Multiplataforma'), el('span', { class: 'tag' }, 'TikTok, Kick y Twitch a la vez, con las mismas reglas'),
         el('button', { class: 'btn primary', id: 'pfAll', onclick: safe(connectAll) }, '⚡ Conectar todo')),
-      row('kick', 'tu_canal_de_kick'), pasteBox(), row('twitch', 'tu_canal_de_twitch'), twitchAccount());
+      row('kick', 'tu_canal_de_kick'), pasteBox(), row('twitch', 'tu_canal_de_twitch'), twitchAccount(),
+      el('div', { class: 'pf-sub' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: S.settings.juntas !== false, onchange: safe(async e => { S.settings.juntas = e.target.checked; await api('PUT', '/api/settings', { juntas: e.target.checked }); }) }), el('i'), 'Conectar Kick y Twitch junto con tu live de TikTok')));
     $('#view-home .hero').after(c);
   }
   function row(p, ph) {

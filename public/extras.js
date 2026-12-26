@@ -146,7 +146,7 @@ setInterval(() => { if ($('#view-home')?.classList.contains('active')) renderHom
 OV_SKIN.push(['minimal', 'Minimalista'], ['aurora', 'Aurora (degradado animado)'], ['sticker', 'Pegatina (blanco con borde)'], ['broadcast', 'Retransmisión (TV)']);
 Object.assign(OV_SIZE, { 'rankup.html': [560, 230], 'poll.html': [460, 420], 'bigift.html': [600, 520], 'spotlight.html': [380, 230], 'frenzy.html': [540, 222], 'streak.html': [580, 110], 'topgift.html': [300, 330],
   'pk.html': [660, 170], 'smartbar.html': [900, 80], 'wins.html': [580, 80], 'followers.html': [700, 142], 'mchud.html': [620, 80], 'bonus.html': [540, 90], 'captcha.html': [440, 540], 'spinner.html': [780, 250],
-  'retos.html': [480, 420], 'juego.html': [660, 430], 'clanes.html': [480, 430], 'tienda.html': [440, 470], 'avisos.html': [540, 134], 'mascota.html': [420, 480], 'jefe.html': [660, 460], 'carrera.html': [740, 440], 'mapa.html': [680, 530], 'muro.html': [780, 640], 'creditos.html': [1920, 1080], 'espera.html': [1920, 1080], 'duelo.html': [1920, 1080],
+  'retos.html': [480, 420], 'juego.html': [660, 430], 'clanes.html': [480, 430], 'tienda.html': [440, 470], 'avisos.html': [540, 134], 'mascota.html': [420, 480], 'jefe.html': [660, 460], 'carrera.html': [740, 440], 'mapa.html': [680, 530], 'muro.html': [780, 640], 'fidelidad.html': [496, 720], 'fidelidad.html#juntos': [956, 720], 'creditos.html': [1920, 1080], 'espera.html': [1920, 1080], 'duelo.html': [1920, 1080],
   'board.html': [350, 620], 'notify.html': [460, 120], 'timervalues.html': [444, 190], 'timer.html': [400, 250], 'days.html': [420, 190], 'days.html#pill': [380, 130], 'days.html#big': [320, 320], 'days.html#cal': [290, 310], 'serverip.html': [560, 270], 'serverip.html#bar': [1080, 110], 'serverip.html#rota': [560, 120], 'serverip.html#minimal': [520, 250],
   'destacado.html': [744, 250], 'destacado.html#barra': [1144, 170], 'energia.html': [648, 142], 'energia.html#vertical': [160, 520], 'energia.html#fina': [648, 90], 'reloj.html': [350, 170], 'reloj.html#pill': [400, 90], 'qr.html': [360, 430], 'qr.html#lado': [584, 250], 'qr.html#solo': [360, 360], 'horario.html': [480, 480], 'goals.html': [540, 240], 'dashboard.html': [1200, 680] });
 // Opciones propias de cada overlay (parámetros que se guardan con su diseño).
@@ -160,13 +160,15 @@ const OV_OPTS = {
   'mascota.html': [['ficha', 'Nombre y nivel', [['1', 'Mostrar'], ['0', 'Solo la mascota']]]],
   'jefe.html': [['view', 'Vista', [['', 'Completa'], ['barra', 'Solo la barra de vida']]], ['top', 'Los que más pegan', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'carrera.html': [['n', 'Calles', CUANTOS(6, 2, 3, 4, 5)]],
+  'fidelidad.html': [['style', 'Qué enseña', [['', 'Las dos listas, por turnos'], ['juntos', 'Las dos listas, a la vez'], ['tiempo', 'Solo más tiempo'], ['coins', 'Solo quién dona más'], ['lives', 'Solo más lives'], ['todo', 'Las tres listas, por turnos']]], ['de', 'De cuándo', [['', 'Desde siempre'], ['mes', 'Este mes'], ['semana', 'Esta semana'], ['live', 'Este live']]], ['n', 'Cuántas personas', CUANTOS(30, 10, 15, 20, 50, 100)], ['filas', 'Cuántas a la vez', CUANTOS(10, 5, 6, 8, 12, 15)], ['cada', 'Pasa cada', [['8', '8 s'], ['5', '5 s'], ['12', '12 s'], ['20', '20 s'], ['30', '30 s']]]],
   'muro.html': [['de', 'Quiénes salen', [['live', 'Los de este live'], ['siempre', 'Los de siempre']]], ['n', 'Cuántas fotos', CUANTOS(30, 12, 20, 40, 60, 80)], ['valor', 'Monedas', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'creditos.html': [['cuando', 'Cuándo empiezan', [['boton', 'Cuando pulso «Lanzar»'], ['escena', 'Al mostrar la escena en OBS']]], ['vel', 'Velocidad', [['normal', 'Normal'], ['lenta', 'Lenta'], ['rapida', 'Rápida']]], ['fondo', 'Fondo oscuro', SI_NO], ['final', 'Última frase', 'text', '', '¡Hasta el próximo live!']],
   'espera.html': [['sub', 'Segunda línea', 'text', '', 'Ponte cómodo, ya casi estamos'], ['min', 'Cuenta atrás', [['', 'La normal'], ['0', 'Sin cuenta atrás'], ['1', '1 minuto'], ['2', '2 minutos'], ['3', '3 minutos'], ['5', '5 minutos'], ['10', '10 minutos'], ['15', '15 minutos'], ['30', '30 minutos']]], ['hora', 'O hasta una hora', 'text', '', '21:00'], ['ya', 'Al llegar a cero', 'text', '', '¡Ya empezamos!'], ['fondo', 'Fondo', [['', 'El normal'], ['estrellas', 'Estrellas'], ['ondas', 'Ondas'], ['luces', 'Luces'], ['nada', 'Transparente']]], ['redes', 'Tus redes', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
-  'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel'], ['tiktok', 'Como en TikTok']]], ['avatars', 'Fotos', SI_NO],
+  'chat.html': [['design', 'Diseño', [['bubbles', 'Burbujas'], ['panel', 'Panel'], ['tiktok', 'Como en TikTok']]], ['avatars', 'Fotos', SI_NO], ['only', 'De qué plataforma', [['', 'De todas'], ['tiktok', 'Solo TikTok'], ['kick', 'Solo Kick'], ['twitch', 'Solo Twitch']]],
     ['badges', 'Insignias', [['1', 'Mostrar'], ['0', 'Ocultar todas']]], ['niv', 'Nivel de donador', SI_NO], ['fan', 'Club de fans (Quiéreme)', [['1', 'Nivel'], ['2', 'Nivel y nombre'], ['0', 'No']]], ['rol', 'MOD, SUB y demás', SI_NO], ['topn', 'TOP 1, 2 y 3 del live', SI_NO],
-    ['resp', 'Respuestas a comandos', SI_NO], ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['likes', 'Likes', COMO_TT],
+    ['resp', 'Respuestas a comandos', SI_NO], ['sti', 'Stickers', SI_NO], ['pin', 'Mensaje fijado', SI_NO], ['sube', 'Subidas de nivel', SI_NO], ['gifts', 'Regalos y subs entre los mensajes', COMO_TT], ['sig', 'Seguir y compartir', COMO_TT], ['likes', 'Likes', COMO_TT],
     ['join', 'Quién entra al live', [['', 'Con foto, nivel y Quiéreme'], ['linea', 'En una línea'], ['0', 'No']]], ['joinq', 'A quién se enseña al entrar', [['', 'A todos'], ['nivel', 'Solo con nivel o Quiéreme']]], ['joind', 'Sus lives y monedas al entrar', SI_NO], ['joinn', 'Entradas a la vez', CUANTOS(1, 2, 3, 4, 5), '2'],
+    ['combo', 'Regalos arriba, con el combo en vivo', SI_NO], ['combon', 'Regalos a la vez', CUANTOS(1, 2, 3, 4, 5), '3'],
     ['max', 'Mensajes en pantalla', CUANTOS(5, 7, 8, 9, 12), '8'], ['text', 'Texto', [['m', 'Normal'], ['s', 'Pequeño'], ['l', 'Grande']]]],
   'top.html': [['view', 'Vista', [['podium', 'Podio'], ['list', 'Lista'], ['bars', 'Barras (proporcionales al #1)'], ['grid', 'Rejilla'], ['row', 'En fila'], ['single', 'Solo el #1 (grande)'], ['compact', 'Texto compacto'], ['deco', 'Decorado']]], ['n', 'Cuántos puestos', Array.from({ length: 20 }, (_, i) => [String(i + 1), 'Top ' + (i + 1)]), '6'], ['notitle', 'Título', [['0', 'Mostrar'], ['1', 'Ocultar']]], ['empty', 'Puestos vacíos', [['1', 'Mostrar'], ['0', 'Ocultar']]]],
   'jar.html': [['mode', 'Modo', [['classic', 'Clásico'], ['merge', '2048 (iguales se fusionan)'], ['price', 'Por precio']]], ['jar', 'Recipiente', [['1', 'Tarro'], ['2', 'Botella'], ['3', 'Pecera']]], ['full', 'Al llenarse', [['keep', 'Se quedan dentro'], ['spill', 'Rebosan']]], ['gsize', 'Tamaño de los regalos', [['m', 'M'], ['s', 'S'], ['l', 'L']]]],
@@ -202,7 +204,7 @@ const OV_OPTS = {
 };
 // Título o texto de arriba de cada overlay (parámetro de la URL y texto por defecto).
 const OV_TITLE = {
-  'retos.html': ['title', 'RETOS DEL LIVE'], 'clanes.html': ['title', 'GUERRA DE CLANES'], 'tienda.html': ['title', 'TIENDA DE PUNTOS'], 'carrera.html': ['title', 'CARRERA DE LIKES'], 'mapa.html': ['title', 'DESCUBRE EL MAPA'], 'muro.html': ['title', 'GRACIAS A QUIENES APOYAN HOY'], 'creditos.html': ['title', '¡GRACIAS POR ESTAR!'], 'espera.html': ['title', 'EMPEZAMOS PRONTO'],
+  'retos.html': ['title', 'RETOS DEL LIVE'], 'clanes.html': ['title', 'GUERRA DE CLANES'], 'tienda.html': ['title', 'TIENDA DE PUNTOS'], 'carrera.html': ['title', 'CARRERA DE LIKES'], 'mapa.html': ['title', 'DESCUBRE EL MAPA'], 'muro.html': ['title', 'GRACIAS A QUIENES APOYAN HOY'], 'fidelidad.html': ['title', 'RANKING DE FIDELIDAD'], 'creditos.html': ['title', '¡GRACIAS POR ESTAR!'], 'espera.html': ['title', 'EMPEZAMOS PRONTO'],
   'timervalues.html': ['title', '⏳ Subathon'], 'timer.html': ['label', 'Subathon'], 'days.html': ['text', 'DÍA {dia}', 'Texto'], 'serverip.html': ['title', 'ENTRA A JUGAR'], 'top.html': ['title', 'Top donadores'], 'followers.html': ['title', 'NUEVOS SEGUIDORES'],
   'frenzy.html': ['title', '¡Sprint de likes!'], 'menu.html': ['title', '🎁 ¡Mándame un regalo y pasa esto!'], 'spotlight.html': ['label', 'Top donador'], 'streak.html': ['title', 'RACHA DE REGALOS'],
   'energia.html': ['title', 'Energía', 'Nombre'], 'qr.html': ['title', 'ESCANÉAME'], 'horario.html': ['title', 'HORARIO DE LIVES'], 'topgift.html': ['title', 'Top Regalo'], 'bonus.html': ['label', 'PUNTOS Y TIEMPO DOBLES'], 'card.html': ['label', 'Último…'],
@@ -213,7 +215,7 @@ const OV_ACCENTS = ['', '#a855f7', '#ec4899', '#ef4444', '#f59e0b', '#10b981', '
 // Botón «Probar»: qué evento de prueba manda cada overlay.
 const regalo = (gift, count = 1) => () => post('/api/simulate', { type: 'gift', gift, count });
 const OV_TEST = {
-  'serverip.html': null, 'reloj.html': null, 'qr.html': null, 'horario.html': null,
+  'serverip.html': null, 'fidelidad.html': null, 'reloj.html': null, 'qr.html': null, 'horario.html': null,
   'destacado.html': () => post('/api/destaca', { user: { nick: 'Ana' }, comment: '¡Hola! Este es un mensaje destacado de prueba', seconds: 8 }), 'energia.html': regalo('Rose', 10),
   'retos.html': regalo('Rose', 10), 'juego.html': () => post('/api/juego/azar'), 'clanes.html': () => post('/api/simulate', { type: 'gift', gift: 'Rose', count: 10 }), 'tienda.html': () => post('/api/tienda/prueba', { id: (FX?.tienda?.list || []).find(x => x.on !== false)?.id }),
   'avisos.html': () => post('/api/tienda/prueba', { id: (FX?.tienda?.list || []).find(x => x.on !== false)?.id }), 'mascota.html': regalo('Rose', 5), 'jefe.html': regalo('Corgi'), 'duelo.html': () => post('/api/duelo', { op: 'probar', eq: Math.random() * 2 | 0, que: 'regalo' }), 'carrera.html': () => post('/api/simulate', { type: 'like', count: 50 }), 'mapa.html': regalo('Corgi'), 'muro.html': regalo('Rose', 5),
@@ -240,7 +242,7 @@ const OV_TEST = {
   'timervalues.html': async () => { await post('/api/timer/start'); await post('/api/simulate', { type: 'follow' }); },
 };
 const OV_TEST_DEFAULT = () => post('/api/simulate', { type: 'gift', gift: 'Rose', count: 5 });
-const NEW_OV = new Set(['destacado.html', 'energia.html', 'reloj.html', 'qr.html', 'horario.html', 'serverip.html', 'duelo.html', 'retos.html', 'juego.html', 'clanes.html', 'tienda.html', 'avisos.html', 'mascota.html', 'jefe.html', 'carrera.html', 'mapa.html', 'muro.html', 'creditos.html', 'espera.html', 'rankup.html', 'poll.html', 'bigift.html', 'spotlight.html', 'frenzy.html', 'streak.html', 'topgift.html', 'pk.html', 'smartbar.html', 'wins.html', 'followers.html', 'mchud.html', 'bonus.html', 'captcha.html', 'spinner.html', 'board.html', 'notify.html', 'goals.html', 'dashboard.html', 'timervalues.html', 'timer.html', 'days.html']);
+const NEW_OV = new Set(['fidelidad.html', 'destacado.html', 'energia.html', 'reloj.html', 'qr.html', 'horario.html', 'serverip.html', 'duelo.html', 'retos.html', 'juego.html', 'clanes.html', 'tienda.html', 'avisos.html', 'mascota.html', 'jefe.html', 'carrera.html', 'mapa.html', 'muro.html', 'creditos.html', 'espera.html', 'rankup.html', 'poll.html', 'bigift.html', 'spotlight.html', 'frenzy.html', 'streak.html', 'topgift.html', 'pk.html', 'smartbar.html', 'wins.html', 'followers.html', 'mchud.html', 'bonus.html', 'captcha.html', 'spinner.html', 'board.html', 'notify.html', 'goals.html', 'dashboard.html', 'timervalues.html', 'timer.html', 'days.html']);
 let ovCat = 'all';
 /** Todos los overlays por grupos: [id, título, [[nombre, qué hace, ruta], …]]. */
 function ovGroups() {
@@ -260,7 +262,7 @@ function ovGroups() {
       ['✨ Animación de puntos', 'Foto del espectador y los puntos que gana.', 'info.html?mode=points'],
       ['🔁 Interacciones', 'Muestra por turnos qué hace cada regalo según tus reglas.', 'interactions.html']]],
     ['chat', 'Chat y eventos', [
-      ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers, quién entra al live, el mensaje fijado y las respuestas a comandos como !puntos.', 'chat.html'],
+      ['💬 Chat', 'El chat de TikTok, Kick y Twitch junto, con el nivel de donador, el club de fans, quién entra al live, los regalos con su combo en vivo, stickers, el mensaje fijado y las respuestas a comandos como !puntos.', 'chat.html'],
       ['Mensaje destacado', 'Enseña en grande el mensaje que elijas del chat, con «Mostrar en pantalla» en Directo o en el chat flotante.', 'destacado.html'],
       ['📜 Feed de eventos', 'Lista animada de regalos, seguidores y chat.', 'feed.html'],
       ['🗳 Encuesta por chat', 'Votan escribiendo 1, 2, 3… con barras y cuenta atrás.', 'poll.html'],
@@ -279,6 +281,7 @@ function ovGroups() {
       ['Top de la semana', 'Quién apoyó más desde el lunes, sumando todos tus lives.', 'top.html?mode=semana'],
       ['Top del mes', 'Quién apoyó más este mes.', 'top.html?mode=mes'],
       ['Top de siempre', 'Todas las monedas desde que usas LiveTok.', 'top.html?mode=siempre'],
+      ['Ranking de fidelidad', 'El top 30 de donadores y el top 30 de quién pasa más tiempo en tus lives, por turnos o a la vez.', 'fidelidad.html'],
       ['Muro de donadores', 'Las fotos de quienes te apoyan; quien más da sale más grande.', 'muro.html'],
       ['Guerra de clanes', 'Qué clan lleva más puntos. Se entra escribiendo !clan y un nombre.', 'clanes.html'],
       ['👑 Donante destacado', 'El #1 con el #2 y el #3 y cuánto les falta para pasarle.', 'spotlight.html'],
@@ -368,23 +371,24 @@ function renderOverlays() {
   let n = 0;
   $('#overlayGrid').replaceChildren(ovWhere(), ovAllBar(), chips, ...G.filter(([k]) => ovCat === 'all' || ovCat === k).flatMap(([, title, items]) => [el('h2', { class: 'ov-group' }, title), ...items.map(it => it.list ? ovVariant(it, base, n++) : overlayCard(sinEmoji(it[0]), it[1], it[2], base, n++))]));
 }
-// Recarga todos los overlays a la vez. Los que OBS dejó en blanco solo se recuperan con la conexión de OBS.
+// Recarga todos los overlays a la vez o solo uno (id). Los que OBS dejó en blanco solo se recuperan con la conexión de OBS.
 const ovN = n => n === 1 ? '1 overlay recargado' : n + ' overlays recargados';
-async function ovReload() {
-  const b = $('#btnOvReload'); b.disabled = true;
+async function ovReload(b, id = '') {
+  b.disabled = true;
   try {
-    const r = await api('POST', '/api/overlays/recarga');
+    const r = await api('POST', '/api/overlays/recarga', { id });
+    if (id && (r.obs || r.abiertos)) return toast('Overlay recargado', 'ok');
     if (r.obs) return toast(ovN(r.obs) + ' en OBS', 'ok');
-    if (r.obs === 0) return toast('OBS está conectado, pero no tiene ningún overlay de LiveTok.', 'err');
-    ovObs(r);
+    if (r.obs === 0) return toast(id ? 'Este overlay no está puesto en OBS ni abierto en otro programa.' : 'OBS está conectado, pero no tiene ningún overlay de LiveTok.', 'err');
+    ovObs(r, b, id);
   } finally { b.disabled = false; }
 }
-function ovObs(r) {
+function ovObs(r, b, id) {
   const o = S.settings.obs || {}, host = el('input', { value: o.host || '127.0.0.1' }), port = el('input', { type: 'number', value: o.port || 4455 }), pass = el('input', { type: 'password', value: o.password || '', autocomplete: 'off' });
   const d = el('dialog', { class: 'modal small', 'aria-labelledby': 'ovObsT' },
-    el('div', { class: 'modal-head' }, el('h2', { id: 'ovObsT' }, 'Conecta OBS para recargarlos todos')),
+    el('div', { class: 'modal-head' }, el('h2', { id: 'ovObsT' }, id ? 'Conecta OBS para recargarlo' : 'Conecta OBS para recargarlos todos')),
     el('div', { class: 'modal-body' },
-      el('p', {}, (r.abiertos ? ovN(r.abiertos) + ' de los que ya funcionaban. ' : '') + 'Para recuperar los que están en blanco, LiveTok tiene que pedírselo a OBS. Solo se configura una vez.'),
+      el('p', {}, id ? 'Este overlay no está abierto o se quedó en blanco. Para recuperarlo, LiveTok tiene que pedírselo a OBS. Solo se configura una vez. En TikTok LIVE Studio, copia otra vez su URL.' : (r.abiertos ? ovN(r.abiertos) + ' de los que ya funcionaban. ' : '') + 'Para recuperar los que están en blanco, LiveTok tiene que pedírselo a OBS. Solo se configura una vez.'),
       r.error ? el('p', { class: 'muro-error' }, r.error) : null,
       el('ol', {}, el('li', {}, 'En OBS abre Herramientas → Ajustes del servidor WebSocket.'), el('li', {}, 'Marca «Habilitar servidor WebSocket» y pulsa «Mostrar información de conexión».'), el('li', {}, 'Copia la contraseña y pégala aquí.')),
       el('label', { class: 'field' }, 'Contraseña', pass),
@@ -392,11 +396,11 @@ function ovObs(r) {
       el('p', { class: 'muted small' }, 'Si OBS está en este PC, deja la dirección como está. Después, al abrir LiveTok se recuperan solos.')),
     el('div', { class: 'modal-foot' }, el('button', { class: 'btn ghost', onclick: () => d.close() }, 'Cancelar'), el('button', { class: 'btn primary', onclick: safe(async () => {
       const obs = { ...o, enabled: true, host: host.value.trim(), port: Number(port.value), password: pass.value };
-      await api('PUT', '/api/settings', { obs }); S.settings.obs = obs; d.close(); await ovReload();
+      await api('PUT', '/api/settings', { obs }); S.settings.obs = obs; d.close(); await ovReload(b, id);
     }) }, 'Conectar y recargar')));
   d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); pass.focus();
 }
-$('#btnOvReload').onclick = safe(ovReload);
+$('#btnOvReload').onclick = safe(ev => ovReload(ev.currentTarget));
 // Abrir LiveTok con Windows, escondido junto al reloj. Solo se puede cambiar desde el PC donde está LiveTok.
 if (panelLocal) {
   const c = $('#iniWin');

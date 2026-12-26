@@ -326,6 +326,15 @@ pub async fn borra(mid: &str) -> anyhow::Result<()> {
     helix(reqwest::Method::DELETE, "moderation/chat", &[("broadcaster_id", &canal), ("moderator_id", &yo), ("message_id", mid)], None).await.map(|_| ())
 }
 
+/// Emotes de un mensaje («25:0-4,12-16/1902:6-10», contando letras): en qué letras va cada uno y su imagen.
+fn emotes(tag: &str, texto: &str) -> Vec<Value> {
+    let c: Vec<char> = texto.chars().collect(); let mide = |a: usize, b: usize| c[a..b].iter().map(|x| x.len_utf16()).sum::<usize>();
+    let mut l: Vec<(usize, usize, &str)> = tag.split('/').filter_map(|e| e.split_once(':')).filter(|(id, _)| id.chars().all(|x| x.is_ascii_alphanumeric() || x == '_'))
+        .flat_map(|(id, s)| s.split(',').filter_map(move |r| { let (a, b) = r.split_once('-')?; Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok()?, id)) })).filter(|(a, b, _)| a <= b && *b < c.len()).collect();
+    l.sort(); l.truncate(20);
+    l.into_iter().map(|(a, b, id)| json!({ "i": mide(0, a), "n": mide(a, b + 1), "img": format!("https://static-cdn.jtvnw.net/emoticons/v2/{id}/default/dark/2.0") })).collect()
+}
+
 /// Traduce una línea de IRC al evento de LiveTok (función pura).
 pub fn normalize(m: &Irc, eventsub_redeems: bool) -> Option<Value> {
     match m.cmd.as_str() {
@@ -343,7 +352,9 @@ pub fn normalize(m: &Irc, eventsub_redeems: bool) -> Option<Value> {
                 if eventsub_redeems { return None; }
                 return Some(json!({ "type": "redeem", "user": u, "reward": { "id": rid, "title": "", "cost": 0, "input": text }, "comment": text }));
             }
-            Some(json!({ "type": "chat", "user": u, "comment": text, "mid": m.tags.get("id").cloned().unwrap_or_default() }))
+            let l = m.tags.get("emotes").map(|t| emotes(t, &text)).unwrap_or_default();
+            let mut e = json!({ "type": "chat", "user": u, "comment": text, "mid": m.tags.get("id").cloned().unwrap_or_default() }); if !l.is_empty() { e["emotes"] = json!(l); }
+            Some(e)
         }
         "USERNOTICE" => {
             let id = m.tags.get("msg-id").map(|s| s.as_str()).unwrap_or("");
@@ -453,6 +464,9 @@ mod tests {
         assert_eq!(e["type"], "gift"); assert_eq!(e["gift"]["coins"], 100); assert_eq!(e["comment"], "buen stream"); assert_eq!(e["user"]["id"], "twitch:ana"); assert_eq!(e["user"]["subscriber"], true); assert_eq!(e["user"]["subTier"], 1);
         let t3 = normalize(&parse("@badges=subscriber/3006;login=leo;user-id=77 :leo!leo@leo.tmi.twitch.tv PRIVMSG #canal :hola"), false).unwrap();
         assert_eq!(t3["user"]["subTier"], 3); assert_eq!(t3["user"]["uid"], "77");
+        let em = normalize(&parse("@emotes=25:2-6,10-14/emotesv2_ab:8-8;login=leo :leo!leo@x PRIVMSG #canal :😀 Kappa x Kappa"), false).unwrap();
+        assert_eq!(em["comment"], "😀 Kappa x Kappa"); assert_eq!(em["emotes"], json!([{ "i": 3, "n": 5, "img": "https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/2.0" }, { "i": 9, "n": 1, "img": "https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_ab/default/dark/2.0" }, { "i": 11, "n": 5, "img": "https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/2.0" }]));
+        assert!(emotes("25:0-99,x-2/a.b:0-1", "hola").is_empty());
         let c = normalize(&parse("@display-name=Luis :luis!luis@luis.tmi.twitch.tv PRIVMSG #canal :!tnt"), false).unwrap();
         assert_eq!(normalize(&parse("@id=b34ccfc7-4977;login=ana :ana!ana@x PRIVMSG #canal :hola"), false).unwrap()["mid"], "b34ccfc7-4977");
         assert_eq!(c["type"], "chat"); assert_eq!(c["comment"], "!tnt"); assert_eq!(c["user"]["nick"], "Luis");

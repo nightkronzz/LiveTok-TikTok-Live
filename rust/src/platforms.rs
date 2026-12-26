@@ -44,6 +44,34 @@ pub fn emit(p: &str, mut ev: Value) {
     crate::server::on_tiktok_event(ev);
 }
 
+// ---------- Kick y Twitch junto con TikTok ----------
+/// true = se conectó sola con el live de TikTok; false = la persona la conectó o la quitó a mano y no se toca.
+static JUNTAS: Lazy<Mutex<HashMap<&'static str, bool>>> = Lazy::new(|| Mutex::new(HashMap::new()));
+
+/// Empezó el live de TikTok: se conectan también los canales guardados de Kick y Twitch, para que su chat salga junto (ajuste «juntas»).
+pub fn acompana() {
+    let canales = { let st = crate::state::ST.lock(); let s = &st.cfg["settings"]; if s["juntas"] == json!(false) { return; } ["kick", "twitch"].map(|p| (p, !so(&s[p]["channel"], "").trim().is_empty())) };
+    for (p, hay) in canales {
+        if !hay || !matches!(js(&status(p)["status"]).as_str(), "desconectado" | "error") { continue; }
+        { let mut j = JUNTAS.lock(); if j.get(p) == Some(&false) { continue; } j.insert(p, true); }
+        tokio::spawn(crate::server::conecta_canal(p));
+    }
+}
+/// Terminó el live de TikTok: se sueltan las que se conectaron solas, salvo que sigan en directo en su plataforma.
+pub fn suelta() {
+    let l = std::mem::take(&mut *JUNTAS.lock());
+    for (p, sola) in l {
+        if !sola || status(p)["live"] == json!(true) { continue; }
+        tokio::spawn(async move { if p == "kick" { crate::kick::disconnect(false).await } else { crate::twitch::disconnect(false).await } });
+    }
+}
+/// La persona conectó o quitó una plataforma a mano.
+pub fn a_mano(p: &'static str, conecta: bool) {
+    if conecta || crate::tiktok::status() == "conectado" { JUNTAS.lock().insert(p, false); } else { JUNTAS.lock().remove(p); }
+}
+/// Cuántas letras ocupa un texto, contadas como en los overlays (UTF-16).
+pub fn letras(s: &str) -> usize { s.encode_utf16().count() }
+
 // ---------- ¿me sigue? (Kick y Twitch no lo dicen en el chat: se pregunta una vez y se recuerda) ----------
 /// id → (sigue, hasta cuándo vale la respuesta).
 static FOLLOW: Lazy<Mutex<HashMap<String, (bool, i64)>>> = Lazy::new(|| Mutex::new(HashMap::new()));

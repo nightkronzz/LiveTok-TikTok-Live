@@ -41,11 +41,12 @@ fn novedades() -> Value {
           { "name": "CHICAS", "gift": "Rose", "super": "Rosa", "superCoins": 10, "palabras": "g, chicas, chica, girl" },
           { "name": "CHICOS", "gift": "TikTok", "super": "Tiny Diny", "palabras": "b, chicos, chico, boy" } ] },
         "tts": { "pronuncia": [] },
-        "commands": { "clan": "!clan", "shop": "!tienda", "buy": "!comprar", "streak": "!racha", "clanOn": true, "shopOn": true, "buyOn": true, "streakOn": true },
+        "fidelidad": { "callado": 20 },
+        "commands": { "clan": "!clan", "shop": "!tienda", "buy": "!comprar", "streak": "!racha", "time": "!horas", "timeOn": true, "clanOn": true, "shopOn": true, "buyOn": true, "streakOn": true },
         "chatbot": { "templates": {
           "shop": "@{user} tienda: {items}. Escribe {buy} y el número", "shopOk": "@{user} canjeó {item} por {cost} {currency}", "shopNo": "@{user} no se pudo: {reason}",
           "clan": "@{user} está en el clan {clan}, con {points} puntos en este live", "clanNo": "@{user} {reason}. Escribe {clanCmd} y un nombre para entrar en uno",
-          "streak": "@{user} llevas {days} lives seguidos, {visits} en total", "logro": "@{user} consiguió el logro «{logro}» (+{amount} {currency})",
+          "streak": "@{user} llevas {days} lives seguidos, {visits} en total", "time": "@{user} llevas {tiempo} en este canal, en {lives}. Puesto {rank}", "logro": "@{user} consiguió el logro «{logro}» (+{amount} {currency})",
           "ruleNoPoints": "@{user} necesitas {cost} {currency} para eso y tienes {points}",
           "juego": "{texto}", "juegoGana": "@{user} acertó: {respuesta}. Gana {amount} {currency}"
         } }

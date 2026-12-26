@@ -188,10 +188,16 @@ async fn session(id: u64, cid: u64, rid: u64, name: &str, live: Value) -> anyhow
 
 fn data_of(d: &Value) -> Value { if let Some(s) = d.as_str() { serde_json::from_str(s).unwrap_or(Value::Null) } else { d.clone() } }
 
-/// [emote:123:Nombre] → Nombre
-fn clean(s: &str) -> String {
-    static RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"\[emote:\d+:([^\]]*)\]").unwrap());
-    RE.replace_all(s, "$1").trim().to_string()
+/// [emote:123:Nombre] → Nombre, y en qué letras va cada emote para pintar su imagen.
+fn emotes(s: &str) -> (String, Vec<Value>) {
+    static RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"\[emote:(\d+):([^\]]*)\]").unwrap());
+    let (s, mut out, mut l, mut p) = (s.trim(), String::new(), vec![], 0);
+    for c in RE.captures_iter(s) {
+        let m = c.get(0).unwrap(); out.push_str(&s[p..m.start()]);
+        if !c[2].is_empty() && l.len() < 20 { l.push(json!({ "i": pf::letras(&out), "n": pf::letras(&c[2]), "img": format!("https://files.kick.com/emotes/{}/fullsize", &c[1]) })); }
+        out.push_str(&c[2]); p = m.end();
+    }
+    out.push_str(&s[p..]); (out, l)
 }
 
 /// Traduce un evento de Kick al formato de LiveTok (función pura).
@@ -207,7 +213,9 @@ pub fn normalize(event: &str, d: &Value) -> Option<Value> {
             u["subscriber"] = json!(badges.iter().any(|b| b == "subscriber" || b == "founder" || b == "og"));
             u["moderator"] = json!(badges.iter().any(|b| b == "moderator" || b == "broadcaster"));
             for (b, k) in [("vip", "vip"), ("og", "og"), ("founder", "founder"), ("sub_gifter", "gifter"), ("broadcaster", "owner")] { if badges.iter().any(|x| x == b) { u[k] = json!(true); } }
-            Some(json!({ "type": "chat", "user": u, "comment": clean(&js(&d["content"])), "mid": so(&d["id"], "") }))
+            let (t, l) = emotes(&js(&d["content"]));
+            let mut e = json!({ "type": "chat", "user": u, "comment": t, "mid": so(&d["id"], "") }); if !l.is_empty() { e["emotes"] = json!(l); }
+            Some(e)
         }
         "SubscriptionEvent" => Some(json!({ "type": "subscribe", "user": pf::user(P, &js(&d["username"]), &js(&d["username"]), ""), "months": jn(n0(&d["months"]).max(1.0)), "count": 1 })),
         "GiftedSubscriptionsEvent" => {
@@ -264,7 +272,8 @@ mod tests {
     #[test]
     fn eventos() {
         let c = normalize("App\\Events\\ChatMessageEvent", &json!({ "content": "hola [emote:37226:KEKW]", "sender": { "username": "Ana_99", "slug": "ana-99", "identity": { "badges": [{ "type": "subscriber" }] } } })).unwrap();
-        assert_eq!(c["type"], "chat"); assert_eq!(c["comment"], "hola KEKW"); assert_eq!(c["user"]["id"], "kick:ana_99"); assert_eq!(c["user"]["subscriber"], true);
+        assert_eq!(c["type"], "chat"); assert_eq!(c["comment"], "hola KEKW"); assert_eq!(c["emotes"], json!([{ "i": 5, "n": 4, "img": "https://files.kick.com/emotes/37226/fullsize" }]));
+        assert_eq!(emotes(" 😀[emote:1:A] y [emote:2:BB] "), ("😀A y BB".into(), vec![json!({ "i": 2, "n": 1, "img": "https://files.kick.com/emotes/1/fullsize" }), json!({ "i": 6, "n": 2, "img": "https://files.kick.com/emotes/2/fullsize" })])); assert_eq!(c["user"]["id"], "kick:ana_99"); assert_eq!(c["user"]["subscriber"], true);
         let k = normalize("KicksGifted", &json!({ "message": "gg", "sender": { "username": "Luis" }, "gift": { "gift_id": "hell_yeah", "name": "Hell Yeah", "amount": 100 } })).unwrap();
         assert_eq!(k["type"], "gift"); assert_eq!(k["gift"]["coins"], 100); assert_eq!(k["gift"]["name"], "Hell Yeah");
         let g = normalize("App\\Events\\GiftedSubscriptionsEvent", &json!({ "gifter_username": "Vale", "gifted_usernames": ["a", "b", "c"] })).unwrap();

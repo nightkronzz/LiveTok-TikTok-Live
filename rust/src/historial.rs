@@ -36,7 +36,8 @@ impl State {
         self.historial_guarda();
         let t = now_ms();
         self.extra["vivoIni"] = json!(t); self.extra["vivoFin"] = json!(t);
-        for k in ["momento", "minuto", "clips", "base", "acabado", "retos", "clanes", "ganadores"] { if let Some(m) = self.extra.as_object_mut() { m.remove(k); } }
+        self.rt.vistos.clear();
+        for k in ["momento", "minuto", "clips", "base", "acabado", "retos", "clanes", "ganadores", "tiempo"] { if let Some(m) = self.extra.as_object_mut() { m.remove(k); } }
         // Si los contadores no se reinician, se apunta de cuánto partían para que el resumen sea solo de este live.
         if self.stats.as_object().map_or(false, |m| m.values().any(|v| n0(v) > 0.0)) {
             let saca = |m: &serde_json::Map<String, Value>, k: &str| Value::Object(m.iter().map(|(id, u)| (id.clone(), u[k].clone())).collect());
@@ -48,6 +49,8 @@ impl State {
     }
     /// Cada 10 s mientras se está en directo.
     pub fn live_sigue(&mut self) { if n0(&self.extra["vivoIni"]) > 0.0 { self.extra["vivoFin"] = json!(now_ms()); if let Some(m) = self.extra.as_object_mut() { m.remove("acabado"); } } }
+    /// Se vuelve a conectar al mismo live. Si mientras tanto se empezó de cero, lo que queda se apunta como otro.
+    pub fn live_vuelve(&mut self) { if n0(&self.extra["vivoIni"]) <= 0.0 { self.extra["vivoIni"] = json!(now_ms()); } self.live_sigue(); }
     /// Terminó: se guarda y se ofrece el resumen.
     pub fn live_acaba(&mut self) {
         if truthy(&self.extra["acabado"]) { return; }
@@ -68,7 +71,8 @@ impl State {
         s["media"] = jn(if con.is_empty() { 0.0 } else { (con.iter().sum::<f64>() / con.len() as f64).round() });
         Some(json!({ "id": ini, "ini": ini, "fin": (n0(&e["vivoFin"]) as i64).max(ini), "canal": self.cfg["settings"]["username"], "stats": s,
             "top": mejores(&self.top_gifters, "coins", &base["coins"], 10), "likes": mejores(&self.top_likers, "likes", &base["likes"], 5),
-            "donadores": mejores(&self.top_gifters, "coins", &base["coins"], usize::MAX).len(), "momento": e["momento"], "clips": if e["clips"].is_array() { e["clips"].clone() } else { json!([]) }, "puntos": resume(&p) }))
+            "donadores": mejores(&self.top_gifters, "coins", &base["coins"], usize::MAX).len(),
+            "fieles": arr(&self.fieles("live", "tiempo", "", 5)["list"]).iter().map(|u| json!({ "id": u["id"], "nick": u["nick"], "avatar": u["avatar"], "v": u["tiempo"] })).collect::<Vec<_>>(), "momento": e["momento"], "clips": if e["clips"].is_array() { e["clips"].clone() } else { json!([]) }, "puntos": resume(&p) }))
     }
     /// Escribe o actualiza el resumen de este live. Devuelve su número si había algo que guardar.
     pub fn historial_guarda(&mut self) -> Option<i64> {

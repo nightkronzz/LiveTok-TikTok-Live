@@ -39,13 +39,14 @@ impl Drop for Open {
     fn drop(&mut self) { let mut o = OPEN.lock(); if let Some(n) = o.get_mut(&self.0) { *n -= 1; if *n == 0 { o.remove(&self.0); } } }
 }
 pub fn abiertos() -> usize { OPEN.lock().values().sum() }
-/// Botón «Recargar overlays»: por OBS se recuperan también los que están en blanco; el resto se recarga por su conexión.
-pub async fn recarga() -> anyhow::Result<Value> {
+/// Botones «Recargar overlays» y «Recargar» (solo el overlay `id`): por OBS se recuperan también los que están en blanco; el resto se recarga por su conexión.
+pub async fn recarga(id: &str) -> anyhow::Result<Value> {
+    if !id.is_empty() && !valid_id(id) { anyhow::bail!("Overlay no válido"); }
     let cfg = ST.lock().cfg["settings"]["obs"].clone();
-    let n = abiertos();
-    broadcast(json!({ "kind": "recarga" }));
+    let n = if id.is_empty() { abiertos() } else { OPEN.lock().get(id).copied().unwrap_or(0) };
+    broadcast(json!({ "kind": "recarga", "ov": id }));
     if !truthy(&cfg["enabled"]) { return Ok(json!({ "abiertos": n, "obs": null })); }
-    Ok(match crate::obs::recarga(&cfg, false).await {
+    Ok(match crate::obs::recarga(&cfg, false, id).await {
         Ok(o) => json!({ "abiertos": n, "obs": o }),
         Err(e) => json!({ "abiertos": n, "obs": null, "error": e.to_string() }),
     })

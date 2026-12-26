@@ -184,6 +184,7 @@ function overlayCard(name, desc, path, base, idx, deco) {
       el('input', { class: 'ov-url', readonly: true, value: url, 'aria-label': 'URL del overlay' }),
       el('div', { class: 'row ov-btns' }, botonesUrl(url, { studio: file !== 'dock.html' }),
         el('button', { class: 'btn tiny ghost', onclick: () => window.open(url, '_blank') }, 'Abrir'),
+        el('button', { class: 'btn tiny ghost', title: 'Reinicia solo este overlay, sin tocar los demás', onclick: safe(ev => ovReload(ev.currentTarget, ovId(path))) }, 'Recargar'),
         OV_TEST[file] === null ? null : el('button', { class: 'btn tiny soft', title: 'Manda un evento de prueba', onclick: safe(async () => { await (OV_TEST[file] || OV_TEST_DEFAULT)(); toast('Prueba enviada', 'ok'); }) }, 'Probar'),
         el('button', { class: 'btn tiny primary', onclick: open }, 'Editar'))));
   new ResizeObserver(fitPrev).observe(prev);

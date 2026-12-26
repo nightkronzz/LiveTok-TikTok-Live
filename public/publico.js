@@ -114,7 +114,7 @@
   };
 
   // ============ logros y rachas ============
-  const LOGRO_M = [['gifts', 'regalos enviados'], ['coins', 'monedas en total'], ['single', 'monedas de un solo regalo'], ['likes', 'likes en total'], ['chats', 'mensajes escritos'], ['streak', 'lives seguidos'], ['visits', 'lives visitados'], ['level', 'nivel de puntos'], ['wins', 'juegos ganados'], ['follow', 'seguir (1)'], ['shop', 'canjes en la tienda']];
+  const LOGRO_M = [['gifts', 'regalos enviados'], ['coins', 'monedas en total'], ['single', 'monedas de un solo regalo'], ['likes', 'likes en total'], ['chats', 'mensajes escritos'], ['streak', 'lives seguidos'], ['visits', 'lives visitados'], ['hours', 'horas en tus lives'], ['level', 'nivel de puntos'], ['wins', 'juegos ganados'], ['follow', 'seguir (1)'], ['shop', 'canjes en la tienda']];
   TOOL_FN.logros = () => {
     const c = FX.logros, r = FX.racha, card = el('div', { class: 'card' }), put = autoSave(card, 'logros', c), lista = el('div', { class: 'pu-lista' });
     const draw = () => lista.replaceChildren(...c.list.map((x, i) => el('div', { class: 'pu-item logro' + (x.on === false ? ' off' : '') }, activo(x, 'on', draw), botonIcono(x, put), inp(x, 'name', { ph: 'Nombre' }), inp(x, 'n', { type: 'number', min: 1 }), sel(x, 'metric', LOGRO_M), quitar(() => { c.list.splice(i, 1); draw(); put(); }))));
@@ -232,7 +232,7 @@
       el('div', { class: 'modal-head' }, el('div', { class: 'fi-quien' }, /^https?:/.test(u.avatar || '') ? el('img', { src: u.avatar, alt: '', referrerpolicy: 'no-referrer', onerror: e => e.target.remove() }) : null,
         el('div', {}, el('h2', {}, u.nick || id), el('span', { class: 'muted' }, ['@' + id, f.puesto ? `puesto ${fmt(f.puesto)} de siempre` : '', f.clan ? 'clan ' + (f.clan.name || f.clan) : ''].filter(Boolean).join(' · ')))), el('button', { class: 'x', 'aria-label': 'Cerrar', onclick: () => d.close() }, '✕')),
       el('div', { class: 'modal-body' },
-        el('div', { class: 'fi-datos' }, dato('monedas en total', fmt(u.coins)), dato('en este live', fmt(f.live)), dato('esta semana', fmt(f.semana)), dato('este mes', fmt(f.mes)), dato(f.moneda, fmt(u.points)), dato('nivel', fmt(u.level || 1)), dato('likes', fmt(u.likes)), dato('regalos', fmt(u.reg)), dato('mensajes', fmt(u.msgs)), dato('lives visitados', fmt(u.asis?.n)), dato('lives seguidos', fmt(u.asis?.r)), dato('juegos ganados', fmt(u.gana))),
+        el('div', { class: 'fi-datos' }, dato('monedas en total', fmt(u.coins)), dato('en este live', fmt(f.live)), dato('esta semana', fmt(f.semana)), dato('este mes', fmt(f.mes)), dato(f.moneda, fmt(u.points)), dato('nivel', fmt(u.level || 1)), dato('likes', fmt(u.likes)), dato('regalos', fmt(u.reg)), dato('mensajes', fmt(u.msgs)), dato('en tus lives', LT_rato(u.tv?.t)), dato('lives visitados', fmt(u.asis?.n)), dato('lives seguidos', fmt(u.asis?.r)), dato('juegos ganados', fmt(u.gana))),
         el('p', { class: 'muted small' }, `Llegó el ${dia(u.firstSeen)} · visto por última vez el ${dia(u.lastSeen)}`),
         u.mejor?.c ? el('p', {}, 'Su mejor regalo: ', el('b', {}, `${u.mejor.x > 1 ? u.mejor.x + ' × ' : ''}${giftByName(u.mejor.n)?.name || u.mejor.n}`), ` (${fmt(u.mejor.c)} monedas)`) : null,
         el('h3', {}, 'Logros'), el('div', { class: 'fi-logros' }, ...f.logros.map(l => el('div', { class: l.t ? 'si' : '', title: l.t ? 'Conseguido el ' + dia(l.t) : `${fmt(Math.min(l.valor, l.n))} de ${fmt(l.n)}` }, dibujo(l.icon), el('span', {}, l.name), l.t ? null : el('i', { style: `--p:${Math.min(100, l.valor / l.n * 100)}%` })))),
