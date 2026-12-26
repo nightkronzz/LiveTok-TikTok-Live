@@ -89,12 +89,20 @@ fn accelerator(acc: &str) -> String {
     }).collect::<Vec<_>>().join("+")
 }
 
-/// Atajos de teclado globales (sonidos rápidos, temporizador y chat flotante), funcionan aunque la ventana no tenga el foco.
+/// Atajos de teclado globales (sonidos rápidos, temporizador, reglas y chat flotante), funcionan aunque la ventana no tenga el foco.
+static TECLAS: parking_lot::Mutex<Option<Vec<(String, String)>>> = parking_lot::Mutex::new(None);
+/// Al guardar: si cambió alguna tecla (también al pasar a otro perfil), se registran de nuevo.
+pub fn teclas_mira(st: &state::State) {
+    if APP.get().is_some() && TECLAS.lock().as_ref().is_some_and(|l| *l != st.hotkeys()) { tauri::async_runtime::spawn(async { hotkeys_changed(); }); }
+}
 pub fn hotkeys_changed() {
     let Some(app) = APP.get() else { return };
     let gs = app.global_shortcut();
-    let _ = gs.unregister_all();
     let list = state::ST.lock().hotkeys();
+    let mut antes = TECLAS.lock();
+    if antes.as_ref() == Some(&list) { return; }
+    *antes = Some(list.clone());
+    let _ = gs.unregister_all();
     for (key, id) in list {
         let _ = gs.on_shortcut(accelerator(&key).as_str(), move |_, _, e| {
             if e.state() == ShortcutState::Pressed { let id = id.clone(); tauri::async_runtime::spawn(async move { state::ST.lock().hotkey(&id); }); }

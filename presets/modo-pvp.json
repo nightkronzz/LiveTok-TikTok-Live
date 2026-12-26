@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Luchador",
+   "name": "Rosa → Luchador",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Arquero ×2",
+   "name": "Corazón → Arquero ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Mejorar tu equipo",
+   "name": "Corazón con los dedos → Mejorar tu equipo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Fuerza ×12",
+   "name": "Dónut → Fuerza ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Luchador de diamante ×2",
+   "name": "Grulla de papel → Luchador de diamante ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Aliado ×2",
+   "name": "Gorra → Aliado ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Más bajas en la meta ×10",
+   "name": "Confeti → Más bajas en la meta ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Quitar una vida",
+   "name": "Gafas de sol → Quitar una vida",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Campeón gigante",
+   "name": "Pistola de dinero → Campeón gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Luchador de netherite ×4",
+   "name": "Cisne → Luchador de netherite ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Vida extra ×5",
+   "name": "Galaxia → Vida extra ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Luchador de netherite ×12",
+   "name": "Fuegos artificiales → Luchador de netherite ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Campeón gigante ×5",
+   "name": "León → Campeón gigante ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Pociones de vida ×2",
+   "name": "Nuevo seguidor → Pociones de vida ×2",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

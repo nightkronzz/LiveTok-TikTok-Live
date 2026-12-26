@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Más camino recto ×3",
+   "name": "Rosa → Más camino recto ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Giro a la izquierda ×8",
+   "name": "Corazón → Giro a la izquierda ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Camino de hielo ×8",
+   "name": "Corazón con los dedos → Camino de hielo ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT ×5",
+   "name": "Dónut → TNT ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Huecos ×4",
+   "name": "Grulla de papel → Huecos ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Rival de carreras",
+   "name": "Gorra → Rival de carreras",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Camino arcoíris ×20",
+   "name": "Confeti → Camino arcoíris ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bloques invisibles ×6",
+   "name": "Gafas de sol → Bloques invisibles ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Dragón que quema el camino ×25",
+   "name": "Pistola de dinero → Dragón que quema el camino ×25",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Medusas ×5",
+   "name": "Cisne → Medusas ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Ir a la meta",
+   "name": "Galaxia → Ir a la meta",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Ovni (10 s)",
+   "name": "Fuegos artificiales → Ovni (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Volver al inicio",
+   "name": "León → Volver al inicio",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Punto de control",
+   "name": "Nuevo seguidor → Punto de control",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

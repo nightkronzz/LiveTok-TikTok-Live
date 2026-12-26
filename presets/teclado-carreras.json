@@ -1,0 +1,631 @@
+{
+  "name": "Juegos de coches",
+  "game": "Carreras",
+  "icon": "🏎",
+  "description": "Para Forza, Assetto, NFS o cualquier juego de carreras con teclado: frenazos, volantazos, freno de mano, claxon y cambios de cámara a golpe de regalo.",
+  "requirements": "El juego tiene que estar en primer plano. Son las teclas de fábrica: si las cambiaste, ajústalas en cada regla.",
+  "tags": [
+    "carreras",
+    "coches",
+    "teclas"
+  ],
+  "rules": [
+    {
+      "name": "Rosa → toque de freno",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": true,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-derrape.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → toque de freno",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 350
+        }
+      ]
+    },
+    {
+      "name": "TikTok → claxon",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-claxon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → claxon",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "h",
+          "holdMs": 700
+        }
+      ]
+    },
+    {
+      "name": "GG → acelerón 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-motor.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → acelerón 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "w",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Corazón → cambiar de cámara",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-pop.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → cambiar de cámara",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "c",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Corazón con los dedos → mirar atrás 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grillos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → mirar atrás 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "b",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Perfume → volantazo a la izquierda",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-derrape.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → volantazo a la izquierda",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "a",
+          "holdMs": 900
+        }
+      ]
+    },
+    {
+      "name": "Dónut → freno de mano 1 s",
+      "enabled": true,
+      "cooldown": 3,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-derrape.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → freno de mano 1 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 1000
+        }
+      ]
+    },
+    {
+      "name": "Gorra → volantazo a la derecha",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-derrape.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → volantazo a la derecha",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "d",
+          "holdMs": 900
+        }
+      ]
+    },
+    {
+      "name": "Grulla de papel → zigzag",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Paper Crane"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → zigzag",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "a",
+          "holdMs": 500
+        },
+        {
+          "type": "keys",
+          "keys": "d",
+          "holdMs": 500
+        },
+        {
+          "type": "keys",
+          "keys": "a",
+          "holdMs": 500
+        },
+        {
+          "type": "keys",
+          "keys": "d",
+          "holdMs": 500
+        }
+      ]
+    },
+    {
+      "name": "Confeti → cámara loca",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-glitch.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → cámara loca",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "c",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 500
+        },
+        {
+          "type": "keys",
+          "keys": "c",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 500
+        },
+        {
+          "type": "keys",
+          "keys": "c",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 500
+        },
+        {
+          "type": "keys",
+          "keys": "c",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Corgi → frenazo 3 s",
+      "enabled": true,
+      "cooldown": 5,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sirena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → frenazo 3 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 3000
+        }
+      ]
+    },
+    {
+      "name": "Pistola de dinero → freno de mano 3 s",
+      "enabled": true,
+      "cooldown": 8,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-explosion.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → freno de mano 3 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 3000
+        }
+      ]
+    },
+    {
+      "name": "Galaxia → pausa 3 s",
+      "enabled": true,
+      "cooldown": 10,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-bruh.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → pausa 3 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "esc",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 3000
+        },
+        {
+          "type": "keys",
+          "keys": "esc",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "León → CAOS: trompo completo",
+      "enabled": true,
+      "cooldown": 15,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Lion"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-leon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → CAOS: trompo completo",
+          "image": "gift",
+          "duration": 4,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "space",
+          "holdMs": 900
+        },
+        {
+          "type": "keys",
+          "keys": "a",
+          "holdMs": 1800
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 1500
+        },
+        {
+          "type": "keys",
+          "keys": "d",
+          "holdMs": 1800
+        }
+      ]
+    },
+    {
+      "name": "Nuevo seguidor → claxon",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-follow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te sigue! → claxon",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "h",
+          "holdMs": 500
+        }
+      ]
+    },
+    {
+      "name": "Cada 500 likes → acelerón",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 500
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-motor.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡500 likes! → acelerón",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "w",
+          "holdMs": 1500
+        }
+      ]
+    },
+    {
+      "name": "!claxon → claxon (5 puntos)",
+      "enabled": true,
+      "cooldown": 2,
+      "cost": 5,
+      "trigger": {
+        "type": "chat",
+        "command": "!claxon"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-claxon.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "toca el claxon",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "h",
+          "holdMs": 500
+        }
+      ]
+    },
+    {
+      "name": "!frena → frenazo 1 s (30 puntos)",
+      "enabled": true,
+      "cooldown": 5,
+      "cost": 30,
+      "trigger": {
+        "type": "chat",
+        "command": "!frena"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-derrape.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡te hizo frenar!",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 1000
+        }
+      ]
+    }
+  ],
+  "sounds": {
+    "lt-derrape.mp3": "tire screech",
+    "lt-claxon.mp3": "car horn beep",
+    "lt-motor.mp3": "car engine",
+    "lt-pop.mp3": "pop",
+    "lt-grillos.mp3": "crickets",
+    "lt-risa.mp3": "laugh",
+    "lt-glitch.mp3": "glitch",
+    "lt-sirena.mp3": "air raid siren",
+    "lt-explosion.mp3": "minecraft explosion",
+    "lt-bruh.mp3": "bruh",
+    "lt-leon.mp3": "lion roar",
+    "lt-follow.mp3": "notification"
+  }
+}

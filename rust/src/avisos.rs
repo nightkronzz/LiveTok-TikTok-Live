@@ -24,11 +24,28 @@ fn mensaje(c: &Value, canales: &[(String, String)]) -> Value {
     if todos { t = format!("@everyone {t}"); }
     json!({ "content": cut(&t, 1900), "allowed_mentions": { "parse": if todos { json!(["everyone"]) } else { json!([]) } } })
 }
-async fn manda(c: &Value, canales: &[(String, String)]) -> anyhow::Result<()> {
+/// Lo que se cuenta al terminar: solo cifras y los nombres que ya se vieron en el live.
+fn texto_resumen(f: &Value) -> Value {
+    let n = |k: &str| crate::features::group_es(n0(&f["stats"][k])); let m = ((n0(&f["fin"]) - n0(&f["ini"])) / 60_000.0).round() as i64;
+    let dura = if m >= 60 { format!("{} h {} min", m / 60, m % 60) } else { format!("{m} min") };
+    let mut l = vec![format!("**Live terminado** · {dura}"), format!("{} viendo a la vez · {} likes · {} monedas · {} seguidores nuevos", n("peakViewers"), n("likes"), n("coins"), n("follows"))];
+    // Un nombre con asteriscos o guiones bajos cambiaría el formato del mensaje.
+    let limpio = |s: String| s.chars().filter(|c| !"*_~`|>@#[]()".contains(*c)).take(32).collect::<String>();
+    let top: Vec<String> = arr(&f["top"]).iter().take(3).map(|u| format!("{} ({})", limpio(js(&u["nick"])), crate::features::group_es(n0(&u["v"])))).collect();
+    if !top.is_empty() { l.push(format!("Gracias a {}", top.join(", "))); }
+    json!({ "content": cut(&l.join("\n"), 1900), "allowed_mentions": { "parse": [] } })
+}
+pub fn resumen(c: &Value, f: Value) {
+    if !truthy(&c["resumen"]) || !vale(&js(&c["url"])) { return; }
+    let c = c.clone();
+    tokio::spawn(async move { match envia(&c, &texto_resumen(&f)).await { Ok(()) => log("Discord: resumen del live enviado"), Err(e) => log(format!("✖ Discord: {e}")) } });
+}
+async fn manda(c: &Value, canales: &[(String, String)]) -> anyhow::Result<()> { envia(c, &mensaje(c, canales)).await }
+async fn envia(c: &Value, m: &Value) -> anyhow::Result<()> {
     let u = js(&c["url"]); let u = u.trim();
     if !vale(u) { anyhow::bail!("Pega el enlace del webhook de Discord"); }
     // El error de red llevaría dentro el enlace, que es secreto.
-    let r = http().post(u).timeout(std::time::Duration::from_secs(12)).json(&mensaje(c, canales)).send().await.map_err(|_| anyhow::anyhow!("No se pudo conectar con Discord"))?;
+    let r = http().post(u).timeout(std::time::Duration::from_secs(12)).json(m).send().await.map_err(|_| anyhow::anyhow!("No se pudo conectar con Discord"))?;
     match r.status().as_u16() { 200..=299 => Ok(()), 401 | 404 => anyhow::bail!("Discord dice que ese webhook ya no existe"), 429 => anyhow::bail!("Discord pide esperar un poco"), n => anyhow::bail!("Discord respondió con el error {n}") }
 }
 fn canal_de_ajustes() -> Vec<(String, String)> {
@@ -57,6 +74,11 @@ mod pruebas {
         let t = "a".repeat(68);
         for si in [format!("https://discord.com/api/webhooks/123456789012345678/{t}"), format!("https://ptb.discord.com/api/v10/webhooks/123456789012345678/{t} ")] { assert!(vale(&si), "{si}"); }
         for no in [format!("https://discord.com.evil.net/api/webhooks/123456789012345678/{t}"), format!("http://discord.com/api/webhooks/123456789012345678/{t}"), format!("https://discord.com/api/webhooks/123456789012345678/{t}?x=1"), format!("https://discord.com/api/webhooks/%2e%2e/{t}"), String::new()] { assert!(!vale(&no), "{no}"); }
+    }
+    #[test]
+    fn el_resumen_no_menciona_ni_rompe_el_formato() {
+        let m = texto_resumen(&json!({ "ini": 0, "fin": 5_400_000, "stats": { "likes": 12500, "coins": 3400, "follows": 12, "peakViewers": 87 }, "top": [{ "nick": "**Ana** @everyone", "v": 1200 }] }));
+        assert_eq!(m["content"], "**Live terminado** · 1 h 30 min\n87 viendo a la vez · 12.500 likes · 3400 monedas · 12 seguidores nuevos\nGracias a Ana everyone (1200)"); assert_eq!(m["allowed_mentions"]["parse"], json!([]));
     }
     #[test]
     fn el_mensaje_no_menciona_a_nadie_sin_permiso() {

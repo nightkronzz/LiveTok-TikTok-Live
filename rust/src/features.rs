@@ -327,6 +327,7 @@ impl State {
         let w = &self.f()["wins"];
         if truthy(&w["keyWin"]) { out.push((js(&w["keyWin"]), "wins:win".into())); }
         if truthy(&w["keyLose"]) { out.push((js(&w["keyLose"]), "wins:lose".into())); }
+        for r in arr(crate::store::active_rules(&self.cfg)) { if r["trigger"]["type"] == "tecla" && truthy(&r["enabled"]) && truthy(&r["trigger"]["tecla"]) { out.push((js(&r["trigger"]["tecla"]), format!("regla:{}", js(&r["id"])))); } }
         // Los del chat flotante solo se reservan si se ha usado alguna vez.
         let c = &self.cfg["settings"]["flotante"];
         if c["usado"] == json!(true) { for (k, que) in [("keyVer", "ver"), ("keyFantasma", "fantasma")] { if truthy(&c[k]) { out.push((js(&c[k]), format!("flot:{que}"))); } } }
@@ -336,6 +337,7 @@ impl State {
         let (kind, a) = id.split_once(':').unwrap_or((id, ""));
         if kind == "snd" { if let Some(snd) = arr(&self.f()["sounds"]["list"]).iter().find(|x| js(&x["id"]) == a).cloned() { self.play_sound(&snd); } }
         if kind == "wins" { self.wins_op(a, 1.0); }
+        if kind == "regla" { let yo = so(&self.cfg["settings"]["username"], "LiveTok"); self.run_rule(&json!(a), Some(json!({ "type": "system", "user": { "id": yo, "nick": yo, "avatar": "" } }))); }
         if kind == "pausa" { self.pausa_op(None); }
         if kind == "clip" { self.clip("Atajo de teclado", &json!({ "nick": "" })); }
         // Aparte: la ventana necesita leer los ajustes, que ahora están ocupados.

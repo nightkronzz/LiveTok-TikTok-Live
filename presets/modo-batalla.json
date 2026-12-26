@@ -21,7 +21,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Tropa del Desierto",
+   "name": "Rosa → Tropa del Desierto",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "name": "Heart → Tropa del Bosque ×3",
+   "name": "Corazón → Tropa del Bosque ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Curar al Desierto",
+   "name": "Corazón con los dedos → Curar al Desierto",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -195,7 +195,7 @@
    ]
   },
   {
-   "name": "Doughnut → Tropa del Desierto ×8",
+   "name": "Dónut → Tropa del Desierto ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -224,7 +224,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Tropa del Bosque ×8",
+   "name": "Grulla de papel → Tropa del Bosque ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -253,7 +253,7 @@
    ]
   },
   {
-   "name": "Cap → Jefe del Desierto",
+   "name": "Gorra → Jefe del Desierto",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -282,7 +282,7 @@
    ]
   },
   {
-   "name": "Confetti → Jefe del Bosque",
+   "name": "Confeti → Jefe del Bosque",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Suelo de magma y hielo ×8",
+   "name": "Gafas de sol → Suelo de magma y hielo ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -369,7 +369,7 @@
    ]
   },
   {
-   "name": "Money Gun → Dragón contra el Bosque",
+   "name": "Pistola de dinero → Dragón contra el Bosque",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -398,7 +398,7 @@
    ]
   },
   {
-   "name": "Swan → Dragón contra el Desierto",
+   "name": "Cisne → Dragón contra el Desierto",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "name": "Galaxy → Punto para el Desierto",
+   "name": "Galaxia → Punto para el Desierto",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -456,7 +456,7 @@
    ]
   },
   {
-   "name": "Fireworks → Punto para el Bosque",
+   "name": "Fuegos artificiales → Punto para el Bosque",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -485,7 +485,7 @@
    ]
   },
   {
-   "name": "Lion → Bomba nuclear",
+   "name": "León → Bomba nuclear",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -542,7 +542,7 @@
    ]
   },
   {
-   "name": "Follow → Curar al Desierto",
+   "name": "Nuevo seguidor → Curar al Desierto",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

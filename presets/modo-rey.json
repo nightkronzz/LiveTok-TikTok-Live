@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombi",
+   "name": "Rosa → Zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Súper empuje ×8",
+   "name": "Corazón → Súper empuje ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Zombi de hierro ×3",
+   "name": "Corazón con los dedos → Zombi de hierro ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Barriles rodando ×3",
+   "name": "Dónut → Barriles rodando ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Subir escalones ×10",
+   "name": "Grulla de papel → Subir escalones ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Zombi de oro ×4",
+   "name": "Gorra → Zombi de oro ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Barrer la colina",
+   "name": "Confeti → Barrer la colina",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bajar escalones ×15",
+   "name": "Gafas de sol → Bajar escalones ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Pelota gigante ×3",
+   "name": "Pistola de dinero → Pelota gigante ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Zombi de netherite con espada ×4",
+   "name": "Cisne → Zombi de netherite con espada ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Subir escalones ×60",
+   "name": "Galaxia → Subir escalones ×60",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Tsunami",
+   "name": "Fuegos artificiales → Tsunami",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Bajar escalones ×200",
+   "name": "León → Bajar escalones ×200",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Súper empuje ×8",
+   "name": "Nuevo seguidor → Súper empuje ×8",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

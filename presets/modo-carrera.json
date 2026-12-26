@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Añadir capas",
+   "name": "Rosa → Añadir capas",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Pico turbo ×10",
+   "name": "Corazón → Pico turbo ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Añadir capas ×4",
+   "name": "Corazón con los dedos → Añadir capas ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Zombis en el túnel ×3",
+   "name": "Dónut → Zombis en el túnel ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → TNT ×3",
+   "name": "Grulla de papel → TNT ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Pico de madera ×12",
+   "name": "Gorra → Pico de madera ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Quitar capas ×8",
+   "name": "Confeti → Quitar capas ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Capa de obsidiana ×2",
+   "name": "Gafas de sol → Capa de obsidiana ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Lava en el túnel ×3",
+   "name": "Pistola de dinero → Lava en el túnel ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Hacia atrás ×15",
+   "name": "Cisne → Hacia atrás ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Quitar capas ×60",
+   "name": "Galaxia → Quitar capas ×60",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Turbo para el rival ×40",
+   "name": "Fuegos artificiales → Turbo para el rival ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Capa de obsidiana ×15",
+   "name": "León → Capa de obsidiana ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Quitar capas",
+   "name": "Nuevo seguidor → Quitar capas",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

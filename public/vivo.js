@@ -36,7 +36,8 @@
   function fila(e) {
     const pf = e.platform && e.platform !== 'tiktok' ? badge(e.platform) : null;
     if (e.type === 'resp') return el('div', { class: 'dl-msg dl-resp' }, el('span', { class: 'dl-ic' }, ico('chat')), el('div', {}, el('p', {}, INS.texto(e))), pf, cuando(e));
-    if (CHAT.has(e.type)) return el('div', { class: 'dl-msg' }, cara(e.user), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), INS.lista(e.user, { yo: 'TÚ' }), e.type === 'pregunta' ? el('em', {}, 'pregunta') : null, pf, cuando(e)), el('p', { class: INS.solo(e) ? 'ins-solo' : null }, INS.texto(e))));
+    if (CHAT.has(e.type)) return el('div', { class: 'dl-msg' }, cara(e.user), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), INS.lista(e.user, { yo: 'TÚ' }), e.type === 'pregunta' ? el('em', {}, 'pregunta') : null, pf, cuando(e)), el('p', { class: INS.solo(e) ? 'ins-solo' : null }, INS.texto(e))),
+      e.comment ? el('button', { type: 'button', class: 'dl-pon', title: 'Mostrar en pantalla', 'aria-label': 'Mostrar en pantalla', onclick: () => LT_destaca(e) }, ico('overlays')) : null);
     if (e.type === 'gift') { const c = (e.gift.coins || 0) * (e.gift.count || 1); return el('div', { class: 'dl-gift' + (c >= 1000 ? ' grande' : c >= 100 ? ' medio' : '') }, giftIcon(e.gift, 44), el('div', {}, el('div', { class: 'dl-top' }, nombre(e), INS.lista(e.user, { rol: false }), pf, cuando(e)), el('p', {}, `${e.gift.name} × ${fmt(e.gift.count)}`)), el('strong', {}, fmt(c), el('small', {}, e.gift.currency === 'bits' ? 'bits' : e.gift.currency === 'kicks' ? 'kicks' : c === 1 ? 'moneda' : 'monedas'))); }
     return el('div', { class: 'dl-act a-' + e.type }, el('span', { class: 'dl-ic' }, ico(TI[e.type] || 'estrella')), el('div', {}, nombre(e), ' ', TXT[e.type]?.(e) || ''), pf, cuando(e));
   }

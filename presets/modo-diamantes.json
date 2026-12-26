@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Pedir más diamantes",
+   "name": "Rosa → Pedir más diamantes",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Pico turbo ×15",
+   "name": "Corazón → Pico turbo ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Pedir más diamantes ×10",
+   "name": "Corazón con los dedos → Pedir más diamantes ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Ladrón de diamantes",
+   "name": "Dónut → Ladrón de diamantes",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Derrumbe",
+   "name": "Grulla de papel → Derrumbe",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Veta que desaparece ×12",
+   "name": "Gorra → Veta que desaparece ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Menos tiempo ×30",
+   "name": "Confeti → Menos tiempo ×30",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Zombi ×4",
+   "name": "Gafas de sol → Zombi ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Pedir más diamantes ×100",
+   "name": "Pistola de dinero → Pedir más diamantes ×100",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Más tiempo ×120",
+   "name": "Cisne → Más tiempo ×120",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Regalar diamantes ×100",
+   "name": "Galaxia → Regalar diamantes ×100",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Warden",
+   "name": "Fuegos artificiales → Warden",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Perderlo todo",
+   "name": "León → Perderlo todo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Veta de mineral",
+   "name": "Nuevo seguidor → Veta de mineral",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

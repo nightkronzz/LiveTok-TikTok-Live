@@ -53,7 +53,7 @@ impl State {
         if truthy(&self.extra["acabado"]) { return; }
         self.extra["acabado"] = json!(true);
         self.momento_live("acaba");
-        if let Some(id) = self.historial_guarda() { log("Live terminado: el resumen está listo en «Mis lives»"); broadcast(json!({ "kind": "resumen", "id": id })); }
+        if let Some(id) = self.historial_guarda() { log("Live terminado: el resumen está listo en «Mis lives»"); broadcast(json!({ "kind": "resumen", "id": id })); if let Some(f) = self.live_foto() { crate::avisos::resumen(&self.cfg["settings"]["discord"], f); } }
         crate::sesion::toca();
     }
     /// Resumen del live de ahora (o del último, si todavía no empezó otro).

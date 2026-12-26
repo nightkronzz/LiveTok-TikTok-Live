@@ -68,17 +68,21 @@ impl State {
         }
         self.destaca_manda();
     }
-    pub fn destacado(&self) -> Value { let d = &self.extra["destaca"]; let h = n0(&d["hasta"]); if d.is_object() && (h == 0.0 || h > now_ms() as f64) { d.clone() } else { Value::Null } }
+    /// «queda» son los milisegundos que faltan: el overlay puede estar en otro PC con la hora distinta.
+    pub fn destacado(&self) -> Value {
+        let d = &self.extra["destaca"]; let h = n0(&d["hasta"]); let queda = h - now_ms() as f64;
+        if d.is_object() && (h == 0.0 || queda > 0.0) { let mut d = d.clone(); d["queda"] = jn(queda.max(0.0)); d } else { Value::Null }
+    }
     fn destaca_manda(&self) { broadcast(json!({ "kind": "destaca", "d": self.destacado() })); }
 
     // ===================== barra de energía =====================
     pub fn energia_vista(&self) -> Value {
         let c = &self.cfg["features"]["energia"]; let e = &self.extra["energia"];
-        json!({ "kind": "energia", "v": jn((n0(&e["v"]) * 10.0).round() / 10.0), "nombre": so(&c["nombre"], "Energía"), "fiesta": jn(n0(&e["fiesta"])), "veces": jn(n0(&e["veces"])), "segundos": jn(nd(&c["segundos"], 10.0)) })
+        json!({ "kind": "energia", "v": jn((n0(&e["v"]) * 10.0).round() / 10.0), "nombre": so(&c["nombre"], "Energía"), "fiesta": jn(n0(&e["fiesta"])), "queda": jn((n0(&e["fiesta"]) - now_ms() as f64).max(0.0)), "veces": jn(n0(&e["veces"])), "segundos": jn(nd(&c["segundos"], 10.0)) })
     }
     /// Cuánto suma cada cosa. Con «se adapta», cuesta más llenarla cuanta más gente hay.
     pub fn energia_evento(&mut self, ev: &Value) {
-        let c = &self.cfg["features"]["energia"]; if !truthy(&c["enabled"]) { return; }
+        let c = &self.cfg["features"]["energia"]; if !truthy(&c["enabled"]) && !crate::overlays::is_open("energia.html") { return; }
         let v = |k: &str| n0(&c[k]);
         let x = match js(&ev["type"]).as_str() {
             "gift" => n0(&ev["gift"]["coins"]) * nd(&ev["gift"]["count"], 1.0) * v("monedas"), "like" => n0(&ev["likes"]) * v("likes") / 100.0,

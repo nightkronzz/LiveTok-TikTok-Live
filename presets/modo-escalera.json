@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Bajar ×3",
+   "name": "Rosa → Bajar ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Subir ×10",
+   "name": "Corazón → Subir ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Bajar ×15",
+   "name": "Corazón con los dedos → Bajar ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Alas ×25",
+   "name": "Dónut → Alas ×25",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Escalera engrasada ×6",
+   "name": "Grulla de papel → Escalera engrasada ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Romper peldaños ×4",
+   "name": "Gorra → Romper peldaños ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Subir ×50",
+   "name": "Confeti → Subir ×50",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Fantasma ×2",
+   "name": "Gafas de sol → Fantasma ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Alas ×80",
+   "name": "Pistola de dinero → Alas ×80",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Más alta ×50",
+   "name": "Cisne → Más alta ×50",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → A la cima",
+   "name": "Galaxia → A la cima",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Dragón",
+   "name": "Fuegos artificiales → Dragón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Al foso",
+   "name": "León → Al foso",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Subir ×3",
+   "name": "Nuevo seguidor → Subir ×3",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

@@ -21,7 +21,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombis que empujan",
+   "name": "Rosa → Zombis que empujan",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "name": "Heart → Creepers",
+   "name": "Corazón → Creepers",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Rayos con aviso ×4",
+   "name": "Corazón con los dedos → Rayos con aviso ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -195,7 +195,7 @@
    ]
   },
   {
-   "name": "Doughnut → Ghast",
+   "name": "Dónut → Ghast",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -224,7 +224,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Mecha encendida",
+   "name": "Grulla de papel → Mecha encendida",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -253,7 +253,7 @@
    ]
   },
   {
-   "name": "Cap → Murciélagos bomba ×4",
+   "name": "Gorra → Murciélagos bomba ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -282,7 +282,7 @@
    ]
   },
   {
-   "name": "Confetti → Isla de obsidiana ×15",
+   "name": "Confeti → Isla de obsidiana ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Creeper cargado",
+   "name": "Gafas de sol → Creeper cargado",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -369,7 +369,7 @@
    ]
   },
   {
-   "name": "Money Gun → Anillo de explosiones",
+   "name": "Pistola de dinero → Anillo de explosiones",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -398,7 +398,7 @@
    ]
   },
   {
-   "name": "Swan → Reacción en cadena",
+   "name": "Cisne → Reacción en cadena",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "name": "Galaxy → Ghast gigante",
+   "name": "Galaxia → Ghast gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -456,7 +456,7 @@
    ]
   },
   {
-   "name": "Fireworks → Meteorito gigante",
+   "name": "Fuegos artificiales → Meteorito gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -485,7 +485,7 @@
    ]
   },
   {
-   "name": "Lion → Bomba nuclear",
+   "name": "León → Bomba nuclear",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -542,7 +542,7 @@
    ]
   },
   {
-   "name": "Follow → Reparar tu zona ×4",
+   "name": "Nuevo seguidor → Reparar tu zona ×4",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

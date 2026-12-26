@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombis corriendo",
+   "name": "Rosa → Zombis corriendo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Cerdo veloz hacia delante ×15",
+   "name": "Corazón → Cerdo veloz hacia delante ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Muro de telarañas",
+   "name": "Corazón con los dedos → Muro de telarañas",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Campo de minas",
+   "name": "Dónut → Campo de minas",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Caballo hacia atrás ×15",
+   "name": "Grulla de papel → Caballo hacia atrás ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Devastador",
+   "name": "Gorra → Devastador",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Meta más cerca ×30",
+   "name": "Confeti → Meta más cerca ×30",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Slime gigante ×2",
+   "name": "Gafas de sol → Slime gigante ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Pasillo de wardens",
+   "name": "Pistola de dinero → Pasillo de wardens",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Magma gigante ×3",
+   "name": "Cisne → Magma gigante ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Cerdo veloz hacia delante ×60",
+   "name": "Galaxia → Cerdo veloz hacia delante ×60",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Dragón",
+   "name": "Fuegos artificiales → Dragón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Hacia atrás ×300",
+   "name": "León → Hacia atrás ×300",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Cerdo veloz hacia delante ×15",
+   "name": "Nuevo seguidor → Cerdo veloz hacia delante ×15",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

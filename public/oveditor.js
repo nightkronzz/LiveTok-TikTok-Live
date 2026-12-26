@@ -179,7 +179,7 @@ function overlayCard(name, desc, path, base, idx, deco) {
     Object.assign(frame.style, { width: w + 'px', height: h + 'px', left: Math.round((box - w * s) / 2) + 'px', transform: `scale(${s})` });
   };
   const url = m.url();
-  const card = el('div', { class: 'ov', style: `animation-delay:${(idx % 12) * 40}ms` }, prev,
+  const card = el('div', { class: 'ov', 'data-ruta': path, style: `animation-delay:${(idx % 12) * 40}ms` }, prev,
     el('div', { class: 'body' }, el('div', { class: 'row', style: 'justify-content:space-between;margin:0' }, el('h3', {}, name), el('span', { class: 'tag' }, `OBS: ${w} × ${h}`)), el('p', {}, desc),
       el('input', { class: 'ov-url', readonly: true, value: url, 'aria-label': 'URL del overlay' }),
       el('div', { class: 'row ov-btns' }, botonesUrl(url, { studio: file !== 'dock.html' }),

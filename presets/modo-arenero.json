@@ -21,7 +21,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Echar arena ×10",
+   "name": "Rosa → Echar arena ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "name": "Heart → Echar arena ×30",
+   "name": "Corazón → Echar arena ×30",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Fila entera de arena",
+   "name": "Corazón con los dedos → Fila entera de arena",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -195,7 +195,7 @@
    ]
   },
   {
-   "name": "Doughnut → Pisotón ×3",
+   "name": "Dónut → Pisotón ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -224,7 +224,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Castillo de arena",
+   "name": "Grulla de papel → Castillo de arena",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -253,7 +253,7 @@
    ]
   },
   {
-   "name": "Cap → Fila entera de arena ×3",
+   "name": "Gorra → Fila entera de arena ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -282,7 +282,7 @@
    ]
   },
   {
-   "name": "Confetti → Quitar filas ×3",
+   "name": "Confeti → Quitar filas ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Gato gigante (8 s)",
+   "name": "Gafas de sol → Gato gigante (8 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -369,7 +369,7 @@
    ]
   },
   {
-   "name": "Money Gun → Tiburón",
+   "name": "Pistola de dinero → Tiburón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -398,7 +398,7 @@
    ]
   },
   {
-   "name": "Swan → Fila entera de arena ×8",
+   "name": "Cisne → Fila entera de arena ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "name": "Galaxy → Tsunami",
+   "name": "Galaxia → Tsunami",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -456,7 +456,7 @@
    ]
   },
   {
-   "name": "Fireworks → Gusano gigante",
+   "name": "Fuegos artificiales → Gusano gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -485,7 +485,7 @@
    ]
   },
   {
-   "name": "Lion → Fila entera de arena ×30",
+   "name": "León → Fila entera de arena ×30",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -542,7 +542,7 @@
    ]
   },
   {
-   "name": "Follow → Pala gigante ×10",
+   "name": "Nuevo seguidor → Pala gigante ×10",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

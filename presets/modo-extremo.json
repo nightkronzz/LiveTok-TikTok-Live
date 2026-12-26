@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Saltos normales ×3",
+   "name": "Rosa → Saltos normales ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Bajar saltos ×3",
+   "name": "Corazón → Bajar saltos ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Plataforma con lava ×2",
+   "name": "Corazón con los dedos → Plataforma con lava ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Cadenas ×4",
+   "name": "Dónut → Cadenas ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Plataforma con esqueletos ×2",
+   "name": "Grulla de papel → Plataforma con esqueletos ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Subir saltos ×10",
+   "name": "Gorra → Subir saltos ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Cactus ×4",
+   "name": "Confeti → Cactus ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Ceguera (8 s)",
+   "name": "Gafas de sol → Ceguera (8 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Bajar saltos ×20",
+   "name": "Pistola de dinero → Bajar saltos ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Saltos normales ×40",
+   "name": "Cisne → Saltos normales ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → A la meta",
+   "name": "Galaxia → A la meta",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Agujero negro (6 s)",
+   "name": "Fuegos artificiales → Agujero negro (6 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Saltos normales ×150",
+   "name": "León → Saltos normales ×150",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Subir saltos ×3",
+   "name": "Nuevo seguidor → Subir saltos ×3",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

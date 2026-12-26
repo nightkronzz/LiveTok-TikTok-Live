@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → TNT",
+   "name": "Rosa → TNT",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Rayo ×3",
+   "name": "Corazón → Rayo ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Brocha gigante ×8",
+   "name": "Corazón con los dedos → Brocha gigante ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Columnas de agua ×4",
+   "name": "Dónut → Columnas de agua ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → TNT ×10",
+   "name": "Grulla de papel → TNT ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → 4 ghasts ×3",
+   "name": "Gorra → 4 ghasts ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Columnas de agua ×12",
+   "name": "Confeti → Columnas de agua ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Magma con TNT ×2",
+   "name": "Gafas de sol → Magma con TNT ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Pisotón ×4",
+   "name": "Pistola de dinero → Pisotón ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Dragón pintor",
+   "name": "Cisne → Dragón pintor",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Pintar todo",
+   "name": "Galaxia → Pintar todo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Bomba nuclear",
+   "name": "Fuegos artificiales → Bomba nuclear",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Borrar todo",
+   "name": "León → Borrar todo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Flechas aliadas ×10",
+   "name": "Nuevo seguidor → Flechas aliadas ×10",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

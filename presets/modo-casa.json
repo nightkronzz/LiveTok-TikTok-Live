@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Construir bloques ×3",
+   "name": "Rosa → Construir bloques ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Construir bloques ×10",
+   "name": "Corazón → Construir bloques ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Slime que come bloques",
+   "name": "Corazón con los dedos → Slime que come bloques",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Creepers ×3",
+   "name": "Dónut → Creepers ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Manos rápidas ×15",
+   "name": "Grulla de papel → Manos rápidas ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Rayo ×3",
+   "name": "Gorra → Rayo ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Slime que come bloques ×3",
+   "name": "Confeti → Slime que come bloques ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bola de demolición ×4",
+   "name": "Gafas de sol → Bola de demolición ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Creeper gigante",
+   "name": "Pistola de dinero → Creeper gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Tornado (10 s)",
+   "name": "Cisne → Tornado (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Terminar la casa",
+   "name": "Galaxia → Terminar la casa",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Pisotón ×4",
+   "name": "Fuegos artificiales → Pisotón ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Derribar la casa",
+   "name": "León → Derribar la casa",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Construir bloques ×3",
+   "name": "Nuevo seguidor → Construir bloques ×3",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

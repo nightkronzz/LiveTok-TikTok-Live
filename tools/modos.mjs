@@ -253,6 +253,8 @@ M('carrera', 'Carrera del Diamante', 'Un túnel de capas cada vez más duras y u
 
 // ---------- salida ----------
 const GIFTS = ['Rose', 'GG', 'TikTok', 'Heart', 'Finger Heart', 'Perfume', 'Doughnut', 'Paper Crane', 'Cap', 'Confetti', 'Sunglasses', 'Corgi', 'Money Gun', 'Swan', 'Galaxy', 'Fireworks', 'Lion'];
+// Cómo se llaman en los títulos de las reglas (igual que en los demás presets).
+const EN_ES = { Rose: 'Rosa', Heart: 'Corazón', 'Finger Heart': 'Corazón con los dedos', Doughnut: 'Dónut', 'Paper Crane': 'Grulla de papel', Cap: 'Gorra', Confetti: 'Confeti', Sunglasses: 'Gafas de sol', 'Money Gun': 'Pistola de dinero', Swan: 'Cisne', Galaxy: 'Galaxia', Fireworks: 'Fuegos artificiales', Lion: 'León' };
 const nombre = (m, id) => (m.ef.find(e => e[0] === id) || [])[1] || (COM[id] || [])[0] || MOBS[id];
 const UNI = { s: ' s' };
 const que = (m, e) => { const [i, k] = e.split(':'); const c = COM[i], n = nombre(m, i); if (!n) throw new Error(`${m.id}: efecto sin nombre ${i}`); return c && c[2] === 's' ? `${n} (${k} s)` : +k > 1 ? `${n} ×${k}` : n; };
@@ -267,9 +269,9 @@ for (const m of modos) {
   if (m.re.length !== GIFTS.length) throw new Error(`${m.id}: ${m.re.length} regalos`);
   const buenos = m.re.filter(e => tipo(m, e.split(':')[0]) === 'a'), ayuda = buenos[0] || m.re[0], malo = m.re.find(e => tipo(m, e.split(':')[0]) !== 'a');
   const rules = m.re.map((e, i) => { const [id, k] = e.split(':'), a = tipo(m, id) === 'a', big = i >= 12;
-    return regla(`${GIFTS[i]} → ${que(m, e)}`, { type: 'gift', gift: GIFTS[i] }, `envió {count}× {gift} → ${que(m, e)}`, a ? (big ? 'lt-epico.mp3' : 'lt-magia.mp3') : big ? 'lt-sirena.mp3' : 'lt-regalo.mp3', `lt e ${id} ${k} ${p}`, a ? 'follow' : big ? 'danger' : 'gift', 'gift', big ? 6 : 4, { perUnit: i < 5 }); });
+    return regla(`${EN_ES[GIFTS[i]] || GIFTS[i]} → ${que(m, e)}`, { type: 'gift', gift: GIFTS[i] }, `envió {count}× {gift} → ${que(m, e)}`, a ? (big ? 'lt-epico.mp3' : 'lt-magia.mp3') : big ? 'lt-sirena.mp3' : 'lt-regalo.mp3', `lt e ${id} ${k} ${p}`, a ? 'follow' : big ? 'danger' : 'gift', 'gift', big ? 6 : 4, { perUnit: i < 5 }); });
   rules.push(regla(`Cada 100 likes → ${que(m, malo)}`, { type: 'like', likes: 100 }, `¡100 likes! → ${que(m, malo)}`, 'lt-likes.mp3', `lt e ${malo.replace(':', ' ')} ${p}`, 'info', '', 3));
-  rules.push(regla(`Follow → ${que(m, ayuda)}`, { type: 'follow' }, `¡te sigue! → ${que(m, ayuda)}`, 'lt-follow.mp3', `lt e ${ayuda.replace(':', ' ')} ${p}`, 'follow', '', 4));
+  rules.push(regla(`Nuevo seguidor → ${que(m, ayuda)}`, { type: 'follow' }, `¡te sigue! → ${que(m, ayuda)}`, 'lt-follow.mp3', `lt e ${ayuda.replace(':', ' ')} ${p}`, 'follow', '', 4));
   const files = [...new Set(rules.flatMap(r => r.actions.filter(a => a.file).map(a => a.file)))];
   fs.writeFileSync(path.join(dir, `modo-${m.id}.json`), JSON.stringify({ name: m.n, game: 'Minecraft · Modos', icon: '⛏', description: m.d, requirements: 'Minecraft Java 26.3 con el servidor de LiveTok.', tags: ['minijuego', 'modo'], modo: m.id, setup: [`lt modo ${m.id} iniciar p={player}`], sounds: Object.fromEntries(files.map(f => [f, { 'lt-epico.mp3': 'epic', 'lt-magia.mp3': 'magic', 'lt-sirena.mp3': 'air raid siren', 'lt-regalo.mp3': 'cash register', 'lt-likes.mp3': 'applause', 'lt-follow.mp3': 'notification' }[f]])), rules }, null, 1));
 }

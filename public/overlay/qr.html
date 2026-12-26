@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Código QR</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 12px; box-sizing: border-box; }
+  .c { box-sizing: border-box; width: 336px; padding: 16px 18px 18px; border-radius: 28px; text-align: center; }
+  .ttl { margin-bottom: 12px; font-size: 25px; font-weight: 900; line-height: 1.15; letter-spacing: .5px; overflow-wrap: anywhere; }
+  .q { padding: 10px; border-radius: 20px; background: #fff; box-shadow: 0 12px 26px -8px rgba(0,0,0,.6); } .q svg { display: block; width: 100%; height: auto; }
+  .q.cambia { animation: gira .7s cubic-bezier(.3,1.2,.4,1); } @keyframes gira { from { opacity: 0; transform: perspective(700px) rotateY(80deg); } }
+  .pie { margin-top: 12px; font-size: 20px; font-weight: 800; line-height: 1.2; color: #f5d0fe; overflow-wrap: anywhere; }
+  .falta { font-size: 19px; font-weight: 700; line-height: 1.35; }
+  [hidden] { display: none !important; }
+  .s-lado .c { display: grid; grid-template-columns: 190px 1fr; gap: 0 20px; align-items: center; width: 560px; text-align: left; } .s-lado .q { grid-row: 1 / 3; } .s-lado .ttl { margin: 0; align-self: end; font-size: 30px; } .s-lado .pie { margin-top: 6px; align-self: start; } .s-lado .pie[hidden] ~ .ttl, .s-lado .ttl:only-of-type { align-self: center; }
+  .s-solo .c { padding: 0; background: none !important; box-shadow: none !important; backdrop-filter: none; } .s-solo .c::before, .s-solo .c::after { display: none !important; } .s-solo :is(.ttl, .pie) { display: none; }
+</style>
+</head>
+<body data-mode="fit" data-w="360" data-h="430">
+<div class="c lt-glass lt-ring lt-scale" id="c"><div class="q" id="q"></div><div class="ttl lt-grad" id="ttl"></div><div class="pie" id="pie"></div></div>
+<script src="common.js"></script>
+<script src="/qr.js"></script>
+<script>
+// Un código para abrir tu enlace con el móvil. ?url= un enlace, o varios separados por espacios (van cambiando) · ?title= · ?pie= · ?seg=10 · ?style=card|lado|solo
+const $ = id => document.getElementById(id), STYLE = LT.param('style', 'card').replace(/[^a-z]/g, '');
+document.documentElement.classList.add('s-' + STYLE);
+if (STYLE === 'lado') [document.body.dataset.w, document.body.dataset.h] = [584, 250]; if (STYLE === 'solo') [document.body.dataset.w, document.body.dataset.h] = [360, 360];
+if (STYLE !== 'lado') $('c').prepend($('ttl'));
+const L = LT.param('url', '').split(/[\s,]+/).map(x => x.trim()).filter(Boolean).slice(0, 12).map(x => x.startsWith('@') ? 'https://www.tiktok.com/' + x : /^[a-z][a-z0-9+.-]*:/i.test(x) ? x : 'https://' + x);
+if (!L.length && LT.preview) L.push('https://www.tiktok.com/@tuusuario');
+const corto = u => { try { const x = new URL(u); return decodeURI(x.host.replace(/^www\./, '') + x.pathname.replace(/\/$/, '')); } catch { return u; } };
+const T = LT.param('title', 'ESCANÉAME').trim(), P = LT.param('pie', '').trim(); $('ttl').textContent = T; $('ttl').hidden = !T;
+let i = 0;
+function pon() {
+  const u = L[i % L.length], q = $('q'); $('pie').textContent = P || corto(u);
+  try { q.replaceChildren(LT_QR.svg(u)); } catch { q.replaceChildren(LT.el('div', 'falta', 'Ese enlace es demasiado largo')); q.firstChild.style.color = '#1e1036'; }
+  q.classList.remove('cambia'); void q.offsetWidth; q.classList.add('cambia'); i++;
+}
+if (L.length) { pon(); if (L.length > 1) setInterval(pon, Math.max(4, Number(LT.param('seg', 10)) || 10) * 1000); }
+else { $('q').hidden = true; $('ttl').hidden = true; $('pie').className = 'falta'; $('pie').textContent = 'Escribe tu enlace en LiveTok: Overlays → Código QR → Editar'; }
+LT.fit();
+</script>
+</body>
+</html>

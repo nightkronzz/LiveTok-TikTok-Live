@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Dianas ×2",
+   "name": "Rosa → Dianas ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Nieve infinita rápida ×10",
+   "name": "Corazón → Nieve infinita rápida ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Sandías al almacén ×2",
+   "name": "Corazón con los dedos → Sandías al almacén ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Dianas ×12",
+   "name": "Dónut → Dianas ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Dianas más rápidas ×12",
+   "name": "Grulla de papel → Dianas más rápidas ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Bolas explosivas ×12",
+   "name": "Gorra → Bolas explosivas ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Diana zombi ×4",
+   "name": "Confeti → Diana zombi ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Calabaza en la cabeza (8 s)",
+   "name": "Gafas de sol → Calabaza en la cabeza (8 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Muralla en medio ×2",
+   "name": "Pistola de dinero → Muralla en medio ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Sandías al almacén ×15",
+   "name": "Cisne → Sandías al almacén ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Vaciar todo",
+   "name": "Galaxia → Vaciar todo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Dianas ×60",
+   "name": "Fuegos artificiales → Dianas ×60",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Calabazas al almacén ×80",
+   "name": "León → Calabazas al almacén ×80",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Nieve infinita rápida ×10",
+   "name": "Nuevo seguidor → Nieve infinita rápida ×10",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

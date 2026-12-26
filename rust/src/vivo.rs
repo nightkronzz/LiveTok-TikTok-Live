@@ -136,11 +136,15 @@ pub fn start() {
     });
 }
 
+/// El registro es uno solo: las pruebas que lo usan van de una en una.
+#[cfg(test)]
+pub static TURNO: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
     fn junta_likes_y_separa_entradas() {
+        let _turno = TURNO.lock();
         reset();
         let u = json!({ "id": "ana", "nick": "Ana" });
         for _ in 0..3 { on_event(&json!({ "type": "like", "user": u, "likes": 10 })); }

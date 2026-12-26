@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Oveja con pedido",
+   "name": "Rosa → Oveja con pedido",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Oveja con pedido ×3",
+   "name": "Corazón → Oveja con pedido ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Zombi enfermo",
+   "name": "Corazón con los dedos → Zombi enfermo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Creeper con hambre ×2",
+   "name": "Dónut → Creeper con hambre ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Manada entera ×8",
+   "name": "Grulla de papel → Manada entera ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Revolver el inventario",
+   "name": "Gorra → Revolver el inventario",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Ceguera (6 s)",
+   "name": "Confeti → Ceguera (6 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → TNT ×5",
+   "name": "Gafas de sol → TNT ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Warden con hambre",
+   "name": "Pistola de dinero → Warden con hambre",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Ayudante (atiende por ti) ×15",
+   "name": "Cisne → Ayudante (atiende por ti) ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Manada entera ×30",
+   "name": "Galaxia → Manada entera ×30",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Tornado (10 s)",
+   "name": "Fuegos artificiales → Tornado (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Manada entera ×60",
+   "name": "León → Manada entera ×60",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Ayudante (atiende por ti) ×3",
+   "name": "Nuevo seguidor → Ayudante (atiende por ti) ×3",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Bailarín con tu nombre ×3",
+   "name": "Rosa → Bailarín con tu nombre ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Pista de la próxima ronda ×2",
+   "name": "Corazón → Pista de la próxima ronda ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Barajar el suelo",
+   "name": "Corazón con los dedos → Barajar el suelo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT ×3",
+   "name": "Dónut → TNT ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Isla dorada ×3",
+   "name": "Grulla de papel → Isla dorada ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Apagón ×2",
+   "name": "Gorra → Apagón ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Quitar una vida",
+   "name": "Confeti → Quitar una vida",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Cabra que embiste ×4",
+   "name": "Gafas de sol → Cabra que embiste ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Más rondas ×5",
+   "name": "Pistola de dinero → Más rondas ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Meteorito ×4",
+   "name": "Cisne → Meteorito ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Vida extra ×5",
+   "name": "Galaxia → Vida extra ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Tornado (8 s)",
+   "name": "Fuegos artificiales → Tornado (8 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Quitar una vida ×3",
+   "name": "León → Quitar una vida ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Pista de la próxima ronda ×2",
+   "name": "Nuevo seguidor → Pista de la próxima ronda ×2",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

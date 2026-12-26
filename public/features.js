@@ -334,14 +334,14 @@ function renderUsersView() {
       : row(el('button', { class: 'btn soft', onclick: safe(async () => { const n = await ask('Nuevo desafío', 'Nombre del desafío', 'Desafío del viernes'); if (n) { await api('POST', '/api/challenge/start', { name: n }); toast('Desafío iniciado', 'ok'); LTX.onView.users(); } }) }, '▶ Iniciar desafío'),
         ch?.results?.length ? el('span', { class: 'muted small' }, `Último: «${ch.name}», ganó ${ch.results[0].nick}`) : null),
     el('h3', { class: 'mt' }, '✂ Reducir puntos'), el('p', { class: 'muted small' }, 'Baja los puntos de todos un porcentaje (los niveles se conservan). Útil si hay demasiados puntos en circulación.'),
-    row(fld('Porcentaje', inp(half, 'percent', { type: 'number', min: 1, max: 99 })), el('button', { class: 'btn soft', onclick: safe(async () => { if (await confirmBox('¿Reducir puntos?', `Todos perderán el ${half.percent}% de sus puntos. No se puede deshacer.`, 'Reducir')) { await api('POST', '/api/users/halve', { percent: half.percent }); toast('Puntos reducidos', 'ok'); LTX.onView.users(); } }) }, 'Reducir'),
+    row(fld('Porcentaje', inp(half, 'percent', { type: 'number', min: 1, max: 99 })), el('button', { class: 'btn soft', onclick: safe(async () => { if (await confirmBox('¿Reducir puntos?', `Todos perderán el ${half.percent}% de sus puntos. Antes se guarda una copia en Ajustes.`, 'Reducir')) { await api('POST', '/api/users/halve', { percent: half.percent }); toast('Puntos reducidos', 'ok'); LTX.onView.users(); } }) }, 'Reducir'),
       el('span', { class: 'muted small' }, 'Última vez: ' + (FXS.lastHalving ? new Date(FXS.lastHalving).toLocaleDateString() : 'nunca'))),
     el('h3', { class: 'mt' }, '🗑 Limpiar'),
     row(sel(reset, 'mode', [['inactive', 'Borrar usuarios inactivos'], ['zero', 'Poner todos los puntos a 0'], ['all', 'Borrar todos los usuarios']]), fld('Días sin venir', inp(reset, 'days', { type: 'number', min: 1 })),
-      el('button', { class: 'btn danger', onclick: safe(async () => { if (await confirmBox('¿Seguro?', 'Esta operación no se puede deshacer.', 'Hacerlo')) { await api('POST', '/api/points/reset', reset); toast('Hecho', 'ok'); LTX.onView.users(); } }) }, 'Aplicar')));
+      el('button', { class: 'btn danger', onclick: safe(async () => { if (await confirmBox('¿Seguro?', 'Antes se guarda una copia: la tienes en Ajustes → Copia de seguridad.', 'Hacerlo')) { await api('POST', '/api/points/reset', reset); toast('Hecho', 'ok'); LTX.onView.users(); } }) }, 'Aplicar')));
   const tbody = el('div', { class: 'user-table' });
   const search = el('input', { placeholder: 'Buscar usuario…', value: userQuery.q, oninput: e => { userQuery.q = e.target.value; loadUsers(tbody); } });
-  $('#usersCard').replaceChildren(head('👥 Espectadores', search, sel(userQuery, 'sort', [['points', 'Más puntos'], ['coins', 'Más monedas'], ['recent', 'Vistos hace poco']], () => loadUsers(tbody))), tbody);
+  $('#usersCard').replaceChildren(head('👥 Espectadores', search, sel(userQuery, 'sort', [['points', 'Más puntos'], ['coins', 'Más monedas'], ['recent', 'Vistos hace poco']], () => loadUsers(tbody)), el('a', { class: 'btn soft', href: '/api/usuarios.csv', download: 'livetok-usuarios.csv', title: 'Para abrirla con Excel u otra hoja de cálculo' }, 'Descargar lista')), tbody);
   loadUsers(tbody); loadTx(); LT_tops($('#topsCard'));
 }
 async function loadUsers(box) {

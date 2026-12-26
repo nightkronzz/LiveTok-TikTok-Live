@@ -73,7 +73,7 @@
       ]
     },
     {
-      "name": "Finger Heart → TNT",
+      "name": "Corazón con los dedos → TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -102,7 +102,7 @@
       ]
     },
     {
-      "name": "Doughnut → lluvia de 10 TNT",
+      "name": "Dónut → lluvia de 10 TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -131,7 +131,7 @@
       ]
     },
     {
-      "name": "Hand Hearts → tormenta",
+      "name": "Corazón con las manos → tormenta",
       "enabled": true,
       "cooldown": 30,
       "trigger": {
@@ -189,7 +189,7 @@
       "fallback": true
     },
     {
-      "name": "Follow → comida",
+      "name": "Nuevo seguidor → comida",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -330,7 +330,7 @@
       ]
     },
     {
-      "name": "Heart → 5 gallinas",
+      "name": "Corazón → 5 gallinas",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -388,7 +388,7 @@
       ]
     },
     {
-      "name": "Cap → ceguera",
+      "name": "Gorra → ceguera",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -417,7 +417,7 @@
       ]
     },
     {
-      "name": "Paper Crane → ¡por los aires!",
+      "name": "Grulla de papel → ¡por los aires!",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -446,7 +446,7 @@
       ]
     },
     {
-      "name": "Confetti → oleada de zombis",
+      "name": "Confeti → oleada de zombis",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -475,7 +475,7 @@
       ]
     },
     {
-      "name": "Sunglasses → 3 TNT",
+      "name": "Gafas de sol → 3 TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -533,7 +533,7 @@
       ]
     },
     {
-      "name": "Money Gun → efecto de caos al azar",
+      "name": "Pistola de dinero → efecto de caos al azar",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -562,7 +562,7 @@
       ]
     },
     {
-      "name": "Swan → se hace de noche",
+      "name": "Cisne → se hace de noche",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -591,7 +591,7 @@
       ]
     },
     {
-      "name": "Train → devastador",
+      "name": "Tren → devastador",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -620,7 +620,7 @@
       ]
     },
     {
-      "name": "Galaxy → curar + armadura",
+      "name": "Galaxia → curar + armadura",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -649,7 +649,7 @@
       ]
     },
     {
-      "name": "Fireworks → 5 creepers",
+      "name": "Fuegos artificiales → 5 creepers",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -678,7 +678,7 @@
       ]
     },
     {
-      "name": "Shooting Stars → 3 phantoms",
+      "name": "Estrellas fugaces → 3 phantoms",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -707,7 +707,7 @@
       ]
     },
     {
-      "name": "Lion → WARDEN",
+      "name": "León → WARDEN",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -741,7 +741,7 @@
       ]
     },
     {
-      "name": "Share → manzana dorada",
+      "name": "Compartir → manzana dorada",
       "enabled": true,
       "cooldown": 0,
       "trigger": {

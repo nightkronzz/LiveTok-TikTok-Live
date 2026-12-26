@@ -146,6 +146,8 @@ fn semana_de(y: i64, m: i64, d: i64) -> String {
     let n = dias_de(y, m, d); let jueves = n - (n + 3).rem_euclid(7) + 3;
     let ano = fecha_de(jueves).0; format!("{ano}-W{:02}", (jueves - dias_de(ano, 1, 1)) / 7 + 1)
 }
+/// Día de una marca de tiempo; vacío si no hay.
+pub fn fecha_ms(t: f64) -> String { if t <= 0.0 { return String::new(); } let (y, m, d) = fecha_de(t as i64 / 86_400_000); format!("{y}-{m:02}-{d:02}") }
 pub fn hoy() -> String { let t = local(); format!("{}-{:02}-{:02}", t[0], t[1], t[2]) }
 pub fn mes() -> String { let t = local(); format!("{}-{:02}", t[0], t[1]) }
 pub fn semana() -> String { let t = local(); semana_de(t[0], t[1], t[2]) }

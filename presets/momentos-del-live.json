@@ -1,0 +1,309 @@
+{
+  "name": "Momentos del live",
+  "game": "General",
+  "icon": "🎬",
+  "description": "Lo que ningún streamer debería olvidar: bienvenida al empezar, celebrar los 1000 likes y los 100 espectadores, dar las gracias a quien más apoya y despedirse bien.",
+  "requirements": "Añade a tu escena los overlays de alertas y de mensaje destacado.",
+  "tags": [
+    "metas",
+    "celebraciones",
+    "voz"
+  ],
+  "rules": [
+    {
+      "name": "Al empezar el live → bienvenida",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "live",
+        "momento": "empieza"
+      },
+      "actions": [
+        {
+          "type": "wait",
+          "ms": 8000
+        },
+        {
+          "type": "sound",
+          "file": "lt-bienvenida.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "tts",
+          "text": "¡Ya estamos en directo! Bienvenidos a todos."
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 likes → celebrarlo",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "hito",
+        "metrica": "likes",
+        "valor": 1000,
+        "repite": true
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-likes.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "¡{valor} likes!",
+          "text": "",
+          "image": "",
+          "duration": 5,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "hearts",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Cada 10000 likes → fuegos artificiales",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "hito",
+        "metrica": "likes",
+        "valor": 10000,
+        "repite": true
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fuegos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "¡{valor} likes!",
+          "text": "",
+          "image": "",
+          "duration": 5,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "100 espectadores a la vez",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "hito",
+        "metrica": "viewers",
+        "valor": 100,
+        "repite": false
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fiesta.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "¡Ya somos {valor} viéndolo!",
+          "text": "",
+          "image": "",
+          "duration": 5,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Cada 25 seguidores nuevos",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "hito",
+        "metrica": "follows",
+        "valor": 25,
+        "repite": true
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aleluya.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "¡{valor} seguidores nuevos hoy!",
+          "text": "",
+          "image": "",
+          "duration": 5,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 monedas",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "hito",
+        "metrica": "coins",
+        "valor": 1000,
+        "repite": true
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-dinero.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "¡{valor} monedas entre todos!",
+          "text": "",
+          "image": "",
+          "duration": 5,
+          "style": "info"
+        },
+        {
+          "type": "effect",
+          "effect": "confetti",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Una hora en directo",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "hito",
+        "metrica": "minutos",
+        "valor": 60,
+        "repite": true
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-campana.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{valor} minutos en directo. ¡Gracias por seguir aquí!",
+          "text": "",
+          "image": "",
+          "duration": 5,
+          "style": "info"
+        }
+      ]
+    },
+    {
+      "name": "Alguien llega a 100 monedas → gracias",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "suma",
+        "monedas": 100
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-wow.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "ya lleva {total} monedas en este live",
+          "image": "",
+          "duration": 5,
+          "style": "gift"
+        }
+      ]
+    },
+    {
+      "name": "Alguien llega a 1000 monedas → a lo grande",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "suma",
+        "monedas": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-epico.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡{total} monedas en este live!",
+          "image": "",
+          "duration": 7,
+          "style": "gift"
+        },
+        {
+          "type": "effect",
+          "effect": "fireworks",
+          "amount": 1
+        },
+        {
+          "type": "tts",
+          "text": "¡{nick} ya lleva {total} monedas! Muchísimas gracias."
+        }
+      ]
+    },
+    {
+      "name": "!pantalla → tu mensaje en grande (100 puntos)",
+      "enabled": true,
+      "cooldown": 15,
+      "cost": 100,
+      "trigger": {
+        "type": "chat",
+        "command": "!pantalla"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-ding.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "destaca",
+          "seconds": 12
+        }
+      ]
+    }
+  ],
+  "sounds": {
+    "lt-bienvenida.mp3": "hello",
+    "lt-likes.mp3": "applause",
+    "lt-fuegos.mp3": "fireworks",
+    "lt-fiesta.mp3": "party horn",
+    "lt-aleluya.mp3": "hallelujah",
+    "lt-dinero.mp3": "money",
+    "lt-campana.mp3": "church bell",
+    "lt-wow.mp3": "wow",
+    "lt-epico.mp3": "epic",
+    "lt-ding.mp3": "ding"
+  }
+}

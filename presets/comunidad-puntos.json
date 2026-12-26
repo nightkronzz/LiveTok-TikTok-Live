@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "Share → +50 puntos extra",
+      "name": "Compartir → +50 puntos extra",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -151,7 +151,7 @@
       ]
     },
     {
-      "name": "Follow → +100 puntos",
+      "name": "Nuevo seguidor → +100 puntos",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -267,7 +267,7 @@
       ]
     },
     {
-      "name": "Finger Heart → +10 puntos",
+      "name": "Corazón con los dedos → +10 puntos",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -330,7 +330,7 @@
       ]
     },
     {
-      "name": "Doughnut → +40 puntos",
+      "name": "Dónut → +40 puntos",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -364,7 +364,7 @@
       ]
     },
     {
-      "name": "Hand Heart → +150 puntos",
+      "name": "Corazón con las manos → +150 puntos",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -432,7 +432,7 @@
       ]
     },
     {
-      "name": "Money Gun → +700 puntos",
+      "name": "Pistola de dinero → +700 puntos",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -466,7 +466,7 @@
       ]
     },
     {
-      "name": "Galaxy → +1500 puntos y lluvia de premios",
+      "name": "Galaxia → +1500 puntos y lluvia de premios",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -506,7 +506,7 @@
       ]
     },
     {
-      "name": "Lion → +50000 puntos y lluvia de premios",
+      "name": "León → +50000 puntos y lluvia de premios",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,

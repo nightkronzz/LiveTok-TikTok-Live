@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Empujón",
+   "name": "Rosa → Empujón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Lluvia de flechas ×8",
+   "name": "Corazón → Lluvia de flechas ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Subir bloques ×10",
+   "name": "Corazón con los dedos → Subir bloques ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT ×2",
+   "name": "Dónut → TNT ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Guante de boxeo",
+   "name": "Grulla de papel → Guante de boxeo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Punto de control",
+   "name": "Gorra → Punto de control",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Torre más alta ×15",
+   "name": "Confeti → Torre más alta ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bajar bloques ×25",
+   "name": "Gafas de sol → Bajar bloques ×25",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Murciélago gigante",
+   "name": "Pistola de dinero → Murciélago gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Tornado (10 s)",
+   "name": "Cisne → Tornado (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → A la cima",
+   "name": "Galaxia → A la cima",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Ovni (10 s)",
+   "name": "Fuegos artificiales → Ovni (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Al suelo",
+   "name": "León → Al suelo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Subir bloques ×3",
+   "name": "Nuevo seguidor → Subir bloques ×3",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

@@ -1,0 +1,553 @@
+{
+  "name": "Juegos de terror",
+  "game": "Terror",
+  "icon": "👻",
+  "description": "El chat te apaga la linterna, te hace caminar hacia lo que da miedo y te suelta sustos de verdad en pantalla.",
+  "requirements": "El juego tiene que estar en primer plano. Son las teclas de fábrica: si las cambiaste, ajústalas en cada regla. Para los sustos, añade a tu escena el overlay de alertas.",
+  "tags": [
+    "terror",
+    "sustos",
+    "teclas"
+  ],
+  "rules": [
+    {
+      "name": "Rosa → susurro",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Rose"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fantasma.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → susurro",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        }
+      ]
+    },
+    {
+      "name": "TikTok → apagar la linterna 3 s",
+      "enabled": true,
+      "cooldown": 4,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "TikTok"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grillos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → apagar la linterna 3 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 3000
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "GG → pasos detrás de ti",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "GG"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-esqueleto.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → pasos detrás de ti",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        }
+      ]
+    },
+    {
+      "name": "Corazón → agacharte 3 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-aww.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → agacharte 3 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "ctrl",
+          "holdMs": 3000
+        }
+      ]
+    },
+    {
+      "name": "Corazón con los dedos → mirar qué hay ahí (E)",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Finger Heart"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-ding.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → mirar qué hay ahí (E)",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "e",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Perfume → adelante 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Perfume"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → adelante 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "w",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Dónut → atrás 2 s",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Doughnut"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-risa.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → atrás 2 s",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "s",
+          "holdMs": 2000
+        }
+      ]
+    },
+    {
+      "name": "Gorra → linterna loca",
+      "enabled": true,
+      "cooldown": 5,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Cap"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-glitch.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → linterna loca",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        }
+      ]
+    },
+    {
+      "name": "Confeti → risa siniestra",
+      "enabled": true,
+      "cooldown": 0,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Confetti"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-boo.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → risa siniestra",
+          "image": "gift",
+          "duration": 4,
+          "style": "gift"
+        }
+      ]
+    },
+    {
+      "name": "Corgi → susto",
+      "enabled": true,
+      "cooldown": 10,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Corgi"
+      },
+      "actions": [
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 2,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "te mandó un susto",
+          "image": "gift",
+          "duration": 4,
+          "style": "danger"
+        }
+      ]
+    },
+    {
+      "name": "Pistola de dinero → adelante 5 s sin poder parar",
+      "enabled": true,
+      "cooldown": 8,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Money Gun"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-sirena.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "envió {count}× {gift} → adelante 5 s sin poder parar",
+          "image": "gift",
+          "duration": 4,
+          "style": "danger"
+        },
+        {
+          "type": "keys",
+          "keys": "w",
+          "holdMs": 5000
+        }
+      ]
+    },
+    {
+      "name": "Galaxia → susto sin linterna",
+      "enabled": true,
+      "cooldown": 20,
+      "perUnit": false,
+      "trigger": {
+        "type": "gift",
+        "gift": "Galaxy"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-tambores.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 2500
+        },
+        {
+          "type": "media",
+          "url": "jumpscare",
+          "duration": 3,
+          "fullscreen": true,
+          "sound": "lt-grito.mp3"
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "Nuevo seguidor → susurro",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-fantasma.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "está contigo en la oscuridad…",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 likes → linterna loca",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 1000
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-glitch.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "¡1000 likes! La linterna falla…",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 300
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 300
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 300
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        }
+      ]
+    },
+    {
+      "name": "!linterna → apagarla 2 s (50 puntos)",
+      "enabled": true,
+      "cooldown": 15,
+      "cost": 50,
+      "trigger": {
+        "type": "chat",
+        "command": "!linterna"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "file": "lt-grillos.mp3",
+          "volume": 0.8
+        },
+        {
+          "type": "alert",
+          "title": "{nick}",
+          "text": "apagó la linterna",
+          "image": "",
+          "duration": 3,
+          "style": "info"
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 2000
+        },
+        {
+          "type": "keys",
+          "keys": "f",
+          "holdMs": 80
+        }
+      ]
+    }
+  ],
+  "sounds": {
+    "lt-fantasma.mp3": "minecraft phantom",
+    "lt-grillos.mp3": "crickets",
+    "lt-esqueleto.mp3": "minecraft skeleton",
+    "lt-aww.mp3": "aww",
+    "lt-ding.mp3": "ding",
+    "lt-tambores.mp3": "drum roll",
+    "lt-risa.mp3": "laugh",
+    "lt-glitch.mp3": "glitch",
+    "lt-boo.mp3": "crowd boo",
+    "lt-grito.mp3": "jumpscare",
+    "lt-sirena.mp3": "air raid siren"
+  }
+}

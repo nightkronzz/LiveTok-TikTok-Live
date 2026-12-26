@@ -21,7 +21,9 @@
 const TYPE = LT.param('type', 'likes'), SOUND = true;
 const c = document.getElementById('c'), x = c.getContext('2d');
 let W, H; const fit = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; }; fit(); addEventListener('resize', fit);
-const P = [];
+// Solo se dibuja mientras hay algo que mover: parado no gasta nada.
+let anda = false;
+const P = Object.assign([], { push(...l) { Array.prototype.push.apply(this, l); if (!anda) { anda = true; antes = 0; requestAnimationFrame(step); } } });
 const imgs = new Map();
 const pic = url => { if (!url) return null; if (!imgs.has(url)) { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = url; imgs.set(url, i); } return imgs.get(url); };
 const R = (a, b) => a + Math.random() * (b - a);
@@ -49,15 +51,22 @@ function cannon(avatar, gift, count) {
   for (let i = 0; i < n; i++) setTimeout(() => P.push({ k: 'img', a: pic(avatar), g: pic(gift), x: -40 * D, y: H * R(.6, .9), vx: R(9, 15) * D, vy: -R(9, 15) * D, s: 70 * D, life: 1, decay: .004, rot: 0, vr: R(-.1, .1), grav: .25 * D }), i * 120);
 }
 
-function step() {
-  x.clearRect(0, 0, W, H);
+// Todo se mueve a 60 pasos por segundo, vaya la escena de OBS a 30, a 60 o a 144 imágenes.
+let antes = 0, resto = 0;
+function mueve() {
   if (TYPE === 'snow' && P.length < 220 && Math.random() < .6) snowflake();
   for (let i = P.length - 1; i >= 0; i--) {
     const p = P[i];
     p.x += p.vx + (p.wob !== undefined && !p.cross ? Math.sin((p.y / D + p.wob * 40) / 40) * .6 * D : 0); p.y += p.vy;
     if (p.g) p.vy += p.g; if (p.grav) p.vy += p.grav; if (p.vr) p.rot += p.vr;
     p.life -= p.decay;
-    if (p.life <= 0 || p.y > H + 100 || p.x > W + 200 || (p.k === 'txt' && !p.cross && p.y < -60)) { P.splice(i, 1); continue; }
+    if (p.life <= 0 || p.y > H + 100 || p.x > W + 200 || (p.k === 'txt' && !p.cross && p.y < -60)) P.splice(i, 1);
+  }
+}
+function step(t) {
+  resto = antes ? Math.min(6, resto + (t - antes) / 16.667) : 1; antes = t; for (; resto >= 1; resto--) mueve();
+  x.clearRect(0, 0, W, H);
+  for (const p of P) {
     x.globalAlpha = Math.max(0, Math.min(1, p.life));
     if (p.k === 'txt' && icono(p.t)) x.drawImage(icono(p.t), p.x, p.y - p.s, p.s * 1.15, p.s * 1.15);
     else if (p.k === 'txt') { x.font = `${p.s}px "Segoe UI Emoji", sans-serif`; x.fillText(p.t, p.x, p.y); }
@@ -72,9 +81,9 @@ function step() {
     }
   }
   x.globalAlpha = 1;
-  requestAnimationFrame(step);
+  if (P.length || TYPE === 'snow') requestAnimationFrame(step); else anda = false;
 }
-step();
+if (TYPE === 'snow') snowflake();
 
 const EMOJI = /\p{Extended_Pictographic}/gu;
 if (LT.preview) {

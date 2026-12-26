@@ -162,15 +162,19 @@ async function loadState() {
   go(location.hash.slice(1) || 'home');
 }
 
+const ESTADO = { conectando: 'Conectando…', reconectando: 'Se cortó. Volviendo a conectar…', esperando: 'Esperando a que empieces', error: 'Error de conexión', 'live terminado': 'Live terminado' };
 function setStatus(st, extra = {}) {
-  const on = st === 'conectado', wait = st === 'conectando';
-  $('#liveDot').className = 'pulse ' + (on ? 'on' : wait ? 'wait' : st === 'error' ? 'err' : '');
-  $('#liveText').textContent = on ? `En vivo · @${S.settings.username || ''}` : wait ? 'Conectando…' : st === 'error' ? 'Error de conexión' : st === 'live terminado' ? 'Live terminado' : 'Desconectado';
-  $('#liveOrb').className = 'live-orb ' + (on ? 'on' : wait ? 'wait' : '');
-  $('#orbText').textContent = on ? 'EN VIVO' : wait ? '· · ·' : 'OFFLINE';
+  const on = st === 'conectado', wait = st === 'conectando' || st === 'reconectando', espera = st === 'esperando';
+  $('#liveDot').className = 'pulse ' + (on ? 'on' : wait || espera ? 'wait' : st === 'error' ? 'err' : '');
+  $('#liveText').textContent = on ? `En vivo · @${S.settings.username || ''}` : ESTADO[st] || 'Desconectado';
+  $('#liveOrb').className = 'live-orb ' + (on ? 'on' : wait || espera ? 'wait' : '');
+  $('#orbText').textContent = on ? 'EN VIVO' : espera ? 'EN ESPERA' : wait ? '· · ·' : 'OFFLINE';
+  $('#heroTxt').textContent = espera ? 'Ahora no estás en directo. LiveTok se conecta solo en cuanto empieces.' : 'Inicia tu directo en TikTok, escribe tu usuario y pulsa Conectar.';
   $('#btnConnect').disabled = on || wait;
-  if (extra.error) toast('TikTok: ' + extra.error, 'err');
+  if (extra.error) falloTikTok(extra.error);
 }
+// El mismo fallo llega por dos caminos (la respuesta y el aviso en vivo): se enseña una vez.
+function falloTikTok(m) { if (falloTikTok.m === m && Date.now() - falloTikTok.t < 4000) return; falloTikTok.m = m; falloTikTok.t = Date.now(); toast('TikTok: ' + m, 'err'); }
 
 // ---------- WebSocket ----------
 function connectWS() {
@@ -183,11 +187,15 @@ function connectWS() {
       case 'stats': renderStats(d.stats); renderTop(d.top); break;
       case 'log': addLog(d.entry); break;
       case 'gifts': S.gifts = d.gifts; if (d.updated) S.giftsUpdated = d.updated; renderGifts(); break;
-      case 'fired': { const r = document.querySelector(`.rule[data-id="${CSS.escape(d.rule)}"]`); if (r) { r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } break; }
+      case 'fired': { const r = document.querySelector(`.rule[data-id="${CSS.escape(d.rule)}"]`); if (r) { r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } (S.disparos ||= {})[d.rule] = d.total; const n = r?.querySelector('.salta'); if (n) n.textContent = saltos(d.rule); break; }
       case 'mcline': addMcLine(d.line); break;
       case 'mcstatus': renderMc(d.status); break;
       case 'mcprogress': renderProgress(d.progress); break;
       case 'bedrock': setBedrock(d.connected); break;
+      case 'saltos': S.disparos = {}; $$('.rule .salta').forEach(n => { n.textContent = ''; }); break;
+      case 'perfil': S.activeProfile = d.activeProfile; S.rules = d.rules; renderProfiles(); renderRules();
+        // La regla que se estaba editando es del perfil anterior: al guardar se añade como nueva.
+        if ($('#ruleDialog').open && editing >= 0) { editing = -1; toast('Cambió el perfil activo. Si guardas, la regla se añade a este.'); } break;
     }
   };
   ws.onclose = () => setTimeout(connectWS, 1500);
@@ -219,7 +227,14 @@ function addLog(entry) {
   $('#logs').prepend(el('div', {}, el('span', { class: 'time' }, new Date(entry.t).toLocaleTimeString()), el('span', {}, entry.text)));
   while ($('#logs').children.length > 200) $('#logs').lastChild.remove();
 }
-$('#btnConnect').onclick = safe(async () => { setStatus('conectando'); const r = await api('POST', '/api/connect', { username: $('#username').value }); S.settings.username = $('#username').value.replace(/^@/, ''); setStatus('conectado'); toast('¡Conectado al live! 🎉', 'ok'); return r; });
+$('#btnConnect').onclick = async () => {
+  setStatus('conectando');
+  try {
+    const r = await api('POST', '/api/connect', { username: $('#username').value }); S.settings.username = $('#username').value.trim().replace(/^@/, '');
+    if (r?.esperando) return setStatus('esperando');
+    setStatus('conectado'); toast('¡Conectado al live! 🎉', 'ok');
+  } catch (e) { setStatus('error'); falloTikTok(e.message); }
+};
 $('#username').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnConnect').click(); });
 $('#btnDisconnect').onclick = safe(() => api('POST', '/api/disconnect'));
 $('#btnResetSession').onclick = safe(async () => { if ($('#conservar').value !== 'siempre' || await confirmBox('Empezar de cero', 'Los tops y los contadores guardados se ponen a cero.', 'Empezar de cero')) await api('POST', '/api/session/reset'); });
@@ -247,7 +262,8 @@ $('#btnRenameProfile').onclick = safe(async () => { const a = S.profiles.find(p 
 $('#btnDeleteProfile').onclick = safe(async () => { const a = S.profiles.find(p => p.id === S.activeProfile); if (await confirmBox('¿Eliminar el perfil?', `Se borrarán «${a.name}» y sus ${a.count} reglas.`, 'Eliminar')) applyProfiles(await api('DELETE', `/api/profiles/${a.id}`)); });
 
 // ---------- reglas ----------
-const TRIG = { gift: ['🎁', 'Regalo'], like: ['❤', 'Likes'], follow: ['💜', 'Follow'], share: ['🔁', 'Share'], chat: ['💬', 'Comando'], join: ['👋', 'Entrada'], subscribe: ['⭐', 'Suscripción'] };
+const TRIG = { gift: ['🎁', 'Regalo'], like: ['❤', 'Likes'], follow: ['💜', 'Follow'], share: ['🔁', 'Share'], chat: ['💬', 'Comando'], join: ['👋', 'Entrada'], subscribe: ['⭐', 'Suscripción'], hito: ['🎯', 'Al llegar a una cifra'], suma: ['💰', 'Suma de regalos'], live: ['🎬', 'Empieza o termina el live'], tecla: ['⌨', 'Una tecla'] };
+const METRICA = { likes: 'likes', coins: 'monedas', gifts: 'regalos', follows: 'seguidores nuevos', shares: 'compartidos', chats: 'mensajes', subs: 'suscripciones', viewers: 'espectadores a la vez', minutos: 'minutos de live' };
 const ACT = {
   alert: ['🔔', 'Alerta'], effect: ['🎉', 'Efecto'], sound: ['🔊', 'Sonido'], media: ['🖼', 'Imagen / video / jumpscare'], tts: ['🗣', 'Texto a voz'],
   minecraft: ['⛏', 'Minecraft'], roblox: ['🟥', 'Roblox'], keys: ['⌨', 'Teclas'], wheel: ['🎡', 'Girar ruleta'], obs: ['🎬', 'OBS'], points: ['🏆', 'Puntos'], webhook: ['🌐', 'Webhook'], wait: ['⏱', 'Esperar'],
@@ -256,11 +272,15 @@ const ACT = {
 let ruleFilter = 'all';
 function describeTrigger(t, r) {
   const bits = [];
-  if (t.type === 'gift') bits.push(t.gift ? (giftByName(t.gift, t.giftCoins)?.name || t.gift) + (t.giftCoins ? ` (${fmt(t.giftCoins)} 💰)` : '') : 'Cualquier regalo', t.minCoins ? `≥ ${t.minCoins} 💰` : '', r.minQuantity > 1 ? `×${r.minQuantity}+` : '');
+  if (t.type === 'gift') bits.push(t.gift ? (giftByName(t.gift, t.giftCoins)?.name || t.gift) + (t.giftCoins ? ` (${fmt(t.giftCoins)} 💰)` : '') : 'Cualquier regalo', t.minCoins ? `≥ ${fmt(t.minCoins)} 💰` : '', t.maxCoins ? `≤ ${fmt(t.maxCoins)} 💰` : '', r.minQuantity > 1 ? `×${r.minQuantity}+` : '');
   else if (t.type === 'like') bits.push(`cada ${fmt(t.likes || 1)} likes`);
   else if (t.type === 'chat') bits.push(t.command || 'cualquier mensaje');
   else if (t.type === 'redeem') bits.push('🎟 ' + (t.reward || 'cualquier recompensa'));
   else if (t.type === 'raid') bits.push('🚀 raid' + (t.minViewers ? ` ≥ ${t.minViewers}` : ''));
+  else if (t.type === 'hito') bits.push(`${t.repite ? 'cada' : 'al llegar a'} ${fmt(t.valor)} ${METRICA[t.metrica] || ''}`);
+  else if (t.type === 'suma') bits.push(`${t.repite === false ? 'cuando alguien suma' : 'cada vez que alguien suma'} ${fmt(t.monedas)} monedas`);
+  else if (t.type === 'tecla') bits.push(t.tecla ? 'al pulsar ' + t.tecla : 'falta elegir la tecla');
+  else if (t.type === 'live') bits.push(t.momento === 'acaba' ? 'al terminar el live' : 'al empezar el live');
   else bits.push(TRIG[t.type]?.[1] || t.type);
   if (t.platform) bits.unshift({ tiktok: 'Solo TikTok', kick: 'Solo Kick', twitch: 'Solo Twitch' }[t.platform] || t.platform);
   if (r.cooldown) bits.push(`⏳${r.cooldown}s`); if (r.userCooldown) bits.push(`👤${r.userCooldown}s`); if (r.oncePerUser) bits.push('1×/usuario'); if (r.fallback) bits.push('comodín');
@@ -268,9 +288,10 @@ function describeTrigger(t, r) {
 }
 function describeAction(a) {
   const d = { alert: a.text, minecraft: (a.command || '').split('\n')[0], keys: a.keys, tts: a.text, sound: a.file, effect: a.effect, points: a.amount, webhook: a.url, wait: (a.ms || 500) + ' ms',
-    roblox: typeof LTRoblox === 'object' ? LTRoblox.describe(a) : a.accion, media: a.url, wheel: (S.wheels.find(w => w.id === a.wheel) || {}).name, obs: a.op === 'scene' ? 'escena ' + a.scene : `fuente ${a.source}` }[a.type];
+    roblox: typeof LTRoblox === 'object' ? LTRoblox.describe(a) : a.accion, media: a.url, wheel: (S.wheels.find(w => w.id === a.wheel) || {}).name, obs: a.op === 'scene' ? 'escena ' + a.scene : `fuente ${a.source}` }[a.type] ?? LTX.describe?.[a.type]?.(a);
   return el('span', { class: 'achip', title: d || '' }, (ACT[a.type]?.[0] || '') + ' ', el('b', {}, ACT[a.type]?.[1] || a.type), d ? ': ' + d : '', a.repeat > 1 ? ` ×${a.repeat}` : '');
 }
+const saltos = id => { const n = S.disparos?.[id]; return n ? `${fmt(n)} ${n === 1 ? 'vez' : 'veces'} en este live` : ''; };
 function renderRules() {
   $('#navRuleCount').textContent = S.rules.length;
   const q = $('#ruleSearch').value.toLowerCase();
@@ -282,7 +303,7 @@ function renderRules() {
     return el('div', { class: 'rule' + (r.enabled ? '' : ' off'), 'data-id': r.id, style: `animation-delay:${Math.min(n, 12) * 25}ms` },
       toggle,
       el('div', { class: 'ico' }, g?.image ? el('img', { src: g.image }) : (TRIG[r.trigger?.type]?.[0] || '⚡')),
-      el('div', { class: 'when' }, el('b', {}, r.name), el('small', {}, describeTrigger(r.trigger || {}, r))),
+      el('div', { class: 'when' }, el('b', {}, r.name), el('small', {}, describeTrigger(r.trigger || {}, r)), el('small', { class: 'salta' }, saltos(r.id))),
       el('div', { class: 'what' }, (r.actions || []).map(describeAction)),
       el('div', { class: 'acts' },
         el('button', { class: 'btn tiny soft', onclick: safe(() => testRule(r)) }, '▶ Probar'),
@@ -294,6 +315,7 @@ $$('#ruleFilter button').forEach(b => b.onclick = () => { ruleFilter = b.dataset
 async function saveRules() { S.rules = await api('PUT', '/api/rules', S.rules); const p = S.profiles.find(x => x.id === S.activeProfile); if (p) p.count = S.rules.length; renderRules(); renderProfiles(); }
 async function testRule(r) {
   const t = r.trigger || {};
+  if (['hito', 'suma', 'live', 'tecla'].includes(t.type)) { await api('POST', `/api/regla/${r.id}/prueba`); return toast('Regla probada'); }
   const g = t.gift ? giftByName(t.gift, t.giftCoins) : S.gifts.find(x => x.coins >= (t.minCoins || 0));
   await api('POST', '/api/simulate', { type: t.type, nick: 'Tester', gift: g?.id ?? t.gift, count: Math.max(1, r.minQuantity || 1), likes: t.likes || 1, comment: (t.command || 'hola') + ' prueba' });
   toast('Evento de prueba enviado');
@@ -309,12 +331,13 @@ function openRule(i) {
   const f = F(), t = draft.trigger;
   $('#ruleDialogTitle').textContent = i >= 0 ? 'Editar regla' : 'Nueva regla';
   f.name.value = draft.name; f.minCoins.value = t.minCoins || ''; f.minQuantity.value = draft.minQuantity || ''; f.likes.value = t.likes || 100; f.command.value = t.command || '';
+  f.maxCoins.value = t.maxCoins || ''; f.metrica.value = t.metrica || 'likes'; f.valor.value = t.valor || 1000; f.repite.checked = t.repite !== false; f.monedas.value = t.monedas || 100; f.sumaRepite.checked = t.repite !== false; f.momento.value = t.momento || 'empieza'; $('#reglaTecla').replaceChildren(hotkeyInput(draft.trigger, 'tecla'));
   const w = draft.who || { mode: 'all' };
   f.whoMode.value = w.mode || 'all'; f.whoLevel.value = w.minLevel || ''; f.whoTop.value = w.topGifters || ''; f.whoList.value = (w.list || []).join(', '); f.cost.value = draft.cost || '';
   syncWho();
   f.cooldown.value = draft.cooldown || 0; f.userCooldown.value = draft.userCooldown || 0; f.perUnit.checked = !!draft.perUnit; f.oncePerUser.checked = !!draft.oncePerUser; f.fallback.checked = !!draft.fallback;f.enabled.checked = draft.enabled !== false;
   setTrigger(t.type); renderGiftSelect(); renderActions(); renderActionAdd();
-  $('#btnDeleteRule').style.visibility = i >= 0 ? 'visible' : 'hidden';
+  $('#btnDeleteRule').style.visibility = i >= 0 ? 'visible' : 'hidden'; $('#btnDupRule').hidden = i < 0;
   $('#ruleDialog').showModal();
 }
 function syncWho() { const m = F().whoMode.value; $$('#ruleForm [data-who]').forEach(d => d.style.display = d.dataset.who === m ? '' : 'none'); }
@@ -383,6 +406,7 @@ $('#btnGiftRefresh').onclick = async e => {
 };
 
 const opts = list => list.map(o => Array.isArray(o) ? o : [o, o]);
+const CAMPOS = {}; // campos con su propio control: { tipo: (acción, clave, etiqueta, clase) => elemento }
 const FIELDS = {
   alert: [['title', 'Título', 'text'], ['text', 'Texto', 'text'], ['image', 'Imagen', 'select', () => opts([['gift', 'Imagen del regalo'], ['', 'Avatar del usuario'], ...S.media.filter(m => /\.(png|jpe?g|gif|webp)$/i.test(m)).map(m => ['/media/' + m, m])])],
     ['sound', 'Sonido', 'select', () => opts([['', '(ninguno)'], ...S.media.filter(m => /\.(mp3|wav|ogg)$/i.test(m)).map(m => [m, m])])], ['duration', 'Duración (s)', 'number'],
@@ -425,6 +449,7 @@ function renderActions() {
     const fields = (FIELDS[a.type] || []).map(([k, label, type, list, cls]) => {
       const set = v => { a[k] = type === 'number' ? (v === '' ? undefined : Number(v)) : v; };
       if (type === 'voice') { if (typeof loadAllVoices === 'function' && !ALLV) loadAllVoices().then(() => renderActions()); return el('label', { class: 'field ' + (cls || '') }, label, typeof voicePicker === 'function' ? voicePicker(a, k, { blank: '(la del chat)' }) : el('input', { value: a[k] ?? '', oninput: e => set(e.target.value) })); }
+      if (CAMPOS[type]) return CAMPOS[type](a, k, label, cls);
       if (type === 'checkbox') return el('label', { class: 'switch ' + (cls || '') }, el('input', { type: 'checkbox', checked: !!a[k], onchange: e => { a[k] = e.target.checked; } }), el('i'), label);
       let input;
       if (type === 'select') { const l = list(); if (a[k] === undefined && l[0]) a[k] = l[0][0]; input = el('select', { onchange: e => set(e.target.value) }, l.map(([v, t]) => el('option', { value: v, selected: String(a[k] ?? '') === String(v) }, t))); }
@@ -451,7 +476,12 @@ function collectRule() {
     trigger.gift = draft.trigger.gift || '';
     if (trigger.gift && draft.trigger.giftCoins) trigger.giftCoins = draft.trigger.giftCoins;
     if (f.minCoins.value) trigger.minCoins = Number(f.minCoins.value);
+    if (Number(f.maxCoins.value) > 0) trigger.maxCoins = Number(f.maxCoins.value);
   }
+  if (t === 'hito') Object.assign(trigger, { metrica: f.metrica.value, valor: Math.max(1, Number(f.valor.value) || 1000), repite: f.repite.checked });
+  if (t === 'suma') Object.assign(trigger, { monedas: Math.max(1, Number(f.monedas.value) || 100), repite: f.sumaRepite.checked });
+  if (t === 'live') trigger.momento = f.momento.value;
+  if (t === 'tecla') trigger.tecla = draft.trigger.tecla || '';
   if (t === 'like') trigger.likes = Number(f.likes.value) || 1;
   if (t === 'chat') trigger.command = f.command.value.trim();
   return {
@@ -466,6 +496,7 @@ function collectRule() {
 $('#btnSaveRule').onclick = safe(async () => {
   const rule = collectRule();
   if (!rule.actions.length) throw new Error('La regla necesita al menos una acción');
+  if (rule.trigger.type === 'tecla' && !rule.trigger.tecla) throw new Error('Elige la tecla que lanza la regla');
   if (editing >= 0) S.rules[editing] = rule; else S.rules.push(rule);
   await saveRules(); $('#ruleDialog').close(); toast('Regla guardada', 'ok');
 });
@@ -474,6 +505,8 @@ async function testRuleDraft() {
   for (const a of draft.actions) await api('POST', '/api/test-action', a);
   toast('Acciones ejecutadas', 'ok');
 }
+// Una copia que se abre para cambiarla; no se guarda hasta pulsar «Guardar regla».
+$('#btnDupRule').onclick = () => { const r = structuredClone(collectRule()); r.name = r.name + ' (copia)'; S.rules.push(r); const i = S.rules.length - 1; $('#ruleDialog').close(); openRule(i); S.rules.pop(); editing = -1; $('#ruleDialogTitle').textContent = 'Nueva regla'; $('#btnDupRule').hidden = true; $('#btnDeleteRule').style.visibility = 'hidden'; };
 $('#btnDeleteRule').onclick = safe(async () => {
   if (!await confirmBox('¿Eliminar esta regla?', S.rules[editing].name, 'Eliminar')) return;
   S.rules.splice(editing, 1); await saveRules(); $('#ruleDialog').close();

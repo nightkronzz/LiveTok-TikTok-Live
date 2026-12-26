@@ -117,10 +117,10 @@
   // ============ Discord ============
   LTX.onState.push(() => {
     const h = $('#setDiscord'); if (!h || h.contains(document.activeElement)) return;
-    const c = structuredClone(S.settings.discord || { enabled: false, url: '', texto: '', mencion: false });
+    const c = structuredClone(S.settings.discord || { enabled: false, url: '', texto: '', mencion: false, resumen: false });
     const guarda = async () => { const s = await api('PUT', '/api/settings', { discord: c }); S.settings.discord = s.discord; };
     h.replaceChildren(head('Avisar en Discord', sw(c, 'enabled', 'Activado', safe(guarda))), el('p', { class: 'muted small' }, 'Cuando empieces live, LiveTok lo escribe en tu servidor con el enlace. En Discord: Ajustes del canal → Integraciones → Webhooks → Nuevo webhook → Copiar URL.'),
-      fld('URL del webhook', inp(c, 'url', { type: 'password', ph: 'https://discord.com/api/webhooks/…' })), fld('Mensaje', el('textarea', { rows: 3, oninput: e => { c.texto = e.target.value; } }, c.texto), 'Puedes usar {canal} y {enlace}'), sw(c, 'mencion', 'Avisar a todos con @everyone'),
+      fld('URL del webhook', inp(c, 'url', { type: 'password', ph: 'https://discord.com/api/webhooks/…' })), fld('Mensaje', el('textarea', { rows: 3, oninput: e => { c.texto = e.target.value; } }, c.texto), 'Puedes usar {canal} y {enlace}'), sw(c, 'mencion', 'Avisar a todos con @everyone'), sw(c, 'resumen', 'Al terminar, mandar también el resumen del live'),
       row(el('button', { class: 'btn primary', onclick: safe(async () => { if (c.url.trim()) c.enabled = true; await guarda(); h.querySelector('input[type=checkbox]').checked = c.enabled; toast('Guardado', 'ok'); }) }, 'Guardar'), el('button', { class: 'btn soft', onclick: safe(async () => { await api('POST', '/api/discord/prueba', c); toast('Mensaje enviado a Discord', 'ok'); }) }, 'Enviar uno de prueba')));
   });
 })();

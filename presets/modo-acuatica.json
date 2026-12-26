@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Empujón",
+   "name": "Rosa → Empujón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Obstáculos más lentos ×10",
+   "name": "Corazón → Obstáculos más lentos ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Pelota gigante",
+   "name": "Corazón con los dedos → Pelota gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Obstáculos más rápidos ×10",
+   "name": "Dónut → Obstáculos más rápidos ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Saltar nivel",
+   "name": "Grulla de papel → Saltar nivel",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Tiburón",
+   "name": "Gorra → Tiburón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Repetir el nivel",
+   "name": "Confeti → Repetir el nivel",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Murciélago gigante",
+   "name": "Gafas de sol → Murciélago gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → La piscina es lava ×12",
+   "name": "Pistola de dinero → La piscina es lava ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Tsunami",
+   "name": "Cisne → Tsunami",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Saltar nivel ×5",
+   "name": "Galaxia → Saltar nivel ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Agujero negro (6 s)",
+   "name": "Fuegos artificiales → Agujero negro (6 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Volver un nivel ×5",
+   "name": "León → Volver un nivel ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Punto de control",
+   "name": "Nuevo seguidor → Punto de control",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

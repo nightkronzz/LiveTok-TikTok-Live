@@ -14,7 +14,8 @@
 
 <header class="titlebar">
   <div class="brand"><img src="/icon.png" alt=""><span>LiveTok</span><small id="appVersion"></small></div>
-  <div class="tb-status" id="tbStatus"><span class="pulse" id="liveDot"></span><span id="liveText">Desconectado</span></div>
+  <button type="button" class="tb-busca" id="btnBusca" title="Buscar en LiveTok (Ctrl + K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
+  <div class="tb-status"><span class="pulse" id="liveDot"></span><span id="liveText">Desconectado</span></div>
 </header>
 
 <aside class="sidebar">
@@ -37,7 +38,7 @@
     <div class="hero card glow">
       <div class="hero-left">
         <h1>Conecta tu <span class="grad">TikTok LIVE</span></h1>
-        <p class="muted">Inicia tu directo en TikTok, escribe tu usuario y pulsa Conectar.</p>
+        <p class="muted" id="heroTxt">Inicia tu directo en TikTok, escribe tu usuario y pulsa Conectar.</p>
         <div class="row">
           <div class="input-icon"><span>@</span><input id="username" placeholder="tu_usuario" autocomplete="off"></div>
           <button id="btnConnect" class="btn primary lg">Conectar</button>
@@ -133,7 +134,7 @@
       </div>
     </div>
     <div id="rulesList" class="rules"></div>
-    <p class="muted small">Variables: <code>{nick}</code> <code>{user}</code> <code>{gift}</code> <code>{count}</code> <code>{coins}</code> <code>{comment}</code> <code>{args}</code> <code>{likes}</code> <code>{player}</code></p>
+    <p class="muted small">Variables: <code>{nick}</code> <code>{user}</code> <code>{gift}</code> <code>{count}</code> <code>{coins}</code> <code>{comment}</code> <code>{args}</code> <code>{likes}</code> <code>{total}</code> <code>{valor}</code> <code>{player}</code></p>
   </section>
 
   <!-- ============ REGALOS ============ -->
@@ -422,7 +423,9 @@
         <h2>Copia de seguridad</h2>
         <p class="muted small">Exporta tus perfiles, reglas, ruletas y metas para pasarlos a otro PC o compartirlos.</p>
         <div class="row"><a class="btn soft" href="/api/export" download>⬇ Exportar</a><label class="btn soft">⬆ Importar<input type="file" id="importInput" accept=".json" hidden></label></div>
+        <div id="setCopias"></div>
       </div>
+      <div class="card" id="setLuces"></div>
       <div class="card" id="setSocial"></div>
       <div class="card" id="setDiscord"></div>
     </div>
@@ -459,18 +462,29 @@
         <button type="button" data-t="chat">💬<span>Comando</span></button>
         <button type="button" data-t="join">👋<span>Entrada</span></button>
         <button type="button" data-t="subscribe">⭐<span>Suscripción</span></button>
+        <button type="button" data-t="hito">🎯<span>Al llegar a…</span></button>
+        <button type="button" data-t="suma">💰<span>Suma de regalos</span></button>
+        <button type="button" data-t="live">🎬<span>Inicio o final</span></button>
+        <button type="button" data-t="tecla">⌨<span>Una tecla</span></button>
       </div>
       <input type="hidden" name="ttype">
       <div data-for="gift">
         <div class="row">
           <div class="field grow">Regalo <div class="gift-select" id="giftSelect"></div></div>
           <label class="field">Mín. monedas <input name="minCoins" type="number" min="0" placeholder="0"></label>
+          <label class="field">Máx. monedas <input name="maxCoins" type="number" min="0" placeholder="Sin tope"></label>
           <label class="field">Cantidad mínima <input name="minQuantity" type="number" min="1" placeholder="1"></label>
         </div>
         <label class="switch"><input type="checkbox" name="perUnit"><i></i> Repetir por cada unidad (×5 rosas = 5 veces)</label>
       </div>
       <div data-for="like"><label class="field">Cada N likes <input name="likes" type="number" min="1"></label></div>
       <div data-for="chat"><label class="field">Comando <input name="command" placeholder="!tnt"></label></div>
+      <div data-for="hito"><div class="row"><label class="field">Cuando el live llegue a <input name="valor" type="number" min="1"></label><label class="field">De qué <select name="metrica"><option value="likes">Likes</option><option value="coins">Monedas</option><option value="gifts">Regalos</option><option value="follows">Seguidores nuevos</option><option value="shares">Compartidos</option><option value="chats">Mensajes</option><option value="subs">Suscripciones</option><option value="viewers">Espectadores a la vez</option><option value="minutos">Minutos de live</option></select></label></div>
+        <label class="switch"><input type="checkbox" name="repite"><i></i> Repetir cada vez que se junte otra vez esa cantidad</label></div>
+      <div data-for="suma"><label class="field">Cuando una persona sume estas monedas en el live <input name="monedas" type="number" min="1"></label>
+        <label class="switch"><input type="checkbox" name="sumaRepite"><i></i> Repetir cada vez que vuelva a sumar lo mismo</label></div>
+      <div data-for="tecla"><div class="field">Tecla <span id="reglaTecla"></span><small class="muted">Funciona aunque estés dentro del juego. Elige una que no uses para jugar, por ejemplo Ctrl+Alt+1.</small></div></div>
+      <div data-for="live"><label class="field">Cuándo <select name="momento"><option value="empieza">Al empezar el live</option><option value="acaba">Al terminar el live</option></select></label></div>
       <div class="lbl">Hacer <small class="muted">una o varias cosas, en orden</small></div>
       <div id="actionsList"></div>
       <div class="action-add" id="actionAdd"></div>
@@ -497,7 +511,7 @@
       <label class="switch"><input type="checkbox" name="enabled"><i></i> Regla activa</label>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn danger" id="btnDeleteRule">Eliminar</button>
+      <div class="row"><button type="button" class="btn danger" id="btnDeleteRule">Eliminar</button><button type="button" class="btn ghost" id="btnDupRule">Duplicar</button></div>
       <div class="row"><button type="button" class="btn soft" id="btnTestRuleDialog">Probar</button><button value="cancel" class="btn ghost" formnovalidate>Cancelar</button><button type="button" class="btn primary" id="btnSaveRule">Guardar regla</button></div>
     </div>
   </form>
@@ -557,6 +571,7 @@
 <script src="/qr.js"></script>
 <script src="/publico.js"></script>
 <script src="/historial.js"></script>
+<script src="/momentos.js"></script>
 <script src="/comunidad.js"></script>
 <script src="/movil.js"></script>
 <script src="/linea.js"></script>

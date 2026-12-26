@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Empujón",
+   "name": "Rosa → Empujón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Más obstáculos ×3",
+   "name": "Corazón → Más obstáculos ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Mostrar el camino ×10",
+   "name": "Corazón con los dedos → Mostrar el camino ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Empujón ×5",
+   "name": "Dónut → Empujón ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Saltar nivel",
+   "name": "Grulla de papel → Saltar nivel",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Volver un nivel",
+   "name": "Gorra → Volver un nivel",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Mareo (10 s)",
+   "name": "Confeti → Mareo (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Más obstáculos ×10",
+   "name": "Gafas de sol → Más obstáculos ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Ceguera (8 s)",
+   "name": "Pistola de dinero → Ceguera (8 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Volver un nivel ×3",
+   "name": "Cisne → Volver un nivel ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Saltar nivel ×5",
+   "name": "Galaxia → Saltar nivel ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Tornado (10 s)",
+   "name": "Fuegos artificiales → Tornado (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Volver un nivel ×20",
+   "name": "León → Volver un nivel ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Caer más lento ×6",
+   "name": "Nuevo seguidor → Caer más lento ×6",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

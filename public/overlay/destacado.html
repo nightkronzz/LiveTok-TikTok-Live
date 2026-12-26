@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Mensaje destacado</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  .c { box-sizing: border-box; display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 20px; width: 720px; margin: 14px 10px 10px; padding: 18px 26px 18px 18px; border-radius: 30px; }
+  .c.on { animation: ent .7s cubic-bezier(.2,1.4,.4,1) both; } .c.off { animation: sal .4s ease-in both; }
+  @keyframes ent { from { opacity: 0; transform: translateY(40px) scale(.86); } } @keyframes sal { to { opacity: 0; transform: translateY(-26px) scale(.94); } }
+  .av { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 46px; font-weight: 900; font-style: normal; box-shadow: 0 0 0 4px rgba(255,255,255,.92), 0 0 0 9px var(--lt-p2), 0 12px 26px rgba(0,0,0,.5); }
+  .tx { min-width: 0; } .nm { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; color: #f5d0fe; line-height: 1.2; } .nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+  .t { margin-top: 4px; font-size: calc(36px * var(--k, 1)); font-weight: 800; line-height: 1.16; overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+  [hidden] { display: none !important; }
+  /* Rótulo ancho, como en la tele */
+  .s-barra .c { grid-template-columns: 78px 1fr; width: 1120px; padding: 12px 30px 12px 14px; border-radius: 22px; } .s-barra .av { width: 78px; height: 78px; font-size: 34px; border-radius: 18px; box-shadow: 0 0 0 3px rgba(255,255,255,.92); } .s-barra .nm { font-size: 19px; } .s-barra .t { font-size: calc(30px * var(--k, 1)); margin-top: 0; }
+  /* Bocadillo: el nombre debajo y la foto al lado */
+  .s-globo .c { grid-template-columns: 96px 1fr; align-items: end; padding: 0; background: none !important; box-shadow: none !important; backdrop-filter: none; } .s-globo .c::before, .s-globo .c::after { display: none !important; } .s-globo .av { width: 96px; height: 96px; }
+  .s-globo .tx { display: flex; flex-direction: column; } .s-globo .t { order: -1; position: relative; margin: 0 0 8px; padding: 18px 24px; border-radius: 28px 28px 28px 6px; background: #fff; color: #1e1036; text-shadow: none; box-shadow: 0 14px 30px -8px rgba(0,0,0,.6); } .s-globo .nm { color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,.85); }
+</style>
+</head>
+<body data-mode="fit" data-w="744" data-h="250">
+<div class="c lt-glass lt-ring lt-scale" id="c" hidden><div id="av"></div><div class="tx"><div class="nm"><b id="nm"></b><span id="pf"></span></div><div class="t" id="t"></div></div></div>
+<script src="common.js"></script>
+<script>
+// El mensaje del chat que eliges desde «En directo», el chat flotante o una regla. ?style=card|barra|globo
+const $ = id => document.getElementById(id), STYLE = LT.param('style', 'card').replace(/[^a-z]/g, '');
+document.documentElement.classList.add('s-' + STYLE);
+if (STYLE === 'barra') [document.body.dataset.w, document.body.dataset.h] = [1144, 170];
+let id = 0, fin = 0;
+function quita() { const c = $('c'); clearTimeout(fin); if (c.hidden || c.classList.contains('off')) return; id = 0; c.classList.replace('on', 'off'); fin = setTimeout(() => { c.hidden = true; }, 420); }
+function pon(d) {
+  if (!d) return quita();
+  if (d.id === id) return;
+  id = d.id; clearTimeout(fin); const c = $('c'), n = d.comment.length;
+  $('av').replaceChildren(LT.face(d.user, 'av')); $('nm').textContent = d.user.nick; $('pf').replaceChildren(LT.pf({ platform: d.platform })); $('t').textContent = d.comment;
+  // Los mensajes largos se escriben más pequeños para que se lean enteros.
+  $('t').style.setProperty('--k', n > 180 ? .6 : n > 110 ? .72 : n > 60 ? .86 : 1);
+  c.hidden = false; c.classList.remove('on', 'off'); void c.offsetWidth; c.classList.add('on'); LT.fit();
+  if (d.queda > 0) fin = setTimeout(quita, d.queda);
+}
+if (LT.preview) {
+  const l = [['Valentina', '¿Vas a jugar mañana con nosotros?'], ['Mateo_gg', 'Llevo todo el live riéndome, eres lo mejor de la semana'], ['Sofi', '¡Primera vez aquí y ya me quedo!']]; let i = 0;
+  const f = () => { const [nick, comment] = l[i++ % l.length]; pon({ id: i, user: { nick }, comment, platform: 'tiktok' }); }; f(); setInterval(f, 5000);
+} else LT.on(m => { if (m.kind === 'destaca') pon(m.d); });
+</script>
+</body>
+</html>

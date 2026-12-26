@@ -21,7 +21,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombi",
+   "name": "Rosa → Zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "name": "Heart → Esqueleto ×2",
+   "name": "Corazón → Esqueleto ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Cofre de botín",
+   "name": "Corazón con los dedos → Cofre de botín",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -195,7 +195,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT en tus pies ×3",
+   "name": "Dónut → TNT en tus pies ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -224,7 +224,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Telarañas ×5",
+   "name": "Grulla de papel → Telarañas ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -253,7 +253,7 @@
    ]
   },
   {
-   "name": "Cap → Súper cofre",
+   "name": "Gorra → Súper cofre",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -282,7 +282,7 @@
    ]
   },
   {
-   "name": "Confetti → Bruja ×2",
+   "name": "Confeti → Bruja ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Enjambre de abejas ×8",
+   "name": "Gafas de sol → Enjambre de abejas ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -369,7 +369,7 @@
    ]
   },
   {
-   "name": "Money Gun → Devastador",
+   "name": "Pistola de dinero → Devastador",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -398,7 +398,7 @@
    ]
   },
   {
-   "name": "Swan → Jefe al azar",
+   "name": "Cisne → Jefe al azar",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "name": "Galaxy → Portal del Nether ×8",
+   "name": "Galaxia → Portal del Nether ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -456,7 +456,7 @@
    ]
   },
   {
-   "name": "Fireworks → Warden",
+   "name": "Fuegos artificiales → Warden",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -485,7 +485,7 @@
    ]
   },
   {
-   "name": "Lion → Bomba nuclear",
+   "name": "León → Bomba nuclear",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -542,7 +542,7 @@
    ]
   },
   {
-   "name": "Follow → Comida ×5",
+   "name": "Nuevo seguidor → Comida ×5",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

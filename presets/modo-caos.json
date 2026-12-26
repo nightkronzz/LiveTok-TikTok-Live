@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Criaturas al azar ×2",
+   "name": "Rosa → Criaturas al azar ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Parar la ruleta ×15",
+   "name": "Corazón → Parar la ruleta ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Criaturas al azar ×6",
+   "name": "Corazón con los dedos → Criaturas al azar ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Desastres dobles ×2",
+   "name": "Dónut → Desastres dobles ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Subir de nivel",
+   "name": "Grulla de papel → Subir de nivel",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Ruleta más rápida ×40",
+   "name": "Gorra → Ruleta más rápida ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Desastre ahora mismo ×3",
+   "name": "Confeti → Desastre ahora mismo ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bajar de nivel",
+   "name": "Gafas de sol → Bajar de nivel",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Parar la ruleta ×40",
+   "name": "Pistola de dinero → Parar la ruleta ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Desastres dobles ×5",
+   "name": "Cisne → Desastres dobles ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Desastre ahora mismo ×5",
+   "name": "Galaxia → Desastre ahora mismo ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Subir de nivel ×3",
+   "name": "Fuegos artificiales → Subir de nivel ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Desastre ahora mismo ×10",
+   "name": "León → Desastre ahora mismo ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Parar la ruleta ×15",
+   "name": "Nuevo seguidor → Parar la ruleta ×15",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

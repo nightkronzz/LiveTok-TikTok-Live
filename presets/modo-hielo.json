@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombi congelado",
+   "name": "Rosa → Zombi congelado",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Despertar estatuas ×5",
+   "name": "Corazón → Despertar estatuas ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Mejorar tu armadura",
+   "name": "Corazón con los dedos → Mejorar tu armadura",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Lluvia de flechas ×15",
+   "name": "Dónut → Lluvia de flechas ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Zombi de hierro ×8",
+   "name": "Grulla de papel → Zombi de hierro ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Gólem aliado",
+   "name": "Gorra → Gólem aliado",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Bruja ×3",
+   "name": "Confeti → Bruja ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Suelo de fuego ×10",
+   "name": "Gafas de sol → Suelo de fuego ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Zombi de diamante ×10",
+   "name": "Pistola de dinero → Zombi de diamante ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Jefe zombi",
+   "name": "Cisne → Jefe zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Romper todas",
+   "name": "Galaxia → Romper todas",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Despertar a todos",
+   "name": "Fuegos artificiales → Despertar a todos",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Zombi congelado ×100",
+   "name": "León → Zombi congelado ×100",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Cofre",
+   "name": "Nuevo seguidor → Cofre",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Reloj</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 12px; box-sizing: border-box; }
+  .c { box-sizing: border-box; width: max-content; min-width: 296px; padding: 12px 26px 14px; border-radius: 26px; text-align: center; }
+  .ttl { font-size: 17px; font-weight: 800; letter-spacing: 1.5px; line-height: 1.25; color: #e9d5ff; text-transform: uppercase; white-space: nowrap; }
+  .h { font-size: 70px; font-weight: 900; line-height: 1.06; font-variant-numeric: tabular-nums; white-space: nowrap; } .h small { margin-left: 8px; font-size: .4em; font-weight: 800; }
+  .f { margin-top: 2px; font-size: 19px; font-weight: 700; line-height: 1.25; color: rgba(255,255,255,.86); white-space: nowrap; } .f::first-letter { text-transform: uppercase; }
+  [hidden] { display: none !important; }
+  .s-pill .c { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 8px 24px; border-radius: 99px; } .s-pill .h { font-size: 40px; } .s-pill .ttl { font-size: 16px; } .s-pill .f { margin: 0; font-size: 16px; }
+  .s-minimal .c { min-width: 0; padding: 2px 8px; } .s-minimal :is(.ttl, .h, .f) { text-shadow: 0 3px 8px rgba(0,0,0,.85); }
+  .s-digital .h { font-family: Consolas, 'Courier New', monospace; font-weight: 700; color: #4ade80; text-shadow: 0 0 18px rgba(74,222,128,.75); letter-spacing: 1px; } .s-digital .h.lt-grad { background: none; color: #4ade80; filter: none; text-shadow: 0 0 18px rgba(74,222,128,.75) !important; } .s-digital .ttl { color: #86efac; }
+</style>
+</head>
+<body data-mode="fit" data-w="350" data-h="170">
+<div class="c lt-glass lt-ring lt-scale" id="c"><div class="ttl" id="ttl" hidden></div><div class="h lt-grad" id="h">--:--</div><div class="f" id="f" hidden></div></div>
+<script src="common.js"></script>
+<script>
+// ?que=hora | live (cuánto llevas en directo) | hasta (cuenta atrás hasta ?a=21:30) · ?f12=1 (1:30 p. m.) · ?seg=0 sin segundos · ?fecha=1
+// ?title= · ?ya= lo que pone al llegar a cero · ?style=card|pill|minimal|digital
+const $ = id => document.getElementById(id), STYLE = LT.param('style', 'card').replace(/[^a-z]/g, ''), QUE = LT.param('que', 'hora'), F12 = LT.param('f12', '0') === '1', SEG = LT.param('seg', QUE === 'hora' ? '0' : '1') === '1', FECHA = LT.param('fecha', '0') === '1' && QUE !== 'live', YA = LT.param('ya', '').trim() || '¡Ya!';
+document.documentElement.classList.add('s-' + STYLE);
+if (STYLE === 'minimal') $('c').classList.remove('lt-ring', 'lt-glass'); if (STYLE === 'pill') [document.body.dataset.w, document.body.dataset.h] = [400, 90];
+const T = LT.param('title', { live: 'En directo', hasta: 'Empezamos en' }[QUE] || '').trim(); $('ttl').textContent = T; $('ttl').hidden = !T; $('f').hidden = !FECHA;
+const dos = n => String(n).padStart(2, '0'), A = LT.param('a', '').match(/^\s*(\d{1,2})[:.h ]?(\d{2})?\s*$/);
+let ultimo = '', ini = LT.preview ? Date.now() - 4523e3 : 0, meta = 0;
+// La próxima vez que sean esas horas: si ya pasó hace menos de seis horas se queda en cero, si no, es la de mañana.
+function objetivo() { if (!A) return LT.preview ? Date.now() + 754e3 : 0; const d = new Date(); d.setHours(Math.min(23, +A[1]), Math.min(59, +(A[2] || 0)), 0, 0); if (d - Date.now() < -6 * 3600e3) d.setDate(d.getDate() + 1); return d.getTime(); }
+if (QUE === 'hasta') { meta = objetivo(); if (!LT.preview) setInterval(() => { meta = objetivo(); }, 60000); }
+function texto() {
+  const d = new Date();
+  if (QUE === 'live') return ini ? LT.clock((d - ini) / 1000) : '0:00';
+  if (QUE === 'hasta') return !meta ? 'Pon la hora' : meta <= +d ? YA : LT.clock(Math.ceil((meta - d) / 1000));
+  const h = d.getHours(); return `${F12 ? h % 12 || 12 : dos(h)}:${dos(d.getMinutes())}${SEG ? ':' + dos(d.getSeconds()) : ''}${F12 ? (h < 12 ? '|a. m.' : '|p. m.') : ''}`;
+}
+function pinta() {
+  let t = texto(); if (QUE === 'live' && !SEG) { const m = Math.max(0, Math.floor((Date.now() - (ini || Date.now())) / 60000)); t = `${Math.floor(m / 60)} h ${dos(m % 60)} min`; }
+  if (t !== ultimo) { ultimo = t; const [a, b] = t.split('|'); $('h').replaceChildren(a, ...(b ? [LT.el('small', '', b)] : [])); }
+  if (FECHA) { const f = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }); if ($('f').textContent !== f) $('f').textContent = f; }
+}
+if (QUE === 'live' && !LT.preview) LT.live(s => { ini = s.extras?.startedAt || 0; pinta(); });
+pinta(); setInterval(pinta, 250); LT.fit();
+</script>
+</body>
+</html>

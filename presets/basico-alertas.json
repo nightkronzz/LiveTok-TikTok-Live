@@ -201,7 +201,7 @@
       ]
     },
     {
-      "name": "Rose → corazones",
+      "name": "Rosa → corazones",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "name": "Heart → corazones",
+      "name": "Corazón → corazones",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -321,7 +321,7 @@
       ]
     },
     {
-      "name": "Finger Heart → corazones",
+      "name": "Corazón con los dedos → corazones",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -381,7 +381,7 @@
       ]
     },
     {
-      "name": "Doughnut → ¡ñam!",
+      "name": "Dónut → ¡ñam!",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -411,7 +411,7 @@
       ]
     },
     {
-      "name": "Cap → confeti",
+      "name": "Gorra → confeti",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -441,7 +441,7 @@
       ]
     },
     {
-      "name": "Paper Crane → lluvia de grullas",
+      "name": "Grulla de papel → lluvia de grullas",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -471,7 +471,7 @@
       ]
     },
     {
-      "name": "Confetti → ¡fiesta!",
+      "name": "Confeti → ¡fiesta!",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -501,7 +501,7 @@
       ]
     },
     {
-      "name": "Hand Heart → lluvia de corazones",
+      "name": "Corazón con las manos → lluvia de corazones",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -535,7 +535,7 @@
       ]
     },
     {
-      "name": "Sunglasses → modo cool",
+      "name": "Gafas de sol → modo cool",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -600,7 +600,7 @@
       ]
     },
     {
-      "name": "Money Gun → lluvia de dinero",
+      "name": "Pistola de dinero → lluvia de dinero",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -639,7 +639,7 @@
       ]
     },
     {
-      "name": "Swan → elegancia",
+      "name": "Cisne → elegancia",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -674,7 +674,7 @@
       ]
     },
     {
-      "name": "Train → ¡chu chu!",
+      "name": "Tren → ¡chu chu!",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -709,7 +709,7 @@
       ]
     },
     {
-      "name": "Galaxy → galaxia",
+      "name": "Galaxia → galaxia",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -748,7 +748,7 @@
       ]
     },
     {
-      "name": "Fireworks → fuegos artificiales",
+      "name": "Fuegos artificiales → fuegos artificiales",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -778,7 +778,7 @@
       ]
     },
     {
-      "name": "Shooting Stars → estrellas fugaces",
+      "name": "Estrellas fugaces → estrellas fugaces",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -817,7 +817,7 @@
       ]
     },
     {
-      "name": "Whale Diving → ballena",
+      "name": "Ballena → ballena",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -856,7 +856,7 @@
       ]
     },
     {
-      "name": "Meteor Shower → lluvia de meteoritos",
+      "name": "Lluvia de meteoritos → lluvia de meteoritos",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -895,7 +895,7 @@
       ]
     },
     {
-      "name": "Interstellar → interestelar",
+      "name": "Interestelar → interestelar",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -939,7 +939,7 @@
       ]
     },
     {
-      "name": "Lion → el rey león",
+      "name": "León → el rey león",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -983,7 +983,7 @@
       ]
     },
     {
-      "name": "TikTok Universe → UNIVERSO",
+      "name": "Universo de TikTok → UNIVERSO",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,

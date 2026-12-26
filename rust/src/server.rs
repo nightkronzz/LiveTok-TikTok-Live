@@ -430,7 +430,7 @@ pub fn router() -> Router {
             ok(Value::Null)
         }))
         .route("/api/points", get(|| async { ok(ST.lock().top(100)) }))
-        .route("/api/points/reset", post(|b: Bytes| async move { let v = body(&b); ST.lock().reset_points(&so(&v["mode"], "all"), nd(&v["days"], 30.0)); ok(Value::Null) }))
+        .route("/api/points/reset", post(|b: Bytes| async move { let v = body(&b); { let c = ST.lock().cfg.clone(); crate::copias::antes(&c); } ST.lock().reset_points(&so(&v["mode"], "all"), nd(&v["days"], 30.0)); ok(Value::Null) }))
         .route("/api/session/reset", post(|| async { ST.lock().reset_session(); ok(Value::Null) }))
         .route("/api/features", get(features_get).put(features_put))
         .route("/api/timer/values", get(|| async { ok(ST.lock().timer_values()) }))
@@ -480,7 +480,7 @@ pub fn router() -> Router {
         .route("/api/users", get(|Query(m): Query<HashMap<String, String>>| async move { let st = ST.lock(); ok(json!({ "total": st.user_count(), "list": st.user_list(&q(&m, "q"), &if q(&m, "sort").is_empty() { "points".into() } else { q(&m, "sort") }, 200) })) }))
         .route("/api/users/levels", get(|| async { ok(ST.lock().level_table(40)) }))
         .route("/api/users/tx", get(|Query(m): Query<HashMap<String, String>>| async move { ok(ST.lock().transactions(300, &q(&m, "id"))) }))
-        .route("/api/users/halve", post(|b: Bytes| async move { ST.lock().halve(&body(&b)["percent"]); ok(Value::Null) }))
+        .route("/api/users/halve", post(|b: Bytes| async move { { let c = ST.lock().cfg.clone(); crate::copias::antes(&c); } ST.lock().halve(&body(&b)["percent"]); ok(Value::Null) }))
         .route("/api/users/{id}", get(|Path(id): Path<String>| async move { ok(ST.lock().user_get(&id)) }).put(|Path(id): Path<String>, b: Bytes| async move { h!(ST.lock().user_set(&id, &body(&b)["points"])) }).delete(|Path(id): Path<String>| async move { ST.lock().user_remove(&id); ok(Value::Null) }))
         .route("/api/challenge/start", post(|b: Bytes| async move { h!(ST.lock().start_challenge(&body(&b)["name"])) }))
         .route("/api/challenge/end", post(|b: Bytes| async move { h!(ST.lock().end_challenge(truthy(&body(&b)["keep"]))) }))
@@ -536,7 +536,7 @@ async fn state() -> R {
     let st = ST.lock();
     ok(json!({
         "version": version(), "port": port(), "settings": st.cfg["settings"], "goals": st.cfg["goals"], "wheels": st.cfg["wheels"], "overlays": st.cfg["overlays"],
-        "profiles": profile_list(&st.cfg), "activeProfile": st.cfg["activeProfile"], "rules": store::active_rules(&st.cfg),
+        "profiles": profile_list(&st.cfg), "activeProfile": st.cfg["activeProfile"], "rules": store::active_rules(&st.cfg), "disparos": st.rt.disparos,
         "status": tiktok::status(), "gifts": gifts::list(), "giftsUpdated": gifts::updated(), "presets": presets, "stats": st.stats, "logs": logs(),
         "mc": mc, "bedrock": bedrock::connected(), "media": list_media(),
         "lan": { "enabled": st.cfg["settings"]["lan"]["enabled"], "token": st.cfg["settings"]["lan"]["token"], "ips": ips, "ip": ip, "port": port() }
@@ -632,8 +632,8 @@ async fn usuarios_csv() -> Response {
     let celda = |v: &Value| { let t = if v.is_null() { String::new() } else { js(v).replace(['\r', '\n'], " ") };
         // Un nombre que empieza por = o + se ejecutaría como una fórmula.
         let t = if t.starts_with(['=', '+', '-', '@', '\t']) && t.parse::<f64>().is_err() { format!("'{t}") } else { t }; format!("\"{}\"", t.replace('"', "\"\"")) };
-    let mut s = String::from("\u{feff}Usuario;Nombre;Puntos;Nivel;Monedas;Likes;Visitas\r\n");
-    for u in arr(&json!(l)) { s.push_str(&["id", "nick", "points", "level", "coins", "likes", "visits"].map(|k| celda(&u[k])).join(";")); s.push_str("\r\n"); }
+    let mut s = String::from("\u{feff}Usuario;Nombre;Puntos;Nivel;Monedas;Likes;Última visita\r\n");
+    for u in arr(&json!(l)) { s.push_str(&["id", "nick", "points", "level", "coins", "likes", "lastSeen"].map(|k| if k == "lastSeen" { celda(&json!(fecha_ms(n0(&u[k])))) } else { celda(&u[k]) }).join(";")); s.push_str("\r\n"); }
     ([(header::CONTENT_DISPOSITION, "attachment; filename=\"livetok-usuarios.csv\""), (header::CONTENT_TYPE, "text/csv; charset=utf-8")], s).into_response()
 }
 async fn preset_apply(Path(id): Path<String>, b: Bytes) -> R {
@@ -691,6 +691,8 @@ async fn import(b: Bytes) -> R {
     let mut st = ST.lock(); crate::copias::antes(&st.cfg);
     for p in arr(&v["profiles"]) { let np = spread(p, json!({ "id": store::uid("p"), "name": format!("{} (importado)", sd(&p["name"], "undefined")) })); ensure_arr(&mut st.cfg, "profiles").push(np); }
     for w in arr(&v["wheels"]) { if !arr(&st.cfg["wheels"]).iter().any(|x| x["id"] == w["id"]) { ensure_arr(&mut st.cfg, "wheels").push(w.clone()); } }
+    for g in arr(&v["goals"]) { if g.is_object() && !arr(&st.cfg["goals"]).iter().any(|x| x["id"] == g["id"]) { ensure_arr(&mut st.cfg, "goals").push(g.clone()); } }
+    st.push_goals();
     store::save_now(&st); ok(json!({ "profiles": profile_list(&st.cfg) }))
 }
 async fn connect(b: Bytes) -> R {

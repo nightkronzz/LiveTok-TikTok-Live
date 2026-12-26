@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombi",
+   "name": "Rosa → Zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Ver el rastro ×8",
+   "name": "Corazón → Ver el rastro ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Encoger el borde",
+   "name": "Corazón con los dedos → Encoger el borde",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT ×3",
+   "name": "Dónut → TNT ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Cambiar de sitio la esmeralda",
+   "name": "Grulla de papel → Cambiar de sitio la esmeralda",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Agrandar el borde ×5",
+   "name": "Gorra → Agrandar el borde ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Encoger el borde ×5",
+   "name": "Confeti → Encoger el borde ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bruja ×2",
+   "name": "Gafas de sol → Bruja ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Más esmeraldas ×10",
+   "name": "Pistola de dinero → Más esmeraldas ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Warden",
+   "name": "Cisne → Warden",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Esmeralda gratis ×5",
+   "name": "Galaxia → Esmeralda gratis ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Meteorito ×6",
+   "name": "Fuegos artificiales → Meteorito ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Más esmeraldas ×100",
+   "name": "León → Más esmeraldas ×100",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Agrandar el borde",
+   "name": "Nuevo seguidor → Agrandar el borde",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

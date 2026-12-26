@@ -187,8 +187,9 @@ function scroll(t) {
     if (pause > 0) pause -= dt;
     else { y += dir * SPEED * dt; if (y >= max) { y = max; dir = -1; pause = 2.5; } if (y <= 0) { y = 0; dir = 1; pause = 2.5; } }
   } else y = 0;
-  list.style.transform = `translateY(${-y}px)`;
-  requestAnimationFrame(scroll);
+  const tr = `translateY(${-y}px)`; if (list.style.transform !== tr) list.style.transform = tr;
+  // Si cabe entera no hay nada que mover: se vuelve a mirar cada segundo.
+  if (SPEED > 0 && max > 4) requestAnimationFrame(scroll); else setTimeout(() => { last = performance.now(); requestAnimationFrame(scroll); }, 1000);
 }
 requestAnimationFrame(scroll);
 async function load() {

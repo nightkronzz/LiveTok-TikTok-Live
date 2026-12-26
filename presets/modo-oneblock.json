@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombi",
+   "name": "Rosa → Zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Ampliar la plataforma ×6",
+   "name": "Corazón → Ampliar la plataforma ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Cofre de botín",
+   "name": "Corazón con los dedos → Cofre de botín",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Creeper",
+   "name": "Dónut → Creeper",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Isla cercana",
+   "name": "Grulla de papel → Isla cercana",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Bruja",
+   "name": "Gorra → Bruja",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Ampliar la plataforma ×30",
+   "name": "Confeti → Ampliar la plataforma ×30",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Rodearte de TNT",
+   "name": "Gafas de sol → Rodearte de TNT",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Cofre de botín ×3",
+   "name": "Pistola de dinero → Cofre de botín ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Warden",
+   "name": "Cisne → Warden",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Isla del reto",
+   "name": "Galaxia → Isla del reto",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Dragón",
+   "name": "Fuegos artificiales → Dragón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Empezar de cero",
+   "name": "León → Empezar de cero",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Bloques de regalo ×8",
+   "name": "Nuevo seguidor → Bloques de regalo ×8",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

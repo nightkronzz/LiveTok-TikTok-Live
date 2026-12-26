@@ -1,0 +1,163 @@
+{
+  "name": "Luces con el live",
+  "game": "General",
+  "icon": "💡",
+  "description": "Tus luces se encienden con cada seguidor, cambian de color según el regalo y hacen fiesta con los grandes. Después vuelven a como estaban.",
+  "requirements": "Añade tus luces en Ajustes → Luces (WLED, Philips Hue, Govee o LIFX en la misma red que tu PC).",
+  "tags": [
+    "luces",
+    "wled",
+    "hue",
+    "govee"
+  ],
+  "rules": [
+    {
+      "name": "Regalo pequeño → color según lo que vale",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "maxCoins": 99
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "monedas",
+          "efecto": "parpadeo",
+          "brillo": 100,
+          "segundos": 4
+        }
+      ]
+    },
+    {
+      "name": "Regalo de 100 a 999 monedas → fiesta",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 100,
+        "maxCoins": 999
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "azar",
+          "efecto": "fiesta",
+          "brillo": 100,
+          "segundos": 8
+        }
+      ]
+    },
+    {
+      "name": "Regalo de 1000 monedas o más → arcoíris",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "gift",
+        "gift": "",
+        "minCoins": 1000
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "#a855f7",
+          "efecto": "arcoiris",
+          "brillo": 100,
+          "segundos": 20
+        }
+      ]
+    },
+    {
+      "name": "Nuevo seguidor → morado",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "follow"
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "#a855f7",
+          "efecto": "respira",
+          "brillo": 90,
+          "segundos": 4
+        }
+      ]
+    },
+    {
+      "name": "Suscripción → dorado",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "subscribe"
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "#fbbf24",
+          "efecto": "respira",
+          "brillo": 100,
+          "segundos": 8
+        }
+      ]
+    },
+    {
+      "name": "Cada 1000 likes → rosa",
+      "enabled": true,
+      "cooldown": 0,
+      "trigger": {
+        "type": "like",
+        "likes": 1000
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "#ec4899",
+          "efecto": "parpadeo",
+          "brillo": 100,
+          "segundos": 4
+        }
+      ]
+    },
+    {
+      "name": "!luz → color al azar (25 puntos)",
+      "enabled": true,
+      "cooldown": 5,
+      "cost": 25,
+      "trigger": {
+        "type": "chat",
+        "command": "!luz"
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "azar",
+          "efecto": "fijo",
+          "brillo": 80,
+          "segundos": 10
+        }
+      ]
+    },
+    {
+      "name": "!sirena → sirena (100 puntos)",
+      "enabled": true,
+      "cooldown": 5,
+      "cost": 100,
+      "trigger": {
+        "type": "chat",
+        "command": "!sirena"
+      },
+      "actions": [
+        {
+          "type": "luces",
+          "color": "#ef4444",
+          "efecto": "sirena",
+          "brillo": 100,
+          "segundos": 6
+        }
+      ]
+    }
+  ]
+}

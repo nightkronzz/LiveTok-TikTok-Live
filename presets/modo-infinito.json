@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Sumar vida ×10",
+   "name": "Rosa → Sumar vida ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Zombi",
+   "name": "Corazón → Zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Sumar vida ×100",
+   "name": "Corazón con los dedos → Sumar vida ×100",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Suelo de lava ×8",
+   "name": "Dónut → Suelo de lava ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Lentitud (15 s)",
+   "name": "Grulla de papel → Lentitud (15 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Sumar vida ×300",
+   "name": "Gorra → Sumar vida ×300",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Golpes x5 ×15",
+   "name": "Confeti → Golpes x5 ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bloque blindado ×10",
+   "name": "Gafas de sol → Bloque blindado ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Creeper gigante",
+   "name": "Pistola de dinero → Creeper gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Sumar vida ×1000",
+   "name": "Cisne → Sumar vida ×1000",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Quitar vida ×1000",
+   "name": "Galaxia → Quitar vida ×1000",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Duplicar la vida",
+   "name": "Fuegos artificiales → Duplicar la vida",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Sumar vida ×10000",
+   "name": "León → Sumar vida ×10000",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Quitar vida ×10",
+   "name": "Nuevo seguidor → Quitar vida ×10",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

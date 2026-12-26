@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Fuegos artificiales",
+   "name": "Rosa → Fuegos artificiales",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Horda de zombis ×3",
+   "name": "Corazón → Horda de zombis ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Delfines ×10",
+   "name": "Corazón con los dedos → Delfines ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Caballo al galope ×20",
+   "name": "Dónut → Caballo al galope ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Yunque ×20",
+   "name": "Grulla de papel → Yunque ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Escudo ×12",
+   "name": "Gorra → Escudo ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Gallina hacia atrás ×25",
+   "name": "Confeti → Gallina hacia atrás ×25",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Élitros ×35",
+   "name": "Gafas de sol → Élitros ×35",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Ataque del dragón ×40",
+   "name": "Pistola de dinero → Ataque del dragón ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Ghast feliz ×50",
+   "name": "Cisne → Ghast feliz ×50",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → A la cima",
+   "name": "Galaxia → A la cima",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Golpe del vacío ×90",
+   "name": "Fuegos artificiales → Golpe del vacío ×90",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Al principio",
+   "name": "León → Al principio",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Fuegos artificiales",
+   "name": "Nuevo seguidor → Fuegos artificiales",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

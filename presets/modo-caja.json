@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → TNT",
+   "name": "Rosa → TNT",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → TNT falsa ×3",
+   "name": "Corazón → TNT falsa ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → TNT que te sigue ×6",
+   "name": "Corazón con los dedos → TNT que te sigue ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT ×10",
+   "name": "Dónut → TNT ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Vaciar filas",
+   "name": "Grulla de papel → Vaciar filas",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → TNT gigante",
+   "name": "Gorra → TNT gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Bola de demolición ×4",
+   "name": "Confeti → Bola de demolición ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Garra ×3",
+   "name": "Gafas de sol → Garra ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Agujero negro (6 s)",
+   "name": "Pistola de dinero → Agujero negro (6 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Creeper gigante",
+   "name": "Cisne → Creeper gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Llenar filas ×5",
+   "name": "Galaxia → Llenar filas ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Bomba nuclear",
+   "name": "Fuegos artificiales → Bomba nuclear",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Vaciar la caja entera",
+   "name": "León → Vaciar la caja entera",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Bloques de regalo ×20",
+   "name": "Nuevo seguidor → Bloques de regalo ×20",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

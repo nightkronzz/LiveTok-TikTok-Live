@@ -71,7 +71,7 @@
       ]
     },
     {
-      "name": "Finger Heart → soltar lo que tiene en la mano (Q)",
+      "name": "Corazón con los dedos → soltar lo que tiene en la mano (Q)",
       "enabled": true,
       "cooldown": 3,
       "trigger": {
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "name": "Doughnut → caminar hacia atrás 3 s",
+      "name": "Dónut → caminar hacia atrás 3 s",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -158,7 +158,7 @@
       ]
     },
     {
-      "name": "Hand Hearts → abrir el inventario 2 s",
+      "name": "Corazón con las manos → abrir el inventario 2 s",
       "enabled": true,
       "cooldown": 5,
       "trigger": {
@@ -296,7 +296,7 @@
       ]
     },
     {
-      "name": "Heart → cámara en 3ª persona 3 s",
+      "name": "Corazón → cámara en 3ª persona 3 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -344,7 +344,7 @@
       ]
     },
     {
-      "name": "Love you → izquierda 2 s",
+      "name": "Te quiero → izquierda 2 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -374,7 +374,7 @@
       ]
     },
     {
-      "name": "Ice Cream Cone → derecha 2 s",
+      "name": "Helado → derecha 2 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -404,7 +404,7 @@
       ]
     },
     {
-      "name": "Cap → correr hacia delante 3 s",
+      "name": "Gorra → correr hacia delante 3 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -434,7 +434,7 @@
       ]
     },
     {
-      "name": "Paper Crane → sin interfaz 5 s",
+      "name": "Grulla de papel → sin interfaz 5 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -473,7 +473,7 @@
       ]
     },
     {
-      "name": "Confetti → saltar 5 veces",
+      "name": "Confeti → saltar 5 veces",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -539,7 +539,7 @@
       ]
     },
     {
-      "name": "Sunglasses → tirar el stack entero",
+      "name": "Gafas de sol → tirar el stack entero",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -608,7 +608,7 @@
       ]
     },
     {
-      "name": "Money Gun → ranura 9",
+      "name": "Pistola de dinero → ranura 9",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -638,7 +638,7 @@
       ]
     },
     {
-      "name": "Galaxy → CAOS: atrás, salta y suelta",
+      "name": "Galaxia → CAOS: atrás, salta y suelta",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -687,7 +687,7 @@
       ]
     },
     {
-      "name": "Follow → saltar",
+      "name": "Nuevo seguidor → saltar",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -715,7 +715,7 @@
       ]
     },
     {
-      "name": "Share → agacharse 1 s",
+      "name": "Compartir → agacharse 1 s",
       "enabled": true,
       "cooldown": 0,
       "trigger": {

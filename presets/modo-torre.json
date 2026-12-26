@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Zombi",
+   "name": "Rosa → Zombi",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Muñeco de nieve aliado",
+   "name": "Corazón → Muñeco de nieve aliado",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Zombi de hierro ×3",
+   "name": "Corazón con los dedos → Zombi de hierro ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Más dianas ×10",
+   "name": "Dónut → Más dianas ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Arco explosivo ×12",
+   "name": "Grulla de papel → Arco explosivo ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Zombi de diamante ×3",
+   "name": "Gorra → Zombi de diamante ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Frenar criaturas ×10",
+   "name": "Confeti → Frenar criaturas ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Bruja que te ciega ×2",
+   "name": "Gafas de sol → Bruja que te ciega ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Zombi enorme ×2",
+   "name": "Pistola de dinero → Zombi enorme ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Eliminar a todos",
+   "name": "Cisne → Eliminar a todos",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Warden",
+   "name": "Galaxia → Warden",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Zombi de netherite ×10",
+   "name": "Fuegos artificiales → Zombi de netherite ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Más dianas ×200",
+   "name": "León → Más dianas ×200",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Muñeco de nieve aliado",
+   "name": "Nuevo seguidor → Muñeco de nieve aliado",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

@@ -27,7 +27,10 @@ function fit() {
   const h = JAR === '3' ? H * .62 : H * .76;
   J = { x: (W - w) / 2, y: H - h - H * .1, w, h };
 }
-fit(); addEventListener('resize', fit);
+fit(); addEventListener('resize', () => { fit(); despierta(); });
+// Cuando todo se queda quieto deja de dibujar hasta el próximo regalo.
+let anda = false, quieto = 0, antes = 0, resto = 0;
+const despierta = () => { quieto = 0; if (!anda) { anda = true; antes = 0; requestAnimationFrame(draw); } };
 const balls = []; let coins = 0;
 const MAXB = MODE === 'merge' ? 120 : 220;
 const imgs = new Map(); const pic = u => { if (!u) return null; if (!imgs.has(u)) { const i = new Image(); i.src = u; imgs.set(u, i); } return imgs.get(u); };
@@ -38,7 +41,7 @@ const radius = (coinsEach, v) => {
 };
 const COL = ['#f59e0b', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#eab308', '#f97316'];
 function addBall(img, coinsEach, v) {
-  balls.push({ x: J.x + J.w * (.3 + Math.random() * .4), y: -40 * D, vx: (Math.random() - .5) * 4 * D, vy: 0, r: radius(coinsEach, v), img: pic(img), rot: 0, v });
+  balls.push({ x: J.x + J.w * (.3 + Math.random() * .4), y: -40 * D, vx: (Math.random() - .5) * 4 * D, vy: 0, r: radius(coinsEach, v), img: pic(img), rot: 0, v }); despierta();
   if (balls.length > MAXB) {
     const old = balls[0];
     if (FULL === 'spill') { old.spill = true; old.vy = -18 * D; old.vx = (Math.random() < .5 ? -1 : 1) * 9 * D; } else balls.shift();
@@ -70,8 +73,13 @@ function jarPath() {
   else if (JAR === '2') { x.roundRect(J.x, J.y, J.w, J.h, [r * 1.4, r * 1.4, r * .6, r * .6]); }
   else x.roundRect(J.x, J.y, J.w, J.h, [r * .4, r * .4, r, r]);
 }
-function draw() {
-  physics();
+function draw(t) {
+  resto = antes ? Math.min(6, resto + (t - antes) / 16.667) : 1; antes = t;
+  for (; resto >= 1; resto--) {
+    const de = balls.map(b => [b, b.x, b.y]); physics(); let mas = 0;
+    for (const [b, X, Y] of de) mas = Math.max(mas, Math.abs(b.x - X) + Math.abs(b.y - Y), b.pop ? 9 : 0, b.img && !b.img.complete ? 9 : 0);
+    quieto = mas < .5 * D ? quieto + 1 : 0;
+  }
   x.clearRect(0, 0, W, H);
   x.save(); jarPath(); x.fillStyle = 'rgba(168,85,247,.10)'; x.fill(); x.lineWidth = 6 * D; x.strokeStyle = 'rgba(233,213,255,.75)'; x.shadowColor = '#a855f7'; x.shadowBlur = 20 * D; x.stroke(); x.restore();
   if (JAR !== '3') { x.fillStyle = 'rgba(233,213,255,.85)'; x.beginPath(); const lw = JAR === '2' ? J.w * .55 : J.w + 24 * D; x.roundRect(J.x + (J.w - lw) / 2, J.y - 18 * D, lw, 22 * D, 10 * D); x.fill(); }
@@ -91,14 +99,14 @@ function draw() {
     x.restore();
   }
   x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(J.x + J.w * .12, J.y + 20 * D, 10 * D, J.h * .7);
-  requestAnimationFrame(draw);
+  if (quieto < 60) requestAnimationFrame(draw); else anda = false;
 }
-draw();
+despierta();
 const lab = () => { const best = MODE === 'merge' ? Math.max(0, ...balls.map(b => b.v || 0)) : 0;
   document.getElementById('lab').textContent = (GOAL ? `💰 ${LT.fmt(coins)} / ${LT.fmt(GOAL)}` : `💰 ${LT.fmt(coins)}`) + (best ? `  ·  🏅 ${best}` : ''); };
 lab(); setInterval(lab, 1000);
-if (LT.preview) setInterval(() => { drop(LT.demoGift.image, 3, [1, 10, 100, 1000][Math.random() * 4 | 0]); coins += 30; lab(); }, 1200);
-else LT.on(m => { if (m.kind === 'event' && m.event.type === 'gift') { drop(m.event.gift.image, m.event.gift.count, m.event.gift.coins); coins += m.event.gift.coins * m.event.gift.count; lab(); } });
+if (LT.preview) setInterval(() => { drop(LT.demoGift.image, 3, [1, 10, 100, 1000][Math.random() * 4 | 0]); coins += 30; lab(); despierta(); }, 1200);
+else LT.on(m => { if (m.kind === 'event' && m.event.type === 'gift') { drop(m.event.gift.image, m.event.gift.count, m.event.gift.coins); coins += m.event.gift.coins * m.event.gift.count; lab(); despierta(); } });
 </script>
 </body>
 </html>

@@ -11,7 +11,7 @@
   ],
   "rules": [
     {
-      "name": "Doughnut → girar la ruleta",
+      "name": "Dónut → girar la ruleta",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "name": "Hand Hearts → jumpscare",
+      "name": "Corazón con las manos → jumpscare",
       "enabled": true,
       "cooldown": 15,
       "trigger": {
@@ -106,7 +106,7 @@
       "fallback": true
     },
     {
-      "name": "Rose → corazones",
+      "name": "Rosa → corazones",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -225,7 +225,7 @@
       ]
     },
     {
-      "name": "Cap → mini susto",
+      "name": "Gorra → mini susto",
       "enabled": true,
       "cooldown": 10,
       "perUnit": false,
@@ -257,7 +257,7 @@
       ]
     },
     {
-      "name": "Confetti → ¡fiesta!",
+      "name": "Confeti → ¡fiesta!",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -287,7 +287,7 @@
       ]
     },
     {
-      "name": "Sunglasses → temblor de pantalla",
+      "name": "Gafas de sol → temblor de pantalla",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -349,7 +349,7 @@
       ]
     },
     {
-      "name": "Money Gun → ruleta ×3",
+      "name": "Pistola de dinero → ruleta ×3",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -394,7 +394,7 @@
       ]
     },
     {
-      "name": "Swan → ruleta + confeti",
+      "name": "Cisne → ruleta + confeti",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -428,7 +428,7 @@
       ]
     },
     {
-      "name": "Train → doble jumpscare",
+      "name": "Tren → doble jumpscare",
       "enabled": true,
       "cooldown": 20,
       "perUnit": false,
@@ -471,7 +471,7 @@
       ]
     },
     {
-      "name": "Galaxy → fuegos artificiales",
+      "name": "Galaxia → fuegos artificiales",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -501,7 +501,7 @@
       ]
     },
     {
-      "name": "Fireworks → fuegos + temblor",
+      "name": "Fuegos artificiales → fuegos + temblor",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -536,7 +536,7 @@
       ]
     },
     {
-      "name": "Lion → SUSTO DEL REY",
+      "name": "León → SUSTO DEL REY",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -578,7 +578,7 @@
       ]
     },
     {
-      "name": "Follow → corazones",
+      "name": "Nuevo seguidor → corazones",
       "enabled": true,
       "cooldown": 0,
       "trigger": {

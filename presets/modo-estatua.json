@@ -21,7 +21,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Echar bloques ×3",
+   "name": "Rosa → Echar bloques ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "name": "Heart → Quitar bloques de arriba ×20",
+   "name": "Corazón → Quitar bloques de arriba ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Lentitud (8 s)",
+   "name": "Corazón con los dedos → Lentitud (8 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -195,7 +195,7 @@
    ]
   },
   {
-   "name": "Doughnut → Echar bloques ×40",
+   "name": "Dónut → Echar bloques ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -224,7 +224,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Pico gigante ×10",
+   "name": "Grulla de papel → Pico gigante ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -253,7 +253,7 @@
    ]
   },
   {
-   "name": "Cap → Echar obsidiana ×8",
+   "name": "Gorra → Echar obsidiana ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -282,7 +282,7 @@
    ]
   },
   {
-   "name": "Confetti → Súper TNT ×6",
+   "name": "Confeti → Súper TNT ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -311,7 +311,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Sin volar ×12",
+   "name": "Gafas de sol → Sin volar ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -369,7 +369,7 @@
    ]
   },
   {
-   "name": "Money Gun → Echar bloques ×150",
+   "name": "Pistola de dinero → Echar bloques ×150",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -398,7 +398,7 @@
    ]
   },
   {
-   "name": "Swan → Garra ×6",
+   "name": "Cisne → Garra ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "name": "Galaxy → Meteorito gigante",
+   "name": "Galaxia → Meteorito gigante",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -456,7 +456,7 @@
    ]
   },
   {
-   "name": "Fireworks → Echar bloques ×400",
+   "name": "Fuegos artificiales → Echar bloques ×400",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -485,7 +485,7 @@
    ]
   },
   {
-   "name": "Lion → Reconstruir la estatua",
+   "name": "León → Reconstruir la estatua",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -542,7 +542,7 @@
    ]
   },
   {
-   "name": "Follow → Quitar bloques de arriba ×20",
+   "name": "Nuevo seguidor → Quitar bloques de arriba ×20",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

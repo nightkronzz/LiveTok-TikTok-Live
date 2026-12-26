@@ -231,6 +231,7 @@ mod tests {
 
     #[tokio::test]
     async fn sigue_donde_estaba() {
+        let _turno = vivo::TURNO.lock();
         let d = store::de_prueba();
         let regalo = |id: &str, n: i64| json!({ "type": "gift", "user": { "id": id, "nick": id, "avatar": "" }, "gift": { "id": "5655", "name": "Rose", "coins": 1, "count": n } });
         let coins = |id: &str| n0(&ST.lock().top_gifters[id]["coins"]);

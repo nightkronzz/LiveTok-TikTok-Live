@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Arena suelta ×10",
+   "name": "Rosa → Arena suelta ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Fila de arena ×2",
+   "name": "Corazón → Fila de arena ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → TNT ×3",
+   "name": "Corazón con los dedos → TNT ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Ola que endurece la arena",
+   "name": "Dónut → Ola que endurece la arena",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Fila de arena ×6",
+   "name": "Grulla de papel → Fila de arena ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Wither que añade bloques ×5",
+   "name": "Gorra → Wither que añade bloques ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Pala gigante ×20",
+   "name": "Confeti → Pala gigante ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Fila de hormigón ×2",
+   "name": "Gafas de sol → Fila de hormigón ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Dragón que rompe filas ×10",
+   "name": "Pistola de dinero → Dragón que rompe filas ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Fila de arena ×15",
+   "name": "Cisne → Fila de arena ×15",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Quitar filas ×20",
+   "name": "Galaxia → Quitar filas ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Wither que añade bloques ×20",
+   "name": "Fuegos artificiales → Wither que añade bloques ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Fila de arena ×40",
+   "name": "León → Fila de arena ×40",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Pala gigante ×5",
+   "name": "Nuevo seguidor → Pala gigante ×5",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

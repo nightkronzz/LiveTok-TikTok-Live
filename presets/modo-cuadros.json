@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Colgar cuadros ×5",
+   "name": "Rosa → Colgar cuadros ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Gallina que picotea cuadros ×8",
+   "name": "Corazón → Gallina que picotea cuadros ×8",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Por los aires ×2",
+   "name": "Corazón con los dedos → Por los aires ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Telarañas ×6",
+   "name": "Dónut → Telarañas ×6",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Enderman que rompe cuadros ×20",
+   "name": "Grulla de papel → Enderman que rompe cuadros ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Caballo que te empuja ×5",
+   "name": "Gorra → Caballo que te empuja ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Mazo gigante ×12",
+   "name": "Confeti → Mazo gigante ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Colgar cuadros ×60",
+   "name": "Gafas de sol → Colgar cuadros ×60",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Prisión (10 s)",
+   "name": "Pistola de dinero → Prisión (10 s)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Cuadro blindado (clics) ×151",
+   "name": "Cisne → Cuadro blindado (clics) ×151",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Quitar cuadros ×150",
+   "name": "Galaxia → Quitar cuadros ×150",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Colgar cuadros ×200",
+   "name": "Fuegos artificiales → Colgar cuadros ×200",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Colgar cuadros ×600",
+   "name": "León → Colgar cuadros ×600",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Quitar cuadros ×5",
+   "name": "Nuevo seguidor → Quitar cuadros ×5",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

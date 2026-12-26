@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Gallina",
+   "name": "Rosa → Gallina",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Cerdo ×2",
+   "name": "Corazón → Cerdo ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Vaca (deja tierra) ×2",
+   "name": "Corazón con los dedos → Vaca (deja tierra) ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → TNT ×5",
+   "name": "Dónut → TNT ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Slime",
+   "name": "Grulla de papel → Slime",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Aldeano veloz ×3",
+   "name": "Gorra → Aldeano veloz ×3",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Manada de caballos",
+   "name": "Confeti → Manada de caballos",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → Rayo ×5",
+   "name": "Gafas de sol → Rayo ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Devastador ×2",
+   "name": "Pistola de dinero → Devastador ×2",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Wither",
+   "name": "Cisne → Wither",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Campo listo",
+   "name": "Galaxia → Campo listo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Dragón",
+   "name": "Fuegos artificiales → Dragón",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Arrasar el campo",
+   "name": "León → Arrasar el campo",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Aldeano que siembra",
+   "name": "Nuevo seguidor → Aldeano que siembra",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

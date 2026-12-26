@@ -19,7 +19,7 @@ fn file() -> PathBuf { data_dir().join("config.json") }
 /// Ajustes de fábrica de lo que llegó con la 2.5.0 (aparte: todo junto es demasiado para una sola macro).
 fn novedades() -> Value {
     json!({
-      "settings": { "mcDonde": "", "fuera": { "via": "juego", "rcon": { "host": "", "port": 25575, "password": "" } }, "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false },
+      "settings": { "mcDonde": "", "fuera": { "via": "juego", "rcon": { "host": "", "port": 25575, "password": "" } }, "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false, "resumen": false },
         "luces": { "on": true, "lista": [] } },
       "clanes": {}, "dias": { "n": 0, "d": "" }, "mascota": { "xp": 0 },
       "features": {
@@ -275,7 +275,7 @@ fn write(t: &[u8], n: u64) {
 }
 static DIRTY: AtomicBool = AtomicBool::new(false);
 /// Guarda ya.
-pub fn save_now(st: &State) { DIRTY.store(false, Ordering::SeqCst); write(&texto(&st.cfg), turno()); }
+pub fn save_now(st: &State) { DIRTY.store(false, Ordering::SeqCst); write(&texto(&st.cfg), turno()); crate::teclas_mira(st); }
 /// Guarda en unos segundos: en un live los puntos cambian sin parar y basta con escribirlos de vez en cuando.
 pub fn save() {
     if DIRTY.swap(true, Ordering::SeqCst) { return; }

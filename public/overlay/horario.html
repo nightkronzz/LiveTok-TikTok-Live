@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiveTok · Horario de tus lives</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  html, body { margin: 0; background: transparent; color: #fff; overflow: hidden; }
+  body { padding: 12px; box-sizing: border-box; }
+  .c { box-sizing: border-box; width: 456px; padding: 16px 18px 18px; border-radius: 28px; }
+  .ttl { margin-bottom: 12px; font-size: 26px; font-weight: 900; line-height: 1.15; letter-spacing: .5px; text-align: center; overflow-wrap: anywhere; }
+  #list { display: grid; gap: 7px; }
+  .r { display: grid; grid-template-columns: 124px 1fr; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 14px; background: rgba(255,255,255,.07); animation: lt-slide .5s ease both; animation-delay: calc(var(--i) * .06s); }
+  .r b { font-size: 20px; font-weight: 800; } .r span { font-size: 20px; font-weight: 700; line-height: 1.2; text-align: right; overflow-wrap: anywhere; }
+  .r.no { opacity: .62; } .r.no span { font-weight: 600; }
+  .r.hoy { background: linear-gradient(100deg, var(--lt-p1), var(--lt-pink)); box-shadow: 0 8px 22px -8px var(--lt-pink); opacity: 1; } .r.hoy b::after { content: ' · hoy'; font-weight: 700; opacity: .9; }
+  .pie { margin-top: 12px; font-size: 17px; font-weight: 700; line-height: 1.25; color: #e9d5ff; text-align: center; overflow-wrap: anywhere; }
+  .falta { padding: 8px; font-size: 19px; font-weight: 700; line-height: 1.35; text-align: center; }
+  [hidden] { display: none !important; }
+  .s-proximo .c { width: 456px; text-align: center; } .s-proximo .ttl { margin-bottom: 4px; font-size: 19px; color: #e9d5ff; } .s-proximo .dia { font-size: 40px; font-weight: 900; line-height: 1.1; } .s-proximo .dia::first-letter { text-transform: uppercase; } .s-proximo .que { font-size: 24px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; } .s-proximo .pie { margin-top: 6px; }
+</style>
+</head>
+<body data-mode="fit" data-w="480" data-h="480">
+<div class="c lt-glass lt-ring lt-scale" id="c"><div class="ttl" id="ttl"></div><div id="list"></div><div class="pie" id="pie" hidden></div></div>
+<script src="common.js"></script>
+<script>
+// Los días que haces live. ?lu= ?ma= ?mi= ?ju= ?vi= ?sa= ?do= (por ejemplo «20:00 Minecraft») · ?no=1 enseña los días sin live · ?title= · ?pie= (zona horaria…) · ?view=semana|proximo
+const $ = id => document.getElementById(id), VIEW = LT.param('view', 'semana'), DIAS = [['lu', 'Lunes'], ['ma', 'Martes'], ['mi', 'Miércoles'], ['ju', 'Jueves'], ['vi', 'Viernes'], ['sa', 'Sábado'], ['do', 'Domingo']];
+const H = DIAS.map(([k, n]) => [n, LT.param(k, '').trim()]); if (LT.preview && !H.some(h => h[1])) { H[0][1] = '20:00'; H[2][1] = '20:00 Minecraft'; H[4][1] = '21:00 Noche larga'; H[5][1] = '18:00'; }
+const T = LT.param('title', VIEW === 'proximo' ? 'PRÓXIMO LIVE' : 'HORARIO DE LIVES').trim(), P = LT.param('pie', '').trim(); $('ttl').textContent = T; $('ttl').hidden = !T; $('pie').textContent = P; $('pie').hidden = !P;
+const horaDe = t => { const m = t.match(/(\d{1,2})[:.h](\d{2})/) || t.match(/^(\d{1,2})\b/); return m ? +m[1] * 60 + +(m[2] || 0) : 24 * 60; };
+let puesto = '';
+function pinta() {
+  const d = new Date(), hoy = (d.getDay() + 6) % 7, min = d.getHours() * 60 + d.getMinutes(), k = VIEW === 'proximo' ? hoy + '|' + min : String(hoy); if (k === puesto) return; puesto = k;
+  if (!H.some(h => h[1])) return $('list').replaceChildren(LT.el('div', 'falta', 'Escribe tus días y horas en LiveTok: Overlays → Horario → Editar'));
+  if (VIEW === 'proximo') {
+    document.documentElement.classList.add('s-proximo'); [document.body.dataset.w, document.body.dataset.h] = [480, 190];
+    // El de hoy cuenta mientras no haya pasado su hora.
+    let n = 0; while (n < 7 && !(H[(hoy + n) % 7][1] && (n || horaDe(H[hoy][1]) >= min))) n++;
+    const [dia, que] = H[(hoy + n) % 7]; return $('list').replaceChildren(LT.el('div', 'dia lt-grad', n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : 'El ' + dia.toLowerCase()), LT.el('div', 'que', que));
+  }
+  const todos = LT.param('no', '0') === '1';
+  $('list').replaceChildren(...H.map(([n, t], i) => { if (!t && !todos) return null; const r = LT.el('div', 'r' + (i === hoy ? ' hoy' : '') + (t ? '' : ' no')); r.style.setProperty('--i', i); r.append(LT.el('b', '', n), LT.el('span', '', t || 'Descanso')); return r; }).filter(Boolean));
+}
+pinta(); setInterval(pinta, 20000); LT.fit();
+</script>
+</body>
+</html>

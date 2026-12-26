@@ -52,8 +52,8 @@
     for (const p of ['kick', 'twitch']) { const v = $('#pfIn-' + p).value.trim(); if (v) S.settings[p] = { ...(S.settings[p] || {}), channel: v }; }
     await api('PUT', '/api/settings', { username: S.settings.username, kick: S.settings.kick || {}, twitch: S.settings.twitch || {} });
     const r = await api('POST', '/api/connect-all', body);
-    const bad = Object.entries(r).filter(([, v]) => v !== 'ok');
-    toast(bad.length ? 'Conectado con avisos: ' + bad.map(([k, v]) => `${PF[k].name}: ${v}`).join(' · ') : 'Todo conectado 🎉', bad.length ? 'err' : 'ok');
+    const bad = Object.entries(r).filter(([, v]) => v !== 'ok' && v !== 'espera');
+    toast(!bad.length && r.tiktok === 'espera' ? 'Listo. TikTok se conecta solo en cuanto empieces el live' : bad.length ? 'Conectado con avisos: ' + bad.map(([k, v]) => `${PF[k].name}: ${v}`).join(' · ') : 'Todo conectado 🎉', bad.length ? 'err' : 'ok');
   }
   function paint(p, s) {
     P[p] = s || {};

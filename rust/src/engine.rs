@@ -19,7 +19,7 @@ impl State {
         self.session();
         self.top_gifters = Map::new(); self.top_likers = Map::new();
         self.like_acc.clear(); self.like_rest.clear(); self.once_users.clear();
-        self.extras_reset();
+        self.extras_reset(); self.rt.disparos.clear(); broadcast(json!({ "kind": "saltos" }));
         crate::vivo::reset();
         self.push_stats();
     }
@@ -203,11 +203,16 @@ impl State {
         self.cooldowns.insert(id.clone(), now);
         self.user_cooldowns.insert(ukey, now);
         log(format!("▶ {name} ×{times} ({})", js(&ev["user"]["nick"])));
-        broadcast(json!({ "kind": "fired", "rule": rule["id"], "name": rule["name"], "times": times }));
+        self.salta(rule, times);
         for i in 0..times { for a in arr(&rule["actions"]) { self.queue.push_back(Job { action: a.clone(), ev: ev.clone(), rule: name.clone(), unit: i }); } }
         self.drain();
     }
 
+    /// Avisa de que saltó una regla y lleva la cuenta de este live.
+    fn salta(&mut self, rule: &Value, times: usize) {
+        let n = self.rt.disparos.entry(js(&rule["id"])).or_default(); *n += times as u64;
+        broadcast(json!({ "kind": "fired", "rule": rule["id"], "name": rule["name"], "times": times, "total": *n }));
+    }
     /// Arranca el procesado de la cola si no está en marcha.
     pub fn drain(&mut self) {
         // En pausa las acciones esperan (con un tope).
@@ -226,7 +231,7 @@ impl State {
         let ev = ev.unwrap_or_else(|| json!({ "type": "system", "user": { "id": "livetok", "nick": "LiveTok", "avatar": "" } }));
         let name = js(&rule["name"]);
         log(format!("▶ {name} (automática)"));
-        broadcast(json!({ "kind": "fired", "rule": rule["id"], "name": rule["name"], "times": 1 }));
+        self.salta(&rule, 1);
         for a in arr(&rule["actions"]) { self.queue.push_back(Job { action: a.clone(), ev: ev.clone(), rule: name.clone(), unit: 0 }); }
         self.drain();
     }
@@ -403,7 +408,8 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
         "pausa" => { ST.lock().pausa_op(Some(true)); }
         // ----- luces.rs y momentos.rs -----
         "luces" => { if unit == 0 { crate::luces::accion(a, ev)?; } }
-        "destaca" => { if unit == 0 { ST.lock().destaca(&json!({ "user": user, "comment": ev["comment"], "seconds": a["seconds"], "platform": ev["platform"] })); } }
+        // Con «!pantalla hola» se enseña «hola».
+        "destaca" => { if unit == 0 { let c = js(&ev["comment"]); let c = if c.starts_with('!') { c.split_once(' ').map_or("", |x| x.1) } else { c.as_str() }; ST.lock().destaca(&json!({ "user": user, "comment": c, "seconds": a["seconds"], "platform": ev["platform"] })); } }
         "azar" => crate::momentos::azar(a, ev)?,
         "mcvoto" => { if unit == 0 { ST.lock().modo_vota(a)?; } }
         "mcmodo" => { if unit == 0 { crate::server::modo_haz(&js(&a["modo"]), &so(&a["op"], "start")).await?; } }

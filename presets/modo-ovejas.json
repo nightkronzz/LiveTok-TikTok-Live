@@ -22,7 +22,7 @@
  },
  "rules": [
   {
-   "name": "Rose → Ovejas blancas (nivel 1)",
+   "name": "Rosa → Ovejas blancas (nivel 1)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -109,7 +109,7 @@
    ]
   },
   {
-   "name": "Heart → Ovejas blancas (nivel 1) ×5",
+   "name": "Corazón → Ovejas blancas (nivel 1) ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -138,7 +138,7 @@
    ]
   },
   {
-   "name": "Finger Heart → Oveja (nivel al azar) ×5",
+   "name": "Corazón con los dedos → Oveja (nivel al azar) ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": true,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "name": "Doughnut → Oveja roja (nivel 10)",
+   "name": "Dónut → Oveja roja (nivel 10)",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Paper Crane → Hilera completa",
+   "name": "Grulla de papel → Hilera completa",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Cap → Flechas de ayuda ×20",
+   "name": "Gorra → Flechas de ayuda ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "Confetti → Subir de nivel ×20",
+   "name": "Confeti → Subir de nivel ×20",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -312,7 +312,7 @@
    ]
   },
   {
-   "name": "Sunglasses → TNT ×5",
+   "name": "Gafas de sol → TNT ×5",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -370,7 +370,7 @@
    ]
   },
   {
-   "name": "Money Gun → Invocador",
+   "name": "Pistola de dinero → Invocador",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -399,7 +399,7 @@
    ]
   },
   {
-   "name": "Swan → Hilera completa ×4",
+   "name": "Cisne → Hilera completa ×4",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Galaxy → Quitar todas",
+   "name": "Galaxia → Quitar todas",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -457,7 +457,7 @@
    ]
   },
   {
-   "name": "Fireworks → Oveja negra (nivel 16) ×10",
+   "name": "Fuegos artificiales → Oveja negra (nivel 16) ×10",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -486,7 +486,7 @@
    ]
   },
   {
-   "name": "Lion → Hilera completa ×12",
+   "name": "León → Hilera completa ×12",
    "enabled": true,
    "cooldown": 0,
    "perUnit": false,
@@ -543,7 +543,7 @@
    ]
   },
   {
-   "name": "Follow → Flechas de ayuda ×3",
+   "name": "Nuevo seguidor → Flechas de ayuda ×3",
    "enabled": true,
    "cooldown": 0,
    "trigger": {

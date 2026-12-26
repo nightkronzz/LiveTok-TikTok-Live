@@ -44,7 +44,7 @@
       ]
     },
     {
-      "name": "Follow → 32 bloques",
+      "name": "Nuevo seguidor → 32 bloques",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -101,7 +101,7 @@
       ]
     },
     {
-      "name": "Finger Heart → 3 TNT",
+      "name": "Corazón con los dedos → 3 TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -130,7 +130,7 @@
       ]
     },
     {
-      "name": "Doughnut → 10 TNT",
+      "name": "Dónut → 10 TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -311,7 +311,7 @@
       ]
     },
     {
-      "name": "Hand Hearts → oleada de zombis",
+      "name": "Corazón con las manos → oleada de zombis",
       "enabled": true,
       "cooldown": 20,
       "trigger": {
@@ -368,7 +368,7 @@
       ]
     },
     {
-      "name": "Heart → 4 escaleras",
+      "name": "Corazón → 4 escaleras",
       "enabled": true,
       "cooldown": 0,
       "perUnit": true,
@@ -426,7 +426,7 @@
       ]
     },
     {
-      "name": "Cap → ceguera",
+      "name": "Gorra → ceguera",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -455,7 +455,7 @@
       ]
     },
     {
-      "name": "Paper Crane → capa de grava",
+      "name": "Grulla de papel → capa de grava",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -484,7 +484,7 @@
       ]
     },
     {
-      "name": "Confetti → ¡por los aires!",
+      "name": "Confeti → ¡por los aires!",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -513,7 +513,7 @@
       ]
     },
     {
-      "name": "Sunglasses → tormenta",
+      "name": "Gafas de sol → tormenta",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -571,7 +571,7 @@
       ]
     },
     {
-      "name": "Money Gun → efecto de caos al azar",
+      "name": "Pistola de dinero → efecto de caos al azar",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -600,7 +600,7 @@
       ]
     },
     {
-      "name": "Swan → lluvia de arena",
+      "name": "Cisne → lluvia de arena",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -629,7 +629,7 @@
       ]
     },
     {
-      "name": "Galaxy → curar + 64 bloques",
+      "name": "Galaxia → curar + 64 bloques",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -658,7 +658,7 @@
       ]
     },
     {
-      "name": "Train → 20 TNT",
+      "name": "Tren → 20 TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -695,7 +695,7 @@
       ]
     },
     {
-      "name": "Fireworks → 3 oleadas de zombis",
+      "name": "Fuegos artificiales → 3 oleadas de zombis",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -740,7 +740,7 @@
       ]
     },
     {
-      "name": "Lion → 30 TNT",
+      "name": "León → 30 TNT",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -785,7 +785,7 @@
       ]
     },
     {
-      "name": "Share → 16 bloques",
+      "name": "Compartir → 16 bloques",
       "enabled": true,
       "cooldown": 0,
       "trigger": {

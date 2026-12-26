@@ -73,7 +73,7 @@
       ]
     },
     {
-      "name": "Finger Heart → recargar",
+      "name": "Corazón con los dedos → recargar",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -103,7 +103,7 @@
       ]
     },
     {
-      "name": "Doughnut → caminar hacia atrás 3 s",
+      "name": "Dónut → caminar hacia atrás 3 s",
       "enabled": true,
       "cooldown": 5,
       "perUnit": false,
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "name": "Hand Hearts → soltar arma (G)",
+      "name": "Corazón con las manos → soltar arma (G)",
       "enabled": true,
       "cooldown": 10,
       "perUnit": false,
@@ -231,7 +231,7 @@
       ]
     },
     {
-      "name": "Heart → saltar",
+      "name": "Corazón → saltar",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "name": "Cap → derecha 2 s",
+      "name": "Gorra → derecha 2 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -321,7 +321,7 @@
       ]
     },
     {
-      "name": "Paper Crane → agacharse 5 s",
+      "name": "Grulla de papel → agacharse 5 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -351,7 +351,7 @@
       ]
     },
     {
-      "name": "Confetti → recargar 3 veces",
+      "name": "Confeti → recargar 3 veces",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -399,7 +399,7 @@
       ]
     },
     {
-      "name": "Sunglasses → abrir el mapa 3 s",
+      "name": "Gafas de sol → abrir el mapa 3 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -468,7 +468,7 @@
       ]
     },
     {
-      "name": "Money Gun → atrás 6 s",
+      "name": "Pistola de dinero → atrás 6 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -498,7 +498,7 @@
       ]
     },
     {
-      "name": "Galaxy → pausa 3 s",
+      "name": "Galaxia → pausa 3 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -537,7 +537,7 @@
       ]
     },
     {
-      "name": "Lion → CAOS: atrás, salta, suelta el arma",
+      "name": "León → CAOS: atrás, salta, suelta el arma",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -586,7 +586,7 @@
       ]
     },
     {
-      "name": "Follow → saltar",
+      "name": "Nuevo seguidor → saltar",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -614,7 +614,7 @@
       ]
     },
     {
-      "name": "Share → agacharse 1 s",
+      "name": "Compartir → agacharse 1 s",
       "enabled": true,
       "cooldown": 0,
       "trigger": {

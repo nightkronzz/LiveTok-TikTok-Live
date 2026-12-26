@@ -40,7 +40,7 @@
       ]
     },
     {
-      "name": "Finger Heart → efecto 2 (F6)",
+      "name": "Corazón con los dedos → efecto 2 (F6)",
       "enabled": true,
       "cooldown": 3,
       "perUnit": false,
@@ -70,7 +70,7 @@
       ]
     },
     {
-      "name": "Doughnut → efecto 3 (F7)",
+      "name": "Dónut → efecto 3 (F7)",
       "enabled": true,
       "cooldown": 5,
       "perUnit": false,
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "name": "Hand Hearts → efecto 4 (F8)",
+      "name": "Corazón con las manos → efecto 4 (F8)",
       "enabled": true,
       "cooldown": 8,
       "perUnit": false,
@@ -227,7 +227,7 @@
       ]
     },
     {
-      "name": "Heart → cambiar de cámara",
+      "name": "Corazón → cambiar de cámara",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -287,7 +287,7 @@
       ]
     },
     {
-      "name": "Cap → recargar",
+      "name": "Gorra → recargar",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -317,7 +317,7 @@
       ]
     },
     {
-      "name": "Paper Crane → mirar atrás 3 s",
+      "name": "Grulla de papel → mirar atrás 3 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -347,7 +347,7 @@
       ]
     },
     {
-      "name": "Confetti → luces del coche",
+      "name": "Confeti → luces del coche",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -377,7 +377,7 @@
       ]
     },
     {
-      "name": "Sunglasses → freno de mano 2 s",
+      "name": "Gafas de sol → freno de mano 2 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -437,7 +437,7 @@
       ]
     },
     {
-      "name": "Money Gun → marcha atrás 3 s",
+      "name": "Pistola de dinero → marcha atrás 3 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -467,7 +467,7 @@
       ]
     },
     {
-      "name": "Gem Gun → girar a la izquierda 2 s",
+      "name": "Pistola de gemas → girar a la izquierda 2 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -497,7 +497,7 @@
       ]
     },
     {
-      "name": "Swan → girar a la derecha 2 s",
+      "name": "Cisne → girar a la derecha 2 s",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -527,7 +527,7 @@
       ]
     },
     {
-      "name": "Train → efecto 6 (F10)",
+      "name": "Tren → efecto 6 (F10)",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -557,7 +557,7 @@
       ]
     },
     {
-      "name": "Galaxy → efecto 7 (F11)",
+      "name": "Galaxia → efecto 7 (F11)",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -587,7 +587,7 @@
       ]
     },
     {
-      "name": "Lion → CAOS: efectos 1 a 4 seguidos",
+      "name": "León → CAOS: efectos 1 a 4 seguidos",
       "enabled": true,
       "cooldown": 0,
       "perUnit": false,
@@ -649,7 +649,7 @@
       ]
     },
     {
-      "name": "Follow → claxon",
+      "name": "Nuevo seguidor → claxon",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
@@ -677,7 +677,7 @@
       ]
     },
     {
-      "name": "Share → luces",
+      "name": "Compartir → luces",
       "enabled": true,
       "cooldown": 0,
       "trigger": {
