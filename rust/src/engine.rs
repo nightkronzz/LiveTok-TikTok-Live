@@ -26,15 +26,25 @@ impl State {
     fn stat(&self, k: &str) -> f64 { n0(&self.stats[k]) }
     fn stat_add(&mut self, k: &str, x: f64) { self.stats[k] = jn(self.stat(k) + x); }
 
+    /// Los contadores cambian con cada like: al panel y a los overlays se les mandan juntos, unas pocas veces por segundo.
     pub fn push_stats(&mut self) {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        static PENDIENTE: AtomicBool = AtomicBool::new(false);
         crate::sesion::toca();
+        match tokio::runtime::Handle::try_current() {
+            Ok(h) => if !PENDIENTE.swap(true, Ordering::SeqCst) { h.spawn(async { tokio::time::sleep(Duration::from_millis(150)).await; PENDIENTE.store(false, Ordering::SeqCst); ST.lock().manda_stats(); }); },
+            Err(_) => self.manda_stats(),
+        }
+        let s = self.stats.clone();
+        self.check_stat_goals(&s);
+        self.retos_mira();
+        self.hitos_mira();
+    }
+    fn manda_stats(&self) {
         let sort = |o: &Map<String, Value>, k: &str| { let mut v: Vec<Value> = o.values().cloned().collect(); v.sort_by(|a, b| n0(&b[k]).partial_cmp(&n0(&a[k])).unwrap_or(std::cmp::Ordering::Equal)); v.truncate(10); v };
         let stats = spread(&self.stats, json!({ "points": jn(self.session_earned) }));
         let goals = self.goal_view(None);
         broadcast(json!({ "kind": "stats", "stats": stats, "goals": goals, "top": sort(&self.top_gifters, "coins"), "topLikes": sort(&self.top_likers, "likes"), "topPoints": self.top(10) }));
-        let s = self.stats.clone();
-        self.check_stat_goals(&s);
-        self.retos_mira();
     }
 
     /// ¿El regalo del evento es el elegido (por nombre es/en, id y precio)? Vacío = cualquiera.
@@ -94,7 +104,7 @@ impl State {
             "chat" => self.stat_add("chats", 1.0),
             _ => {}
         }
-        self.on_event(ev);
+        self.on_event(ev); self.energia_evento(ev);
         // Los regalos llevan las monedas que ese usuario ha mandado en el directo (para los rangos del overlay «Rank up»).
         if t == "gift" { let mut e2 = ev.clone(); e2["userCoins"] = self.top_gifters.get(&uid).map(|x| x["coins"].clone()).unwrap_or(json!(0)); broadcast(json!({ "kind": "event", "event": e2 })); }
         else { broadcast(json!({ "kind": "event", "event": ev })); }
@@ -116,7 +126,8 @@ impl State {
         // Los comodines se agrupan por tipo: los del subathon (acción Temporizador → sumar) solo ceden ante otras reglas del
         // subathon, y el resto ante el resto. Así una alerta de «regalo grande» no le quita el tiempo al «resto de regalos».
         let timer_rule = |r: &Value| arr(&r["actions"]).iter().any(|a| js(&a["type"]) == "timer" && so(&a["op"], "add") == "add");
-        let specific = |k: bool| hits.iter().any(|(r, _)| !truthy(&r["fallback"]) && timer_rule(r) == k);
+        // «Cuando alguien suma monedas» va aparte: no le quita el regalo al comodín.
+        let specific = |k: bool| hits.iter().any(|(r, _)| !truthy(&r["fallback"]) && r["trigger"]["type"] != "suma" && timer_rule(r) == k);
         let top = |k: bool| hits.iter().filter(|(r, _)| truthy(&r["fallback"]) && timer_rule(r) == k).map(|(r, _)| min_coins(r)).fold(0.0, f64::max);
         let (spec_t, spec_o, top_t, top_o) = (specific(true), specific(false), top(true), top(false));
         for (rule, times) in hits {
@@ -130,15 +141,18 @@ impl State {
     pub fn matches(&mut self, rule: &Value, ev: &Value) -> usize {
         let t = &rule["trigger"];
         let et = js(&ev["type"]);
-        if js(&t["type"]) != et { return 0; }
+        let de_suma = et == "gift" && t["type"] == "suma";
+        if js(&t["type"]) != et && !de_suma { return 0; }
         // Plataforma: vacío = todas; si no, solo esa (tiktok, kick o twitch).
         let pf = so(&t["platform"], "");
         if !pf.is_empty() && pf != "all" && pf != so(&ev["platform"], "tiktok") { return 0; }
         let max = n0(&self.cfg["settings"]["maxRepeat"]);
+        if de_suma { let g = &ev["gift"]; return crate::momentos::suma(t, self.top_gifters.get(&js(&ev["user"]["id"])).map_or(0.0, |x| n0(&x["coins"])), n0(&g["coins"]) * n0(&g["count"])); }
         match et.as_str() {
             "gift" => {
                 if !self.gift_matches(&t["gift"], &t["giftCoins"], &ev["gift"]) { return 0; }
                 if truthy(&t["minCoins"]) && n0(&ev["gift"]["coins"]) < num(&t["minCoins"]) { return 0; }
+                if truthy(&t["maxCoins"]) && n0(&ev["gift"]["coins"]) > num(&t["maxCoins"]) { return 0; }
                 if truthy(&rule["minQuantity"]) && n0(&ev["gift"]["count"]) < num(&rule["minQuantity"]) { return 0; }
                 if truthy(&rule["perUnit"]) { n0(&ev["gift"]["count"]).min(max).max(0.0) as usize } else { 1 }
             }
@@ -235,6 +249,8 @@ impl State {
         m.insert("reward".into(), json!(so(&ev["reward"]["title"], "")));
         m.insert("rewardCost".into(), jn(n0(&ev["reward"]["cost"])));
         m.insert("viewers".into(), jn(n0(&ev["viewers"])));
+        m.insert("valor".into(), jn(n0(&ev["valor"])));
+        m.insert("total".into(), self.top_gifters.get(&js(&u["id"])).map_or(json!(0), |x| x["coins"].clone()));
         m.insert("months".into(), jn(nd(&ev["months"], 1.0)));
         if !g.is_object() && js(&ev["type"]) == "subscribe" { m.insert("count".into(), jn(nd(&ev["count"], 1.0))); }
         m
@@ -385,6 +401,13 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
         "clip" => { if unit == 0 { ST.lock().clip(&so(&a["name"], "Regla"), user); } }
         "juego" => { if unit == 0 { ST.lock().juego_empieza(&so(&a["juego"], "azar"))?; } }
         "pausa" => { ST.lock().pausa_op(Some(true)); }
+        // ----- luces.rs y momentos.rs -----
+        "luces" => { if unit == 0 { crate::luces::accion(a, ev)?; } }
+        "destaca" => { if unit == 0 { ST.lock().destaca(&json!({ "user": user, "comment": ev["comment"], "seconds": a["seconds"], "platform": ev["platform"] })); } }
+        "azar" => crate::momentos::azar(a, ev)?,
+        "mcvoto" => { if unit == 0 { ST.lock().modo_vota(a)?; } }
+        "mcmodo" => { if unit == 0 { crate::server::modo_haz(&js(&a["modo"]), &so(&a["op"], "start")).await?; } }
+        "perfil" => { if unit == 0 { ST.lock().perfil_activa(&js(&a["perfil"]))?; } }
         "captcha" => {
             if unit > 0 { return Ok(()); }
             ST.lock().captcha_start(&so(&a["captcha"], "random"), user);

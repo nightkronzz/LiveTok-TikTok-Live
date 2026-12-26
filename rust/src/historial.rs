@@ -43,6 +43,7 @@ impl State {
             self.extra["base"] = json!({ "stats": self.stats, "coins": saca(&self.top_gifters, "coins"), "likes": saca(&self.top_likers, "likes") });
         }
         self.dia_de_live();
+        self.momento_live("empieza");
         crate::sesion::toca();
     }
     /// Cada 10 s mientras se está en directo.
@@ -51,6 +52,7 @@ impl State {
     pub fn live_acaba(&mut self) {
         if truthy(&self.extra["acabado"]) { return; }
         self.extra["acabado"] = json!(true);
+        self.momento_live("acaba");
         if let Some(id) = self.historial_guarda() { log("Live terminado: el resumen está listo en «Mis lives»"); broadcast(json!({ "kind": "resumen", "id": id })); }
         crate::sesion::toca();
     }

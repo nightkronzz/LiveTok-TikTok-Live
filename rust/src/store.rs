@@ -19,7 +19,8 @@ fn file() -> PathBuf { data_dir().join("config.json") }
 /// Ajustes de fábrica de lo que llegó con la 2.5.0 (aparte: todo junto es demasiado para una sola macro).
 fn novedades() -> Value {
     json!({
-      "settings": { "mcDonde": "", "fuera": { "via": "juego", "rcon": { "host": "", "port": 25575, "password": "" } }, "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false } },
+      "settings": { "mcDonde": "", "fuera": { "via": "juego", "rcon": { "host": "", "port": 25575, "password": "" } }, "discord": { "enabled": false, "url": "", "texto": "¡{canal} está en directo! Ven a verlo:\n{enlace}", "mencion": false },
+        "luces": { "on": true, "lista": [] } },
       "clanes": {}, "dias": { "n": 0, "d": "" }, "mascota": { "xp": 0 },
       "features": {
         "pausa": { "key": "", "alSeguir": "sigue" }, "cadenas": [], "retos": [],
@@ -33,6 +34,7 @@ fn novedades() -> Value {
         "juegos": { "auto": false, "cada": 20, "premio": 100, "segundos": 60, "hasta": 100, "tipos": ["trivia", "ahorcado", "numero"], "preguntas": [], "palabras": "", "soloMias": false, "rule": "" },
         "jefe": { "nombre": "Ogro de piedra", "vida": 1000, "sube": 50, "likes": 50, "puntos": 100, "rule": "" },
         "mascota": { "nombre": "Chispa", "especie": "dragon" },
+        "energia": { "enabled": false, "nombre": "Energía", "monedas": 1, "likes": 1, "chat": 0.5, "follow": 3, "share": 2, "sub": 15, "baja": 0.6, "adapta": true, "segundos": 10, "rule": "" },
         "carrera": { "meta": 500, "monedas": 10, "premio": 100, "rule": "" },
         "mapa": { "monedas": 3000, "rule": "" },
         "duelo": { "formato": "h", "likes": true, "sonido": true, "volumen": 60, "equipos": [
@@ -210,9 +212,19 @@ pub fn donde_juega(s: &mut Value, creado: bool) {
 /// Carga (o crea) la configuración. Se llama una vez al arrancar.
 pub fn load_config() -> Value {
     let _ = std::fs::create_dir_all(data_dir());
-    let mut saved: Option<Value> = std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str(&s).ok());
-    if let Some(s) = &mut saved { respuestas_por_plataforma(s); }
-    let mut st = match saved { Some(s) => merge(defaults(), s), None => defaults() };
+    let disco = std::fs::read(file()).ok();
+    let saved: Option<Value> = disco.as_deref().and_then(|s| serde_json::from_slice(s).ok()).filter(Value::is_object);
+    // El archivo está, pero no se puede leer (un apagón, el disco lleno…): se sigue con la última copia buena.
+    let saved = if disco.is_some() && saved.is_none() { crate::copias::rescata() } else { saved };
+    if let Some(s) = &saved { crate::copias::al_abrir(s); }
+    let st = prepara(saved.unwrap_or_else(|| json!({})));
+    write(&texto(&st), turno());
+    st
+}
+/// Pone al día unos ajustes guardados: añade lo que falte y convierte lo de versiones anteriores.
+pub fn prepara(mut saved: Value) -> Value {
+    respuestas_por_plataforma(&mut saved);
+    let mut st = merge(defaults(), saved);
     tts_by_platform(&mut st["features"]["tts"]);
     let srv = data_dir().join("minecraft-server"); donde_juega(&mut st["settings"], srv.join("livetok.json").exists() || srv.join("paper.jar").exists());
     // Las metas antiguas pasan a tener comportamiento al alcanzarse.
@@ -240,7 +252,6 @@ pub fn load_config() -> Value {
     if let Some(m) = st.as_object_mut() { m.remove("rules"); }
     let act = js(&st["activeProfile"]);
     if !arr(&st["profiles"]).iter().any(|p| js(&p["id"]) == act) { st["activeProfile"] = st["profiles"][0]["id"].clone(); }
-    write(&st);
     st
 }
 
@@ -252,21 +263,28 @@ pub fn active_idx(cfg: &Value) -> usize {
 pub fn active_rules(cfg: &Value) -> &Value { &cfg["profiles"][active_idx(cfg)]["rules"] }
 pub fn active_rules_mut(cfg: &mut Value) -> &mut Value { let i = active_idx(cfg); &mut cfg["profiles"][i]["rules"] }
 
-fn write(cfg: &Value) {
-    let tmp = file().with_extension("json.tmp");
-    if let Ok(s) = serde_json::to_string_pretty(cfg) {
-        if std::fs::write(&tmp, s).is_ok() { let _ = std::fs::rename(&tmp, file()); }
-    }
+fn texto(cfg: &Value) -> Vec<u8> { serde_json::to_vec(cfg).unwrap_or_default() }
+/// Cada guardado lleva un número: si uno tarda, no puede pisar a otro más nuevo.
+static TURNO: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn turno() -> u64 { TURNO.fetch_add(1, Ordering::SeqCst) + 1 }
+fn write(t: &[u8], n: u64) {
+    static ESCRITO: parking_lot::Mutex<u64> = parking_lot::Mutex::new(0);
+    let mut e = ESCRITO.lock();
+    if n < *e || t.is_empty() { return; }
+    match crate::copias::escribe(&file(), t) { Ok(()) => *e = n, Err(x) => eprintln!("No se pudieron guardar los ajustes: {x}") }
 }
 static DIRTY: AtomicBool = AtomicBool::new(false);
 /// Guarda ya.
-pub fn save_now(st: &State) { DIRTY.store(false, Ordering::SeqCst); write(&st.cfg); }
-/// Guarda en 1 s (agrupa muchos cambios seguidos).
+pub fn save_now(st: &State) { DIRTY.store(false, Ordering::SeqCst); write(&texto(&st.cfg), turno()); }
+/// Guarda en unos segundos: en un live los puntos cambian sin parar y basta con escribirlos de vez en cuando.
 pub fn save() {
     if DIRTY.swap(true, Ordering::SeqCst) { return; }
     tokio::spawn(async {
-        tokio::time::sleep(std::time::Duration::from_millis(1000)).await;
-        if DIRTY.swap(false, Ordering::SeqCst) { let st = ST.lock(); write(&st.cfg); }
+        tokio::time::sleep(std::time::Duration::from_millis(4000)).await;
+        if !DIRTY.swap(false, Ordering::SeqCst) { return; }
+        // Se escribe fuera del cerrojo: el disco no frena el live.
+        let (t, n) = { let st = ST.lock(); (texto(&st.cfg), turno()) };
+        let _ = tokio::task::spawn_blocking(move || write(&t, n)).await;
     });
 }
 /// Al salir.

@@ -260,12 +260,12 @@ impl State {
         }
         self.say_thanks();
         if truthy(&self.mtch["active"]) || truthy(&self.battle["active"]) { self.push_match(); self.push_battle(); }
-        self.extras_tick(); self.juego_tick(); self.escena_tick();
+        self.extras_tick(); self.energia_tick(); self.juego_tick(); self.escena_tick();
         if std::mem::take(&mut self.rt.clanes) { broadcast(self.clanes_vista()); }
     }
     pub fn tick10(&mut self) {
         if std::mem::take(&mut self.rt.tops) { broadcast(self.tops_vista()); if crate::overlays::is_open("muro.html") { broadcast(self.escena_vista("muro")); } }
-        self.animo_mira(); self.juego_auto();
+        self.animo_mira(); self.juego_auto(); self.hitos_mira();
         // Likeatón: los likes de la sesión bajan un porcentaje cada 10 s.
         let lk = self.f()["likeathon"].clone();
         if truthy(&lk["decay"]) {

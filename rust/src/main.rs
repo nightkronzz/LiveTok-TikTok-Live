@@ -8,6 +8,7 @@ mod access; mod agents; mod assets; mod bedrock; mod engine; mod eventapi; mod f
 mod nowplaying; mod obs; mod overlays; mod rcon; mod server; mod sounds; mod spotify; mod state; mod store; mod streamerbot; mod system;
 mod tiktok; mod users; mod util; mod wsrpc; mod cloud; mod updates; mod extras; mod platforms; mod kick; mod twitch; mod tts; mod support; mod roblox; mod vivo; mod presencia; mod inicio; mod sesion; mod habla; mod canciones; mod youtube; mod moderar; mod flotante;
 mod retos; mod publico; mod minijuegos; mod escena; mod historial; mod avisos; mod compartir; mod rutas; mod respuestas; mod kickbot; mod duelo;
+mod copias; mod luces; mod momentos;
 
 use once_cell::sync::OnceCell;
 use std::path::PathBuf;

@@ -73,17 +73,22 @@ fn campos(tipo: &str) -> Option<&'static [(&'static str, Q)]> {
         "captcha" => &[("captcha", Uno(&["random", "checkbox", "runaway", "images", "endless", "slider", "rotate", "text", "math"])), ("window", Si)],
         "rule" => &[("rule", Ref('r'))],
         "clip" => &[("name", Texto(40))],
+        "luces" => &[("color", Forma(r"^(?:#[0-9a-fA-F]{6}|azar|monedas)$")), ("efecto", Uno(&["fijo", "parpadeo", "respira", "arcoiris", "sirena", "fiesta"])), ("brillo", Num(1.0, 100.0)), ("segundos", Num(0.0, 600.0))],
+        "destaca" => &[("seconds", Num(0.0, 600.0))],
+        "mcvoto" => &[("seconds", Num(10.0, 900.0)), ("cuantos", Num(2.0, 6.0))],
+        "mcmodo" => &[("modo", Forma(r"^[a-z0-9]{2,20}$")), ("op", Uno(&["start", "stop", "reset"]))],
         "juego" => &[("juego", Uno(&["azar", "trivia", "ahorcado", "numero"]))],
         _ => return None,
     })
 }
 /// Sin estos campos la acción no hace nada: se quita entera.
 fn hace_falta(tipo: &str) -> &'static [&'static str] {
-    match tipo { "sound" => &["file"], "media" => &["url"], "tts" | "chat" => &["text"], "minecraft" => &["command"], "keys" => &["keys"], "wheel" => &["wheel"], "spinner" => &["spinner"], "roblox" => &["accion"], "goal" => &["goal"], "rule" => &["rule"], _ => &[] }
+    match tipo { "sound" => &["file"], "media" => &["url"], "tts" | "chat" => &["text"], "minecraft" => &["command"], "keys" => &["keys"], "wheel" => &["wheel"], "spinner" => &["spinner"], "roblox" => &["accion"], "mcmodo" => &["modo"], "goal" => &["goal"], "rule" => &["rule"], _ => &[] }
 }
-const DISPARO: &[(&str, Q)] = &[("gift", Texto(60)), ("giftCoins", Num(0.0, 1e6)), ("minCoins", Num(0.0, 1e6)), ("likes", Num(1.0, 1e6)), ("command", Texto(40)), ("platform", Uno(PLATAFORMAS)), ("reward", Texto(60)), ("minViewers", Num(0.0, 1e6))];
+const DISPARO: &[(&str, Q)] = &[("gift", Texto(60)), ("giftCoins", Num(0.0, 1e6)), ("minCoins", Num(0.0, 1e6)), ("likes", Num(1.0, 1e6)), ("command", Texto(40)), ("platform", Uno(PLATAFORMAS)), ("reward", Texto(60)), ("minViewers", Num(0.0, 1e6)), ("maxCoins", Num(0.0, 1e6)),
+    ("metrica", Uno(crate::momentos::METRICAS)), ("valor", Num(1.0, 1e9)), ("repite", Si), ("monedas", Num(1.0, 1e6)), ("momento", Uno(&["empieza", "acaba"]))];
 const REGLA: &[(&str, Q)] = &[("name", Texto(60)), ("enabled", Si), ("cooldown", Num(0.0, 86_400.0)), ("userCooldown", Num(0.0, 86_400.0)), ("oncePerUser", Si), ("minQuantity", Num(1.0, 1e5)), ("perUnit", Si), ("cost", Num(0.0, 1e6)), ("fallback", Si)];
-const TIPOS: &[&str] = &["gift", "like", "follow", "share", "chat", "join", "subscribe", "redeem", "raid"];
+const TIPOS: &[&str] = &["gift", "like", "follow", "share", "chat", "join", "subscribe", "redeem", "raid", "hito", "suma", "live"];
 
 /// Quita lo que no se ve, los enlaces y lo que sobra.
 fn texto(s: &str, max: usize) -> String {

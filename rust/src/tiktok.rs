@@ -55,11 +55,28 @@ fn euler(req: reqwest::RequestBuilder, key: &str) -> reqwest::RequestBuilder {
     if key.is_empty() { req } else { req.query(&[("apiKey", key)]).header("x-api-key", key) }
 }
 
+/// ¿Está transmitiendo ahora? None = TikTok no lo dice, y entonces se intenta conectar igual.
+pub async fn hay_live(user: &str) -> Option<bool> {
+    let mut p = http_params(&device_id()); p.push(("uniqueId", user.trim_start_matches('@').into())); p.push(("sourceType", "54".into()));
+    let j: Value = web_get(&format!("{}/api-live/user/room/", sitio()), &p, &[("tt-target-idc".into(), "useast1a".into())]).send().await.ok()?.json().await.ok()?;
+    estado_live(&j)
+}
+/// 2 = en directo, 4 = sin directo. Solo es un «no» si lo dicen la cuenta y la sala.
+fn estado_live(j: &Value) -> Option<bool> {
+    let (u, r) = (j["data"]["user"]["status"].as_i64()?, j["data"]["liveRoom"]["status"].as_i64());
+    Some(!(u == 4 && r.map_or(true, |r| r == 4)))
+}
+/// Avisa de un cambio que no viene de TikTok (esperando a que haya live, o ya no se espera más).
+pub fn avisa(s: &str) { set_status(s, json!({})); }
+/// La copia de prueba habla con un TikTok de mentira y no espera tanto.
+fn sitio() -> String { if cfg!(feature = "prueba") { if let Ok(u) = std::env::var("LIVETOK_TIKTOK") { return u; } } "https://www.tiktok.com".into() }
+pub fn prisa() -> u64 { if std::env::var("LIVETOK_TIKTOK").is_ok() { 20 } else { 1 } }
+
 async fn room_id(user: &str, params: &[(&str, String)], cookies: &[(String, String)], key: &str) -> anyhow::Result<String> {
     let mut errs = vec![];
     // 1. HTML (SIGI_STATE)
     match async {
-        let html = web_get(&format!("https://www.tiktok.com/@{user}/live"), params, cookies).send().await?.text().await?;
+        let html = web_get(&format!("{}/@{user}/live", sitio()), params, cookies).send().await?.text().await?;
         let re = regex::Regex::new(r#"<script id="SIGI_STATE" type="application/json">(.*?)</script>"#).unwrap();
         let m = re.captures(&html).ok_or_else(|| anyhow::anyhow!("Failed to extract the SIGI_STATE HTML tag, you might be blocked by TikTok."))?;
         let j: Value = serde_json::from_str(&m[1]).map_err(|_| anyhow::anyhow!("Failed to parse SIGI_STATE into JSON. Are you captcha-blocked by TikTok?"))?;
@@ -70,7 +87,7 @@ async fn room_id(user: &str, params: &[(&str, String)], cookies: &[(String, Stri
     // 2. API live
     let mut p = params.to_vec(); p.push(("uniqueId", user.into())); p.push(("sourceType", "54".into()));
     match async {
-        let j: Value = web_get("https://www.tiktok.com/api-live/user/room/", &p, cookies).send().await?.json().await?;
+        let j: Value = web_get(&format!("{}/api-live/user/room/", sitio()), &p, cookies).send().await?.json().await?;
         if truthy(&j["statusCode"]) { anyhow::bail!("API Error {} ({})", js(&j["statusCode"]), so(&j["message"], "Unknown Error")); }
         let r = &j["data"]["user"]["roomId"];
         if !truthy(r) { anyhow::bail!("Failed to extract Room ID from API."); }
@@ -95,7 +112,8 @@ async fn room_gifts(room: &str, params: &[(&str, String)], cookies: &[(String, S
 }
 
 // ---------- conexión ----------
-pub async fn connect(username: &str, api_key: &str, chat: &Value) -> anyhow::Result<Value> {
+/// `vuelta`: es un reintento automático, así que un fallo no se enseña como error.
+pub async fn connect(username: &str, api_key: &str, chat: &Value, vuelta: bool) -> anyhow::Result<Value> {
     disconnect(true).await;
     if username.is_empty() { anyhow::bail!("Falta el usuario de TikTok"); }
     let user = username.trim_start_matches('@').to_string();
@@ -105,7 +123,7 @@ pub async fn connect(username: &str, api_key: &str, chat: &Value) -> anyhow::Res
     if can_chat { for k in SESSION_COOKIES { set_cookie(&mut cookies, k, &js(&chat["sessionId"])); } set_cookie(&mut cookies, "tt-target-idc", &js(&chat["ttTargetIdc"])); }
     let id = { let mut t = TT.lock(); t.seq += 1; t.can_chat = can_chat; let id = t.seq;
         t.conn = Some(Conn { id, room_id: String::new(), cookies: cookies.clone(), api_key: api_key.into(), task: None, follow_task: None, ws_tx: None }); id };
-    set_status("conectando", json!({}));
+    set_status(if vuelta { "reconectando" } else { "conectando" }, json!({}));
     match connect_inner(id, &user, api_key, cookies).await {
         Ok(room) => {
             set_status("conectado", json!({ "roomId": room }));
@@ -117,7 +135,7 @@ pub async fn connect(username: &str, api_key: &str, chat: &Value) -> anyhow::Res
         }
         Err(e) => {
             { let mut t = TT.lock(); if t.conn.as_ref().map_or(false, |c| c.id == id) { t.conn = None; } }
-            set_status("error", json!({ "error": e.to_string() }));
+            if vuelta { log(format!("TikTok: {e}")); } else { set_status("error", json!({ "error": e.to_string() })); }
             Err(e)
         }
     }
@@ -230,7 +248,7 @@ async fn ws_loop(id: u64, ws: tokio_tungstenite::WebSocketStream<tokio_tungsteni
         }
     }
     let mine = { let mut t = TT.lock(); if t.conn.as_ref().map_or(false, |c| c.id == id) { if let Some(c) = t.conn.take() { if let Some(h) = c.follow_task { h.abort(); } } true } else { false } };
-    // Tras «live terminado» llega también «desconectado» (y la reconexión automática decide).
+    // Tras «live terminado» llega también «desconectado», y server.rs decide si se vuelve a conectar.
     if mine { set_status("desconectado", json!({})); }
 }
 

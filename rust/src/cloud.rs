@@ -227,10 +227,10 @@ pub async fn logout() {
 // ---------------------------------------------------------------------
 const SYNC_KEYS: [&str; 6] = ["profiles", "activeProfile", "goals", "wheels", "settings", "features"];
 /// Datos privados o propios de este PC: no suben nunca y, al bajar, se conservan los del PC.
-const LOCAL_ONLY: [&[&str]; 15] = [
+const LOCAL_ONLY: [&[&str]; 16] = [
     &["settings", "flotante"], &["settings", "privacidad"], &["settings", "apiKey"], &["settings", "rcon"], &["settings", "obs", "password"], &["settings", "lan"], &["settings", "agent"],
     &["settings", "server"], &["features", "chatbot", "sessionId"], &["features", "chatbot", "ttTargetIdc"],
-    &["features", "streamerbot", "password"], &["features", "eventApi"], &["settings", "discord"], &["settings", "fuera"], &["settings", "mcDonde"],
+    &["features", "streamerbot", "password"], &["features", "eventApi"], &["settings", "discord"], &["settings", "fuera"], &["settings", "mcDonde"], &["settings", "luces"],
 ];
 fn secret_key(k: &str) -> bool {
     let k = k.to_lowercase();
@@ -314,6 +314,7 @@ pub async fn download() -> anyhow::Result<()> {
     {
         let mut st = ST.lock();
         let local = st.cfg.clone();
+        crate::copias::antes(&local);
         for k in SYNC_KEYS { if !data[k].is_null() { st.cfg[k] = if local[k].is_object() && data[k].is_object() { store::merge(local[k].clone(), data[k].clone()) } else { data[k].clone() }; } }
         store::tts_by_platform(&mut st.cfg["features"]["tts"]);
         // Lo privado y lo propio de este PC se queda como estaba.

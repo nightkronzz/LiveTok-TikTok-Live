@@ -125,7 +125,7 @@ impl State {
         // Las opciones pueden venir como lista [{text,…}] o como texto (una por línea, desde el editor de reglas).
         let list: Vec<Value> = if let Some(s) = v["options"].as_str() { s.lines().map(|l| l.trim()).filter(|l| !l.is_empty()).map(|l| json!({ "text": l })).collect() } else { arr(&v["options"]).to_vec() };
         let opts: Vec<Value> = list.iter().filter(|o| truthy(&o["text"])).take(6).enumerate()
-            .map(|(i, o)| json!({ "n": i + 1, "text": cut(&js(&o["text"]), 40), "color": o["color"], "icon": o["icon"], "rule": o["rule"], "votes": 0 })).collect();
+            .map(|(i, o)| json!({ "n": i + 1, "text": cut(&js(&o["text"]), 40), "color": o["color"], "icon": o["icon"], "rule": o["rule"], "modo": o["modo"], "votes": 0 })).collect();
         if opts.len() < 2 { anyhow::bail!("La encuesta necesita al menos 2 opciones"); }
         let secs = clampf(nd(&v["seconds"], 60.0), 10.0, 3600.0);
         self.extra["poll"] = json!({ "active": true, "question": cut(&so(&v["question"], "¿Qué hacemos?"), 80), "options": opts,
@@ -157,6 +157,10 @@ impl State {
             log(format!("🗳 Ganó «{}» con {} votos", js(&w["text"]), n0(&w["votes"])));
             self.extra["poll"]["winner"] = w.clone();
             if truthy(&w["rule"]) { self.run_rule(&w["rule"], None); }
+            if truthy(&w["modo"]) {
+                let (id, n) = (js(&w["modo"]), js(&w["text"]));
+                tokio::spawn(async move { match crate::server::modo_haz(&id, "start").await { Ok(_) => log(format!("El chat eligió jugar a {n}")), Err(e) => log(format!("✖ No se pudo empezar {n}: {e}")) } });
+            }
         }
         self.extra["poll"]["closedAt"] = jn(now() as f64);
         self.push_extras();

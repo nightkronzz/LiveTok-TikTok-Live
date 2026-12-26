@@ -61,8 +61,9 @@ fn find_profile(cfg: &Value, id: &str) -> Result<usize, Response> { arr(&cfg["pr
 // =====================================================================
 // TikTok: eventos, estado, reconexión, chat dentro de Minecraft, canciones
 // =====================================================================
-struct Retry { want: bool, timer: Option<tokio::task::JoinHandle<()>>, retries: u32 }
-static RETRY: Lazy<Mutex<Retry>> = Lazy::new(|| Mutex::new(Retry { want: false, timer: None, retries: 0 }));
+/// `acabo`: no hay live (terminó o aún no empieza) y se está esperando a que haya uno.
+struct Retry { want: bool, timer: Option<tokio::task::JoinHandle<()>>, acabo: bool, vuelta: bool }
+static RETRY: Lazy<Mutex<Retry>> = Lazy::new(|| Mutex::new(Retry { want: false, timer: None, acabo: false, vuelta: false }));
 
 pub fn on_tiktok_event(mut ev: Value) {
     if !truthy(&ev["platform"]) { ev["platform"] = json!("tiktok"); if ev["user"].is_object() { ev["user"]["platform"] = json!("tiktok"); } }
@@ -101,7 +102,7 @@ pub fn on_platform_status(p: &str, s: Value) {
     }
 }
 /// Se cortó el directo de TikTok y va a volver a conectar solo.
-pub fn reconecta() -> bool { RETRY.lock().timer.is_some() }
+pub fn reconecta() -> bool { let r = RETRY.lock(); r.timer.is_some() && !r.acabo }
 pub fn on_tiktok_status(s: Value) {
     broadcast(spread(&json!({ "kind": "status" }), s.clone()));
     let st = js(&s["status"]);
@@ -109,20 +110,52 @@ pub fn on_tiktok_status(s: Value) {
     ST.lock().live = st == "conectado";
     if st == "live terminado" && crate::vivo::fijo().is_some() { on_chat_extra(json!({ "type": "fija", "quita": true })); }
     let mut r = RETRY.lock();
-    if st == "conectado" { if r.retries == 0 { tokio::spawn(async { crate::flotante::al_conectar("tiktok") }); } r.retries = 0; }
-    // Reconexión automática si se corta mientras el usuario quería estar conectado.
-    if r.want && st == "desconectado" && r.timer.is_none() && r.retries < 20 {
-        r.retries += 1;
-        let n = r.retries;
-        r.timer = Some(tokio::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_millis((5000 * n as u64).min(30000))).await;
-            RETRY.lock().timer = None;
-            if !RETRY.lock().want { return; }
-            log(format!("TikTok: reintentando conexión ({n})…"));
-            let (u, k, c) = { let st = ST.lock(); (js(&st.cfg["settings"]["username"]), js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone()) };
-            let _ = tiktok::connect(&u, &k, &c).await;
-        }));
+    if st == "conectado" { if !r.vuelta { tokio::spawn(async { crate::flotante::al_conectar("tiktok") }); } r.vuelta = true; }
+    if st == "live terminado" { r.acabo = true; }
+    // Si se corta mientras el usuario quería estar conectado, LiveTok vuelve solo.
+    if r.want && st == "desconectado" && r.timer.is_none() { let espera = r.acabo; r.timer = Some(tokio::spawn(vuelve(espera, 20 * 60))); }
+}
+/// Segundos hasta el próximo intento. Un corte se reintenta enseguida; a que haya live se espera con calma.
+fn pausa_de(espera: bool, n: u64) -> u64 { if espera { if n <= 20 { 30 } else { 60 } } else { (5 * n).min(30) } }
+/// Vuelve a conectar con TikTok. Con `espera` no hay live: se mira de vez en cuando (hasta `tope` segundos) si empezó uno.
+async fn vuelve(mut espera: bool, tope: u64) {
+    let (mut n, mut lleva) = (0u64, 0u64);
+    let ajustes = || { let st = ST.lock(); (js(&st.cfg["settings"]["username"]), js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone()) };
+    loop {
+        if espera && n == 0 { RETRY.lock().acabo = true; tiktok::avisa("esperando"); }
+        n += 1;
+        let s = pausa_de(espera, n);
+        if if espera { lleva + s > tope } else { n > 20 } {
+            { let mut r = RETRY.lock(); r.want = false; r.timer = None; }
+            log(if espera { "TikTok: no ha empezado ningún live. Pulsa Conectar cuando empieces." } else { "TikTok: no se pudo volver a conectar. Pulsa Conectar para probar otra vez." });
+            return tiktok::avisa("desconectado");
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(s * 1000 / if cfg!(feature = "prueba") { crate::tiktok::prisa() } else { 1 })).await; lleva += s;
+        let (u, k, c) = ajustes();
+        match tiktok::hay_live(&u).await {
+            Some(false) => { if !espera { espera = true; n = 0; lleva = 0; } continue; }
+            None if espera => continue, // TikTok no contesta: no se insiste
+            _ => {}
+        }
+        RETRY.lock().acabo = false;
+        log(if espera { "TikTok: empezó el live, conectando…".into() } else { format!("TikTok: reintentando conexión ({n})…") });
+        if tiktok::connect(&u, &k, &c, true).await.is_err() { continue; }
+        RETRY.lock().timer = None;
+        // Si se volvió a cortar mientras terminaba, el aviso llegó con este intento todavía en marcha.
+        if tiktok::status() == "conectado" || !RETRY.lock().want { return; }
+        let acabo = { let mut r = RETRY.lock(); if r.timer.is_some() { return; } r.timer = Some(tokio::spawn(std::future::pending())); r.acabo };
+        espera = acabo; n = 0; lleva = 0;
     }
+}
+/// Lo pide el usuario: se olvida cualquier intento anterior. Si aún no hay live, LiveTok espera y se conecta solo.
+async fn conecta_tiktok(u: &str, k: &str, c: &Value) -> anyhow::Result<Value> {
+    { let mut r = RETRY.lock(); r.want = true; r.acabo = false; r.vuelta = false; if let Some(t) = r.timer.take() { t.abort(); } }
+    if tiktok::hay_live(u).await == Some(false) {
+        tiktok::disconnect(true).await;
+        let mut r = RETRY.lock(); if r.want && r.timer.is_none() { r.timer = Some(tokio::spawn(vuelve(true, 4 * 3600))); }
+        return Ok(json!({ "esperando": true }));
+    }
+    tiktok::connect(u, k, c, false).await
 }
 
 // Chat de TikTok dentro de Minecraft (con el nombre de cada usuario). Cola limitada para no saturar RCON.
@@ -207,7 +240,7 @@ async fn client_socket(mut ws: WebSocket, remote: bool, overlay: String) {
     if !overlay.is_empty() && ws.send(Message::text(crate::overlays::hello(&overlay).to_string())).await.is_err() { return; }
     let first = [json!({ "kind": "status", "status": tiktok::status() }), json!({ "kind": "mcstatus", "status": mcserver::status() }),
         json!({ "kind": "bedrock", "connected": bedrock::connected() }), spread(&json!({ "kind": "songs" }), spotify::songs_state()),
-        json!({ "kind": "extras", "extras": ST.lock().extras_view() }), { let st = ST.lock(); json!({ "kind": "timer", "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running }) }, json!({ "kind": "days", "days": ST.lock().cfg["features"]["days"] }), json!({ "kind": "pstatus", "platform": "kick", "status": crate::platforms::status("kick") }),
+        json!({ "kind": "extras", "extras": ST.lock().extras_view() }), { let st = ST.lock(); json!({ "kind": "timer", "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running }) }, json!({ "kind": "days", "days": ST.lock().cfg["features"]["days"] }), json!({ "kind": "destaca", "d": ST.lock().destacado() }), ST.lock().energia_vista(), json!({ "kind": "pstatus", "platform": "kick", "status": crate::platforms::status("kick") }),
         json!({ "kind": "pstatus", "platform": "twitch", "status": spread(&crate::platforms::status("twitch"), crate::twitch::auth_view()) })];
     let mas = { let st = ST.lock(); let mut l = vec![st.battle_view()]; l.extend(crate::escena::primero(&st, &overlay)); l.extend(crate::vivo::fijo().map(|e| json!({ "kind": "chatx", "e": e }))); l };
     let _open = crate::overlays::opened(&overlay);
@@ -281,6 +314,13 @@ pub fn router() -> Router {
         .route("/api/overlays", put(|b: Bytes| async move { h!(crate::overlays::save(&body(&b)).map(|_| Value::Null)) }))
         .route("/api/goals", put(goals))
         .route("/api/wheels", put(wheels))
+        .route("/api/copias", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; ok(crate::copias::vista()) }).post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; h!(crate::copias::op(&body(&b))) }))
+        .route("/api/luces", get(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; ok(crate::luces::vista()) }).post(|ConnectInfo(a): ConnectInfo<SocketAddr>, b: Bytes| async move { here(a)?; h!(crate::luces::op(&body(&b)).await) }))
+        .route("/api/luces/busca", post(|ConnectInfo(a): ConnectInfo<SocketAddr>| async move { here(a)?; h!(crate::luces::busca().await) }))
+        .route("/api/destaca", post(|b: Bytes| async move { ST.lock().destaca(&body(&b)); ok(Value::Null) }))
+        .route("/api/regla/{id}/prueba", post(regla_prueba))
+        .route("/api/mc/voto", post(|b: Bytes| async move { h!(ST.lock().modo_vota(&body(&b)).map(|_| Value::Null)) }))
+        .route("/api/usuarios.csv", get(usuarios_csv))
         .route("/api/export", get(export))
         .route("/api/import", post(import))
         .route("/api/connect", post(connect))
@@ -554,21 +594,47 @@ async fn profile_edit(Path(id): Path<String>, b: Bytes) -> R {
 async fn profile_del(Path(id): Path<String>) -> R {
     let mut st = ST.lock();
     if arr(&st.cfg["profiles"]).len() <= 1 { return Err(err("Tiene que quedar al menos un perfil")); }
+    crate::copias::antes(&st.cfg);
     ensure_arr(&mut st.cfg, "profiles").retain(|p| js(&p["id"]) != id);
     if js(&st.cfg["activeProfile"]) == id { st.cfg["activeProfile"] = st.cfg["profiles"][0]["id"].clone(); }
     store::save_now(&st);
     ok(json!({ "profiles": profile_list(&st.cfg), "activeProfile": st.cfg["activeProfile"], "rules": store::active_rules(&st.cfg) }))
 }
+impl crate::state::State {
+    /// Cambia el perfil activo, desde el panel o desde una regla.
+    pub fn perfil_activa(&mut self, id: &str) -> anyhow::Result<()> {
+        if !arr(&self.cfg["profiles"]).iter().any(|p| js(&p["id"]) == id) { anyhow::bail!("Ese perfil ya no existe"); }
+        if js(&self.cfg["activeProfile"]) == id { return Ok(()); }
+        self.cfg["activeProfile"] = json!(id);
+        // Los perfiles creados con un preset de Roblox eligen también su juego.
+        let g = js(&self.cfg["profiles"][store::active_idx(&self.cfg)]["roblox"]);
+        if crate::roblox::select(&mut self.cfg, &g) { crate::roblox::announce(); }
+        store::save_now(self); push_timer_values(self);
+        log(format!("Perfil activo: {}", js(&self.cfg["profiles"][store::active_idx(&self.cfg)]["name"])));
+        broadcast(json!({ "kind": "perfil", "activeProfile": self.cfg["activeProfile"], "rules": store::active_rules(&self.cfg) }));
+        Ok(())
+    }
+}
 async fn profile_activate(Path(id): Path<String>) -> R {
     let mut st = ST.lock();
-    find_profile(&st.cfg, &id)?;
-    st.cfg["activeProfile"] = json!(id);
-    // Los perfiles creados con un preset de Roblox eligen también su juego.
-    let g = js(&st.cfg["profiles"][store::active_idx(&st.cfg)]["roblox"]);
-    if crate::roblox::select(&mut st.cfg, &g) { crate::roblox::announce(); }
-    store::save_now(&st); push_timer_values(&st);
-    log(format!("Perfil activo: {}", js(&st.cfg["profiles"][store::active_idx(&st.cfg)]["name"])));
+    st.perfil_activa(&id).map_err(err)?;
     ok(json!({ "activeProfile": st.cfg["activeProfile"], "rules": store::active_rules(&st.cfg) }))
+}
+/// «Probar» en las reglas que no dependen de un evento (al llegar a una cifra, al empezar el live…).
+async fn regla_prueba(Path(id): Path<String>) -> R {
+    let g = gifts::find(&json!("Rosa"));
+    ST.lock().run_rule(&json!(id), Some(json!({ "type": "gift", "user": { "id": "tester", "nick": "Tester", "avatar": "" }, "gift": { "id": g["id"], "name": g["name"], "coins": g["coins"], "image": so(&g["image"], ""), "count": 1 }, "comment": "hola", "likes": 10, "valor": 1000 })));
+    ok(Value::Null)
+}
+/// Los usuarios en una hoja de cálculo. Con punto y coma, que es como la abre Excel en español.
+async fn usuarios_csv() -> Response {
+    let l = { let st = ST.lock(); st.user_list("", "points", usize::MAX) };
+    let celda = |v: &Value| { let t = if v.is_null() { String::new() } else { js(v).replace(['\r', '\n'], " ") };
+        // Un nombre que empieza por = o + se ejecutaría como una fórmula.
+        let t = if t.starts_with(['=', '+', '-', '@', '\t']) && t.parse::<f64>().is_err() { format!("'{t}") } else { t }; format!("\"{}\"", t.replace('"', "\"\"")) };
+    let mut s = String::from("\u{feff}Usuario;Nombre;Puntos;Nivel;Monedas;Likes;Visitas\r\n");
+    for u in arr(&json!(l)) { s.push_str(&["id", "nick", "points", "level", "coins", "likes", "visits"].map(|k| celda(&u[k])).join(";")); s.push_str("\r\n"); }
+    ([(header::CONTENT_DISPOSITION, "attachment; filename=\"livetok-usuarios.csv\""), (header::CONTENT_TYPE, "text/csv; charset=utf-8")], s).into_response()
 }
 async fn preset_apply(Path(id): Path<String>, b: Bytes) -> R {
     let mode = so(&body(&b)["mode"], "append");
@@ -580,7 +646,7 @@ async fn preset_apply(Path(id): Path<String>, b: Bytes) -> R {
         let mut st = ST.lock();
         match mode.as_str() {
             "new" => { let mut p = json!({ "id": store::uid("p"), "name": preset["name"], "color": "#a855f7", "rules": rules }); if let Some(g) = &rbx { p["roblox"] = json!(g); } st.cfg["activeProfile"] = p["id"].clone(); ensure_arr(&mut st.cfg, "profiles").push(p); }
-            "replace" => *store::active_rules_mut(&mut st.cfg) = Value::Array(rules),
+            "replace" => { crate::copias::antes(&st.cfg); *store::active_rules_mut(&mut st.cfg) = Value::Array(rules) }
             _ => { let r = store::active_rules_mut(&mut st.cfg); if !r.is_array() { *r = json!([]); } r.as_array_mut().unwrap().extend(rules); }
         }
         // Un preset puede traer ajustes del temporizador (p. ej. el de subathon deja los valores generales en 0).
@@ -622,7 +688,7 @@ async fn export() -> Response {
 async fn import(b: Bytes) -> R {
     let v = body(&b);
     if !v["profiles"].is_array() { return Err(err("Archivo no válido")); }
-    let mut st = ST.lock();
+    let mut st = ST.lock(); crate::copias::antes(&st.cfg);
     for p in arr(&v["profiles"]) { let np = spread(p, json!({ "id": store::uid("p"), "name": format!("{} (importado)", sd(&p["name"], "undefined")) })); ensure_arr(&mut st.cfg, "profiles").push(np); }
     for w in arr(&v["wheels"]) { if !arr(&st.cfg["wheels"]).iter().any(|x| x["id"] == w["id"]) { ensure_arr(&mut st.cfg, "wheels").push(w.clone()); } }
     store::save_now(&st); ok(json!({ "profiles": profile_list(&st.cfg) }))
@@ -639,8 +705,7 @@ async fn connect(b: Bytes) -> R {
         if crate::sesion::modo(&st.cfg) == "nunca" { st.reset_session(); }
         (u, js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone())
     };
-    { let mut r = RETRY.lock(); r.want = true; r.retries = 0; }
-    h!(tiktok::connect(&username, &key, &chat).await)
+    h!(conecta_tiktok(&username, &key, &chat).await)
 }
 /// Guarda el canal en Ajustes y conecta.
 fn save_channel(p: &str, v: &Value) -> Result<String, Response> {
@@ -684,9 +749,8 @@ async fn connect_all(b: Bytes) -> R {
     let mut out = json!({});
     if want("tiktok") && !tt.is_empty() {
         { let mut st = ST.lock(); if crate::sesion::modo(&st.cfg) == "nunca" { st.reset_session(); } }
-        { let mut r = RETRY.lock(); r.want = true; r.retries = 0; }
         let (k, c) = { let st = ST.lock(); (js(&st.cfg["settings"]["apiKey"]), st.cfg["features"]["chatbot"].clone()) };
-        out["tiktok"] = match tiktok::connect(&tt, &k, &c).await { Ok(_) => json!("ok"), Err(e) => json!(e.to_string()) };
+        out["tiktok"] = match conecta_tiktok(&tt, &k, &c).await { Ok(v) => json!(if truthy(&v["esperando"]) { "espera" } else { "ok" }), Err(e) => json!(e.to_string()) };
     }
     if want("kick") && !kk.is_empty() { out["kick"] = match kick_connect(Bytes::from_static(b"{}")).await { Ok(_) => json!("ok"), Err(_) => json!(crate::platforms::status("kick")["error"].clone()) }; }
     if want("twitch") && !tw.is_empty() { out["twitch"] = match crate::twitch::connect(&tw).await { Ok(_) => json!("ok"), Err(e) => json!(e.to_string()) }; }
@@ -850,16 +914,17 @@ async fn modo_put(Path(id): Path<String>, b: Bytes) -> R {
     let enviado = modo_manda(&id).await.is_ok();
     ok(json!({ "cfg": c, "enviado": enviado }))
 }
-async fn modo_post(Path(id): Path<String>, b: Bytes) -> R {
-    let a = js(&body(&b)["accion"]);
-    if !modo_id(&id) || !["start", "stop", "reset", "win", "lose", "tp"].contains(&a.as_str()) { return Err(err("Acción desconocida")); }
-    if js(&ST.lock().cfg["settings"]["mcMode"]) == "bedrock" { return Err(err("Los modos de juego son para Minecraft Java")); }
-    if a == "start" { modo_manda(&id).await.map_err(err)?; }
+async fn modo_post(Path(id): Path<String>, b: Bytes) -> R { h!(modo_haz(&id, &js(&body(&b)["accion"])).await.map(|r| json!({ "result": r }))) }
+/// Empieza, para o reinicia un modo: desde el panel, desde una regla o por votación.
+pub async fn modo_haz(id: &str, a: &str) -> anyhow::Result<String> {
+    if !modo_id(id) || !["start", "stop", "reset", "win", "lose", "tp"].contains(&a) { anyhow::bail!("Acción desconocida"); }
+    if js(&ST.lock().cfg["settings"]["mcMode"]) == "bedrock" { anyhow::bail!("Los modos de juego son para Minecraft Java"); }
+    if a == "start" { modo_manda(id).await?; }
     let p = so(&ST.lock().cfg["settings"]["minecraftPlayer"], "@a");
     let p = if p == "@r" { "@a".to_string() } else { p }; // «uno al azar» es para cada regalo: el modo lo juegan todos
-    let r = engine::minecraft(&format!("lt modo {id} {a} p={p}")).await.map_err(err)?;
-    if r.contains("§c") { return Err(err(sin_color(&r))); }
-    ok(json!({ "result": sin_color(&r) }))
+    let r = engine::minecraft(&format!("lt modo {id} {a} p={p}")).await?;
+    if r.contains("§c") { anyhow::bail!(sin_color(&r)); }
+    Ok(sin_color(&r))
 }
 async fn mc_lt(b: Bytes) -> R {
     let sub: String = cut(&js(&body(&b)["cmd"]).chars().filter(|c| c.is_ascii_alphanumeric() || " _.=@,-".contains(*c)).collect::<String>(), 120);
