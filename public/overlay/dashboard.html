@@ -28,7 +28,7 @@
   <div class="stats lt-glass" id="stats"></div>
   <div class="col lt-glass"><h3>👑 Top espectadores</h3><div class="ls" id="top"></div></div>
   <div class="col lt-glass"><h3>🎁 Regalos principales</h3><div class="ls" id="gifts"></div></div>
-  <div class="col lt-glass"><h3>⚡ Eventos <select id="flt"><option value="">Todos</option><option value="gift">Regalos</option><option value="follow">Follows</option><option value="share">Shares</option><option value="subscribe">Subs</option><option value="like">Likes</option></select></h3><div class="ls" id="events"></div></div>
+  <div class="col lt-glass"><h3>⚡ Eventos <select id="flt"><option value="">Todos</option><option value="gift">Regalos</option><option value="follow">Seguidores</option><option value="share">Compartidos</option><option value="subscribe">Subs</option><option value="like">Likes</option></select></h3><div class="ls" id="events"></div></div>
   <div class="col lt-glass"><h3>💬 Chat</h3><div class="ls" id="chat"></div></div>
 </div>
 <script src="common.js"></script>
@@ -38,7 +38,7 @@ const ICON = { gift: '🎁', follow: '💜', share: '🔁', subscribe: '⭐', li
 const TXT = e => e.type === 'gift' ? `envió ${e.gift.name} ×${e.gift.count}` : e.type === 'like' ? `dio ${LT.fmt(e.likes)} likes` : e.type === 'follow' ? 'te siguió' : e.type === 'share' ? 'compartió el directo' : e.type === 'subscribe' ? 'se suscribió' : e.type;
 function stats(s) {
   const st = s.stats || {}, ex = s.extras || {};
-  const items = [['⏱', 'En directo', ex.startedAt ? LT.clock((Date.now() - ex.startedAt) / 1000) : '0:00'], ['👀', 'Espectadores', LT.fmt(st.viewers)], ['💜', 'Follows', LT.fmt(st.follows)], ['🪙', 'Monedas', LT.fmt(st.coins)], ['❤', 'Likes', LT.short(st.likes)], ['🔁', 'Shares', LT.fmt(st.shares)], ['💬', 'Mensajes', LT.fmt(st.chats)]];
+  const items = [['⏱', 'En directo', ex.startedAt ? LT.clock((Date.now() - ex.startedAt) / 1000) : '0:00'], ['👀', 'Espectadores', LT.fmt(st.viewers)], ['💜', 'Seguidores', LT.fmt(st.follows)], ['🪙', 'Monedas', LT.fmt(st.coins)], ['❤', 'Likes', LT.short(st.likes)], ['🔁', 'Compartidos', LT.fmt(st.shares)], ['💬', 'Mensajes', LT.fmt(st.chats)]];
   document.getElementById('stats').replaceChildren(...items.map(([i, l, v]) => { const d = LT.el('div', 'st'), t = LT.el('div'); t.append(LT.el('small', '', l), LT.el('b', '', v)); d.append(LT.el('span', '', i), t); return d; }));
 }
 function list(id, arr, row, empty) { const el = document.getElementById(id); el.replaceChildren(...(arr.length ? arr.map(row) : [LT.el('div', 'empty', empty)])); }

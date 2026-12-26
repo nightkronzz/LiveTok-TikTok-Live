@@ -87,7 +87,7 @@ fn hace_falta(tipo: &str) -> &'static [&'static str] {
 }
 const DISPARO: &[(&str, Q)] = &[("gift", Texto(60)), ("giftCoins", Num(0.0, 1e6)), ("minCoins", Num(0.0, 1e6)), ("likes", Num(1.0, 1e6)), ("command", Texto(40)), ("platform", Uno(PLATAFORMAS)), ("reward", Texto(60)), ("minViewers", Num(0.0, 1e6)), ("maxCoins", Num(0.0, 1e6)),
     ("metrica", Uno(crate::momentos::METRICAS)), ("valor", Num(1.0, 1e9)), ("repite", Si), ("monedas", Num(1.0, 1e6)), ("momento", Uno(&["empieza", "acaba"]))];
-const REGLA: &[(&str, Q)] = &[("name", Texto(60)), ("enabled", Si), ("cooldown", Num(0.0, 86_400.0)), ("userCooldown", Num(0.0, 86_400.0)), ("oncePerUser", Si), ("minQuantity", Num(1.0, 1e5)), ("perUnit", Si), ("cost", Num(0.0, 1e6)), ("fallback", Si)];
+const REGLA: &[(&str, Q)] = &[("name", Texto(60)), ("enabled", Si), ("cooldown", Num(0.0, 86_400.0)), ("userCooldown", Num(0.0, 86_400.0)), ("oncePerUser", Si), ("minQuantity", Num(1.0, 1e5)), ("perUnit", Si), ("cost", Num(0.0, 1e6)), ("fallback", Si), ("chance", Num(1.0, 100.0))];
 const TIPOS: &[&str] = &["gift", "like", "follow", "share", "chat", "join", "subscribe", "redeem", "raid", "hito", "suma", "live"];
 
 /// Quita lo que no se ve, los enlaces y lo que sobra.

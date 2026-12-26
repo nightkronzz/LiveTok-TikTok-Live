@@ -74,10 +74,10 @@
   function paintTwitch(s) {
     const box = $('#pfTwAcc'); if (!box) return;
     const kids = [];
-    if (s.account) kids.push(el('span', {}, '✅ Cuenta vinculada: ', el('b', {}, s.account), ' · puntos del canal, follows y bot en el chat' + (s.modera === 'si' ? ' · puedes moderar desde el chat flotante' : '')), s.modera === 'permiso' ? el('span', { class: 'muted small' }, 'Para silenciar y bloquear en Twitch desde el chat flotante, desvincula la cuenta y vuelve a vincularla.') : null, el('button', { class: 'btn ghost sm', onclick: safe(() => api('POST', '/api/twitch/logout')) }, 'Desvincular'));
+    if (s.account) kids.push(el('span', {}, '✅ Cuenta vinculada: ', el('b', {}, s.account), ' · puntos del canal, seguidores y bot en el chat' + (s.modera === 'si' ? ' · puedes moderar desde el chat flotante' : '')), s.modera === 'permiso' ? el('span', { class: 'muted small' }, 'Para silenciar y bloquear en Twitch desde el chat flotante, desvincula la cuenta y vuelve a vincularla.') : null, el('button', { class: 'btn ghost sm', onclick: safe(() => api('POST', '/api/twitch/logout')) }, 'Desvincular'));
     else if (s.pending) kids.push(el('span', {}, '🔑 Abre ', el('a', { href: s.pending.uri, target: '_blank' }, s.pending.uri), ' y escribe el código ', el('b', { class: 'pf-code' }, s.pending.code)),
       el('button', { class: 'btn ghost sm', onclick: () => { navigator.clipboard?.writeText(s.pending.code); toast('Código copiado'); } }, 'Copiar código'));
-    else kids.push(el('span', { class: 'muted' }, s.hasClientId ? 'Sin cuenta: llegan chat, bits, subs y raids. Vincula tu cuenta para puntos del canal, follows y que el bot escriba.' : 'Sin cuenta: llegan chat, bits, subs y raids. Para puntos del canal y follows añade el Client ID en Ajustes → Twitch.'),
+    else kids.push(el('span', { class: 'muted' }, s.hasClientId ? 'Sin cuenta: llegan chat, bits, subs y raids. Vincula tu cuenta para puntos del canal, seguidores y que el bot escriba.' : 'Sin cuenta: llegan chat, bits, subs y raids. Para puntos del canal y seguidores añade el Client ID en Ajustes → Twitch.'),
       s.hasClientId ? el('button', { class: 'btn soft sm', onclick: safe(() => api('POST', '/api/twitch/login')) }, '🔗 Vincular cuenta de Twitch') : null);
     box.replaceChildren(...kids.filter(Boolean));
   }
@@ -128,7 +128,7 @@
   // ---------- Ajustes → Twitch (Client ID) ----------
   function settingsBox() {
     const host = $('#view-settings') || $('[id^="view-sett"]'); if (!host) return;
-    const c = el('div', { class: 'card' }, el('div', { class: 'card-head' }, el('h2', {}, '◆ Twitch'), el('span', { class: 'tag' }, 'para puntos del canal y follows')),
+    const c = el('div', { class: 'card' }, el('div', { class: 'card-head' }, el('h2', {}, '◆ Twitch'), el('span', { class: 'tag' }, 'para puntos del canal y seguidores')),
       el('p', { class: 'muted' }, 'Crea una aplicación gratis en dev.twitch.tv/console (tipo de cliente: Público, URL de redirección: http://localhost) y pega aquí su Client ID. No hace falta ningún secreto.'),
       el('div', { class: 'row' }, el('input', { id: 'twClientId', class: 'grow', placeholder: 'Client ID de Twitch', value: S.settings.twitch?.clientId || '' }),
         el('button', { class: 'btn primary', onclick: safe(async () => { S.settings.twitch = { ...(S.settings.twitch || {}), clientId: $('#twClientId').value.trim() }; await api('PUT', '/api/settings', { twitch: S.settings.twitch }); toast('Guardado ✅', 'ok'); const s = await api('GET', '/api/platforms'); paint('twitch', s.twitch); }) }, 'Guardar')));

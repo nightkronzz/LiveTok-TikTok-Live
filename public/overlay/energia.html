@@ -29,7 +29,7 @@
 <div id="w"><div class="c lt-glass lt-ring lt-scale" id="c"><div class="hd"><span class="nm" id="nm">Energía</span><span class="pc" id="pc">0 %</span></div><div class="bar"><i id="f"></i><span class="marcas"></span></div></div></div>
 <script src="common.js"></script>
 <script>
-// La llena el chat con regalos, likes, mensajes y follows. Al completarla hay fiesta y se lanza la acción que elijas (Dinámicas → Barra de energía).
+// La llena el chat con regalos, likes, mensajes y seguidores. Al completarla hay fiesta y se lanza la acción que elijas (Dinámicas → Barra de energía).
 // ?style=barra|vertical|fina · ?title= cambia el nombre · ?lleno= lo que pone al completarse
 const $ = id => document.getElementById(id), STYLE = LT.param('style', 'barra').replace(/[^a-z]/g, ''), LLENO = LT.param('lleno', '¡A TOPE!').trim() || '¡A TOPE!', NOMBRE = LT.param('title', '').trim();
 document.documentElement.classList.add('s-' + STYLE);

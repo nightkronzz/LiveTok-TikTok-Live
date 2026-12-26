@@ -7,7 +7,7 @@
   const segundos = v => (v.signo < 0 || Number(v.seconds) < 0 ? -1 : 1) * Math.abs(Number(v.seconds) || 0) * v.unidad;
   const PF_NAME = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch' };
   const KINDS = [
-    ['follow', '💜 Follow'], ['share', '🔁 Share'], ['subscribe', '⭐ Suscripción'], ['like', '❤ Cada N likes'], ['gift', '🎁 Un regalo concreto'],
+    ['follow', '💜 Seguidor'], ['share', '🔁 Compartir'], ['subscribe', '⭐ Suscripción'], ['like', '❤ Cada N likes'], ['gift', '🎁 Un regalo concreto'],
     ['giftcoin', '💰 Cualquier regalo (por moneda)'], ['giftmin', '🎁 Regalos de X monedas o más'], ['raid', '🚀 Raid (por espectador)'], ['redeem', '🎟 Puntos del canal'], ['chat', '💬 Comando del chat']];
 
   function ruleFor(k, v) {
@@ -53,7 +53,7 @@
       S.rules.push(ruleFor(v.kind, v)); await saveRules(); await load(); toast('Valor añadido ✅', 'ok');
     });
     const applyPreset = safe(async () => {
-      if (!await confirmBox('Cargar el preset de subathon', 'Añade los valores típicos (follow, share, sub, likes, rosas y demás regalos) y deja los valores generales en 0 para que no se sumen dos veces. Luego puedes cambiar cada uno.', 'Cargar')) return;
+      if (!await confirmBox('Cargar el preset de subathon', 'Añade los valores típicos (seguidor, compartir, suscripción, likes, rosas y demás regalos) y deja los valores generales en 0 para que no se sumen dos veces. Luego puedes cambiar cada uno.', 'Cargar')) return;
       const r = await api('POST', '/api/presets/subathon-extensible/apply', { mode: 'append' });
       S.rules = r.rules; renderRules(); renderProfiles?.();
       const f = await api('GET', '/api/features'); if (f.config) FX = f.config; await load(); renderTools();

@@ -124,7 +124,7 @@ pub async fn connect(channel: &str) -> anyhow::Result<Value> {
     let mut tasks = vec![irc];
     let mine = tok.as_ref().map_or(false, |(_, a)| js(&a["login"]) == ch);
     if mine { tasks.push(tokio::spawn(run_eventsub(id, ch.clone()))); }
-    else if tok.is_some() { log("Twitch: la cuenta vinculada no es la de este canal; puntos del canal y follows solo funcionan en tu propio canal"); }
+    else if tok.is_some() { log("Twitch: la cuenta vinculada no es la de este canal; puntos del canal y seguidores solo funcionan en tu propio canal"); }
     TW.lock().tasks = tasks;
     Ok(json!({ "channel": ch, "extras": mine }))
 }

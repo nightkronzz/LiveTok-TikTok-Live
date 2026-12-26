@@ -125,7 +125,7 @@ function next() {
 const showClock = (rem, running) => { const c = $('clock'); c.textContent = hms(rem); c.classList.toggle('paused', !running); };
 const showMult = v => { const m = Number(v.multiplier || 1) * Number(v.bonus || 1); $('mult').hidden = !(m > 1); $('mult').textContent = '×' + +m.toFixed(2); };
 if (LT.preview) {
-  render([{ emoji: '💜', label: 'Follow', seconds: 10 }, { emoji: '🎁', image: LT.demoGift.image, label: '1 Rosa', seconds: 5 }, { emoji: '⭐', label: 'Suscripción', seconds: 120 },
+  render([{ emoji: '💜', label: 'Seguidor', seconds: 10 }, { emoji: '🎁', image: LT.demoGift.image, label: '1 Rosa', seconds: 5 }, { emoji: '⭐', label: 'Suscripción', seconds: 120 },
     { emoji: '❤', label: '100 likes', seconds: 10 }, { emoji: '🎁', label: 'Otros regalos', unit: 'por moneda', seconds: 3 }, { emoji: '🚀', label: 'Raid', unit: 'por espectador', seconds: 1, platform: 'twitch' }, { emoji: '🌌', label: '1 Galaxia', seconds: -3600 }]);
   let s = 3725; showClock(s, true); setInterval(() => showClock(--s, true), 1000);
 } else {

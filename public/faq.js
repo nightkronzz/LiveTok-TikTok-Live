@@ -79,6 +79,7 @@ window.LT_FAQ = [
     ['¿Y si alguien junta monedas con varios regalos pequeños?', 'Usa el disparador «Suma de regalos»: salta cuando una misma persona junta en el live las monedas que pongas, aunque sea de rosa en rosa.', 'rules'],
     ['¿Puedo lanzar una regla con una tecla?', 'Sí. Elige el disparador «Una tecla», pulsa la combinación que quieras y guarda. Funciona aunque estés dentro del juego.', 'rules'],
     ['¿Cómo hago que algo pase al empezar o al terminar el live?', 'Con el disparador «Inicio o final». Sirve para una bienvenida, los créditos o cambiar de escena en OBS.', 'rules'],
+    ['¿Puede saltar una regla solo algunas veces?', 'Sí. En «Más condiciones» pon la probabilidad: con 20 % salta una de cada cinco veces, al azar. Si no toca, no se cobran puntos.', 'rules'],
     ['¿Cómo copio una regla para hacer otra parecida?', 'Ábrela y pulsa «Duplicar». Se crea otra igual para que solo cambies lo que haga falta.', 'rules'],
     ['¿Cómo sé cuántas veces saltó una regla?', 'Debajo de cada regla pone cuántas veces saltó en este live. Se pone a cero al empezar otro.', 'rules'],
     ['¿Cómo creo una regla?', 'En Acciones → Reglas pulsa «Nueva regla». Elige qué la activa (un regalo, likes, un comando…), añade una o más acciones y guarda. Pulsa «Probar» para verla funcionar.', 'rules'],

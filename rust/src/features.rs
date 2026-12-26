@@ -71,7 +71,7 @@ impl State {
                 }
             }
             "like" => { self.lastx["like"] = json!({ "user": u, "likes": ev["likes"] }); self.timer_add_by(n0(&ev["likes"]) * num(&f["timer"]["perLike"]), &u, &format!("{} likes", so(&ev["likes"], "1"))); }
-            "follow" => { self.lastx["follow"] = json!({ "user": u }); self.timer_add_by(num(&f["timer"]["perFollow"]), &u, "follow"); }
+            "follow" => { self.lastx["follow"] = json!({ "user": u }); self.timer_add_by(num(&f["timer"]["perFollow"]), &u, "nuevo seguidor"); }
             "share" => { self.lastx["share"] = json!({ "user": u }); self.timer_add_by(num(&f["timer"]["perShare"]), &u, "share"); }
             "subscribe" => { self.lastx["subscribe"] = json!({ "user": u }); self.timer_add_by(num(&f["timer"]["perSub"]) * nd(&ev["count"], 1.0), &u, "suscripción"); }
             "chat" => {
@@ -215,8 +215,8 @@ impl State {
                 "gift" if truthy(&tr["gift"]) => { let g = crate::gifts::find(&tr["gift"]); (String::from("🎁"), format!("1 {}", so(&g["name"], &js(&tr["gift"]))), so(&g["image"], "")) }
                 "gift" if truthy(&tr["minCoins"]) => ("🎁".into(), format!("Regalo de {}+ monedas", js(&tr["minCoins"])), String::new()),
                 "gift" => ("🎁".into(), if truthy(&rule["fallback"]) { "Otros regalos".into() } else { "Cualquier regalo".into() }, String::new()),
-                "follow" => ("💜".into(), "Follow".into(), String::new()),
-                "share" => ("🔁".into(), "Share".into(), String::new()),
+                "follow" => ("💜".into(), "Seguidor".into(), String::new()),
+                "share" => ("🔁".into(), "Compartir".into(), String::new()),
                 "subscribe" => ("⭐".into(), "Suscripción".into(), String::new()),
                 "like" => ("❤".into(), format!("{} likes", so(&tr["likes"], "1")), String::new()),
                 "chat" => ("💬".into(), so(&tr["command"], "Mensaje"), String::new()),
@@ -233,7 +233,7 @@ impl State {
             out.push(json!({ "emoji": emoji, "label": label, "image": image, "seconds": jn(secs), "unit": unit, "platform": pf(&tr["platform"]), "rule": rule["id"] }));
         }
         // Valores generales (Herramientas → Subathon)
-        for (k, emoji, label) in [("perFollow", "💜", "Follow"), ("perShare", "🔁", "Share"), ("perSub", "⭐", "Suscripción"), ("perCoin", "💰", "1 moneda"), ("perLike", "❤", "1 like"), ("perChat", "💬", "Mensaje")] {
+        for (k, emoji, label) in [("perFollow", "💜", "Seguidor"), ("perShare", "🔁", "Compartir"), ("perSub", "⭐", "Suscripción"), ("perCoin", "💰", "1 moneda"), ("perLike", "❤", "1 like"), ("perChat", "💬", "Mensaje")] {
             let v = n0(&t[k]);
             if v != 0.0 { out.push(json!({ "emoji": emoji, "label": label, "image": "", "seconds": jn(v), "unit": "", "platform": null, "general": true })); }
         }

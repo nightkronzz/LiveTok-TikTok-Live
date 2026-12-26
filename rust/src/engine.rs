@@ -1,5 +1,5 @@
 //! Motor de reglas: evento normalizado → reglas del perfil activo → cola de acciones.
-//! Regla: { id, name, enabled, cooldown, userCooldown, oncePerUser, minQuantity, perUnit, cost, who,
+//! Regla: { id, name, enabled, cooldown, userCooldown, oncePerUser, minQuantity, perUnit, cost, chance, who,
 //!          trigger: { type, gift, giftCoins, minCoins, likes, command }, actions: [...] }
 use crate::state::{broadcast, log, Job, State, ST};
 use crate::store;
@@ -89,11 +89,11 @@ impl State {
                 let p = self.puntos_por_likes(&uid, likes, n0(&s["pointsPerLikes"]));
                 self.add_points(user, p, "likes", 0.0, likes, true);
             }
-            "follow" => { self.stat_add("follows", 1.0); self.add_points(user, num(&s["pointsPerFollow"]), "follow", 0.0, 0.0, true); }
+            "follow" => { self.stat_add("follows", 1.0); self.add_points(user, num(&s["pointsPerFollow"]), "seguir", 0.0, 0.0, true); }
             "subscribe" => { let n = nd(&ev["count"], 1.0).max(1.0); self.stat_add("subs", n); let p = if s["pointsPerSub"].is_null() { 100.0 } else { num(&s["pointsPerSub"]) }; self.add_points(user, p * n, "suscripción", 0.0, 0.0, true); }
             "redeem" => self.stat_add("redeems", 1.0),
             "raid" => self.stat_add("raids", 1.0),
-            "share" => { self.stat_add("shares", 1.0); self.add_points(user, num(&s["pointsPerShare"]), "share", 0.0, 0.0, true); }
+            "share" => { self.stat_add("shares", 1.0); self.add_points(user, num(&s["pointsPerShare"]), "compartir", 0.0, 0.0, true); }
             "join" => self.stat_add("joins", 1.0),
             "viewers" => {
                 let v = n0(&ev["viewers"]);
@@ -189,6 +189,9 @@ impl State {
             if set.contains(&uid) { return; }
             set.insert(uid.clone());
         }
+        // «Probabilidad»: se sortea cada vez; en una racha, cada regalo por separado. Si no toca, no se cobra.
+        let times = toca(n0(&rule["chance"]), times, rand_f);
+        if times == 0 { self.cooldowns.insert(id, now); self.user_cooldowns.insert(ukey, now); return; }
         let name = js(&rule["name"]);
         if num(&rule["cost"]) > 0.0 && !self.charge(&ev["user"], num(&rule["cost"]), &name) {
             log(format!("✖ {name}: {} no tiene {} {}", js(&ev["user"]["nick"]), js(&rule["cost"]), js(&self.cfg["features"]["currency"])));
@@ -261,6 +264,16 @@ impl State {
         m
     }
     pub fn fill(&self, tpl: &Value, ev: &Value, safe: bool) -> String { fill_with(&self.vars(ev), &sd(tpl, ""), safe) }
+}
+
+/// De tantas veces, cuántas tocan con esa probabilidad en %. Sin poner (0) o 100, todas.
+fn toca(p: f64, veces: usize, mut azar: impl FnMut() -> f64) -> usize { if p <= 0.0 || p >= 100.0 { veces } else { (0..veces).filter(|_| azar() * 100.0 < p).count() } }
+
+#[cfg(test)]
+#[test]
+fn la_probabilidad_sortea_cada_vez() {
+    assert_eq!((toca(0.0, 3, || 0.99), toca(100.0, 3, || 0.99), toca(50.0, 3, || 0.49), toca(50.0, 3, || 0.5)), (3, 3, 3, 0));
+    let mut n = 0.0; assert_eq!(toca(30.0, 10, || { n += 0.1; n - 0.1 }), 3);
 }
 
 /// Sustituye {clave}. En comandos (safe) solo se permiten caracteres seguros (evita inyectar comandos o romper JSON/NBT).
@@ -378,7 +391,7 @@ pub async fn run(a: &Value, ev: &Value, unit: usize) -> anyhow::Result<()> {
                 // «Por moneda» multiplica por las monedas del regalo (×cantidad); «por espectador», por los de la raid.
                 let mult = match js(&a["per"]).as_str() { "coin" => (n0(&gift["coins"]) * nd(&gift["count"], 1.0)).max(0.0), "viewer" => n0(&ev["viewers"]).max(0.0), "count" => nd(&ev["count"], 1.0), _ => 1.0 };
                 let reason = match js(&ev["type"]).as_str() {
-                    "gift" => format!("{}× {}", so(&gift["count"], "1"), so(&gift["name"], "regalo")), "follow" => "follow".into(), "share" => "share".into(),
+                    "gift" => format!("{}× {}", so(&gift["count"], "1"), so(&gift["name"], "regalo")), "follow" => "nuevo seguidor".into(), "share" => "compartió el live".into(),
                     "subscribe" => "suscripción".into(), "like" => format!("{} likes", so(&ev["likes"], "1")), "redeem" => so(&ev["reward"]["title"], "recompensa"),
                     "raid" => format!("raid de {}", so(&ev["viewers"], "0")), "chat" => so(&ev["comment"], ""), _ => String::new() };
                 ST.lock().timer_add_by(secs * mult, user, &cut(&reason, 40));

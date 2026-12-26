@@ -186,7 +186,7 @@ const OV_OPTS = {
   'spinner.html': [['screen', 'Pantalla', [1, 2, 3, 4, 5, 6, 7, 8].map(n => [String(n), 'Pantalla ' + n])]],
   'captcha.html': [['type', 'Vista previa', CAPTCHAS.slice(1)]],
   'board.html': [['hero', 'Banner del último regalo', [['1', 'Sí'], ['0', 'No']]], ['limit', 'Regalos', [['6', '6'], ['10', '10'], ['15', '15']]]],
-  'notify.html': [['types', 'Eventos', [['follow,share,subscribe', 'Follow, share y sub'], ['follow', 'Solo follows'], ['subscribe', 'Solo subs'], ['share', 'Solo shares']]], ['stay', 'Duración', [['3', '3 s'], ['4', '4 s'], ['6', '6 s']]]],
+  'notify.html': [['types', 'Eventos', [['follow,share,subscribe', 'Todos'], ['follow', 'Solo seguidores'], ['subscribe', 'Solo suscripciones'], ['share', 'Solo compartidos']]], ['stay', 'Duración', [['3', '3 s'], ['4', '4 s'], ['6', '6 s']]]],
   'timer.html': [['style', 'Estilo', [['card', 'Tarjeta'], ['pill', 'Píldora'], ['big', 'Grande'], ['ring', 'Anillo de progreso'], ['digital', 'Digital (LED)'], ['minimal', 'Mínimo']]], ['adds', 'Avisos «+5 s · quién»', [['1', 'Sí'], ['0', 'No']]], ['who', 'Nombre de quien suma', [['1', 'Sí'], ['0', 'No']]], ['low', 'Rojo cuando quede', [['60', '1 min'], ['300', '5 min'], ['30', '30 s'], ['0', 'Nunca']]]],
   'days.html': [['sub', 'Segunda línea', 'text', '', 'de {total}'], ['style', 'Estilo', [['card', 'Tarjeta'], ['pill', 'Píldora'], ['big', 'Número gigante'], ['cal', 'Hoja de calendario'], ['digital', 'Digital (LED)'], ['minimal', 'Solo texto']]], ['bar', 'Barra de avance', [['1', 'Sí'], ['0', 'No']]]],
   'serverip.html': [['ver', 'Se muestra', [['', 'Java y Bedrock'], ['java', 'Solo Java'], ['bedrock', 'Solo Bedrock']]], ['java', 'IP de Java', 'text', '', 'play.tuserver.com'], ['jp', 'Puerto de Java', 'text', '', 'Vacío si no tiene'], ['bedrock', 'IP de Bedrock', 'text', '', 'bedrock.tuserver.com'], ['bp', 'Puerto de Bedrock', 'text', '', '19132'], ['pie', 'Línea de abajo', 'text', '', 'Versión 1.21'], ['style', 'Estilo', [['card', 'Tarjeta'], ['bar', 'Barra'], ['rota', 'Una y luego la otra'], ['minimal', 'Sin fondo']]], ['seg', 'Cambia cada (una y otra)', [['6', '6 s'], ['4', '4 s'], ['10', '10 s'], ['15', '15 s']]]],
@@ -197,7 +197,7 @@ const OV_OPTS = {
   'horario.html': [['view', 'Se muestra', [['semana', 'Toda la semana'], ['proximo', 'Solo el próximo live']]], ...[['lu', 'Lunes', '20:00'], ['ma', 'Martes', 'Vacío si no hay live'], ['mi', 'Miércoles', '20:00 Minecraft'], ['ju', 'Jueves', ''], ['vi', 'Viernes', '21:00'], ['sa', 'Sábado', ''], ['do', 'Domingo', '']].map(([k, n, p]) => [k, n, 'text', '', p]), ['no', 'Días sin live', [['0', 'Ocultar'], ['1', 'Mostrar «Descanso»']]], ['pie', 'Línea de abajo', 'text', '', 'Hora de México']],
   'timervalues.html': [['mode', 'Modo', [['cycle', 'Uno a uno (recuadro)'], ['list', 'Lista'], ['grid', 'Rejilla'], ['ticker', 'Cinta en movimiento']]], ['trans', 'Transición', [['dissolve', 'Difuminado'], ['fade', 'Fundido'], ['slide', 'Deslizar'], ['up', 'Subir'], ['flip', 'Giro'], ['zoom', 'Zoom'], ['blur', 'Desenfoque'], ['wipe', 'Barrido (se borra)'], ['none', 'Sin transición']]], ['every', 'Tiempo por valor', [['3', '3 s'], ['2', '2 s'], ['4', '4 s'], ['5', '5 s'], ['8', '8 s']]], ['clock', 'Temporizador arriba', [['0', 'No'], ['1', 'Sí']]], ['max', 'Valores (lista/rejilla)', [['8', '8'], ['4', '4'], ['6', '6'], ['10', '10'], ['12', '12']]], ['dots', 'Puntos de posición', [['1', 'Sí'], ['0', 'No']]]],
   'goal.html': [['style', 'Estilo', [['1', 'Barra morada'], ['2', 'Neón'], ['3', 'Píldora'], ['4', 'Círculo']]], ['mode', 'Modo', [['', 'Progreso'], ['countdown', 'Cuenta atrás (faltan…)']]]],
-  'goals.html': [['design', 'Diseño', [['stacked', 'Apiladas'], ['strip', 'Tira']]], ['goals', 'Metas', [['coins:1000,gift:Rose:100,follows:50', 'Monedas · Rosas · Seguidores'], ['coins:5000,likes:10000', 'Monedas · Likes'], ['follows:100,subs:10,shares:50', 'Seguidores · Subs · Shares']]], ['onreach', 'Al llegar', [['raise', 'Subir la meta'], ['restart', 'Volver a empezar'], ['stay', 'Quedarse llena']]]],
+  'goals.html': [['design', 'Diseño', [['stacked', 'Apiladas'], ['strip', 'Tira']]], ['goals', 'Metas', [['coins:1000,gift:Rose:100,follows:50', 'Monedas · Rosas · Seguidores'], ['coins:5000,likes:10000', 'Monedas · Likes'], ['follows:100,subs:10,shares:50', 'Seguidores · Suscripciones · Compartidos']]], ['onreach', 'Al llegar', [['raise', 'Subir la meta'], ['restart', 'Volver a empezar'], ['stay', 'Quedarse llena']]]],
 };
 // Título o texto de arriba de cada overlay (parámetro de la URL y texto por defecto).
 const OV_TITLE = {
@@ -245,7 +245,7 @@ function ovGroups() {
     ['alerts', 'Alertas y acciones', [
       ['🔔 Alertas, efectos, ruleta y jumpscares', 'Imprescindible. Pantalla 1 (en Ajustes tienes las 8 pantallas).', 'alerts.html'],
       ['💥 Regalo grande a pantalla completa', 'Los regalos caros ocupan la pantalla con su contador ×N, rayos y chispas.', 'bigift.html'],
-      ['🔔 Avisos de follow, share y sub', 'Tarjeta compacta con un color por evento.', 'notify.html'],
+      ['🔔 Avisos de seguidores y suscripciones', 'Tarjeta compacta con un color por evento.', 'notify.html'],
       ['Avisos de logros, rachas y tienda', 'Una tarjeta cuando alguien consigue un logro, mantiene su racha, canjea un premio o entra en un clan.', 'avisos.html'],
       ['🎖 Subida de rango', 'Anuncia cuando alguien llega a Bronce, Plata, Oro… por las monedas del directo (los rangos se ajustan en Dinámicas).', 'rankup.html'],
       ['🎁 Menú de regalos', 'Todo lo que pueden mandarte, en iconos «regalo = acción» (sale de tus reglas activas). ?from=1&to=8 · ?tile=200 · ?coins=1 · ?style=lista', 'menu.html'],
@@ -259,7 +259,7 @@ function ovGroups() {
     ['chat', 'Chat y eventos', [
       ['💬 Chat', 'Con el nivel de donador, el club de fans, MOD, SUB, stickers, el mensaje fijado y las respuestas a comandos como !puntos.', 'chat.html'],
       ['Mensaje destacado', 'Enseña en grande el mensaje que elijas del chat, con «Mostrar en pantalla» en Directo o en el chat flotante.', 'destacado.html'],
-      ['📜 Feed de eventos', 'Lista animada de regalos, follows y chat.', 'feed.html'],
+      ['📜 Feed de eventos', 'Lista animada de regalos, seguidores y chat.', 'feed.html'],
       ['🗳 Encuesta por chat', 'Votan escribiendo 1, 2, 3… con barras y cuenta atrás.', 'poll.html'],
       ['😀 Emojis voladores', 'Los emojis del chat cruzan la pantalla.', 'fx.html?type=emoji'],
       ['❤ Fuente de likes', 'Corazones que suben con cada like.', 'fx.html?type=likes'],
@@ -282,7 +282,7 @@ function ovGroups() {
       ['🎁 Top regalo', 'El regalo más caro del directo.', 'topgift.html?type=gift'],
       ['🔥 Top combo', 'El combo más largo del directo.', 'topgift.html?type=combo'],
       ['🆕 Últimos seguidores', 'Fila de fotos de los últimos que te siguieron.', 'followers.html'],
-      ...[['follow', '💜 Último seguidor'], ['gift', '🎁 Último regalo'], ['subscribe', '⭐ Último suscriptor'], ['share', '🔁 Último share'], ['like', '❤ Último like'], ['chat', '💬 Último mensaje']].map(([k, n]) => [n, 'Se queda fijo con el último.', 'card.html?type=' + k]),
+      ...[['follow', '💜 Último seguidor'], ['gift', '🎁 Último regalo'], ['subscribe', '⭐ Último suscriptor'], ['share', '🔁 Último en compartir'], ['like', '❤ Último like'], ['chat', '💬 Último mensaje']].map(([k, n]) => [n, 'Se queda fijo con el último.', 'card.html?type=' + k]),
       ['👀 Espectadores', 'Contador con el pico de la sesión.', 'viewers.html'],
       ['💜 Seguidores', 'Seguidores totales de tu cuenta.', 'card.html?type=followers']]],
     ['goals', 'Metas, barras y herramientas', [
@@ -296,7 +296,7 @@ function ovGroups() {
       ['Puntos dobles', 'Barra ×2 con cuenta atrás mientras dura la bonificación.', 'bonus.html'],
       ['⏳ Temporizador (subathon)', 'Cuenta atrás que alargan tus espectadores, con «+5 s · quién · por qué» y 6 estilos.', 'timer.html'],
       ['📅 Días del extensible', 'En qué día vas: «DÍA 3», «Día 3 de 30»… El texto lo escribes tú y el día cambia solo.', 'days.html'],
-      ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma o quita tiempo: «Follow = +10 s», «1 Galaxia = −1 h»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
+      ['📋 Valores del subathon (extensible)', 'Recuadro que enseña lo que suma o quita tiempo: «Seguidor = +10 s», «1 Galaxia = −1 h»… uno a uno con transición, en lista o en cinta.', 'timervalues.html'],
       ['🪂 Lluvia de puntos', 'Premios en pantalla para el chat.', 'drop.html'],
       ['Retos del live', 'Lo que prometes hacer al llegar a una meta, con su avance.', 'retos.html'],
       ['Tienda de puntos', 'Lo que el chat puede canjear y cuánto cuesta.', 'tienda.html'],

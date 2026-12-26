@@ -63,8 +63,8 @@
           <button class="btn primary" id="btnSimGift">🎁 Enviar regalo</button>
         </div>
         <div class="row wrap">
-          <button class="btn soft" data-sim="follow">💜 Follow</button>
-          <button class="btn soft" data-sim="share">🔁 Share</button>
+          <button class="btn soft" data-sim="follow">💜 Seguidor</button>
+          <button class="btn soft" data-sim="share">🔁 Compartir</button>
           <button class="btn soft" data-sim="subscribe">⭐ Suscripción</button>
           <button class="btn soft" data-sim="like">❤ +100 likes</button>
           <button class="btn soft" data-sim="join">👋 Entra alguien</button>
@@ -130,7 +130,7 @@
     <div class="row filter-row">
       <input id="ruleSearch" placeholder="Buscar regla…">
       <div class="seg" id="ruleFilter">
-        <button data-f="all" class="on">Todas</button><button data-f="gift">Regalos</button><button data-f="like">Likes</button><button data-f="follow">Follows</button><button data-f="chat">Chat</button><button data-f="otras">Otras</button>
+        <button data-f="all" class="on">Todas</button><button data-f="gift">Regalos</button><button data-f="like">Likes</button><button data-f="follow">Seguidores</button><button data-f="chat">Chat</button><button data-f="otras">Otras</button>
       </div>
     </div>
     <div id="rulesList" class="rules"></div>
@@ -291,7 +291,7 @@
 
   <!-- ============ SONIDOS ============ -->
   <section class="view estrecha" id="view-audio">
-    <div class="page-head"><div><h1>Sonidos</h1><p class="muted">Un sonido para cada regalo, follow o comando. Todo se guarda solo.</p></div></div>
+    <div class="page-head"><div><h1>Sonidos</h1><p class="muted">Un sonido para cada regalo, seguidor o comando. Todo se guarda solo.</p></div></div>
     <div class="card" id="soundsCard"></div>
   </section>
 
@@ -406,8 +406,8 @@
       </div>
       <div class="card">
         <h2>Puntos</h2>
-        <div class="row"><label class="field">Por moneda <input id="pointsPerCoin" type="number"></label><label class="field">Por follow <input id="pointsPerFollow" type="number"></label></div>
-        <div class="row"><label class="field">Por share <input id="pointsPerShare" type="number"></label><label class="field">Por cada 10 likes <input id="pointsPerLikes" type="number"></label></div>
+        <div class="row"><label class="field">Por moneda <input id="pointsPerCoin" type="number"></label><label class="field">Por seguidor <input id="pointsPerFollow" type="number"></label></div>
+        <div class="row"><label class="field">Por compartir <input id="pointsPerShare" type="number"></label><label class="field">Por cada 10 likes <input id="pointsPerLikes" type="number"></label></div>
         <label class="field">Por suscripción <input id="pointsPerSub" type="number"></label>
         <p class="muted small">Más opciones (moneda, niveles, puntos por chatear, bonus de suscriptor) en <a href="#users">Usuarios y puntos</a>.</p>
         <label class="field">Máximo de repeticiones por evento (anti-spam) <input id="maxRepeat" type="number"></label>
@@ -457,8 +457,8 @@
       <div class="trigger-pick" id="triggerPick">
         <button type="button" data-t="gift">🎁<span>Regalo</span></button>
         <button type="button" data-t="like">❤<span>Likes</span></button>
-        <button type="button" data-t="follow">💜<span>Follow</span></button>
-        <button type="button" data-t="share">🔁<span>Share</span></button>
+        <button type="button" data-t="follow">💜<span>Seguidor</span></button>
+        <button type="button" data-t="share">🔁<span>Compartir</span></button>
         <button type="button" data-t="chat">💬<span>Comando</span></button>
         <button type="button" data-t="join">👋<span>Entrada</span></button>
         <button type="button" data-t="subscribe">⭐<span>Suscripción</span></button>
@@ -488,10 +488,11 @@
       <div class="lbl">Hacer <small class="muted">una o varias cosas, en orden</small></div>
       <div id="actionsList"></div>
       <div class="action-add" id="actionAdd"></div>
-      <details class="avanzado chico" id="ruleMas"><summary><b>Más condiciones</b><small>Esperas, quién puede activarla, coste en puntos y plataforma.</small></summary>
+      <details class="avanzado chico" id="ruleMas"><summary><b>Más condiciones</b><small>Esperas, probabilidad, quién puede activarla, coste en puntos y plataforma.</small></summary>
       <div class="row">
         <label class="field">Espera global (s) <input name="cooldown" type="number" min="0"></label>
         <label class="field">Espera por usuario (s) <input name="userCooldown" type="number" min="0"></label>
+        <label class="field">Probabilidad (%) <input name="chance" type="number" min="1" max="100" placeholder="100"></label>
       </div>
       <div class="row">
         <label class="field">Quién puede activarla <select name="whoMode">

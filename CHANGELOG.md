@@ -1,5 +1,37 @@
 # Historial de versiones
 
+## 2.10.0 — Más formas de reaccionar
+
+**Reglas**
+
+- **Cuatro disparadores nuevos**: *Al llegar a…* (likes, monedas, espectadores…), *Suma de regalos* (cuando una persona junta monedas de poco en poco), *Inicio o final* del live y *Una tecla*, que funciona dentro del juego.
+- **Probabilidad**: una regla puede saltar solo algunas veces, al azar.
+- **Una regla al azar**: el mismo regalo hace algo distinto cada vez.
+- Botón **Duplicar**, y debajo de cada regla, cuántas veces saltó en este live.
+
+**Tu live**
+
+- **Conecta antes de empezar**: LiveTok espera a que empiece tu directo y se conecta solo. Si se corta, vuelve sin perder los contadores.
+- **Mensaje destacado**: enseña en grande un mensaje del chat desde *En directo*, el chat flotante, el móvil o con una regla.
+- **Barra de energía**: tu público la llena entre todos y al completarla hay fiesta.
+- **Luces de tu cuarto**: WLED, Philips Hue, Govee y LIFX cambian con los regalos y después vuelven a como estaban.
+- **Que vote el chat**: tu público elige el modo de Minecraft. También desde el móvil.
+- **Resumen en Discord** al terminar el live, si lo activas.
+
+**Overlays y presets**
+
+- Cinco overlays nuevos: Mensaje destacado, Barra de energía, Reloj, Código QR y Horario de lives.
+- Ocho presets nuevos: GTA V sin mods, Terraria, Valheim, carreras, plataformas, terror, luces y momentos del live.
+
+**El programa**
+
+- **Buscador con Ctrl + K**: encuentra cualquier pantalla, regla, overlay o respuesta.
+- **Copias automáticas** de tus ajustes, para volver atrás cuando quieras.
+- Descarga la lista de tus usuarios para abrirla en Excel.
+- Los overlays y el panel gastan menos cuando no pasa nada.
+- Más ayuda, más recomendaciones y todo el panel en español: «Follow» y «Share» ahora son «Seguidor» y «Compartir».
+- Los nombres de los botones y campos los leen también los lectores de pantalla.
+
 ## 2.9.0 — Chicas contra chicos
 
 - **Un juego nuevo para tu live**: dos equipos se empujan la pantalla con el chat, los likes y los regalos. Está en *Juegos → Chicas contra chicos* y se abre con un botón, en su propia ventana.

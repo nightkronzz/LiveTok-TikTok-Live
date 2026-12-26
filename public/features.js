@@ -78,7 +78,7 @@ function hotkeyInput(obj, key) {
   return i;
 }
 const WHO = [['all', 'Todos'], ['followers', 'Seguidores'], ['subscribers', 'Suscriptores'], ['moderators', 'Moderadores'], ['level', 'Nivel mínimo'], ['top', 'Top donadores'], ['list', 'Lista de usuarios']];
-const TRIGS = [['gift', '🎁 Regalo'], ['follow', '💜 Follow'], ['share', '🔁 Share'], ['subscribe', '⭐ Suscripción'], ['like', '❤ Likes'], ['chat', '💬 Comando'], ['join', '👋 Entrada'], ['redeem', '🎟 Puntos del canal'], ['raid', '🚀 Raid']];
+const TRIGS = [['gift', '🎁 Regalo'], ['follow', '💜 Seguidor'], ['share', '🔁 Compartir'], ['subscribe', '⭐ Suscripción'], ['like', '❤ Likes'], ['chat', '💬 Comando'], ['join', '👋 Entrada'], ['redeem', '🎟 Puntos del canal'], ['raid', '🚀 Raid']];
 
 // ---------- carga ----------
 async function loadFX() {
@@ -168,7 +168,7 @@ function renderVoz() {
     el('p', { class: 'muted small' }, 'Marca una o varias opciones en cada plataforma. A ti se te lee siempre.'),
     ...['tiktok', 'kick', 'twitch'].map(p => vozPlataforma(p, t, put)),
     el('h3', { class: 'mt' }, 'Qué se lee'),
-    row(el('div', { class: 'voz-que' }, sel(t, 'mode', [['all', 'Todos los comentarios'], ['command', 'Solo los que empiecen por un comando'], ['dot', 'Solo los que empiecen por un punto (.)'], ['slash', 'Solo los que empiecen por una barra (/)']], drawCmd)), cmd),
+    row(el('div', { class: 'voz-que' }, sel(t, 'mode', [['all', 'Todos los comentarios'], ['command', 'Solo los que empiecen por un comando'], ['dot', 'Solo los que empiecen por un punto (.)'], ['slash', 'Solo los que empiecen por una barra (/)']], drawCmd, 'Qué comentarios se leen')), cmd),
     vozGracias(t),
     el('div', { class: 'mas-lista' },
       mas('voz-suena', 'Cómo suena', 'velocidad, tono y frase',
@@ -238,7 +238,7 @@ function renderChat() {
     el('p', { class: 'muted small' }, 'Apaga los que no quieras o cambia la palabra. Si TikTok esconde alguna, prueba con otra.'),
     ...CMD_DEF.map(([k, l, d]) => el('div', { class: 'cmd-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: c[k + 'On'] !== false, 'aria-label': l, onchange: e => { c[k + 'On'] = e.target.checked; } }), el('i')), el('div', {}, el('b', {}, l), el('small', { class: 'muted' }, d)), inp(c, k, { nombre: 'Palabra de: ' + l }))),
     el('div', { class: 'mas-lista' }, mas('cmd-canciones', 'Canciones', 'si usas Spotify o YouTube',
-      ...[['songPlay', 'Pedir canción'], ['songRevoke', 'Quitar mi canción'], ['songSkip', 'Saltar canción']].map(([k, l]) => el('div', { class: 'cmd-row dos' }, el('b', {}, l), inp(c, k))))));
+      ...[['songPlay', 'Pedir canción'], ['songRevoke', 'Quitar mi canción'], ['songSkip', 'Saltar canción']].map(([k, l]) => el('div', { class: 'cmd-row dos' }, el('b', {}, l), inp(c, k, { nombre: l }))))));
   const PARA = { all: 'todos', followers: 'seguidores', subscribers: 'suscriptores', moderators: 'moderadores' };
   const mios = S.rules.map((r, i) => [r, i]).filter(([r]) => r.enabled && r.trigger?.type === 'chat' && r.trigger.command);
   $('#customCmdCard').replaceChildren(head('Tus comandos', el('button', { class: 'btn primary', onclick: () => { go('rules'); openRule(-1); setTrigger('chat'); } }, '＋ Nuevo comando')),
@@ -317,7 +317,7 @@ function renderUsersView() {
     toast('Guardado', 'ok');
   }) }, 'Guardar')),
     row(fld('Nombre de la moneda', inp(FX, 'currency')), fld('Bonus suscriptores (×)', inp(FX, 'subMultiplier', { type: 'number', step: 0.1, min: 1 }))),
-    row(fld('Por moneda regalada', inp(st, 'pointsPerCoin', { type: 'number' })), fld('Por follow', inp(st, 'pointsPerFollow', { type: 'number' })), fld('Por share', inp(st, 'pointsPerShare', { type: 'number' }))),
+    row(fld('Por moneda regalada', inp(st, 'pointsPerCoin', { type: 'number' })), fld('Por seguidor', inp(st, 'pointsPerFollow', { type: 'number' })), fld('Por compartir', inp(st, 'pointsPerShare', { type: 'number' }))),
     row(fld('Por 10 likes', inp(st, 'pointsPerLikes', { type: 'number' })), fld('Por suscripción', inp(st, 'pointsPerSub', { type: 'number' })), fld('Por minuto chateando', inp(FX, 'pointsPerChatMinute', { type: 'number' }))),
     el('h3', { class: 'mt' }, 'Niveles'),
     row(fld('Puntos para el nivel 2', inp(FX, 'levelBase', { type: 'number', min: 1 })), fld('Multiplicador por nivel', inp(FX, 'levelMult', { type: 'number', step: 0.05, min: 1 }), 'Cada nivel pide más puntos que el anterior'),
@@ -392,8 +392,8 @@ function toolTimer() {
     el('div', { class: 'card' }, head('Ajustes', saveBtn('timer')),
       row(fld('Tiempo inicial (s)', inp(t, 'start', { type: 'number', min: 0 })), fld('Paso de los botones (s)', inp(t, 'step', { type: 'number', min: 1 }))),
       el('p', { class: 'muted small' }, 'Segundos que suma cada interacción (negativo resta; admite decimales como 0.05):'),
-      row(fld('Por moneda', inp(t, 'perCoin', { type: 'number', step: 0.01 })), fld('Por suscripción', inp(t, 'perSub', { type: 'number', step: 0.01 })), fld('Por follow', inp(t, 'perFollow', { type: 'number', step: 0.01 }))),
-      row(fld('Por share', inp(t, 'perShare', { type: 'number', step: 0.01 })), fld('Por like', inp(t, 'perLike', { type: 'number', step: 0.01 })), fld('Por mensaje', inp(t, 'perChat', { type: 'number', step: 0.01 }))),
+      row(fld('Por moneda', inp(t, 'perCoin', { type: 'number', step: 0.01 })), fld('Por suscripción', inp(t, 'perSub', { type: 'number', step: 0.01 })), fld('Por seguidor', inp(t, 'perFollow', { type: 'number', step: 0.01 }))),
+      row(fld('Por compartir', inp(t, 'perShare', { type: 'number', step: 0.01 })), fld('Por like', inp(t, 'perLike', { type: 'number', step: 0.01 })), fld('Por mensaje', inp(t, 'perChat', { type: 'number', step: 0.01 }))),
       row(sw(t, 'multOn', 'Multiplicador activo'), fld('×', inp(t, 'multiplier', { type: 'number', step: 0.5, min: 0 }))),
       fld('Al llegar a 0, ejecutar', sel(t, 'expireRule', ruleOpts)),
       el('h3', { class: 'mt' }, 'Atajos de teclado'),
@@ -555,7 +555,7 @@ LTX.onView.songs = safe(async () => { await loadFX(); renderSongs(); });
 // =====================================================================
 // METAS
 // =====================================================================
-const METRICS = [['likes', 'Likes'], ['coins', 'Monedas'], ['follows', 'Follows'], ['shares', 'Shares'], ['subs', 'Suscripciones'], ['viewers', 'Espectadores'], ['gifts', 'Regalos'], ['joins', 'Entradas'], ['chats', 'Mensajes'], ['points', 'Puntos ganados'], ['followers', 'Seguidores totales']];
+const METRICS = [['likes', 'Likes'], ['coins', 'Monedas'], ['follows', 'Seguidores nuevos'], ['shares', 'Compartidos'], ['subs', 'Suscripciones'], ['viewers', 'Espectadores'], ['gifts', 'Regalos'], ['joins', 'Entradas'], ['chats', 'Mensajes'], ['points', 'Puntos ganados'], ['followers', 'Seguidores totales']];
 const REACH = [['none', 'Quedarse llena'], ['double', 'Doblar la meta'], ['add', 'Subir la meta'], ['reset', 'Reiniciar']];
 function goalOverlayLinks(id) {
   const st = { style: '1' };
@@ -568,7 +568,7 @@ function renderGoals() {
   if (!FX || !$('#statGoalsCard')) return;
   const list = el('div');
   const draw = () => list.replaceChildren(...S.goals.map((g, i) => el('div', { class: 'goal-card' },
-    row(inp(g, 'label', { ph: 'Título', cls: 'grow' }), sel(g, 'metric', METRICS), fld('Meta', inp(g, 'target', { type: 'number', min: 1 })), el('button', { class: 'btn tiny ghost', onclick: () => { S.goals.splice(i, 1); draw(); } }, '✕')),
+    row(inp(g, 'label', { ph: 'Título', cls: 'grow', nombre: 'Título de la meta' }), sel(g, 'metric', METRICS, null, 'Qué cuenta la meta'), fld('Meta', inp(g, 'target', { type: 'number', min: 1 })), el('button', { class: 'btn tiny ghost', onclick: () => { S.goals.splice(i, 1); draw(); } }, '✕')),
     row(fld('Al alcanzarla', sel(g, 'onReach', REACH)), fld('Subir en', inp(g, 'step', { type: 'number', min: 1 })), fld('Ejecutar regla', sel(g, 'rule', ruleOpts)), el('span', { class: 'tag' }, 'id: ' + g.id)),
     goalOverlayLinks(g.id))));
   draw();
@@ -578,7 +578,7 @@ function renderGoals() {
   // Metas personalizadas (se controlan con la acción «Controlar meta»).
   const cl = el('div');
   const drawC = () => cl.replaceChildren(...FX.customGoals.map((g, i) => el('div', { class: 'goal-card' },
-    row(inp(g, 'label', { cls: 'grow' }), fld('Valor', el('b', { class: 'goal-val', 'data-goal': g.id }, fmt(g.value))), fld('Meta', inp(g, 'target', { type: 'number', min: 1 })),
+    row(inp(g, 'label', { cls: 'grow', nombre: 'Título de la meta' }), fld('Valor', el('b', { class: 'goal-val', 'data-goal': g.id }, fmt(g.value))), fld('Meta', inp(g, 'target', { type: 'number', min: 1 })),
       el('button', { class: 'btn tiny soft', onclick: safe(() => api('POST', '/api/goal/control', { id: g.id, op: 'add', amount: 1 })) }, '+1'),
       el('button', { class: 'btn tiny soft', onclick: safe(() => api('POST', '/api/goal/control', { id: g.id, op: 'sub', amount: 1 })) }, '−1'),
       el('button', { class: 'btn tiny soft', onclick: safe(async () => { const v = await ask('Fijar valor', g.label, String(g.value)); if (v !== null) await api('POST', '/api/goal/control', { id: g.id, op: 'set', amount: Number(v) }); }) }, 'Fijar'),

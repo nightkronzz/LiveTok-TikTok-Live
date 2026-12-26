@@ -362,7 +362,6 @@ pub fn router() -> Router {
         .route("/api/simulate", post(simulate))
         .route("/api/test-action", post(test_action))
         .route("/api/queue/clear", post(|| async { ok(json!({ "cleared": ST.lock().clear_queue() })) }))
-        .route("/api/tts", post(tts))
         .route("/api/minecraft/test", post(|| async { h!(engine::minecraft("list").await.map(|r| json!({ "result": r }))) }))
         .route("/api/minecraft/command", post(|b: Bytes| async move { let c = so(&body(&b)["command"], ""); h!(engine::minecraft(&c).await.map(|r| json!({ "result": r }))) }))
         .route("/api/mc/status", get(|| async { ok(spread(&mcserver::status(), json!({ "log": mcserver::lines(400) }))) }))
@@ -392,7 +391,6 @@ pub fn router() -> Router {
         .route("/mod", get(mod_pagina))
         .route("/mod/{f}", get(|| async { send_file(Some(crate::assets::MOD_JAR.to_vec()), &mcserver::mod_nombre(), "application/java-archive") }))
         .route("/api/mc/addon.mcpack", get(|| async { send_file(crate::assets::get("recursos/LiveTok.mcpack").map(|c| c.into_owned()), "LiveTok.mcpack", "application/zip") }))
-        .route("/api/mc/bridge/install", post(mc_bridge))
         .route("/api/mc/lt", post(mc_lt))
         .route("/api/mc/modo", get(modo_get))
         .route("/api/mc/modo/{id}", put(modo_put).post(modo_post))
@@ -468,7 +466,6 @@ pub fn router() -> Router {
         .route("/api/goal/control", post(|b: Bytes| async move { let v = body(&b); h!(ST.lock().control_goal(&js(&v["id"]), &js(&v["op"]), &v["amount"]).map(|_| Value::Null)) }))
         .route("/api/sound/play", post(|b: Bytes| async move { let v = body(&b); let st = ST.lock(); match arr(&st.cfg["features"]["sounds"]["list"]).iter().find(|x| x["id"] == v["id"]) { Some(s) => { st.play_sound(s); ok(Value::Null) }, None => Err(err("Sonido no encontrado")) } }))
         .route("/api/likeathon/reset", post(|| async { let mut st = ST.lock(); st.top_likers.clear(); st.push_stats(); ok(Value::Null) }))
-        .route("/api/tts/test", post(tts_test))
         .route("/api/respuestas", get(|| async { let t = crate::twitch::auth_view(); let v = ST.lock().respuestas_vista(); ok(spread(&v, json!({ "twitch": t }))) }))
         .route("/api/respuestas/prueba", post(|b: Bytes| async move { ok(ST.lock().respuestas_prueba(truthy(&body(&b)["fuera"]))) }))
         // La cuenta de Kick: solo desde este PC.
@@ -808,19 +805,6 @@ async fn test_action(b: Bytes) -> R {
     let ev = json!({ "type": "gift", "user": { "id": "tester", "nick": "Tester", "avatar": "" }, "gift": { "id": g["id"], "name": g["name"], "coins": g["coins"], "image": so(&g["image"], ""), "count": 1 }, "comment": "!test hola", "likes": 10 });
     engine::run(&body(&b), &ev, 0).await.map_err(err)?; ok(Value::Null)
 }
-async fn tts(b: Bytes) -> R {
-    let v = body(&b);
-    let (voice, rate) = { let st = ST.lock(); (sd(&st.cfg["settings"]["ttsVoice"], ""), n0(&st.cfg["settings"]["ttsRate"])) };
-    system::speak(&so(&v["text"], "Prueba de voz de LiveTok"), system::Voice { voice, rate, volume: 100.0, pitch: "medium".into(), ..Default::default() });
-    ok(Value::Null)
-}
-async fn tts_test(b: Bytes) -> R {
-    let t = body(&b);
-    let (cfg, mode) = { let st = ST.lock(); (st.cfg["features"]["tts"].clone(), so(&st.cfg["settings"]["agent"]["tts"], "local")) };
-    let pick = |k: &str| if t[k].is_null() { cfg[k].clone() } else { t[k].clone() };
-    agents::speak_out(&cut(&so(&t["text"], "Hola, así suena esta voz"), 200), system::Voice { voice: sd(&pick("voice"), ""), rate: num(&pick("rate")), volume: if cfg["volume"].is_null() { 100.0 } else { num(&cfg["volume"]) }, pitch: so(&pick("pitch"), "medium"), ..Default::default() }, &mode);
-    ok(Value::Null)
-}
 async fn mc_install() -> R {
     if mcserver::state() == "installing" { return Err(err("Ya se está instalando")); }
     tokio::spawn(async { mcserver::stop().await; if let Err(e) = mcserver::install().await { log(format!("✖ Instalación: {e}")); broadcast(json!({ "kind": "mcerror", "error": e.to_string() })); } });
@@ -867,11 +851,6 @@ async fn mc_op(b: Bytes) -> R {
     if name.is_empty() || body(&b)["name"].is_null() { return Err(err("Escribe tu nombre de jugador")); }
     mcserver::command(&format!("op {name}")).await.map_err(err)?;
     let mut st = ST.lock(); st.cfg["settings"]["minecraftPlayer"] = json!(name); store::save_now(&st); ok(Value::Null)
-}
-async fn mc_bridge() -> R {
-    if mcserver::tipo() != "mod" { return Err(err("Primero crea el servidor con el mod")); }
-    let changed = mcserver::install_bridge();
-    ok(json!({ "changed": changed, "restart": changed && mcserver::state() != "stopped" }))
 }
 // ---------- modos de juego de Minecraft ----------
 fn modo_id(id: &str) -> bool { (2..=20).contains(&id.len()) && id.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()) }

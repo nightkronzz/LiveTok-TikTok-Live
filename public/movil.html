@@ -105,6 +105,7 @@ function pLive() {
   const s = D.stats, f = el('div', { id: 'feed' }, feed.length ? feed.map(linea) : el('p', { class: 'nada' }, 'Aquí verás el chat y las donaciones.'));
   return [el('div', { class: 'datos' }, [['viewers', 'viendo'], ['coins', 'monedas'], ['likes', 'likes'], ['follows', 'seguidores'], ['gifts', 'regalos'], ['chats', 'mensajes']].map(([k, t]) => el('div', {}, el('b', { 'data-k': k }, fmt(s[k])), el('span', {}, t)))),
     D.retos.length ? [el('h2', {}, 'Retos'), D.retos.map(r => el('div', { class: 'caja' }, el('b', {}, r.text), el('div', { class: 'barra' }, el('i', { style: `width:${Math.min(100, r.target ? r.valor / r.target * 100 : 0)}%` })), r.hecho ? el('small', {}, 'Hecho') : r.listo ? orden('Ya lo hice', () => api('POST', `/api/retos/${encodeURIComponent(r.id)}`, { op: 'hecho' }), 'Bien hecho', 'p') : el('small', {}, `${fmt(r.valor)} de ${fmt(r.target)} ${METRICA[r.metric] || ''}`)))] : null,
+    D.destacado ? [el('h2', {}, 'En pantalla'), el('div', { class: 'caja' }, el('p', { style: 'margin:0 0 10px' }, el('b', {}, D.destacado.user?.nick || ''), ' ', D.destacado.comment), orden('Quitar', () => api('POST', '/api/destaca', { quita: true }), 'Quitado'))] : null,
     el('h2', {}, 'Qué está pasando'), f];
 }
 function pAcciones() {
@@ -117,6 +118,7 @@ function pJuegos() {
   const j = D.juego?.activo ? D.juego : null, x = D.extras, enc = D.encuestas[0], b = D.batalla || {};
   return [el('h2', {}, 'Con el chat'), j ? el('div', { class: 'caja' }, el('b', {}, { trivia: 'Trivia', ahorcado: 'Ahorcado', numero: 'Adivina el número' }[j.tipo]), el('p', { class: 'm', style: 'margin:4px 0 12px' }, j.pregunta || j.pista || `Entre ${fmt(j.lo)} y ${fmt(j.hi)}`), orden('Terminar juego', () => api('POST', '/api/juego/para'), 'Terminado'))
     : el('div', { class: 'rej' }, [['trivia', 'Trivia'], ['ahorcado', 'Ahorcado'], ['numero', 'Adivina el número'], ['azar', 'Uno al azar']].map(([k, t]) => orden(t, () => api('POST', '/api/juego/' + k), 'Juego lanzado', k === 'azar' ? 'p' : ''))),
+    D.mc ? [el('h2', {}, 'Minecraft'), orden('Que el chat elija el modo', () => api('POST', '/api/mc/voto', { cuantos: 4, seconds: 45 }), 'Votación abierta')] : null,
     el('h2', {}, 'Animar'), el('div', { class: 'rej' }, orden(x.frenzy?.active ? 'Parar sprint de likes' : 'Sprint de likes', () => x.frenzy?.active ? api('POST', '/api/frenzy/stop') : api('POST', '/api/animo/sprint'), x.frenzy?.active ? 'Parado' : 'Lanzado'), orden('Lluvia de puntos', () => api('POST', '/api/animo/lluvia'), 'Lanzada'),
       orden(x.bonus?.active ? 'Quitar puntos dobles' : 'Puntos dobles', () => x.bonus?.active ? api('POST', '/api/bonus/stop') : api('POST', '/api/animo/bonus'), 'Hecho'), x.poll?.active ? orden('Cerrar encuesta', () => api('POST', '/api/poll/close'), 'Cerrada') : enc ? orden('Encuesta: ' + enc.question, () => api('POST', '/api/poll/start', enc), 'Encuesta abierta') : null,
       orden(b.active ? 'Terminar batalla' : 'Batalla de regalos', () => api('POST', '/api/battle/' + (b.active ? 'end' : 'start'), {}), 'Hecho')),
@@ -156,7 +158,7 @@ function conecta() {
     else if (m.kind === 'pausa' && D) { D.pausa = m.on; D.espera = m.espera; cabecera(); }
     else if (m.kind === 'animo') { idea = m; cabecera(); setTimeout(() => { if (idea === m) { idea = null; cabecera(); } }, 480000); }
     else if (m.kind === 'timer' && D) { D.timer.remaining = m.remaining ?? D.timer.remaining; D.timer.running = m.running ?? D.timer.running; tick = Date.now(); }
-    else if (['juego', 'retos', 'extras', 'profiles', 'resumen'].includes(m.kind)) { clearTimeout(trae.t); trae.t = setTimeout(trae, 250); }
+    else if (['juego', 'retos', 'extras', 'profiles', 'perfil', 'resumen', 'destaca'].includes(m.kind)) { clearTimeout(trae.t); trae.t = setTimeout(trae, 250); }
   };
   ws.onclose = () => { vuelve = setTimeout(conecta, 2500); };
 }

@@ -9,6 +9,7 @@ let S = { rules: [], goals: [], gifts: [], settings: {}, presets: [], profiles: 
 const LTX = { onView: {}, onMsg: [], onState: [] };
 
 // ---------- utilidades ----------
+const SIGNOS = { '✕': 'Quitar', '⟲': 'Reiniciar', '▶': 'Probar', '↑': 'Subir', '↓': 'Bajar' };
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -20,6 +21,8 @@ function el(tag, attrs = {}, ...kids) {
     else e.setAttribute(k, v === true ? '' : v);
   }
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  // Los botones de un solo signo dicen qué hacen al pasar el ratón.
+  if (tag === 'button' && !e.title && SIGNOS[e.textContent]) e.title = SIGNOS[e.textContent];
   return e;
 }
 function toast(msg, type = '') {
@@ -262,7 +265,7 @@ $('#btnRenameProfile').onclick = safe(async () => { const a = S.profiles.find(p 
 $('#btnDeleteProfile').onclick = safe(async () => { const a = S.profiles.find(p => p.id === S.activeProfile); if (await confirmBox('¿Eliminar el perfil?', `Se borrarán «${a.name}» y sus ${a.count} reglas.`, 'Eliminar')) applyProfiles(await api('DELETE', `/api/profiles/${a.id}`)); });
 
 // ---------- reglas ----------
-const TRIG = { gift: ['🎁', 'Regalo'], like: ['❤', 'Likes'], follow: ['💜', 'Follow'], share: ['🔁', 'Share'], chat: ['💬', 'Comando'], join: ['👋', 'Entrada'], subscribe: ['⭐', 'Suscripción'], hito: ['🎯', 'Al llegar a una cifra'], suma: ['💰', 'Suma de regalos'], live: ['🎬', 'Empieza o termina el live'], tecla: ['⌨', 'Una tecla'] };
+const TRIG = { gift: ['🎁', 'Regalo'], like: ['❤', 'Likes'], follow: ['💜', 'Seguidor'], share: ['🔁', 'Compartir'], chat: ['💬', 'Comando'], join: ['👋', 'Entrada'], subscribe: ['⭐', 'Suscripción'], hito: ['🎯', 'Al llegar a una cifra'], suma: ['💰', 'Suma de regalos'], live: ['🎬', 'Empieza o termina el live'], tecla: ['⌨', 'Una tecla'] };
 const METRICA = { likes: 'likes', coins: 'monedas', gifts: 'regalos', follows: 'seguidores nuevos', shares: 'compartidos', chats: 'mensajes', subs: 'suscripciones', viewers: 'espectadores a la vez', minutos: 'minutos de live' };
 const ACT = {
   alert: ['🔔', 'Alerta'], effect: ['🎉', 'Efecto'], sound: ['🔊', 'Sonido'], media: ['🖼', 'Imagen / video / jumpscare'], tts: ['🗣', 'Texto a voz'],
@@ -283,7 +286,7 @@ function describeTrigger(t, r) {
   else if (t.type === 'live') bits.push(t.momento === 'acaba' ? 'al terminar el live' : 'al empezar el live');
   else bits.push(TRIG[t.type]?.[1] || t.type);
   if (t.platform) bits.unshift({ tiktok: 'Solo TikTok', kick: 'Solo Kick', twitch: 'Solo Twitch' }[t.platform] || t.platform);
-  if (r.cooldown) bits.push(`⏳${r.cooldown}s`); if (r.userCooldown) bits.push(`👤${r.userCooldown}s`); if (r.oncePerUser) bits.push('1×/usuario'); if (r.fallback) bits.push('comodín');
+  if (r.cooldown) bits.push(`⏳${r.cooldown}s`); if (r.userCooldown) bits.push(`👤${r.userCooldown}s`); if (r.oncePerUser) bits.push('1×/usuario'); if (r.chance) bits.push(r.chance + ' % de las veces'); if (r.fallback) bits.push('comodín');
   return bits.filter(Boolean).join(' · ');
 }
 function describeAction(a) {
@@ -340,7 +343,7 @@ function openRule(i) {
   const w = draft.who || { mode: 'all' };
   f.whoMode.value = w.mode || 'all'; f.whoLevel.value = w.minLevel || ''; f.whoTop.value = w.topGifters || ''; f.whoList.value = (w.list || []).join(', '); f.cost.value = draft.cost || '';
   syncWho();
-  f.cooldown.value = draft.cooldown || 0; f.userCooldown.value = draft.userCooldown || 0; f.perUnit.checked = !!draft.perUnit; f.oncePerUser.checked = !!draft.oncePerUser; f.fallback.checked = !!draft.fallback;f.enabled.checked = draft.enabled !== false;
+  f.chance.value = draft.chance || ''; f.cooldown.value = draft.cooldown || 0; f.userCooldown.value = draft.userCooldown || 0; f.perUnit.checked = !!draft.perUnit; f.oncePerUser.checked = !!draft.oncePerUser; f.fallback.checked = !!draft.fallback;f.enabled.checked = draft.enabled !== false;
   setTrigger(t.type); renderGiftSelect(); renderActions(); renderActionAdd();
   $('#btnDeleteRule').style.visibility = i >= 0 ? 'visible' : 'hidden'; $('#btnDupRule').hidden = i < 0;
   $('#ruleDialog').showModal();
@@ -419,7 +422,7 @@ const CAMPOS = {}; // campos con su propio control: { tipo: (acción, clave, eti
 const FIELDS = {
   alert: [['title', 'Título', 'text'], ['text', 'Texto', 'text'], ['image', 'Imagen', 'select', () => opts([['gift', 'Imagen del regalo'], ['', 'Avatar del usuario'], ...S.media.filter(m => /\.(png|jpe?g|gif|webp)$/i.test(m)).map(m => ['/media/' + m, m])])],
     ['sound', 'Sonido', 'select', () => opts([['', '(ninguno)'], ...S.media.filter(m => /\.(mp3|wav|ogg)$/i.test(m)).map(m => [m, m])])], ['duration', 'Duración (s)', 'number'],
-    ['style', 'Estilo', 'select', () => opts([['default', 'Morado'], ['gift', 'Regalo'], ['follow', 'Follow'], ['share', 'Share'], ['danger', 'Peligro'], ['info', 'Info']])], ['wait', 'Esperar a que termine', 'checkbox']],
+    ['style', 'Estilo', 'select', () => opts([['default', 'Morado'], ['gift', 'Regalo'], ['follow', 'Seguidor'], ['share', 'Compartir'], ['danger', 'Peligro'], ['info', 'Info']])], ['wait', 'Esperar a que termine', 'checkbox']],
   effect: [['effect', 'Efecto', 'select', () => opts([['confetti', 'Confeti'], ['rain', 'Lluvia del regalo'], ['hearts', 'Corazones'], ['fireworks', 'Fuegos artificiales'], ['shake', 'Temblor de pantalla']])], ['amount', 'Intensidad (1-10)', 'number']],
   sound: [['file', 'Sonido', 'select', () => opts([['', '(elige un archivo)'], ...S.media.filter(m => /\.(mp3|wav|ogg)$/i.test(m)).map(m => [m, m])])], ['volume', 'Volumen (0-1)', 'number']],
   media: [['url', 'Archivo', 'select', () => opts([['jumpscare', '💀 Jumpscare (calavera; elige un sonido abajo)'], ...S.media.filter(m => !/\.(mp3|wav|ogg)$/i.test(m)).map(m => ['/media/' + m, m])])], ['sound', 'Sonido (opcional)', 'select', () => opts([['', '(ninguno)'], ...S.media.filter(m => /\.(mp3|wav|ogg)$/i.test(m)).map(m => [m, m])])], ['duration', 'Duración (s)', 'number'], ['volume', 'Volumen (0-1)', 'number'], ['fullscreen', 'Pantalla completa', 'checkbox'], ['wait', 'Esperar a que termine', 'checkbox']],
@@ -499,7 +502,7 @@ function collectRule() {
     minQuantity: t === 'gift' && Number(f.minQuantity.value) > 1 ? Number(f.minQuantity.value) : undefined,
     perUnit: f.perUnit.checked, trigger, actions: draft.actions,
     who: f.whoMode.value === 'all' ? undefined : { mode: f.whoMode.value, minLevel: Number(f.whoLevel.value) || 1, topGifters: Number(f.whoTop.value) || 3, list: f.whoList.value.split(',').map(s => s.trim().replace(/^@/, '')).filter(Boolean) },
-    cost: Number(f.cost.value) > 0 ? Number(f.cost.value) : undefined
+    cost: Number(f.cost.value) > 0 ? Number(f.cost.value) : undefined, chance: +f.chance.value > 0 && +f.chance.value < 100 ? +f.chance.value : undefined
   };
 }
 $('#btnSaveRule').onclick = safe(async () => {

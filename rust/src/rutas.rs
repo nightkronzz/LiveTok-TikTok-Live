@@ -89,6 +89,7 @@ fn movil() -> Value {
         "sonidos": arr(&f["sounds"]["list"]).iter().filter(|s| !arr(&s["files"]).is_empty()).map(|s| json!({ "id": s["id"], "name": s["name"] })).collect::<Vec<_>>(),
         "timer": { "remaining": jn(st.timer_remaining.ceil()), "running": st.timer_running, "step": f["timer"]["step"] },
         "encuestas": arr(&f["polls"]).iter().filter(|p| arr(&p["options"]).len() >= 2).cloned().collect::<Vec<_>>(), "extras": st.extras_view(), "juego": st.juego_vista()["juego"], "retos": st.retos_vista()["retos"],
-        "clip": truthy(&st.cfg["settings"]["obs"]["enabled"]), "wins": { "win": f["wins"]["win"], "lose": f["wins"]["lose"] }, "batalla": st.battle_view(), "tts": truthy(&f["tts"]["enabled"])
+        "clip": truthy(&st.cfg["settings"]["obs"]["enabled"]), "wins": { "win": f["wins"]["win"], "lose": f["wins"]["lose"] }, "batalla": st.battle_view(), "tts": truthy(&f["tts"]["enabled"]), "destacado": st.destacado(),
+        "mc": js(&st.cfg["settings"]["mcMode"]) != "bedrock" && (js(&st.cfg["settings"]["mcDonde"]) == "fuera" || crate::server::mc_running())
     })
 }

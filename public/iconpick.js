@@ -69,7 +69,7 @@
     lados.forEach(l => l.abrir());
     // Lo opcional se abre solo si ya tiene algo.
     const f = $('#ruleForm').elements; box.open = !!(draft.overlayText || draft.overlayUnit || draft.overlayImage || draft.icon || draft.triggerImage || draft.triggerIcon);
-    $('#ruleMas').open = +f.cooldown.value > 0 || +f.userCooldown.value > 0 || f.whoMode.value !== 'all' || +f.cost.value > 0 || f.oncePerUser.checked || !!f.platform?.value;
+    $('#ruleMas').open = +f.cooldown.value > 0 || +f.userCooldown.value > 0 || +f.chance.value > 0 || f.whoMode.value !== 'all' || +f.cost.value > 0 || f.oncePerUser.checked || !!f.platform?.value;
   };
   window.collectRule = collectRule = () => {
     const r = oCollect();

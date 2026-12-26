@@ -72,7 +72,7 @@ fn de_siempre() -> Value {
       "goals": [
         { "id": "likes", "label": "Meta de likes", "metric": "likes", "target": 10000 },
         { "id": "coins", "label": "Meta de monedas", "metric": "coins", "target": 1000 },
-        { "id": "follows", "label": "Meta de follows", "metric": "follows", "target": 50 }
+        { "id": "follows", "label": "Meta de seguidores", "metric": "follows", "target": 50 }
       ],
       "wheels": [
         { "id": "ruleta", "name": "Ruleta del caos", "segments": [
